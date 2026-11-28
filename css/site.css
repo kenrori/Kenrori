@@ -333,6 +333,10 @@ iframe.ytf{width:100%;aspect-ratio:16/9;margin:0;border-radius:8px}
 .hn{right:auto;left:calc(32px + 220px + 44px);bottom:22px;gap:10px}
 .hdot{width:34px!important;height:48px!important;padding:0;border-radius:2px 5px 5px 2px!important;overflow:hidden;position:relative;background:linear-gradient(160deg,hsl(var(--h) 55% 48%),hsl(calc(var(--h) + 50) 55% 26%))!important;opacity:.45;transition:opacity .2s,transform .2s;outline-offset:3px}
 .hdot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hdot.on{opacity:1;transform:translateY(-6px);box-shadow:0 0 0 2px var(--obi)}.hdot:hover{opacity:.9}
+/* Các slide chồng lên nhau trong cùng một ô lưới: hero cao theo slide dài nhất, nút không bao giờ bị hàng bìa nhỏ đè lên */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:520px}
+.hs{position:relative;inset:auto;grid-area:1/1;display:flex;flex-direction:column}
+.hw{flex:1 0 auto;height:auto;width:100%;box-sizing:border-box;padding-bottom:100px}
 
 /* Trang truyện: cùng ngôn ngữ với hero */
 .tpb{background:var(--ink)}
@@ -353,7 +357,7 @@ iframe.ytf{width:100%;aspect-ratio:16/9;margin:0;border-radius:8px}
   .hero{height:auto;min-height:490px}.hi p{-webkit-line-clamp:2}.htg{margin-bottom:8px}.hw{padding:calc(var(--top) + 18px) 16px 84px;gap:18px;align-items:flex-start}
   .book{width:122px;transform:rotate(-2deg)}.book .obi{left:-6px;right:-6px;padding:4px 8px 4px 12px;font-size:.7rem}.book .obi small{display:none}
   .hero .hv{display:none}.hw{padding-right:16px}.hi h2{-webkit-line-clamp:3;font-size:1.45rem}
-  .hn{left:16px;bottom:18px}.hdot{width:28px!important;height:40px!important}
+  .hn{left:16px;bottom:18px}.hdot{width:28px!important;height:40px!important}.hw{padding-bottom:84px}
   .tpb .hv{display:none}
   .obi{font-size:.66rem;padding:3px 6px 3px 10px}
   .cover b{font-size:.88rem;padding:10px 10px 0 13px}

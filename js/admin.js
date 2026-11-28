@@ -14,7 +14,12 @@ let cfg = {}, data = null;
 const api = (p, o = {}) => fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}/contents/${p}` + (o.q ? o.q + "&_=" + Date.now() : ""), { method: o.m || "GET", cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: "application/vnd.github+json" }, body: o.body && JSON.stringify(o.body) });
 /* ===== Gom nhiều file vào một lần lưu (một commit), web cập nhật nhanh hơn ===== */
 let STAGE = null, RUND = 0, NOJ = false, WATCH = null;
-const ghx = async (path, o = {}) => { const r = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}/${path}`, { method: o.m || "GET", cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: "application/vnd.github+json" }, body: o.body && JSON.stringify(o.body) }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.message || "GitHub báo lỗi " + r.status); e.st = r.status; throw e } return j };
+const ghx = async (path, o = {}, tries = 0) => { const r = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}/${path}`, { method: o.m || "GET", cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: "application/vnd.github+json" }, body: o.body && JSON.stringify(o.body) }); const j = await r.json().catch(() => ({}));
+  if ((r.status === 403 || r.status === 429) && /rate limit|secondary/i.test(j.message || "") && tries < 6) { // GitHub yêu cầu chậm lại: chờ rồi thử tiếp
+    const ra = +r.headers.get("retry-after") || 0, rs = +r.headers.get("x-ratelimit-reset") || 0, w = Math.min(15 * 60, Math.max(ra, rs && +r.headers.get("x-ratelimit-remaining") === 0 ? rs - Date.now() / 1000 : 0, 60 * (tries + 1)));
+    log(`GitHub yêu cầu chậm lại, chờ ${w >= 120 ? Math.ceil(w / 60) + " phút" : Math.ceil(w) + " giây"} rồi làm tiếp...`); await new Promise(z => setTimeout(z, w * 1000)); return ghx(path, o, tries + 1);
+  }
+  if (!r.ok) { const e = new Error(j.message || "GitHub báo lỗi " + r.status); e.st = r.status; throw e } return j };
 async function flush(msg) {
   if (!STAGE || !STAGE.length) return; const m = new Map(); STAGE.splice(0).forEach(f => m.set(f.path, f)); const L = [...m.values()];
   if (!NOJ) { try { const g = await api(".nojekyll", { q: "?ref=" + cfg.b }); NOJ = true; if (g.status === 404) L.push({ path: ".nojekyll", b64: "" }) } catch (e) {} }
@@ -40,6 +45,8 @@ function watchLive(rev) {
     if (s > 300) { clearInterval(WATCH); chip.className = "lc"; chip.textContent = "Web cập nhật chậm, hãy kiểm tra lại sau" }
   }, 4000);
 }
+// File trên 1 MB: GitHub không gửi kèm nội dung, phải tải riêng bản thô
+async function ghText(r, path) { const j = await r.json(); if (j.content && j.encoding === "base64") return t64(j.content); return getText(path) }
 async function putNow(path, content, msg) {
   for (let t = 0; t < 3; t++) {
     let sha; const g = await api(path, { q: "?ref=" + cfg.b });
@@ -181,7 +188,7 @@ async function connect(c, after) {
     const rp = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}`, { headers: { Authorization: "Bearer " + cfg.t } });
     if (!rp.ok) throw new Error("Không vào được repo (" + rp.status + "). Kiểm tra tên người dùng, tên repo và token.");
     const r = await api("data.json", { q: "?ref=" + cfg.b });
-    if (r.status === 404) data = {}; else if (r.ok) data = JSON.parse(t64((await r.json()).content)); else throw new Error("Không đọc được data.json (" + r.status + ")");
+    if (r.status === 404) data = {}; else if (r.ok) data = JSON.parse(await ghText(r, "data.json")); else throw new Error("Không đọc được data.json (" + r.status + ")");
     for (const k of ["tips", "links", "novels", "manga", "videos", "projects"]) data[k] ??= []; data.site ??= {};
     if (after) await after();
     $("#login").hidden = $("#setup").hidden = true; $("#bye").hidden = false; $("#app").hidden = false; $("#gate").hidden = true; $("#c_date").value = $("#j_date").value = $("#t_date").value = new Date().toISOString().slice(0, 10);
@@ -441,7 +448,7 @@ $("#p-chap").onsubmit = e => { e.preventDefault(); run(async () => {
     const cz = $("#c_cz").checked; let szA = 0, szB = 0;
     for (let j = 0; j < fs.length; j++) {
       const f = fs[j]; let ext = (f.name.split(".").pop() || "jpg").toLowerCase(), b64 = null; szA += f.size;
-      if (cz) { log(`Đang nén trang ${j + 1}/${fs.length}...`); const r = await squeeze(f); if (r) { b64 = r.b64; ext = r.ext; szB += r.size } }
+      if (cz) { log(`Đang nén trang ${j + 1}/${fs.length}...`); const r = await squeezeParts(f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `${img ? "novels" : "manga"}/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}-${q + 1}.${r[q].ext}`; await put(p, r[q].b64, `${s.title} ${t} tr.${j + 1}`); ch.pages.push(p); szB += r[q].size } continue } if (r) { b64 = r[0].b64; ext = r[0].ext; szB += r[0].size } }
       if (!b64) { b64 = await fileB64(f); szB += f.size }
       const p = `${img ? "novels" : "manga"}/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; log(`Đang tải trang ${j + 1}/${fs.length}...`); await put(p, b64, `${s.title} ${t} tr.${j + 1}`); ch.pages.push(p);
     }
@@ -563,7 +570,7 @@ $("#p-edit").onsubmit = e => { e.preventDefault(); run(async () => {
     for (let j = 0; j < EI.length; j++) {
       const x = EI[j]; if (x.p) { out.push(x.p); continue }
       up++; let ext = (x.f.name.split(".").pop() || "jpg").toLowerCase(), b64 = null;
-      if ($("#e_cz").checked) { log(`Đang nén ảnh mới ${up}/${nw}...`); const r = await squeeze(x.f); if (r) { b64 = r.b64; ext = r.ext } }
+      if ($("#e_cz").checked) { log(`Đang nén ảnh mới ${up}/${nw}...`); const r = await squeezeParts(x.f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `${dir}${String(j + 1).padStart(3, "0")}-${rid()}-${q + 1}.${r[q].ext}`; await put(p, r[q].b64, `${s.title} ${t} ảnh ${j + 1}`); out.push(p) } x.p = out[out.length - 1]; x.f = null; continue } if (r) { b64 = r[0].b64; ext = r[0].ext } }
       if (!b64) b64 = await fileB64(x.f);
       const p = `${dir}${String(j + 1).padStart(3, "0")}-${rid()}.${ext}`; log(`Đang tải ảnh mới ${up}/${nw}...`); await put(p, b64, `${s.title} ${t} ảnh ${j + 1}`); out.push(p); x.p = p; x.f = null;
     }
@@ -1320,7 +1327,7 @@ $("#t_pub").onclick = () => run(async () => {
 
 /* ===== Bảng tên trên repo ===== */
 let GL = {};
-async function glFetch() { const r = await api("glossary.json", { q: "?ref=" + cfg.b }); if (r.status === 404) return {}; if (!r.ok) throw new Error("Không đọc được glossary.json (" + r.status + ")"); return JSON.parse(t64((await r.json()).content)) }
+async function glFetch() { const r = await api("glossary.json", { q: "?ref=" + cfg.b }); if (r.status === 404) return {}; if (!r.ok) throw new Error("Không đọc được glossary.json (" + r.status + ")"); return JSON.parse(await ghText(r, "glossary.json")) }
 async function glLoad() { try { GL = await glFetch(); if (trSlug && !$("#t_gl").value.trim() && GL[trSlug]) { $("#t_gl").value = GL[trSlug]; ls.set("gl:" + trSlug, GL[trSlug]) } if (trSlug && !$("#t_notes").value.trim() && GL[trSlug + "#notes"]) { $("#t_notes").value = GL[trSlug + "#notes"]; ls.set("nt:" + trSlug, GL[trSlug + "#notes"]) } } catch (e) { GL = {} } }
 $("#gl_push").onclick = () => run(async () => {
   if (!trSlug) throw new Error("Hãy chọn bộ truyện"); log("Đang lưu bảng tên lên repo...");
@@ -1492,6 +1499,22 @@ async function squeeze(f, maxW = 1400, q = .82) {
     const b64 = await new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result.split(",")[1]); x.readAsDataURL(b) });
     return { b64, ext, size: b.size };
   } catch (e) { return null }
+}
+async function squeezeParts(f, maxW = 1400, q = .82) { // nén ảnh; ảnh quá dài (truyện cuộn dọc) được cắt thành vài ảnh nối liền
+  if (/gif/i.test(f.type)) return null;
+  let bm; try { bm = await createImageBitmap(f) } catch (e) { return null }
+  try {
+    const k = Math.min(1, maxW / bm.width), w = Math.round(bm.width * k), H = Math.round(bm.height * k), SEG = 4000, n = H > SEG * 1.5 ? Math.ceil(H / SEG) : 1, out = []; let tot = 0;
+    for (let i = 0; i < n; i++) {
+      const y0 = Math.round(i * H / n), h = Math.round((i + 1) * H / n) - y0, c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(bm, 0, y0 / k, bm.width, h / k, 0, 0, w, h);
+      const toB = t => new Promise(r => c.toBlob(r, t, q)); let b = await toB("image/webp"), ext = "webp"; if (!b || b.type !== "image/webp") { b = await toB("image/jpeg"); ext = "jpg" }
+      c.width = c.height = 0; if (!b) return null; tot += b.size; out.push({ blob: b, ext, size: b.size });
+    }
+    if (tot >= f.size * .95) return null;
+    for (const x of out) { x.b64 = await fileB64(x.blob); delete x.blob }
+    return out;
+  } catch (e) { return null } finally { bm.close?.() }
 }
 function regenShare() { run(async () => { const n = await writeAllShare(); done(`✅ Đã tạo trang chia sẻ cho ${n} bộ và cập nhật sitemap.`) }) }
 
@@ -1905,7 +1928,7 @@ $("#mb_go").onclick = () => run(async () => {
       for (let j = 0; j < c.pages.length; j++) {
         const f = c.pages[j].blob; let ext = (c.pages[j].path.split(".").pop() || "jpg").toLowerCase(), b64 = null; szA += f.size;
         log(`Chương ${nOk + 1}/${L.length} (${ch.t}): ${cz ? "nén và " : ""}tải trang ${j + 1}/${c.pages.length}...`);
-        if (cz) { const r = await squeeze(f); if (r) { b64 = r.b64; ext = r.ext; szB += r.size } }
+        if (cz) { const r = await squeezeParts(f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `manga/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}-${q + 1}.${r[q].ext}`; await put(p, r[q].b64, `${s.title} ${ch.t} tr.${j + 1}`); ch.pages.push(p); szB += r[q].size } continue } if (r) { b64 = r[0].b64; ext = r[0].ext; szB += r[0].size } }
         if (!b64) { b64 = await fileB64(f); szB += f.size }
         const p = `manga/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; await put(p, b64, `${s.title} ${ch.t} tr.${j + 1}`); ch.pages.push(p);
       }
@@ -1946,7 +1969,7 @@ async function repoTree(force) {
 }
 function dataRefs(D = data) { // mọi đường dẫn file mà danh sách truyện đang dùng
   const R = new Set(), base = siteBase(), walk = v => { if (typeof v === "string") { R.add(v); if (base && v.startsWith(base)) R.add(v.slice(base.length)); const m = /^https:\/\/[^/]+\.github\.io\/[^/]+\/(.+)$/.exec(v); if (m) R.add(m[1]) } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk) };
-  walk(D); return R;
+  walk(D); for (const k of ["novels", "manga"]) for (const x of D[k] || []) for (const c of x.chapters || []) if (!c.pages && c.n) pagesOf(c).forEach(p => R.add(p)); return R; // chương lưu dạng rút gọn (dir + số trang)
 }
 const SZCAT = [["mg", "Ảnh manga"], ["ni", "Ảnh minh họa novel"], ["tx", "Chương chữ"], ["cv", "Ảnh bìa"], ["ui", "Giao diện, mã và dữ liệu"], ["ot", "Khác"]];
 function szCalc(T, X) { // X: bản danh sách truyện mới nhất trên GitHub (khi dọn), để không xóa nhầm file vừa đăng từ máy khác
@@ -1954,7 +1977,7 @@ function szCalc(T, X) { // X: bản danh sách truyện mới nhất trên GitHu
   if (X) { dataRefs(X).forEach(x => R.add(x)); (X.novels || []).forEach(s => xs.add("novels/" + s.slug)); (X.manga || []).forEach(s => xs.add("manga/" + s.slug)) }
   const cat = {}, ser = new Map(), orph = []; let total = 0;
   const own = (key, i, n) => { const id = key + "|" + i; ser.set(id, (ser.get(id) || 0) + n) };
-  const byRef = new Map(); for (const key of ["novels", "manga"]) data[key].forEach((s, i) => { const add = p => p && byRef.set(p, [key, i]); add(s.cover); Object.values(s.vc || {}).forEach(add); (s.chapters || []).forEach(c => { add(c.file); (c.pages || []).forEach(add) }) });
+  const byRef = new Map(); for (const key of ["novels", "manga"]) data[key].forEach((s, i) => { const add = p => p && byRef.set(p, [key, i]); add(s.cover); Object.values(s.vc || {}).forEach(add); (s.chapters || []).forEach(c => { add(c.file); pagesOf(c).forEach(add) }) });
   for (const f of T.files) {
     const p = f.path, n = f.size; total += n; let c = "ot";
     const m = /^(novels|manga)\/([^/]+)\/(.+)$/.exec(p);
@@ -1970,11 +1993,12 @@ function szCalc(T, X) { // X: bản danh sách truyện mới nhất trên GitHu
     } else if (/^(js|css|fonts|icons|img|truyen)\/|^[^/]+\.(html|js|json|xml|webmanifest|txt|md)$/i.test(p)) c = "ui";
     cat[c] = (cat[c] || 0) + n;
   }
-  const mgCh = data.manga.reduce((a, s) => a + s.chapters.filter(c => c.pages && c.pages.length).length, 0), mgAvg = mgCh ? (cat.mg || 0) / mgCh : 0;
+  const mgCh = data.manga.reduce((a, s) => a + s.chapters.filter(c => pagesOf(c).length).length, 0), mgAvg = mgCh ? (cat.mg || 0) / mgCh : 0;
   return { total, cat, ser: [...ser.entries()].map(([id, n]) => { const [k, i] = id.split("|"); return { k, i: +i, s: data[k][+i], n } }).sort((a, b) => b.n - a.n), orph, mgAvg, trunc: T.trunc };
 }
 async function szGet(force) {
   if (SZ && !force) return SZ;
+  if (force && SZBUSY) { try { await SZBUSY } catch (e) {} }
   if (!SZBUSY) SZBUSY = (async () => { try { const T = await repoTree(force); SZ = szCalc(T); try { const r = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}`, { cache: "no-store", headers: { Authorization: "Bearer " + cfg.t } }); if (r.ok) SZ.repoKB = (await r.json()).size } catch (e) {} return SZ } finally { SZBUSY = null } })();
   return SZBUSY;
 }
@@ -1993,11 +2017,12 @@ function szRender() {
 <div class="szbar ${szLv(S.total)}" role="img" aria-label="Đã dùng ${szPct(S.total).toFixed(0)}%">${SZCAT.map(([k], j) => S.cat[k] ? `<i class="c${j}" style="width:${(S.cat[k] / SZLIM * 100).toFixed(2)}%"></i>` : "").join("")}</div>
 <div class="szleg">${SZCAT.filter(([k]) => S.cat[k]).map(([k, l]) => `<span><i class="c${SZCAT.findIndex(x => x[0] === k)}"></i>${l} <b>${fmtB(S.cat[k])}</b></span>`).join("")}</div>
 <p class="mu szn">${S.mgAvg ? `Mỗi chương manga hiện tốn trung bình ${fmtB(S.mgAvg)}, nên còn chỗ cho khoảng <b>${Math.floor(left / S.mgAvg).toLocaleString("vi-VN")} chương manga</b> nữa. ` : ""}GitHub Pages chỉ nhận trang web tối đa 1 GB. Chữ rất nhẹ, ảnh mới là thứ làm đầy kho.${S.repoKB ? ` Tính cả lịch sử thay đổi thì kho đang khoảng ${fmtB(S.repoKB * 1024)} (GitHub cập nhật con số này chậm).` : ""}${S.trunc ? " Kho có quá nhiều file nên con số có thể thiếu một phần." : ""}</p>
+${rzBox()}
 <h4>Bộ tốn nhiều chỗ nhất</h4>${top.length ? `<div class="lst">${top.map(x => `<div class="li szli">${thumb(x.s)}<span class="lt">${esc(x.s.title)} <em>${fmtK(x.k, x.s)}, ${x.s.chapters.length} chương</em></span><span class="szm"><i style="width:${(x.n / mx * 100).toFixed(1)}%"></i></span><small>${fmtB(x.n)}</small></div>`).join("")}</div>` : `<p class="mu">Chưa có bộ nào.</p>`}
 <h4>File không còn dùng</h4>${S.orph.length ? `<p class="mu">${S.orph.length.toLocaleString("vi-VN")} file, tổng <b>${fmtB(oSize)}</b>: ảnh bìa cũ đã thay, chương đã gỡ hoặc đã đăng lại, file của bộ đã xóa. Dọn đi thì trang web nhẹ hơn. Nếu lỡ cần lại, dùng Khôi phục ở mục Lịch sử bên dưới: các file này được lấy lại cùng danh sách truyện của lúc đó.</p>
 <details class="szo"><summary>Xem danh sách</summary><ul>${S.orph.slice(0, 300).map(f => `<li><code>${esc(f.path)}</code> <small>${fmtB(f.size)}</small></li>`).join("")}${S.orph.length > 300 ? `<li class="mu">và ${S.orph.length - 300} file khác</li>` : ""}</ul></details>
 <div class="acts"><button type="button" id="sz_clean">Dọn ${S.orph.length.toLocaleString("vi-VN")} file không dùng</button></div>` : `<p class="mu">Không có file thừa.</p>`}`;
-  const b = $("#sz_clean"); if (b) b.onclick = szClean;
+  const b = $("#sz_clean"); if (b) b.onclick = szClean; rzBind();
 }
 function szClean() {
   if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác ở trang Bộ truyện trước");
@@ -2026,7 +2051,7 @@ function hdiff(A, B) { // những gì khác nhau từ A sang B, bằng lời d�
     for (const [sl, s] of ma) if (!mb.has(sl)) out.push(["del", `Gỡ bộ ${nm(k, s)}${s.chapters.length ? `, ${s.chapters.length} chương` : ""}`]);
     for (const [sl, b] of mb) {
       const a = ma.get(sl); if (!a) continue;
-      const id = c => (c.vol || "") + "|" + c.t, full = c => id(c) + "|" + (c.file || (c.pages || []).join(",")) + "|" + (c.date || "");
+      const id = c => (c.vol || "") + "|" + c.t, full = c => id(c) + "|" + (c.file || pagesOf(c).join(",")) + "|" + (c.date || "");
       const fa = new Set(a.chapters.map(full)), fb = new Set(b.chapters.map(full)), add = b.chapters.filter(c => !fa.has(full(c))), del = a.chapters.filter(c => !fb.has(full(c)));
       const ida = new Set(del.map(id)), edit = add.filter(c => ida.has(id(c))), eid = new Set(edit.map(id)), add2 = add.filter(c => !eid.has(id(c))), del2 = del.filter(c => !eid.has(id(c)));
       if (add2.length) out.push(["add", `${nm(k, b)}: thêm ${add2.length} chương (${few(add2)})`]);
@@ -2089,4 +2114,99 @@ function histRestore(c) {
     TREE = null; SZ = null; fillSel(); manage(); siteLoad(); relUI(); try { glLoad() } catch (e) {}
     HS = null; histOpen(); done(`✅ Đã khôi phục về lúc ${whenVN(c.at)}${back.length ? `, lấy lại ${back.length} file chương và ảnh` : ""}. Web cập nhật sau 1–2 phút.`);
   });
+}
+
+/* ===== Nén lại ảnh manga đã đăng ===== */
+const RZMIN = 250 * 1024, RZQ = { std: [1400, .8], lite: [1200, .72] };
+let RZ = { run: false, stop: false, est: null, msg: "", pct: 0 };
+function rzList(sel) {
+  const sz = new Map((TREE ? TREE.files : []).map(f => [f.path, f])), L = [];
+  for (const key of ["manga", "novels"]) data[key].forEach((s, i) => {
+    if (sel && sel !== key + "|" + i) return;
+    s.chapters.forEach(c => { if (key === "novels" && c.type !== "img") return; const big = pagesOf(c).filter(p => sz.has(p) && sz.get(p).size > RZMIN && !/\.gif$/i.test(p)); if (big.length) L.push({ key, s, c, big, bytes: big.reduce((a, p) => a + sz.get(p).size, 0) }) });
+  });
+  return { L, sz };
+}
+function rzBox() {
+  if (!TREE) return "";
+  const { L } = rzList(), n = L.reduce((a, x) => a + x.big.length, 0), by = L.reduce((a, x) => a + x.bytes, 0);
+  if (!n && !RZ.run && !RZ.msg) return "";
+  const opts = [];
+  for (const key of ["manga", "novels"]) data[key].forEach((s, i) => { const r = rzList(key + "|" + i).L; if (r.length) opts.push(`<option value="${key}|${i}">${esc(s.title)}${key === "novels" ? " (minh họa)" : ""}: ${r.length} chương, ${fmtB(r.reduce((a, x) => a + x.bytes, 0))}</option>`) });
+  return `<div class="rzbox"><h4>Nén lại ảnh manga đã đăng</h4>
+<p class="mu">${n ? `Có <b>${n.toLocaleString("vi-VN")} ảnh nặng</b> (trên 250 KB) trong ${L.length} chương, tổng <b>${fmtB(by)}</b>. Web tải từng ảnh về máy bạn, nén sang WebP, ảnh quá dài thì cắt thành vài ảnh nối liền, rồi thay ảnh cũ. Ảnh nào nén không nhẹ hơn thì giữ nguyên. Bạn dừng được bất cứ lúc nào, lần sau chạy tiếp từ chỗ còn lại.` : "Không còn ảnh nặng nào cần nén."}</p>
+${n ? `<div class="g2"><div><label for="rz_ser">Nén bộ nào</label><select id="rz_ser"><option value="">Tất cả các bộ</option>${opts.join("")}</select></div>
+<div><label for="rz_q">Mức nén</label><select id="rz_q"><option value="std">Chuẩn: rộng tối đa 1400px, nhìn như cũ (khuyên dùng)</option><option value="lite">Nhẹ hơn: rộng tối đa 1200px, giảm nhiều hơn</option></select></div></div>
+<div class="acts"><button type="button" class="sec" id="rz_test">Ước tính trước</button><button type="button" id="rz_go">Bắt đầu nén</button><button type="button" class="sec" id="rz_stop" hidden>Dừng</button></div>` : ""}
+<div class="rzp" id="rz_pw" ${RZ.run ? "" : "hidden"}><i id="rz_pb" style="width:${RZ.pct}%"></i></div><p class="mu rzst" id="rz_st" aria-live="polite">${esc(RZ.msg)}</p></div>`;
+}
+function rzBind() {
+  const g = $("#rz_go"); if (!g) return;
+  $("#rz_test").onclick = rzTest; g.onclick = rzRun; $("#rz_stop").onclick = () => { RZ.stop = true; rzSt("Đang dừng sau chương hiện tại...") };
+  if (RZ.run) { $("#rz_go").hidden = $("#rz_test").hidden = true; $("#rz_stop").hidden = false }
+}
+const rzSt = (m, pct) => { RZ.msg = m; if (pct != null) RZ.pct = pct; const e = $("#rz_st"); if (e) e.textContent = m; const b = $("#rz_pb"); if (b && pct != null) b.style.width = pct.toFixed(1) + "%"; const w = $("#rz_pw"); if (w) w.hidden = !RZ.run };
+async function rzFetch(p, sz) { // lấy ảnh: thẳng từ trang web, không được thì qua GitHub
+  try { const r = await fetch(p + "?rz=" + rid(), { cache: "no-store" }); if (r.ok) { const b = await r.blob(); if (/^image\//.test(b.type) || b.size > 1000) return b } } catch (e) {}
+  const f = sz.get(p); if (!f) throw new Error("không thấy " + p);
+  const j = await ghx("git/blobs/" + f.sha); return new Blob([Uint8Array.from(atob(j.content.replace(/\n/g, "")), c => c.charCodeAt(0))], { type: /\.png$/i.test(p) ? "image/png" : /\.webp$/i.test(p) ? "image/webp" : "image/jpeg" });
+}
+async function rzTest() {
+  if (RZ.run) return;
+  const { L, sz } = rzList($("#rz_ser").value), [W, Q] = RZQ[$("#rz_q").value], all = L.flatMap(x => x.big); if (!all.length) return;
+  const pick = [...new Set(Array.from({ length: Math.min(6, all.length) }, (_, k) => all[Math.floor(k * all.length / Math.min(6, all.length))]))];
+  let a = 0, b = 0; rzSt("Đang thử nén vài ảnh mẫu...");
+  for (const p of pick) { try { const f = await rzFetch(p, sz), r = await squeezeParts(f, W, Q); a += f.size; b += r ? r.reduce((t, x) => t + x.size, 0) : f.size } catch (e) {} }
+  if (!a) return rzSt("Chưa thử được ảnh mẫu nào. Kiểm tra kết nối rồi thử lại.");
+  const tot = L.reduce((t, x) => t + x.bytes, 0), after = tot * b / a;
+  rzSt(`Thử ${pick.length} ảnh mẫu: nhẹ đi ${Math.round((1 - b / a) * 100)}%. Ước tính ${fmtB(tot)} còn khoảng ${fmtB(after)}, lấy lại khoảng ${fmtB(tot - after)}.`);
+}
+function rzRun() {
+  if (RZ.run) return; if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác ở trang Bộ truyện trước");
+  const sel = $("#rz_ser").value, [W, Q] = RZQ[$("#rz_q").value];
+  if (!confirm("Bắt đầu nén lại ảnh? Trong lúc nén, đừng đóng trang này. Bấm Dừng thì phần đã nén vẫn được lưu.")) return;
+  const warn = e => { e.preventDefault(); e.returnValue = "" };
+  RZ = { run: true, stop: false, msg: "", pct: 0 }; addEventListener("beforeunload", warn);
+  $("#rz_go").hidden = $("#rz_test").hidden = true; $("#rz_stop").hidden = false; $("#rz_pw").hidden = false;
+  run(async () => {
+    let doneCh = 0, before = 0, after = 0, imgs = 0;
+    try {
+      await repoTree(true); const { L, sz } = rzList(sel), have = new Set(TREE.files.map(f => f.path)), total = L.length;
+      let pend = [], bytes = 0;
+      const commit = async () => {
+        if (!pend.length) return; const back = pend.map(x => ({ c: x.c, o: { pages: x.c.pages, dir: x.c.dir, n: x.c.n, pad: x.c.pad, ext: x.c.ext } }));
+        for (const x of pend) { x.c.pages = x.pages; delete x.c.dir; delete x.c.n; delete x.c.pad; delete x.c.ext }
+        try { await save(`Nén lại ảnh: ${pend.length} chương`) } catch (e) { for (const { c, o } of back) { for (const k of ["pages", "dir", "n", "pad", "ext"]) { if (o[k] === undefined) delete c[k]; else c[k] = o[k] } } STAGE.length = 0; throw e }
+        doneCh += pend.length; pend = []; bytes = 0;
+      };
+      for (let ci = 0; ci < L.length; ci++) {
+        if (RZ.stop) break;
+        const x = L[ci], P = pagesOf(x.c), out = []; let ch = false;
+        for (let k = 0; k < P.length; k++) {
+          const p = P[k], f0 = sz.get(p);
+          if (!x.big.includes(p)) { out.push(p); continue }
+          rzSt(`Chương ${ci + 1}/${total}: ${x.s.title}, ${x.c.t}, ảnh ${k + 1}/${P.length}. Đã giảm ${fmtB(before)} → ${fmtB(after)}.`, ci / total * 100);
+          let r = null; try { r = await squeezeParts(await rzFetch(p, sz), W, Q) } catch (e) {}
+          const ns = r ? r.reduce((t, y) => t + y.size, 0) : 0;
+          if (!r || ns > f0.size * .85) { out.push(p); continue }
+          const stem = p.replace(/\.[^./]+$/, "");
+          const names = r.length === 1 && /\.webp$/i.test(p) && r[0].ext === "webp" ? [p] : r.map((y, q) => { let n = `${stem}${r.length > 1 ? "-" + (q + 1) : ""}.${y.ext}`, z = 1; while (n !== p && have.has(n)) n = `${stem}${r.length > 1 ? "-" + (q + 1) : ""}-z${z++}.${y.ext}`; return n });
+          r.forEach((y, q) => { STAGE.push({ path: names[q], b64: y.b64, msg: "Nén lại ảnh" }); have.add(names[q]); bytes += y.size });
+          if (!names.includes(p)) STAGE.push({ path: p, sha: null });
+          out.push(...names); before += f0.size; after += ns; imgs++; ch = true;
+        }
+        if (ch) pend.push({ c: x.c, pages: out });
+        if (pend.length >= 8 || bytes > 25 * 1048576) { rzSt(`Đang lưu lên GitHub... Đã giảm ${fmtB(before)} → ${fmtB(after)}.`); await commit() }
+      }
+      rzSt("Đang lưu phần cuối lên GitHub..."); await commit();
+      RZ.run = false; TREE = null; SZ = null; rzSt(`${RZ.stop ? "Đã dừng" : "Xong"}: nén ${imgs.toLocaleString("vi-VN")} ảnh trong ${doneCh} chương, từ ${fmtB(before)} còn ${fmtB(after)}, lấy lại ${fmtB(before - after)}.${RZ.stop ? " Bấm Bắt đầu nén để làm tiếp phần còn lại." : ""}`, 100);
+      done(`✅ Đã nén lại ${imgs} ảnh, lấy lại ${fmtB(before - after)}. Web cập nhật sau 1–2 phút.`);
+    } catch (e) {
+      RZ.run = false; rzSt(`Dừng vì lỗi: ${e.message}. Phần đã nén (${doneCh} chương) đã được lưu. Bấm Bắt đầu nén để làm tiếp.`); throw e;
+    } finally {
+      RZ.run = false; removeEventListener("beforeunload", warn); TREE = null; SZ = null;
+      try { await szGet(true); szRender(); dash() } catch (e) {} HS = null; histLoad();
+    }
+  });
+  $("#rz_stop").disabled = false; // run() khóa mọi nút, riêng nút Dừng phải bấm được
 }
