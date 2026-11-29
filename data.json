@@ -3510,28 +3510,28 @@
     {
      "t": "Hầu Gái Ma Cà Rồng Và Nhà Thơ: Chương 01",
      "date": "2026-11-29",
-     "vol": "Ngoại truyện",
+     "vol": "Ngoại Truyện",
      "file": "novels/mondaiji/c167_mx1o291d.txt",
      "words": 4858
     },
     {
      "t": "Hầu Gái Ma Cà Rồng Và Nhà Thơ: Chương 02",
      "date": "2026-11-29",
-     "vol": "Ngoại truyện",
+     "vol": "Ngoại Truyện",
      "file": "novels/mondaiji/c168_mx1o291e.txt",
      "words": 5954
     },
     {
      "t": "Hầu Gái Ma Cà Rồng Và Nhà Thơ: Chương 03",
      "date": "2026-11-29",
-     "vol": "Ngoại truyện",
+     "vol": "Ngoại Truyện",
      "file": "novels/mondaiji/c169_mx1o291f.txt",
      "words": 7485
     },
     {
      "t": "Bạch Dạ Tống Biệt Hội: Minh Họa",
      "date": "2026-11-29",
-     "vol": "Ngoại truyện",
+     "vol": "Ngoại Truyện",
      "type": "img",
      "pages": [
       "novels/mondaiji/c172_mx1o4i6a/001.webp",
@@ -3542,7 +3542,7 @@
     {
      "t": "Bạch Dạ Tống Biệt Hội: Chương 1",
      "date": "2026-11-29",
-     "vol": "Ngoại truyện",
+     "vol": "Ngoại Truyện",
      "file": "novels/mondaiji/c173_mx1o4ieo.txt",
      "words": 9033
     }
@@ -9892,5 +9892,5 @@
   },
   "vid": false
  },
- "rev": 1795946551807
+ "rev": 1795946562864
 }
