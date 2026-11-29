@@ -405,3 +405,10 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .rzbox h4{margin:0 0 6px!important}.rzbox>p{margin:0 0 10px;font-size:.9rem}
 .rzp{height:8px;border-radius:999px;background:color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden;margin:10px 0 0}.rzp i{display:block;height:100%;background:var(--ac);transition:width .3s}
 .rzst{margin:8px 0 0;font-size:.88rem}
+
+.r2s{padding:6px 0 10px;border-bottom:1px solid var(--bd)}.r2s>p{font-size:.9rem;margin:8px 0}
+.r2st{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--mu)}
+.r2st.ok{background:color-mix(in srgb,var(--ok,#3bb273) 18%,transparent);color:var(--ok,#3bb273)}.r2st.warn{background:#e89a0026;color:#e89a00}
+.r2how{margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:var(--s1)}.r2how summary{cursor:pointer;font-weight:700}
+.r2how ol{margin:10px 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}.r2how>p{font-size:.85rem;margin:6px 0 0}
+.r2c{margin:8px 0 6px;padding:10px;border-radius:8px;background:var(--bg);font-size:.78rem;overflow:auto;max-height:200px;white-space:pre}
