@@ -488,7 +488,7 @@ const ROM = t => { const v = { I: 1, V: 5, X: 10, L: 50, C: 100 }; let n = 0; t 
 const numOf = x => /^[IVXLC]+$/i.test(x) ? ROM(x) : parseFloat(x.replace(",", "."));
 const NUM = "(\\d+(?:[.,]\\d+)?|[IVXLC]+(?![\\p{L}]))";
 const CK = [
-  [0, /^(minh h(ọa|oạ)|tranh minh h(ọa|oạ)|ảnh minh h(ọa|oạ)|ảnh màu|illustrations?|colou?r (pages|illustrations?))/i],
+  [0, /^(minh h(ọa|oạ)|tranh minh h(ọa|oạ)|ảnh minh h(ọa|oạ)|hình minh h(ọa|oạ)|hình ảnh|ảnh màu|illustrations?|colou?r (pages|illustrations?))/i],
   [1, /^(lời mở đầu|mở đầu|mở màn|khúc dạo đầu|dạo đầu|prologue|lời dẫn|tự chương|序章|プロローグ)/i],
   [3, /^(vĩ thanh|epilogue|lời kết|hồi kết|kết thúc|chương cuối|chương kết|終章|エピローグ)/i],
   [4, /^(ngoại truyện|side ?story|extra|bonus|phụ lục|phiên ngoại|short story|truyện ngắn|ss(?![\p{L}])|番外)/iu],
@@ -1663,11 +1663,16 @@ async function epubBlocks(f) {
   const opf = xml(txt(opfP)), man = {};
   opf.querySelectorAll("manifest > item").forEach(i => { man[i.getAttribute("id")] = { href: res(dir(opfP), i.getAttribute("href") || ""), type: i.getAttribute("media-type") || "", props: i.getAttribute("properties") || "" } });
   // Mục lục: EPUB 3 (nav) hoặc EPUB 2 (toc.ncx)
-  const toc = {}, addToc = (b, h, t) => { const k = res(b, h).split("#")[0]; t = String(t || "").replace(/\s+/g, " ").trim(); if (k && t && !toc[k]) toc[k] = t };
+  const toc = {}, addToc = (b, h, t) => { const k = res(b, h).split("#")[0]; t = String(t || "").replace(/\s+/g, " ").trim(); if (/^(img|image|cover)[-_]?\d*$/i.test(t)) return; if (k && t && !toc[k]) toc[k] = t };
   const nav = Object.values(man).find(i => /\bnav\b/.test(i.props));
   if (nav) { const d = xml(txt(nav.href), "application/xhtml+xml"), ns = [...d.getElementsByTagName("nav")], n = ns.find(x => /toc/.test(x.getAttribute("epub:type") || x.getAttribute("type") || "")) || ns[0]; if (n) [...n.getElementsByTagName("a")].forEach(a => a.getAttribute("href") && addToc(dir(nav.href), a.getAttribute("href"), a.textContent)) }
   if (!Object.keys(toc).length) { const sp = opf.querySelector("spine"), nx = sp && man[sp.getAttribute("toc")]; if (nx) { const d = xml(txt(nx.href)); [...d.getElementsByTagName("navPoint")].forEach(p => { const c = p.getElementsByTagName("content")[0], l = p.getElementsByTagName("text")[0]; if (c && l) addToc(dir(nx.href), c.getAttribute("src") || "", l.textContent) }) } }
   const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && /html/.test(i.type) && !/\bnav\b/.test(i.props));
+  // Ảnh trang trí lặp lại ở nhiều chương (hoa văn, logo nhóm dịch): cùng một file ảnh có mặt trong từ 3 chương và quá nửa số chương thì bỏ
+  const seen = new Map(), srcRx = /<(?:img|image)\b[^>]*?(?:src|xlink:href|href)\s*=\s*["']([^"']+)["']/gi;
+  for (const it of spine) { const set = new Set(); for (const m of txt(it.href).matchAll(srcRx)) set.add(res(dir(it.href), m[1])); set.forEach(p => seen.set(p, (seen.get(p) || 0) + 1)) }
+  const deco = new Set([...seen].filter(([p, n]) => n >= 3 && n > spine.length / 2).map(([p]) => p));
+  if (deco.size) log(`Bỏ ${deco.size} ảnh trang trí lặp lại ở hầu hết các chương.`);
   const out = [];
   for (const it of spine) {
     const s = txt(it.href); if (!s) continue;
@@ -1675,21 +1680,28 @@ async function epubBlocks(f) {
     const body = d.getElementsByTagName("body")[0] || d.documentElement;
     [...body.querySelectorAll("rt, rp, script, style")].forEach(x => x.remove()); // bỏ chữ phiên âm furigana
     const B = [];
-    const pushImg = im => { const src = im.getAttribute("src") || im.getAttribute("xlink:href") || im.getAttribute("href") || "", p = res(dir(it.href), src), dd = M.get(p), mt = IMIME[(p.split(".").pop() || "").toLowerCase()]; if (dd && mt) B.push({ img: `data:${mt};base64,${u8b64(dd)}` }) };
+    const pushImg = im => { const src = im.getAttribute("src") || im.getAttribute("xlink:href") || im.getAttribute("href") || "", p = res(dir(it.href), src); if (deco.has(p)) return; const dd = M.get(p), mt = IMIME[(p.split(".").pop() || "").toLowerCase()]; if (dd && mt) B.push({ img: `data:${mt};base64,${u8b64(dd)}` }) };
+    // Chữ của một phần tử: khoảng trắng và xuống dòng trong mã HTML chỉ là dấu cách, chỉ <br> mới là xuống dòng
+    const lines = n => { const c = n.cloneNode(true), tw = d.createTreeWalker(c, 4); for (let x = tw.nextNode(); x; x = tw.nextNode()) x.nodeValue = x.nodeValue.replace(/\s+/g, " "); [...c.querySelectorAll("br")].forEach(b => b.replaceWith("\n")); return c.textContent.split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(x => x && !/^(img|image|cover)[-_]?\d*$/i.test(x)) }; // bỏ mã ảnh lạc vào chữ (IMG0...)
     const walk = el => {
+      let buf = [];
+      const flush = () => { if (!buf.length) return; const w = d.createElement("div"); buf.forEach(x => w.appendChild(x.cloneNode(true))); lines(w).forEach(x => B.push({ h: 0, t: x.normalize("NFC") })); buf = [] };
       for (const n of [...el.childNodes]) {
-        if (n.nodeType === 3) { const t = n.textContent.replace(/\s+/g, " ").trim(); if (t && el === body) B.push({ h: 0, t: t.normalize("NFC") }); continue }
+        if (n.nodeType === 3) { buf.push(n); continue } // chữ nằm trần trong khung có cả đoạn và ảnh: gom lại, không bỏ mất
         if (n.nodeType !== 1) continue;
         const tg = n.localName.toLowerCase();
-        if (tg === "img" || tg === "image") { pushImg(n); continue }
-        if (tg === "svg") { [...n.getElementsByTagName("image")].forEach(pushImg); continue }
-        if (tg === "br" || tg === "hr") continue;
+        if (tg === "img" || tg === "image") { flush(); pushImg(n); continue }
+        if (tg === "svg") { flush(); [...n.getElementsByTagName("image")].forEach(pushImg); continue }
+        if (tg === "br") { buf.push(n); continue }
+        if (tg === "hr") { flush(); continue }
+        if (!EBLK.test(tg) && !n.querySelector("img, image, svg") && ![...n.children].some(c => EBLK.test(c.localName))) { buf.push(n); continue } // span, b, i, a...: thuộc dòng đang gom
+        flush();
         if ([...n.children].some(c => EBLK.test(c.localName))) { walk(n); continue }
         [...n.querySelectorAll("img, image")].forEach(pushImg);
-        const c = n.cloneNode(true); [...c.querySelectorAll("br")].forEach(b => b.replaceWith("\n"));
         const hm = /^h([1-6])$/.exec(tg);
-        c.textContent.split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach(x => B.push({ h: hm ? +hm[1] : 0, t: x.normalize("NFC") }));
+        lines(n).forEach(x => B.push({ h: hm ? +hm[1] : 0, t: x.normalize("NFC") }));
       }
+      flush();
     };
     walk(body);
     const tt = toc[it.href]; let head = null;
@@ -1822,7 +1834,7 @@ function impSplit(B) {
     else cur.body.push(b.t);
   }
   if (cur.body.length || cur.imgs.length || !cur.pre) segs.push(cur);
-  return { useH, segs: segs.map(g => { const w = g.body.filter(x => x[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length, img = g.imgs.length > 0 && (w <= 5 || (w < 30 && /minh h(ọa|oạ)|illustration|口絵|挿絵|插图|彩页/i.test(g.t))); return { ...g, w, type: img ? "img" : "text", on: g.pre ? (w >= 50 || img) : (w > 0 || img), t: g.pre && img ? "Minh họa" : g.t } }) };
+  return { useH, segs: segs.map(g => { const w = g.body.filter(x => x[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length, img = g.imgs.length > 0 && (w <= 5 || (w < 30 && /minh h(ọa|oạ)|hình ảnh|ảnh màu|illustration|口絵|挿絵|插图|彩页/i.test(g.t))); return { ...g, w, type: img ? "img" : "text", on: g.pre ? (w >= 50 || img) : (w > 0 || img), t: g.pre && img ? "Minh họa" : g.t } }) };
 }
 const VNRE = /(?:^|[^\p{L}])(?:tập|tap|volume|vol|quyển|quyen)\.?\s*[-_#:]?\s*(\d+|[IVXLC]+)(?![\p{L}\d])/iu;
 const volIn = t => { t = String(t).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); return VNRE.exec(t) || /第?\s*(\d{1,3})\s*[巻卷册冊]/.exec(t) };
