@@ -1157,21 +1157,68 @@ async function trLoadKey() {
   pvRender();
 }
 function pvRender() {
-  $("#pv_list").innerHTML = PROV.map((p, i) => `<div class="li"><input type="checkbox" data-pon="${i}" ${p.on ? "checked" : ""} title="Bật hoặc tắt dịch vụ này"><span class="lt">${i + 1}. ${esc(pvName(p))} <em>${p.key ? "key …" + esc(p.key.slice(-4)) : "không có key"}${p.url ? ", " + esc(p.url) : ""}</em></span><span class="pvs" id="pvs${i}"></span><button type="button" class="sec sm" data-pt="${i}">Kiểm tra</button><button type="button" class="sec sm" data-pm="${i}|-1" title="Ưu tiên lên"${i ? "" : " disabled"}>↑</button><button type="button" class="sec sm" data-pm="${i}|1" title="Ưu tiên xuống"${i < PROV.length - 1 ? "" : " disabled"}>↓</button><button type="button" class="dng sm" data-px="${i}">Xóa</button></div>`).join("") || '<p class="mu">Chưa có dịch vụ nào. Thêm ít nhất một dịch vụ bên dưới để dùng dịch tự động.</p>';
+  $("#pv_list").innerHTML = PROV.map((p, i) => `<div class="li"><input type="checkbox" data-pon="${i}" ${p.on ? "checked" : ""} title="Bật hoặc tắt dịch vụ này"><span class="lt">${i + 1}. ${esc(pvName(p))} <em>${p.key ? "key …" + esc(p.key.slice(-4)) : "không có key"}${p.url ? ", " + esc(p.url) : ""}</em></span><span class="pvs" id="pvs${i}"></span><button type="button" class="sec sm" data-pmod="${i}" title="Chọn model khác cho dịch vụ này">Đổi model</button><button type="button" class="sec sm" data-pkey="${i}" title="Dán key mới cho dịch vụ này">Đổi key</button><button type="button" class="sec sm" data-pt="${i}">Kiểm tra</button><button type="button" class="sec sm" data-pm="${i}|-1" title="Ưu tiên lên"${i ? "" : " disabled"}>↑</button><button type="button" class="sec sm" data-pm="${i}|1" title="Ưu tiên xuống"${i < PROV.length - 1 ? "" : " disabled"}>↓</button><button type="button" class="dng sm" data-px="${i}">Xóa</button></div>`).join("") || '<p class="mu">Chưa có dịch vụ nào. Thêm ít nhất một dịch vụ bên dưới để dùng dịch tự động.</p>';
 }
-const pvTypeUI = () => { const t = $("#pv_type").value; $("#pv_model").value = PV[t].m; $("#pv_models").innerHTML = (PVM[t] || []).map(([id, d]) => `<option value="${esc(id)}">${esc(d)}</option>`).join(""); $("#pv_free").textContent = PVF[t] || ""; $("#pv_model").placeholder = t === "custom" ? "deepseek-chat, llama3.1..." : ""; $("#pv_urlw").hidden = t !== "custom"; $("#pv_hint").textContent = PV[t].h };
-$("#pv_type").onchange = pvTypeUI; pvTypeUI();
+/* Lấy danh sách model thật mà key này dùng được */
+const PVX = /(embed|aqa|imagen|veo|tts|image|audio|realtime|transcribe|whisper|moderation|guard|orpheus|playai|search|computer-use|robotics|live|dall-e|davinci|babbage|instruct|codex|sora)/i;
+const vnum = id => (String(id).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (y[i] || 0) - (x[i] || 0); if (d) return d } return a.localeCompare(b) };
+async function pvModels(p) {
+  let url, headers = {}, map;
+  if (p.type === "gemini") { url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000"; headers["x-goog-api-key"] = p.key; map = j => (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => ({ id: m.name.replace(/^models\//, ""), label: m.displayName || "" })) }
+  else if (p.type === "anthropic") { url = "https://api.anthropic.com/v1/models?limit=100"; Object.assign(headers, { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }); map = j => (j.data || []).map(m => ({ id: m.id, label: m.display_name || "" })) }
+  else if (p.type === "openrouter") { url = "https://openrouter.ai/api/v1/models"; map = j => (j.data || []).map(m => ({ id: m.id, label: m.name || "", free: /:free$/.test(m.id) || (m.pricing && +m.pricing.prompt === 0 && +m.pricing.completion === 0) })) }
+  else { url = (p.type === "openai" ? "https://api.openai.com/v1" : p.type === "groq" ? PV.groq.url : p.url) + "/models"; if (p.key) headers.Authorization = "Bearer " + p.key; map = j => (j.data || []).filter(m => m.active !== false && (p.type !== "openai" || /^(gpt-|o\d|chatgpt)/.test(m.id))).map(m => ({ id: m.id, label: "", t: m.created || 0 })) }
+  let r; try { r = await fetch(url, { headers }) } catch (e) { throw new Error("Không lấy được danh sách model (dịch vụ không cho gọi từ trình duyệt). Hãy gõ tên model bằng tay.") }
+  if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("Key không đúng, hết hạn hoặc chưa được bật. Kiểm tra lại key.");
+  if (!r.ok) throw new Error("Dịch vụ báo lỗi " + r.status + " khi lấy danh sách model.");
+  let L = map(await r.json()).filter(m => m.id && !PVX.test(m.id));
+  if (p.type === "openrouter") L.sort((a, b) => (b.free ? 1 : 0) - (a.free ? 1 : 0) || a.id.localeCompare(b.id)); else if (p.type === "openai") L.sort((a, b) => b.t - a.t || vcmp(a.id, b.id)); else if (p.type === "gemini") L.sort((a, b) => (/preview|exp/.test(a.id) - /preview|exp/.test(b.id)) || vcmp(a.id, b.id) || (/lite/.test(a.id) - /lite/.test(b.id))); else if (p.type !== "anthropic") L.sort((a, b) => a.id.localeCompare(b.id));
+  if (p.type === "openrouter" && !L.some(m => m.id === "openrouter/free")) L.unshift({ id: "openrouter/free", label: "Tự chọn một model miễn phí", free: true });
+  return L;
+}
+const pvOpt = (m, sel) => { const tip = (PVM[m.t0] || []).find(x => x[0] === m.id); return `<option value="${esc(m.id)}"${m.id === sel ? " selected" : ""}>${esc(m.id)}${m.label && m.label.toLowerCase() !== m.id.toLowerCase() ? " (" + esc(m.label) + ")" : ""}${m.free ? ", miễn phí" : ""}</option>` };
+const pvBest = (t, L, cur) => (L.find(m => m.id === cur) || L.find(m => m.id === PV[t].m) || L.find(m => (PVM[t] || []).some(x => x[0] === m.id)) || (t === "gemini" ? L.find(m => /flash/.test(m.id) && !/lite|preview|exp/.test(m.id)) : null) || L[0] || {}).id;
+let pvMT = null, pvMQ = 0;
+async function pvFetchUI() {
+  const t = $("#pv_type").value, key = $("#pv_key").value.trim(), st = $("#pv_mst"), sel = $("#pv_msel"), q = ++pvMQ;
+  if (t !== "openrouter" && !key) { sel.hidden = true; st.textContent = t === "custom" ? "" : "Dán API key để xem danh sách model."; st.className = "pvmst"; return }
+  if (t === "custom" && !/^https?:\/\//.test($("#pv_url").value.trim())) return;
+  st.className = "pvmst"; st.textContent = "Đang lấy danh sách model...";
+  try { const L = await pvModels({ type: t, key, url: $("#pv_url").value.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "") }); if (q !== pvMQ) return;
+    if (!L.length) { sel.hidden = true; st.textContent = "Key dùng được nhưng không thấy model nào để dịch. Hãy gõ tên model bằng tay."; return }
+    const b = pvBest(t, L, $("#pv_model").value.trim()); sel.innerHTML = L.map(m => pvOpt(m, b)).join(""); sel.hidden = false; $("#pv_model").value = b; $("#pv_model").hidden = true;
+    st.className = "pvmst ok"; st.innerHTML = `Key hợp lệ, có ${L.length} model. Chọn model rồi bấm <b>Lưu dịch vụ</b>. <button type="button" class="lnk" id="pv_mtype">Gõ tên khác</button>`;
+  } catch (e) { if (q !== pvMQ) return; sel.hidden = true; $("#pv_model").hidden = false; st.className = "pvmst err"; st.textContent = e.message }
+}
+const pvTypeUI = () => { const t = $("#pv_type").value; $("#pv_msel").hidden = true; $("#pv_model").hidden = false; $("#pv_mst").textContent = ""; $("#pv_model").value = PV[t].m; $("#pv_models").innerHTML = (PVM[t] || []).map(([id, d]) => `<option value="${esc(id)}">${esc(d)}</option>`).join(""); $("#pv_free").textContent = PVF[t] || ""; $("#pv_model").placeholder = t === "custom" ? "deepseek-chat, llama3.1..." : ""; $("#pv_urlw").hidden = t !== "custom"; $("#pv_hint").textContent = PV[t].h };
+$("#pv_type").onchange = () => { pvTypeUI(); pvFetchUI() }; pvTypeUI();
+$("#pv_key").addEventListener("input", () => { $("#pv_msg").textContent = ""; clearTimeout(pvMT); pvMT = setTimeout(pvFetchUI, 700) });
+$("#pv_key").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#pv_add").click() } });
+$("#pv_list").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.pkin != null) { e.preventDefault(); e.target.nextElementSibling.click() } });
+$("#pv_url").addEventListener("change", pvFetchUI);
+$("#pv_msel").onchange = e => { $("#pv_model").value = e.target.value };
+$("#pv_mst").addEventListener("click", e => { if (e.target.id === "pv_mtype") { $("#pv_msel").hidden = true; $("#pv_model").hidden = false; $("#pv_model").focus(); $("#pv_model").select() } });
+const pvMsg = (m, ok) => { const e = $("#pv_msg"); e.textContent = m; e.className = "pvmsg " + (ok ? "ok" : "err") };
 $("#pv_add").onclick = async () => {
   try {
     const type = $("#pv_type").value, key = $("#pv_key").value.trim(), model = $("#pv_model").value.trim(), url = $("#pv_url").value.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
     if (!model) throw new Error("Hãy nhập tên model"); if (type !== "custom" && !key) throw new Error("Hãy dán API key");
     if (type === "custom" && !/^https?:\/\//.test(url)) throw new Error("Địa chỉ API phải bắt đầu bằng http:// hoặc https://");
-    PROV.push({ type, key, model, url: type === "custom" ? url : "", on: true }); await pvSave(); $("#pv_key").value = "";
-    log("✅ Đã thêm " + pvName(PROV[PROV.length - 1]) + ". Bấm Kiểm tra để thử.");
-  } catch (e) { log("❌ " + e.message) }
+    const same = PROV.findIndex(x => x.type === type && x.model === model && (type !== "custom" || x.url === url));
+    if (same >= 0) { PROV[same].key = key; PROV[same].on = true } else PROV.push({ type, key, model, url: type === "custom" ? url : "", on: true });
+    await pvSave(); $("#pv_key").value = ""; pvTypeUI(); const n = same >= 0 ? same : PROV.length - 1;
+    pvMsg(`✅ Đã lưu ${pvName(PROV[n])}${same >= 0 ? " (cập nhật key mới)" : ""}. Key được mã hóa bằng PIN và nhớ trên máy này.`, true); log("✅ Đã lưu dịch vụ " + pvName(PROV[n]));
+    const b = $(`#pv_list [data-pt="${n}"]`); if (b) b.click();
+  } catch (e) { pvMsg("❌ " + e.message); log("❌ " + e.message) }
 };
+$("#pv_list").addEventListener("change", async e => { const x = e.target.closest("[data-pms]"); if (!x) return; const i = +x.dataset.pms; if (x.value === PROV[i].model) return; PROV[i].model = x.value; try { await pvSave(); log(`✅ Đã đổi dịch vụ ${i + 1} sang model ${x.value}. Bấm Kiểm tra để thử.`) } catch (err) { log("❌ " + err.message) } });
 $("#pv_list").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pkey != null) { const i = +b.dataset.pkey, st = $("#pvs" + i); st.className = "pvs"; st.innerHTML = `<input type="password" autocomplete="off" placeholder="Dán key mới" aria-label="Key mới cho dịch vụ ${i + 1}" data-pkin="${i}"><button type="button" class="sm" data-pks="${i}">Lưu key</button>`; st.querySelector("input").focus(); return }
+  if (b.dataset.pks != null) { const i = +b.dataset.pks, k = (b.previousElementSibling.value || "").trim(); if (!k) return; try { PROV[i].key = k; await pvSave(); log(`✅ Đã lưu key mới cho dịch vụ ${i + 1}.`); $(`#pv_list [data-pt="${i}"]`)?.click() } catch (err) { log("❌ " + err.message) } return }
+  if (b.dataset.pmod != null) { const i = +b.dataset.pmod, st = $("#pvs" + i); st.className = "pvs"; st.textContent = "Đang lấy danh sách model...";
+    try { const L = await pvModels(PROV[i]); if (!L.some(m => m.id === PROV[i].model)) L.unshift({ id: PROV[i].model, label: "đang dùng" }); st.innerHTML = `<select data-pms="${i}" aria-label="Chọn model cho dịch vụ ${i + 1}">${L.map(m => pvOpt(m, PROV[i].model)).join("")}</select>`; st.querySelector("select").focus() } catch (err) { st.className = "pvs err"; st.textContent = err.message } return }
   if (b.dataset.pt != null) { const i = +b.dataset.pt, st = $("#pvs" + i); st.className = "pvs"; st.textContent = "Đang thử..."; const t0 = Date.now(); try { const r = await callOne(PROV[i], 'Dịch câu sau sang tiếng Việt, chỉ trả về bản dịch: "Good morning, everyone."'); st.className = "pvs ok"; st.textContent = `Hoạt động, ${((Date.now() - t0) / 1000).toFixed(1)}s: ${r.slice(0, 60)}`; st.title = r } catch (err) { st.className = "pvs err"; st.textContent = err.message; st.title = err.message } return }
   try {
     if (b.dataset.px != null) { const i = +b.dataset.px; if (!confirm("Xóa dịch vụ " + pvName(PROV[i]) + "?")) return; PROV.splice(i, 1); await pvSave() }

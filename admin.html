@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261130q">
+<link rel="stylesheet" href="css/admin.css?v=20261130r">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -128,10 +128,10 @@
 <div id="pv_list" class="lst"></div>
 <div class="pvadd"><div class="g2">
 <div><label for="pv_type">Thêm dịch vụ</label><select id="pv_type"><option value="gemini">Google Gemini (có gói miễn phí)</option><option value="anthropic">Anthropic Claude</option><option value="openai">OpenAI</option><option value="groq">Groq (có gói miễn phí)</option><option value="openrouter">OpenRouter (nhiều model, có model miễn phí)</option><option value="custom">Dịch vụ khác tương thích OpenAI (DeepSeek, xAI, Ollama...)</option></select></div>
-<div><label for="pv_model">Model <small>(đổi được nếu nhà cung cấp đổi tên)</small></label><input id="pv_model" list="pv_models" autocomplete="off"><datalist id="pv_models"></datalist></div><div class="full mu" id="pv_free" style="margin-top:6px"></div>
+<div><label for="pv_model">Model <small>(dán API key bên dưới là web tự lấy danh sách model)</small></label><select id="pv_msel" hidden aria-label="Chọn model"></select><input id="pv_model" list="pv_models" autocomplete="off" placeholder="Tên model"><datalist id="pv_models"></datalist><small class="pvmst" id="pv_mst" aria-live="polite"></small></div><div class="full mu" id="pv_free" style="margin-top:6px"></div>
 <div class="full" id="pv_urlw" hidden><label for="pv_url">Địa chỉ API <small>(phần trước /chat/completions)</small></label><input id="pv_url" placeholder="https://api.deepseek.com/v1"></div>
 <div class="full"><label for="pv_key">API key <small id="pv_hint"></small></label><input id="pv_key" type="password" autocomplete="off"></div></div>
-<div class="acts"><button type="button" id="pv_add">Thêm dịch vụ</button></div></div>
+<div class="acts"><button type="button" id="pv_add">Lưu dịch vụ</button><span class="pvmsg" id="pv_msg" role="status" aria-live="polite"></span></div></div>
 <h4>Bảng tên riêng và ghi chú của bộ này</h4>
 <label for="t_gl">Bảng tên riêng <small>(mỗi dòng: gốc = bản dịch)</small></label><textarea id="t_gl" placeholder="アリス = Alice&#10;魔王 = Ma Vương"></textarea>
 <label for="t_notes">Ghi chú cho AI <small>(xưng hô, giọng nhân vật, thuật ngữ; được đưa vào mọi yêu cầu dịch của bộ này)</small></label><textarea id="t_notes" placeholder="Alice gọi nhân vật chính là anh, xưng em.&#10;Ma Vương nói giọng cổ, xưng ta, gọi người khác là ngươi."></textarea>
@@ -322,9 +322,9 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/vncheck.js?v=20261130q"></script>
-<script src="js/admin.js?v=20261130q"></script>
-<script src="js/game.js?v=20261130q"></script>
-<script src="js/admin-game.js?v=20261130q"></script>
+<script src="js/vncheck.js?v=20261130r"></script>
+<script src="js/admin.js?v=20261130r"></script>
+<script src="js/game.js?v=20261130r"></script>
+<script src="js/admin-game.js?v=20261130r"></script>
 </body>
 </html>
