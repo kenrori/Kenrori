@@ -709,3 +709,14 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 .md ol.steps>li{position:relative;padding-left:40px;margin:0}
 .md ol.steps>li::before{content:attr(value);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--aci);font-weight:800;font-size:.9rem}
 .md ol.steps .sh4{font-weight:700;margin-bottom:4px}.md ol.steps li>*+*{margin-top:.5em}
+
+/* Nhóm thực hiện */
+.team{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;position:relative}
+.team.tl::before{content:"";position:absolute;left:15px;top:18px;bottom:18px;width:2px;border-radius:2px;background:var(--bd)}
+.tm{position:relative;display:flex;gap:10px;align-items:flex-start}
+.tma{flex:none;position:relative;z-index:1;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(145deg,hsl(var(--h) 62% 52%),hsl(calc(var(--h) + 35) 55% 38%));box-shadow:0 0 0 3px var(--s1)}
+.tm.now .tma{box-shadow:0 0 0 3px var(--s1),0 0 0 5px var(--ac)}
+.tmb{min-width:0;display:flex;flex-direction:column;gap:1px;padding-top:1px}
+.tmb b{font-size:.95rem;line-height:1.3;word-break:break-word;color:var(--tx)}.tmb small{color:var(--mu);font-size:.8rem;line-height:1.35}
+.tmr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:.78rem;color:var(--mu);font-variant-numeric:tabular-nums}
+.tmr i{font-style:normal;font-weight:700;font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--acs);color:var(--ac)}
