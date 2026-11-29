@@ -4561,6 +4561,27 @@
  ],
  "projects": [
   {
+   "title": "HaruNeko",
+   "cat": "Phần mềm",
+   "price": "Miễn phí",
+   "plat": [
+    "Windows",
+    "macOS",
+    "Linux",
+    "Web"
+   ],
+   "desc": "là một phần mềm mã nguồn mở (open-source), đa nền tảng (Windows, macOS, Linux) dùng để tải xuống và đọc truyện tranh (manga, manhwa, manhua, comic) cũng như tiểu thuyết (light novel) trực tiếp từ hàng trăm trang web đọc truyện trực tuyến về máy tính để xem ngoại tuyến (offline",
+   "links": [
+    {
+     "label": "Trang chủ",
+     "url": "https://github.com/manga-download/haruneko"
+    }
+   ],
+   "howto": "1.Tải và cài đặt phần mềm:Windows / macOS / Linux.\nTruy cập trang GitHub chính thức tại [github.com/manga-download/haruneko/releases](https://github.com/manga-download/haruneko/releases), tìm mục Assets ở bản phát hành mới nhất và tải file cài đặt phù hợp với hệ điều hành (ví dụ: .exe cho Windows hoặc .dmg cho macOS), sau đó tiến hành cài đặt như phần mềm thông thường.Verification: Mở ứng dụng lên và thấy giao diện chính chia làm 3 cột (Nguồn truyện, Danh sách truyện, Danh sách chương).2.Thiết lập thư mục lưu và định dạng file:2 phút.Nhấn vào biểu tượng Cài đặt (Settings / hình bánh răng) ở góc trên cùng bên trái. Tại mục Download Directory, chọn thư mục trên máy tính dùng để chứa truyện tải về. Tại mục Format / Media Format, chọn định dạng đầu ra phù hợp (để nguyên Folder with Images nếu đọc trên máy tính, hoặc chọn CBZ / EPUB nếu chép vào máy đọc sách).Verification: Đường dẫn thư mục lưu và định dạng mong muốn hiển thị chính xác trong bảng cài đặt trước khi đóng cửa sổ.3.Chọn nguồn và tìm bộ truyện:3 phút.Ở cột ngoài cùng bên trái, nhấn vào thanh chọn nguồn (Website / Connector) và gõ tên trang web đọc truyện bạn muốn tải (ví dụ: MangaDex, NetTruyen, BlogTruyen...). Tiếp theo, nhập tên bộ truyện vào ô tìm kiếm ngay bên dưới hoặc dán trực tiếp đường link (URL) của bộ truyện đó vào ô tìm kiếm.Verification: Tên và ảnh bìa của bộ truyện xuất hiện ở cột giữa, đồng thời toàn bộ danh sách các chương (chapter) được tải ra ở cột bên phải.4.Tải xuống và theo dõi tiến trình:Tùy số lượng chương.Ở cột danh sách chương bên phải, nhấn vào biểu tượng Tải xuống (hình đám mây hoặc mũi tên xuống) bên cạnh từng chương lẻ muốn tải, hoặc nhấn nút Download All ở trên cùng để tải toàn bộ. Mở tab Downloads (Hàng đợi tải) ở thanh menu trên để theo dõi tốc độ.Verification: Thanh tiến trình chuyển sang màu xanh hoàn tất và các file ảnh/CBZ xuất hiện trong thư mục bạn đã chọn ở Bước 2.",
+   "own": false,
+   "icon": "images/projects/haruneko-icon-mx170zkl.jpg"
+  },
+  {
    "title": "Battle Macros GBF",
    "type": "Công cụ",
    "status": "Ổn định",
@@ -5003,5 +5024,5 @@
   },
   "vid": false
  },
- "rev": 1795916121117
+ "rev": 1795917696792
 }
