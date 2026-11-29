@@ -1671,7 +1671,7 @@ async function epubBlocks(f) {
   const nav = Object.values(man).find(i => /\bnav\b/.test(i.props));
   if (nav) { const d = xml(txt(nav.href), "application/xhtml+xml"), ns = [...d.getElementsByTagName("nav")], n = ns.find(x => /toc/.test(x.getAttribute("epub:type") || x.getAttribute("type") || "")) || ns[0]; if (n) [...n.getElementsByTagName("a")].forEach(a => a.getAttribute("href") && addToc(dir(nav.href), a.getAttribute("href"), a.textContent)) }
   if (!Object.keys(toc).length) { const sp = opf.querySelector("spine"), nx = sp && man[sp.getAttribute("toc")]; if (nx) { const d = xml(txt(nx.href)); [...d.getElementsByTagName("navPoint")].forEach(p => { const c = p.getElementsByTagName("content")[0], l = p.getElementsByTagName("text")[0]; if (c && l) addToc(dir(nx.href), c.getAttribute("src") || "", l.textContent) }) } }
-  const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && (/html/.test(i.type) || /\.(x?html?|xml)$/i.test(i.href)) && !/ncx|opf/i.test(i.type) && !/\bnav\b/.test(i.props)); // có file ghi sai loại nội dung, nên xét cả đuôi file
+  const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && /html/.test(i.type) && !/\bnav\b/.test(i.props));
   // Ảnh trang trí lặp lại ở nhiều chương (hoa văn, logo nhóm dịch): cùng một file ảnh có mặt trong từ 3 chương và quá nửa số chương thì bỏ
   const seen = new Map(), srcRx = /<(?:img|image)\b[^>]*?(?:src|xlink:href|href)\s*=\s*["']([^"']+)["']/gi;
   for (const it of spine) { const set = new Set(); for (const m of txt(it.href).matchAll(srcRx)) set.add(res(dir(it.href), m[1])); set.forEach(p => seen.set(p, (seen.get(p) || 0) + 1)) }
@@ -1786,22 +1786,6 @@ function hakoSegs(J) { // file xuất từ Hako: mỗi tập một nguồn, mỗ
     out.push({ name: v.title || "Tập", segs });
   }
   return { out, miss };
-}
-/* ----- Dọn tên chương: bỏ phần đầu lặp lại ở mọi chương ("Web Novel — 1 — Tên" thành "Chương 1: Tên") ----- */
-function tidyTitles(L, extra = []) {
-  const T = L.filter(x => x.t && !x.pre), lead = t => { const m = /^(.{2,60}?)\s*(?:—|–|:|\||｜)\s*(?=\S)/.exec(t) || /^(.{2,60}?)\s+-\s+(?=\S)/.exec(t); return m ? m[1].trim() : null };
-  const cnt = new Map(); T.forEach(x => { const f = lead(x.t); if (f) cnt.set(f, (cnt.get(f) || 0) + 1) });
-  const bad = f => /^[\d.\s]+$/.test(f) || /^(chương|chapter|chap|phần|hồi|tập|quyển|vol|volume|part|episode|ep)\b/i.test(f);
-  const strip = [...cnt].filter(([f, n]) => !bad(f) && (n >= 3 && n >= T.length * .5 || extra.includes(f))).map(([f]) => f).sort((a, b) => b.length - a.length);
-  let n = 0;
-  for (const x of T) {
-    let t = x.t.trim();
-    for (const p of strip) if (t.startsWith(p)) { const r = t.slice(p.length).replace(/^\s*(?:—|–|-|:|\||｜)\s*/, ""); if (r && r !== t.slice(p.length)) { t = r; break } }
-    const m = /^(\d{1,4}(?:\.\d+)?)\s*(?:—|–|-|:|\.|\)|｜)\s*(\S.*)$/.exec(t);
-    if (m) t = `Chương ${m[1]}: ${m[2]}`; else if (/^\d{1,4}(?:\.\d+)?$/.test(t)) t = "Chương " + t;
-    if (t !== x.t) { x.t = t.slice(0, 200); n++ }
-  }
-  return { n, strip };
 }
 /* ----- Một file một chương: file .docx/.txt chép từ web (Hako...) mà bên trong chỉ có một chương, chia nhỏ "Phần 1, Phần 2" ----- */
 const HKJUNK = /^(?:(?:https?:\/\/)?(?:www\.)?(?:ln\.|docln\.)?hako\.(?:re|vn)\S*|(?:https?:\/\/)?docln\.(?:net|sbs)\S*|độ dài:\s*[\d.,]+\s*từ.*|lần cuối:.*|chương (?:trước|sau)|mục lục|tham gia hako.*|bình luận(?:\s*\(?\d+\)?)?|báo cáo(?: chương)?|chọn (?:font|cỡ chữ|màu nền).*)$/i;
@@ -1937,7 +1921,6 @@ $("#i_go").onclick = () => run(async () => {
     const sm = (s.side || "num"); IMP = [...by.values()].flatMap(L => L.some(x => x.fc) && L.every(x => x.fc || x.type === "img") ? chSort(L.map(x => ({ ...x, c0: x })), sm).map(x => x.c0) : L);
     const nfc = IMP.filter(x => x.fc).length; if (nfc) info.push(`${nfc} file Word/chữ được nhận là mỗi file một chương (trong file chỉ có một tiêu đề chương, các mục "Phần 1, Phần 2..." giữ nguyên bên trong chương)`);
   }
-  if ($("#i_tidy").checked) { const r = tidyTitles(IMP, [...new Set([s.title, ...IMP.map(x => (x.vol || "").trim())].filter(Boolean))]); if (r.n) info.push(`Đã dọn tên ${r.n} chương${r.strip.length ? ` (bỏ phần đầu lặp lại "${r.strip.join('", "')}")` : ""}, số ở đầu tên đổi thành "Chương N: tên"`) }
   $("#i_res").hidden = false; $("#i_tprog").textContent = ""; setTimeout(impTrSync, 0); $("#i_vols").innerHTML = [...new Set([...s.chapters.map(c => (c.vol || "").trim()), ...IMP.map(x => x.vol)].filter(Boolean))].map(v => `<option value="${esc(v)}">`).join(""); IMPINFO = info.join(". ") + "."; impRender();
   log(`✅ Đã chia thành ${IMP.length} phần (${useH ? "theo tiêu đề trong file" : "theo từ khóa"}). ${IMP.some(x => !x.vol) ? "Có phần chưa có tập, hãy điền ở cột Tập. " : ""}Hãy xem lại trước khi đăng.`);
   if (IMP.length === 1) log("Chỉ tìm thấy 1 phần. Thử đổi cách chia hoặc thêm từ khóa trong mục Cách chia chương.");
@@ -2787,7 +2770,3 @@ $("#vc_res").addEventListener("click", e => {
   if (b.dataset.vced != null) { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước khi sửa chương"); const j = +b.dataset.vced, r = VCB.R.L.find(x => x.j === j); if (r) { r.open = true; VCB.T.delete(r.c.file); VCB.fresh.add(r.c.file) }
     VCAUTO = "e_text"; RET = "ws"; let bt = $("#manage").querySelector(`button[data-e="${WS.k}|${WS.i}|${j}"]`); if (!bt) { $("#m_q").value = ""; manage(); bt = $("#manage").querySelector(`button[data-e="${WS.k}|${WS.i}|${j}"]`) } bt?.click() }
 });
-$("#ws_tidy").onclick = () => { const s = wsS(); if (!s) return; if (!WS.W) wsDraw(); const W = WS.W, old = W.map(c => c.t), r = tidyTitles(W, [...new Set([s.title, ...W.map(c => (c.vol || "").trim())].filter(Boolean))]);
-  if (!r.n) return log("Tên chương đã gọn, không có gì cần dọn.");
-  const ex = W.map((c, j) => [old[j], c.t]).filter(([a, b]) => a !== b).slice(0, 2).map(([a, b]) => `"${a}" thành "${b}"`).join(", ");
-  WS.dirty = true; wsDraw(); log(`Đã dọn tên ${r.n} chương, ví dụ ${ex}. Kiểm tra rồi bấm Lưu thay đổi (hoặc Hoàn tác nếu không ưng).`) };
