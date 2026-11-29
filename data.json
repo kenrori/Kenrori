@@ -4923,7 +4923,10 @@
    "rel": [
     "manga:futago-matomete-kanojo-ni-shinai"
    ],
-   "cover": "images/futago-matomete-kanojo-ni-shinai-bia-mx1gfk83.jpg"
+   "cover": "images/futago-matomete-kanojo-ni-shinai-bia-mx1gfk83.jpg",
+   "vc": {
+    "Tập 1": "images/futago-matomete-kanojo-ni-shinai-tap-1-mx1jhj2n.jpg"
+   }
   }
  ],
  "manga": [
@@ -7936,5 +7939,5 @@
   },
   "vid": false
  },
- "rev": 1795938554991
+ "rev": 1795938623969
 }
