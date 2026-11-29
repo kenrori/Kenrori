@@ -2070,6 +2070,1214 @@
      "vol": "Tập 1",
      "file": "novels/mondaiji/c12_mx1nj6yt.txt",
      "words": 1751
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c13_mx1nmui8/001.webp",
+      "novels/mondaiji/c13_mx1nmui8/002.webp",
+      "novels/mondaiji/c13_mx1nmui8/003.webp",
+      "novels/mondaiji/c13_mx1nmui8/004.webp",
+      "novels/mondaiji/c13_mx1nmui8/005.webp",
+      "novels/mondaiji/c13_mx1nmui8/006.webp",
+      "novels/mondaiji/c13_mx1nmui8/007.webp",
+      "novels/mondaiji/c13_mx1nmui8/008.webp",
+      "novels/mondaiji/c13_mx1nmui8/009.webp",
+      "novels/mondaiji/c13_mx1nmui8/010.webp",
+      "novels/mondaiji/c13_mx1nmui8/011.webp",
+      "novels/mondaiji/c13_mx1nmui8/012.webp",
+      "novels/mondaiji/c13_mx1nmui8/013.webp",
+      "novels/mondaiji/c13_mx1nmui8/014.webp",
+      "novels/mondaiji/c13_mx1nmui8/015.webp",
+      "novels/mondaiji/c13_mx1nmui8/016.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c14_mx1nmvwb.txt",
+     "words": 96
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c15_mx1nmwhf.txt",
+     "words": 5191
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c16_mx1nmwlh.txt",
+     "words": 9400
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c17_mx1nmwlk.txt",
+     "words": 9015
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c18_mx1nmwqg.txt",
+     "words": 5273
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c19_mx1nmwuw.txt",
+     "words": 10438
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c20_mx1nmx2w.txt",
+     "words": 8529
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c21_mx1nmx6z.txt",
+     "words": 7177
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c22_mx1nmx71.txt",
+     "words": 5377
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c23_mx1nmxbd.txt",
+     "words": 19465
+    },
+    {
+     "t": "Chương 9",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c24_mx1nmxn2.txt",
+     "words": 7979
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c25_mx1nmxn4.txt",
+     "words": 5159
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/mondaiji/c26_mx1nmxn6.txt",
+     "words": 3094
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c27_mx1nmxre/001.webp",
+      "novels/mondaiji/c27_mx1nmxre/002.webp",
+      "novels/mondaiji/c27_mx1nmxre/003.webp",
+      "novels/mondaiji/c27_mx1nmxre/004.webp",
+      "novels/mondaiji/c27_mx1nmxre/005.webp",
+      "novels/mondaiji/c27_mx1nmxre/006.webp",
+      "novels/mondaiji/c27_mx1nmxre/007.webp",
+      "novels/mondaiji/c27_mx1nmxre/008.webp",
+      "novels/mondaiji/c27_mx1nmxre/009.webp",
+      "novels/mondaiji/c27_mx1nmxre/010.webp",
+      "novels/mondaiji/c27_mx1nmxre/011.webp",
+      "novels/mondaiji/c27_mx1nmxre/012.webp",
+      "novels/mondaiji/c27_mx1nmxre/013.webp",
+      "novels/mondaiji/c27_mx1nmxre/014.webp",
+      "novels/mondaiji/c27_mx1nmxre/015.webp",
+      "novels/mondaiji/c27_mx1nmxre/016.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c28_mx1nmzj0.txt",
+     "words": 133
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c29_mx1nn05w.txt",
+     "words": 1434
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c30_mx1nn05w.txt",
+     "words": 7939
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c31_mx1nn09y.txt",
+     "words": 5766
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c32_mx1nn0a0.txt",
+     "words": 5239
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c33_mx1nn0dq.txt",
+     "words": 7179
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c34_mx1nn0dt.txt",
+     "words": 9446
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c35_mx1nn0l8.txt",
+     "words": 7911
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c36_mx1nn0pp.txt",
+     "words": 7300
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c37_mx1nn0pv.txt",
+     "words": 10739
+    },
+    {
+     "t": "Kết Thúc 1",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c38_mx1nn0xf.txt",
+     "words": 4327
+    },
+    {
+     "t": "Kết Thúc 2",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c39_mx1nn10v.txt",
+     "words": 6532
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/mondaiji/c40_mx1nn14n.txt",
+     "words": 471
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c41_mx1nn18y/001.webp",
+      "novels/mondaiji/c41_mx1nn18y/002.webp",
+      "novels/mondaiji/c41_mx1nn18y/003.webp",
+      "novels/mondaiji/c41_mx1nn18y/004.webp",
+      "novels/mondaiji/c41_mx1nn18y/005.webp",
+      "novels/mondaiji/c41_mx1nn18y/006.webp",
+      "novels/mondaiji/c41_mx1nn18y/007.webp",
+      "novels/mondaiji/c41_mx1nn18y/008.webp",
+      "novels/mondaiji/c41_mx1nn18y/009.webp",
+      "novels/mondaiji/c41_mx1nn18y/010.webp",
+      "novels/mondaiji/c41_mx1nn18y/011.webp",
+      "novels/mondaiji/c41_mx1nn18y/012.webp",
+      "novels/mondaiji/c41_mx1nn18y/013.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c42_mx1nn2or.txt",
+     "words": 106
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c43_mx1nn3cn.txt",
+     "words": 1926
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c44_mx1nn3co.txt",
+     "words": 8233
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c45_mx1nn3gx.txt",
+     "words": 7043
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c46_mx1nn3kx.txt",
+     "words": 7845
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c47_mx1nn3ta.txt",
+     "words": 7835
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c48_mx1nn3xo.txt",
+     "words": 9061
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c49_mx1nn3xr.txt",
+     "words": 8238
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c50_mx1nn3xu.txt",
+     "words": 7229
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c51_mx1nn44u.txt",
+     "words": 5496
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c52_mx1nn44w.txt",
+     "words": 3789
+    },
+    {
+     "t": "Chương 9",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c53_mx1nn44x.txt",
+     "words": 12210
+    },
+    {
+     "t": "Chương 10",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c54_mx1nn451.txt",
+     "words": 8188
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c55_mx1nn453.txt",
+     "words": 1574
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/mondaiji/c56_mx1nn454.txt",
+     "words": 342
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c57_mx1nn454/001.webp",
+      "novels/mondaiji/c57_mx1nn454/002.webp",
+      "novels/mondaiji/c57_mx1nn454/003.webp",
+      "novels/mondaiji/c57_mx1nn454/004.webp",
+      "novels/mondaiji/c57_mx1nn454/005.webp",
+      "novels/mondaiji/c57_mx1nn454/006.webp",
+      "novels/mondaiji/c57_mx1nn454/007.webp",
+      "novels/mondaiji/c57_mx1nn454/008.webp",
+      "novels/mondaiji/c57_mx1nn454/009.webp",
+      "novels/mondaiji/c57_mx1nn454/010.webp",
+      "novels/mondaiji/c57_mx1nn454/011.webp",
+      "novels/mondaiji/c57_mx1nn454/012.webp",
+      "novels/mondaiji/c57_mx1nn454/013.webp",
+      "novels/mondaiji/c57_mx1nn454/014.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c58_mx1nn5nn.txt",
+     "words": 169
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c59_mx1nn6ar.txt",
+     "words": 10055
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c60_mx1nn6il.txt",
+     "words": 12779
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c61_mx1nn6q3.txt",
+     "words": 2312
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c62_mx1nn6q4.txt",
+     "words": 3389
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c63_mx1nn6q5.txt",
+     "words": 5586
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c64_mx1nn6q7.txt",
+     "words": 3639
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c65_mx1nn6q9.txt",
+     "words": 9006
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c66_mx1nn6qb.txt",
+     "words": 2616
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c67_mx1nn6qc.txt",
+     "words": 9042
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c68_mx1nn6tz.txt",
+     "words": 10051
+    },
+    {
+     "t": "Chương 9",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c69_mx1nn6xl.txt",
+     "words": 2261
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c70_mx1nn6xm.txt",
+     "words": 2777
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/mondaiji/c71_mx1nn717.txt",
+     "words": 803
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c72_mx1nn755/001.webp",
+      "novels/mondaiji/c72_mx1nn755/002.webp",
+      "novels/mondaiji/c72_mx1nn755/003.webp",
+      "novels/mondaiji/c72_mx1nn755/004.webp",
+      "novels/mondaiji/c72_mx1nn755/005.webp",
+      "novels/mondaiji/c72_mx1nn755/006.webp",
+      "novels/mondaiji/c72_mx1nn755/007.webp",
+      "novels/mondaiji/c72_mx1nn755/008.webp",
+      "novels/mondaiji/c72_mx1nn755/009.webp",
+      "novels/mondaiji/c72_mx1nn755/010.webp",
+      "novels/mondaiji/c72_mx1nn755/011.webp",
+      "novels/mondaiji/c72_mx1nn755/012.webp",
+      "novels/mondaiji/c72_mx1nn755/013.webp",
+      "novels/mondaiji/c72_mx1nn755/014.webp",
+      "novels/mondaiji/c72_mx1nn755/015.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c73_mx1nn8so.txt",
+     "words": 106
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c74_mx1nn9fn.txt",
+     "words": 3162
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c75_mx1nn9jk.txt",
+     "words": 8535
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c76_mx1nn9jn.txt",
+     "words": 6124
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c77_mx1nn9nb.txt",
+     "words": 10458
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c78_mx1nn9v6.txt",
+     "words": 7305
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c79_mx1nn9v8.txt",
+     "words": 1918
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c80_mx1nn9z2.txt",
+     "words": 3351
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c81_mx1nn9z4.txt",
+     "words": 7767
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c82_mx1nna33.txt",
+     "words": 7265
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c83_mx1nna7h.txt",
+     "words": 2980
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c84_mx1nnac3.txt",
+     "words": 4609
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 6",
+     "file": "novels/mondaiji/c85_mx1nnac5.txt",
+     "words": 591
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c86_mx1nnagc/001.webp",
+      "novels/mondaiji/c86_mx1nnagc/002.webp",
+      "novels/mondaiji/c86_mx1nnagc/003.webp",
+      "novels/mondaiji/c86_mx1nnagc/004.webp",
+      "novels/mondaiji/c86_mx1nnagc/005.webp",
+      "novels/mondaiji/c86_mx1nnagc/006.webp",
+      "novels/mondaiji/c86_mx1nnagc/007.webp",
+      "novels/mondaiji/c86_mx1nnagc/008.webp",
+      "novels/mondaiji/c86_mx1nnagc/009.webp",
+      "novels/mondaiji/c86_mx1nnagc/010.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c87_mx1nnbn6.txt",
+     "words": 95
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c88_mx1nnccy.txt",
+     "words": 4590
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c89_mx1nncd0.txt",
+     "words": 7113
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c90_mx1nncgv.txt",
+     "words": 1959
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c91_mx1nncgw.txt",
+     "words": 5506
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c92_mx1nncgy.txt",
+     "words": 4278
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c93_mx1nnch0.txt",
+     "words": 11272
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c94_mx1nnckx.txt",
+     "words": 642
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c95_mx1nnckx.txt",
+     "words": 3899
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c96_mx1nncky.txt",
+     "words": 5243
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c97_mx1nncp1.txt",
+     "words": 3955
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c98_mx1nncp3.txt",
+     "words": 3342
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 7",
+     "file": "novels/mondaiji/c99_mx1nncsn.txt",
+     "words": 413
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c107_mx1nnf5i/001.webp",
+      "novels/mondaiji/c107_mx1nnf5i/002.webp",
+      "novels/mondaiji/c107_mx1nnf5i/003.webp",
+      "novels/mondaiji/c107_mx1nnf5i/004.webp",
+      "novels/mondaiji/c107_mx1nnf5i/005.webp",
+      "novels/mondaiji/c107_mx1nnf5i/006.webp",
+      "novels/mondaiji/c107_mx1nnf5i/007.webp",
+      "novels/mondaiji/c107_mx1nnf5i/008.webp",
+      "novels/mondaiji/c107_mx1nnf5i/009.webp",
+      "novels/mondaiji/c107_mx1nnf5i/010.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c108_mx1nng30/001.webp",
+      "novels/mondaiji/c108_mx1nng30/002.webp",
+      "novels/mondaiji/c108_mx1nng30/003.webp",
+      "novels/mondaiji/c108_mx1nng30/004.webp",
+      "novels/mondaiji/c108_mx1nng30/005.webp",
+      "novels/mondaiji/c108_mx1nng30/006.webp"
+     ]
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c109_mx1nngq6.txt",
+     "words": 7633
+    },
+    {
+     "t": "Chương 0",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c110_mx1nngsp.txt",
+     "words": 21
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c111_mx1nngsp.txt",
+     "words": 3819
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c112_mx1nngsq.txt",
+     "words": 6690
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c113_mx1nngxl.txt",
+     "words": 4747
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c114_mx1nngzz.txt",
+     "words": 1768
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c115_mx1nngzz.txt",
+     "words": 2535
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "file": "novels/mondaiji/c116_mx1nnh00.txt",
+     "words": 635
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 8.5",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c100_mx1nncsn/001.webp",
+      "novels/mondaiji/c100_mx1nncsn/002.webp",
+      "novels/mondaiji/c100_mx1nncsn/003.webp",
+      "novels/mondaiji/c100_mx1nncsn/004.webp",
+      "novels/mondaiji/c100_mx1nncsn/005.webp",
+      "novels/mondaiji/c100_mx1nncsn/006.webp",
+      "novels/mondaiji/c100_mx1nncsn/007.webp",
+      "novels/mondaiji/c100_mx1nncsn/008.webp",
+      "novels/mondaiji/c100_mx1nncsn/009.webp",
+      "novels/mondaiji/c100_mx1nncsn/010.webp",
+      "novels/mondaiji/c100_mx1nncsn/011.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 8.5",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c101_mx1nndxx/001.webp",
+      "novels/mondaiji/c101_mx1nndxx/002.webp",
+      "novels/mondaiji/c101_mx1nndxx/003.webp",
+      "novels/mondaiji/c101_mx1nndxx/004.webp",
+      "novels/mondaiji/c101_mx1nndxx/005.webp",
+      "novels/mondaiji/c101_mx1nndxx/006.webp",
+      "novels/mondaiji/c101_mx1nndxx/007.png"
+     ]
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 8.5",
+     "file": "novels/mondaiji/c102_mx1nnepc.txt",
+     "words": 3530
+    },
+    {
+     "t": "Chương 1 Bí Ẩn Tấm Bảng Hoàng Kim (Part 1+2)",
+     "date": "2026-11-29",
+     "vol": "Tập 8.5",
+     "file": "novels/mondaiji/c103_mx1nneqt.txt",
+     "words": 649
+    },
+    {
+     "t": "Chương 1 Part 3",
+     "date": "2026-11-29",
+     "vol": "Tập 8.5",
+     "file": "novels/mondaiji/c104_mx1nneyt.txt",
+     "words": 2835
+    },
+    {
+     "t": "Chương 1: Sinh Hoạt Thường Ngày Ở Khu Vườn Nhỏ",
+     "date": "2026-11-29",
+     "vol": "Tập 8.5",
+     "file": "novels/mondaiji/c105_mx1nneyt.txt",
+     "words": 9595
+    },
+    {
+     "t": "Chương 2: Bí Ẩn Tấm Bảng Vàng (Nửa Trên)",
+     "date": "2026-11-29",
+     "vol": "Tập 8.5",
+     "file": "novels/mondaiji/c106_mx1nnf1h.txt",
+     "words": 8694
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c117_mx1nnh00/001.webp",
+      "novels/mondaiji/c117_mx1nnh00/002.webp",
+      "novels/mondaiji/c117_mx1nnh00/003.webp",
+      "novels/mondaiji/c117_mx1nnh00/004.webp",
+      "novels/mondaiji/c117_mx1nnh00/005.webp",
+      "novels/mondaiji/c117_mx1nnh00/006.webp",
+      "novels/mondaiji/c117_mx1nnh00/007.webp",
+      "novels/mondaiji/c117_mx1nnh00/008.webp",
+      "novels/mondaiji/c117_mx1nnh00/009.webp",
+      "novels/mondaiji/c117_mx1nnh00/010.webp",
+      "novels/mondaiji/c117_mx1nnh00/011.webp",
+      "novels/mondaiji/c117_mx1nnh00/012.webp",
+      "novels/mondaiji/c117_mx1nnh00/013.webp",
+      "novels/mondaiji/c117_mx1nnh00/014.webp",
+      "novels/mondaiji/c117_mx1nnh00/015.webp",
+      "novels/mondaiji/c117_mx1nnh00/016.webp",
+      "novels/mondaiji/c117_mx1nnh00/017.webp",
+      "novels/mondaiji/c117_mx1nnh00/018.webp",
+      "novels/mondaiji/c117_mx1nnh00/019.jpg",
+      "novels/mondaiji/c117_mx1nnh00/020.jpg",
+      "novels/mondaiji/c117_mx1nnh00/021.jpg"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c118_mx1nnjvj/001.webp",
+      "novels/mondaiji/c118_mx1nnjvj/002.webp",
+      "novels/mondaiji/c118_mx1nnjvj/003.webp",
+      "novels/mondaiji/c118_mx1nnjvj/004.webp",
+      "novels/mondaiji/c118_mx1nnjvj/005.webp",
+      "novels/mondaiji/c118_mx1nnjvj/006.webp"
+     ]
+    },
+    {
+     "t": "Truyen Ngan",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c119_mx1nnkl6.txt",
+     "words": 2390
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c120_mx1nnksm.txt",
+     "words": 5846
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c121_mx1nnkwg.txt",
+     "words": 5118
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c122_mx1nnl04.txt",
+     "words": 7200
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c123_mx1nnl7c.txt",
+     "words": 9978
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c124_mx1nnlho.txt",
+     "words": 7021
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c125_mx1nnll3.txt",
+     "words": 9167
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c126_mx1nnloh.txt",
+     "words": 2934
+    },
+    {
+     "t": "Chương 9",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c127_mx1nnloh.txt",
+     "words": 1436
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c128_mx1nnlrw.txt",
+     "words": 4624
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 9",
+     "file": "novels/mondaiji/c129_mx1nnlvb.txt",
+     "words": 272
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c130_mx1nnlyo/001.webp",
+      "novels/mondaiji/c130_mx1nnlyo/002.webp",
+      "novels/mondaiji/c130_mx1nnlyo/003.webp",
+      "novels/mondaiji/c130_mx1nnlyo/004.webp",
+      "novels/mondaiji/c130_mx1nnlyo/005.webp",
+      "novels/mondaiji/c130_mx1nnlyo/006.webp",
+      "novels/mondaiji/c130_mx1nnlyo/007.webp",
+      "novels/mondaiji/c130_mx1nnlyo/008.webp",
+      "novels/mondaiji/c130_mx1nnlyo/009.webp",
+      "novels/mondaiji/c130_mx1nnlyo/010.webp",
+      "novels/mondaiji/c130_mx1nnlyo/011.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c131_mx1nnn0e/001.webp",
+      "novels/mondaiji/c131_mx1nnn0e/002.webp",
+      "novels/mondaiji/c131_mx1nnn0e/003.webp",
+      "novels/mondaiji/c131_mx1nnn0e/004.webp"
+     ]
+    },
+    {
+     "t": "Ngoại Truyện 1",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c132_mx1nnnci.txt",
+     "words": 5046
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c133_mx1nnncj.txt",
+     "words": 5192
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c134_mx1nnnck.txt",
+     "words": 8265
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c135_mx1nnne7.txt",
+     "words": 10988
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c136_mx1nnnha.txt",
+     "words": 11064
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c137_mx1nnnog.txt",
+     "words": 1783
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c138_mx1nnnog.txt",
+     "words": 3971
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c139_mx1nnnoh.txt",
+     "words": 3500
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c140_mx1nnns0.txt",
+     "words": 8615
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c141_mx1nnnxh.txt",
+     "words": 1119
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 10",
+     "file": "novels/mondaiji/c142_mx1nno2b.txt",
+     "words": 216
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c143_mx1nno2b/001.webp",
+      "novels/mondaiji/c143_mx1nno2b/002.webp",
+      "novels/mondaiji/c143_mx1nno2b/003.webp",
+      "novels/mondaiji/c143_mx1nno2b/004.webp",
+      "novels/mondaiji/c143_mx1nno2b/005.webp",
+      "novels/mondaiji/c143_mx1nno2b/006.webp",
+      "novels/mondaiji/c143_mx1nno2b/007.webp",
+      "novels/mondaiji/c143_mx1nno2b/008.webp",
+      "novels/mondaiji/c143_mx1nno2b/009.webp",
+      "novels/mondaiji/c143_mx1nno2b/010.webp",
+      "novels/mondaiji/c143_mx1nno2b/011.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c144_mx1nnowi.txt",
+     "words": 94
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c145_mx1nnp9p.txt",
+     "words": 949
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c146_mx1nnp9q.txt",
+     "words": 8253
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c147_mx1nnpbs.txt",
+     "words": 10806
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c148_mx1nnpea.txt",
+     "words": 5545
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c149_mx1nnpfv.txt",
+     "words": 9418
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c150_mx1nnpfy.txt",
+     "words": 5740
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c151_mx1nnpfz.txt",
+     "words": 7204
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c152_mx1nnpg2.txt",
+     "words": 6364
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c153_mx1nnpg3.txt",
+     "words": 4963
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c154_mx1nnpg5.txt",
+     "words": 4225
+    },
+    {
+     "t": "Chương 9",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c155_mx1nnpg6.txt",
+     "words": 9481
+    },
+    {
+     "t": "Chương 13",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c156_mx1nnphz.txt",
+     "words": 3528
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c157_mx1nnpi0.txt",
+     "words": 1106
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 11",
+     "file": "novels/mondaiji/c158_mx1nnpjz.txt",
+     "words": 704
     }
    ],
    "title": "Mondaiji-tachi Ga Isekai Kara Kuru Sou Desu Yo?",
@@ -8403,5 +9611,5 @@
   },
   "vid": false
  },
- "rev": 1795945420195
+ "rev": 1795945630942
 }
