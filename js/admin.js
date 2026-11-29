@@ -2483,3 +2483,40 @@ $("#ws_hkf").onchange = async () => {
 
 $("#ws_side").onchange = () => { const s = wsS(); if (!s) return; const v = $("#ws_side").value; if (v === "num") delete s.side; else s.side = v; WS.dirty = true;
   log({ num: "Ngoại truyện có số ở đầu sẽ xếp chung dãy số với chương chính.", pos: "Ngoại truyện có số N ở đầu sẽ đứng ở vị trí thứ N trong tập (theo thứ tự đăng gốc).", keep: "Ngoại truyện sẽ giữ nguyên chỗ đang đứng." }[v] + " Bấm Sắp xếp tự động để áp dụng, rồi Lưu thay đổi."); wsDraw() };
+
+/* ===== Ô chọn tập: luôn hiện đủ các tập để chọn (ô gợi ý của trình duyệt chỉ hiện tập trùng với chữ đang có) ===== */
+(() => {
+  const pop = document.createElement("div"); pop.className = "vlpop"; pop.setAttribute("role", "listbox"); pop.hidden = true; document.body.appendChild(pop);
+  let inp = null, act = -1, all = false;
+  const norm = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
+  const conv = el => { const l = el.getAttribute("list"); if (l && /vols$/.test(l)) { el.dataset.vl = l; el.removeAttribute("list"); el.setAttribute("autocomplete", "off"); el.setAttribute("role", "combobox"); el.setAttribute("aria-expanded", "false") } };
+  document.querySelectorAll('input[list$="vols"]').forEach(conv);
+  const opts = () => { const dl = inp && document.getElementById(inp.dataset.vl); return dl ? [...dl.options].map(o => o.value).filter(Boolean) : [] };
+  const items = () => [...pop.querySelectorAll("[data-v]")];
+  function draw() {
+    const O = opts(), q = norm(inp.value), L = all || !q || O.some(v => norm(v) === q) ? O : O.filter(v => norm(v).includes(q));
+    if (!O.length) return close();
+    pop.innerHTML = (L.length ? L.map(v => `<button type="button" role="option" data-v="${esc(v)}" aria-selected="${norm(v) === q}">${esc(v)}</button>`).join("") : "") + (inp.value.trim() && !O.some(v => norm(v) === q) ? `<div class="vlnew">Tập mới: <b>${esc(inp.value.trim())}</b></div>` : "");
+    const r = inp.getBoundingClientRect(); Object.assign(pop.style, { left: r.left + "px", top: Math.min(r.bottom + 4, innerHeight - 60) + "px", width: Math.max(r.width, 200) + "px", maxHeight: Math.max(120, innerHeight - r.bottom - 16) + "px" });
+    pop.hidden = false; inp.setAttribute("aria-expanded", "true");
+    act = items().findIndex(b => b.getAttribute("aria-selected") === "true"); hl();
+  }
+  const hl = () => items().forEach((b, i) => { b.classList.toggle("on", i === act); if (i === act) b.scrollIntoView({ block: "nearest" }) });
+  function close() { pop.hidden = true; if (inp) inp.setAttribute("aria-expanded", "false"); act = -1 }
+  function pick(v) { inp.value = v; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); close() }
+  document.addEventListener("focusin", e => { const el = e.target; if (!(el instanceof HTMLInputElement)) return; conv(el); if (!el.dataset.vl) return; inp = el; all = true; draw() });
+  document.addEventListener("click", e => { const el = e.target; if (el instanceof HTMLInputElement && el.dataset.vl) { inp = el; all = true; draw(); return } if (!pop.contains(el)) close() });
+  document.addEventListener("input", e => { if (e.target === inp && inp.dataset.vl && document.activeElement === inp) { all = false; draw() } });
+  document.addEventListener("keydown", e => {
+    if (e.target !== inp || !inp.dataset.vl) return;
+    const B = items();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (pop.hidden) { all = true; draw(); return } if (!B.length) return; act = act < 0 ? (e.key === "ArrowDown" ? 0 : B.length - 1) : (act + (e.key === "ArrowDown" ? 1 : B.length - 1)) % B.length; hl() }
+    else if (e.key === "Enter" && !pop.hidden && act >= 0 && B[act]) { e.preventDefault(); pick(B[act].dataset.v) }
+    else if (e.key === "Escape" && !pop.hidden) { e.preventDefault(); close() }
+    else if (e.key === "Tab") close();
+  });
+  document.addEventListener("focusout", e => { if (e.target === inp) setTimeout(() => { if (!pop.contains(document.activeElement)) close() }, 150) });
+  pop.addEventListener("mousedown", e => e.preventDefault()); // giữ con trỏ trong ô
+  pop.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) pick(b.dataset.v) });
+  addEventListener("resize", close); document.addEventListener("scroll", e => { if (!pop.contains(e.target)) close() }, true);
+})();
