@@ -467,19 +467,6 @@
      "type": "img"
     },
     {
-     "t": "Minh Họa",
-     "date": "2026-11-26",
-     "type": "img",
-     "pages": [
-      "novels/youkoso-jitsuryoku-shijou-shugi/c21_mwxm2s3r/001.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c21_mwxm2s3r/002.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c21_mwxm2s3r/003.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c21_mwxm2s3r/004.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c21_mwxm2s3r/005.webp"
-     ],
-     "vol": "Tập 2"
-    },
-    {
      "t": "Mở Đầu: Lời Độc Thoại Của Sakura Airi",
      "date": "2026-11-26",
      "file": "novels/youkoso-jitsuryoku-shijou-shugi/c22_mwxm31x9.txt",
@@ -684,19 +671,6 @@
      "type": "img"
     },
     {
-     "t": "Minh Họa",
-     "date": "2026-11-26",
-     "vol": "Tập 4",
-     "type": "img",
-     "pages": [
-      "novels/youkoso-jitsuryoku-shijou-shugi/c46_mwxoic0d/001.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c46_mwxoic0d/002.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c46_mwxoic0d/003.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c46_mwxoic0d/004.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c46_mwxoic0d/005.webp"
-     ]
-    },
-    {
      "t": "Mở Đầu: Lời Độc Thoại Của Karuizawa Kei",
      "date": "2026-11-26",
      "vol": "Tập 4",
@@ -751,19 +725,6 @@
      "vol": "Tập 4",
      "file": "novels/youkoso-jitsuryoku-shijou-shugi/c54_mwxoizfu.txt",
      "words": 401
-    },
-    {
-     "t": "Minh Họa",
-     "date": "2026-11-26",
-     "vol": "Tập 4.5",
-     "type": "img",
-     "pages": [
-      "novels/youkoso-jitsuryoku-shijou-shugi/c55_mwxqru6l/001.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c55_mwxqru6l/002.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c55_mwxqru6l/003.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c55_mwxqru6l/004.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c55_mwxqru6l/005.webp"
-     ]
     },
     {
      "t": "Mở Đầu: Và Rồi Kỳ Nghỉ Hè Cũng Dần Đi Đến Hồi Kết",
@@ -848,19 +809,6 @@
      "vol": "Tập 4.5",
      "file": "novels/youkoso-jitsuryoku-shijou-shugi/c67_mwxqsl5f.txt",
      "words": 524
-    },
-    {
-     "t": "Minh Họa",
-     "date": "2026-11-26",
-     "vol": "Tập 5",
-     "type": "img",
-     "pages": [
-      "novels/youkoso-jitsuryoku-shijou-shugi/c68_mwxr46eo/001.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c68_mwxr46eo/002.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c68_mwxr46eo/003.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c68_mwxr46eo/004.webp",
-      "novels/youkoso-jitsuryoku-shijou-shugi/c68_mwxr46eo/005.webp"
-     ]
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Sudou Ken",
@@ -8128,5 +8076,5 @@
   },
   "vid": false
  },
- "rev": 1795942192419
+ "rev": 1795942296160
 }
