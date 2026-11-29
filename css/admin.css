@@ -487,3 +487,4 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .fnact{display:flex;gap:4px;flex-wrap:wrap}.fnact button{margin:0;padding:3px 9px}
 .pvfn{color:var(--ac);font-weight:700;font-size:.7em}.pvfns{margin-top:24px;padding-top:12px;border-top:1px solid var(--bd);font-size:.9rem}.pvfns ol{margin:6px 0 0;padding-left:1.6em}
 @media(max-width:600px){.fnl li{grid-template-columns:auto minmax(0,1fr)}.fnact{grid-column:2}}
+.fnbs{margin:4px 0 10px;padding-left:1.4em;font-size:.9rem;display:flex;flex-direction:column;gap:4px}

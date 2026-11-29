@@ -622,7 +622,7 @@ $("#ws_q").oninput = wsGrid;
 $("#ws_f").onclick = e => { const b = e.target.closest("[data-wf]"); if (!b) return; WS.f = b.dataset.wf; document.querySelectorAll("#ws_f .chip").forEach(x => x.classList.toggle("on", x === b)); wsGrid() };
 $("#ws_grid").onclick = e => { const b = e.target.closest("[data-ws]"); if (b) { const [k, i] = b.dataset.ws.split("|"); wsOpen(k, +i) } };
 $("#ws_new").onclick = () => { RET = "ws"; WS.k = null; tab("series"); $("#s_new").click() };
-function wsOpen(k, i) { if (WS.k !== k || WS.i !== +i) { $("#ws_vcbox").hidden = true; VCB.R = null; VCF = null; $("#vc_res").innerHTML = ""; $("#vc_prog").textContent = "" } const pick = WS.pick; WS.pick = null; $("#ws_pk").hidden = true; WS.k = k; WS.i = +i; WS.W = null; WS.dirty = false; WS.open = null; WS.last = null; RET = null; tab("ws"); $("#ws_home").hidden = true; $("#ws_one").hidden = false; wsDraw(); scrollTo(0, 0); if (pick === "chap") $("#ws_addb").click(); else if (pick === "tr") { if (k === "manga") log("Manga không dùng mục Dịch chương, hãy bấm + Thêm chương để đăng ảnh."); else $("#ws_tr").click() } }
+function wsOpen(k, i) { if (WS.k !== k || WS.i !== +i) { $("#ws_vcbox").hidden = true; $("#ws_fnbox").hidden = true; FNB.R = null; $("#fnb_res").innerHTML = ""; VCB.R = null; VCF = null; $("#vc_res").innerHTML = ""; $("#vc_prog").textContent = "" } const pick = WS.pick; WS.pick = null; $("#ws_pk").hidden = true; WS.k = k; WS.i = +i; WS.W = null; WS.dirty = false; WS.open = null; WS.last = null; RET = null; tab("ws"); $("#ws_home").hidden = true; $("#ws_one").hidden = false; wsDraw(); scrollTo(0, 0); if (pick === "chap") $("#ws_addb").click(); else if (pick === "tr") { if (k === "manga") log("Manga không dùng mục Dịch chương, hãy bấm + Thêm chương để đăng ảnh."); else $("#ws_tr").click() } }
 $("#ws_back").onclick = () => { if (WS.dirty && !confirm("Bỏ các thay đổi chưa lưu?")) return; wsHome() };
 const wsVol = c => (c.vol || "").trim();
 function wsDraw() {
@@ -631,7 +631,7 @@ function wsDraw() {
   const W = WS.W, k = WS.k, kind = k === "manga" ? "manga" : "novel", vs = [...new Set(W.map(wsVol).filter(Boolean))];
   $("#ptitle").textContent = "Bộ truyện"; $("#ws_t").textContent = s.title;
   $("#ws_m").textContent = `${k === "manga" ? "Manga" : s.format || "Light Novel"}, ${s.status || "Đang dịch"}, ${s.chapters.length} chương${vs.length ? ", " + vs.length + " tập" : ""}`;
-  $("#ws_cvw").style.setProperty("--h", hueOf(s.title)); $("#ws_cv").src = imgSrc(s.cover); $("#ws_web").href = `index.html#${kind}/${s.slug}`; $("#ws_imp").hidden = k === "manga"; $("#ws_vc").hidden = k === "manga"; if (k === "manga") $("#ws_vcbox").hidden = true; $("#ws_tr").hidden = k === "manga"; $("#ws_mb").hidden = k !== "manga"; if (k !== "manga") $("#ws_mbox").hidden = true;
+  $("#ws_cvw").style.setProperty("--h", hueOf(s.title)); $("#ws_cv").src = imgSrc(s.cover); $("#ws_web").href = `index.html#${kind}/${s.slug}`; $("#ws_imp").hidden = k === "manga"; $("#ws_vc").hidden = $("#ws_fnb").hidden = k === "manga"; if (k === "manga") $("#ws_vcbox").hidden = true; $("#ws_tr").hidden = k === "manga"; $("#ws_mb").hidden = k !== "manga"; if (k !== "manga") $("#ws_mbox").hidden = true;
   const runs = []; W.forEach((c, j) => { const v = wsVol(c), r = runs[runs.length - 1]; if (r && r.v === v) r.js.push(j); else runs.push({ v, js: [j] }) });
   if (!WS.open) WS.open = new Set(W.length <= 25 ? runs.map(r => r.v) : runs.filter(r => !r.v).map(r => r.v));
   const vc = s.vc || {}, wd = c => (c.type === "img" || (c.pages && kind === "novel")) ? (c.pages || []).length + " ảnh" : kind === "novel" ? (c.words || 0).toLocaleString("vi-VN") + " chữ" : (c.pages ? c.pages.length : c.n || 0) + " trang";
@@ -2869,3 +2869,74 @@ $("#ws_tidy").onclick = () => { const s = wsS(); if (!s) return; if (!WS.W) wsDr
   if (!r.n) return log("Tên chương đã gọn, không có gì cần dọn.");
   const ex = W.map((c, j) => [old[j], c.t]).filter(([a, b]) => a !== b).slice(0, 2).map(([a, b]) => `"${a}" thành "${b}"`).join(", ");
   WS.dirty = true; wsDraw(); log(`Đã dọn tên ${r.n} chương, ví dụ ${ex}. Kiểm tra rồi bấm Lưu thay đổi (hoặc Hoàn tác nếu không ưng).`) };
+
+/* ----- Chú thích từ Hako: đổi đoạn "Chú thích: [1] ..." kiểu cũ, đặt số chú thích đúng chỗ theo file xuất từ Hako ----- */
+const FNB = { R: null, busy: false };
+function fnOld(t) { // tách đoạn chú thích kiểu cũ ở cuối chương
+  const L = String(t).replace(/\r/g, "").split("\n"); let i = -1;
+  for (let j = L.length - 1; j >= 0; j--) if (/^chú thích\s*:?$/i.test(L[j].trim())) { i = j; break }
+  if (i < 0) return null; const N = [];
+  for (const l of L.slice(i + 1)) { const x = l.trim(); if (!x) continue; const m = /^\[(\d{1,3})\]\s*(.+)$/.exec(x); if (!m) return null; N.push({ n: m[1], t: m[2].trim() }) }
+  return N.length ? { body: L.slice(0, i).join("\n").replace(/\s+$/, ""), notes: N } : null;
+}
+const fnCanon = s => s.replace(/[“”„‟«»]/g, '"').replace(/[‘’‚‛]/g, "'").replace(/[   ]/g, " ");
+function fnPlace(E, H) { // E: chữ hiện có (không có chú thích), H: các dòng của chương trên Hako (có [^n] và dòng [^n]: ...)
+  const D = [], LN = []; for (const l of H) { const m = /^\[\^([\w-]{1,20})\]:\s*(.*)$/.exec(l.trim()); if (m) D.push([m[1], m[2].trim()]); else LN.push(l) }
+  const CE = fnCanon(E), ins = []; let cur = 0, miss = 0, n = 0;
+  for (const l of LN) {
+    const P = []; let plain = ""; let last = 0; for (const m of l.matchAll(/\[\^([\w-]{1,20})\]/g)) { plain += l.slice(last, m.index); P.push([plain.length, m[1]]); last = m.index + m[0].length } plain += l.slice(last);
+    for (const [q, k] of P) {
+      n++; const cp = fnCanon(plain), aft = cp.slice(q, q + 14).trim(); let at = -1;
+      for (const len of [40, 26, 16, 9]) {
+        const b = cp.slice(Math.max(0, q - len), q); if (b.trim().length < 4) continue; const hits = []; let i = -1; while ((i = CE.indexOf(b, i + 1)) >= 0 && hits.length < 60) hits.push(i + b.length);
+        if (!hits.length) continue; const ok = h => !aft || CE.slice(h).trimStart().startsWith(aft.slice(0, Math.min(aft.length, 8)));
+        at = hits.find(h => h >= cur && ok(h)) ?? hits.find(h => h >= cur) ?? hits.find(ok) ?? hits[0]; break;
+      }
+      if (at < 0) { miss++; continue } ins.push([at, k]); cur = at;
+    }
+  }
+  let out = E; [...ins].sort((a, b) => b[0] - a[0]).forEach(([p, k]) => { out = out.slice(0, p) + `[^${k}]` + out.slice(p) });
+  return { text: out.replace(/\s+$/, "") + (D.length ? "\n\n" + D.map(([k, v]) => `[^${k}]: ${v}`).join("\n") : ""), placed: ins.length, miss, total: n, defs: D.length };
+}
+function fnbDraw() {
+  const R = FNB.R, box = $("#fnb_res"); if (!R) { box.innerHTML = ""; return }
+  const ch = R.L.filter(x => x.out != null), pl = ch.reduce((a, x) => a + (x.placed || 0), 0), ms = ch.reduce((a, x) => a + (x.miss || 0), 0);
+  box.innerHTML = `<p><b>${ch.length ? `${ch.length} chương sẽ được cập nhật` : "Không có chương nào cần cập nhật"}</b>${R.file ? `, ${pl} số chú thích đặt đúng chỗ${ms ? `, ${ms} chỗ không tìm thấy (lời giải thích vẫn nằm trong danh sách cuối chương)` : ""}` : ""}.${R.nomatch ? ` ${R.nomatch} chương trong file Hako không trùng tên chương nào của bộ này.` : ""}</p>
+${ch.length ? `<div class="scbl">${ch.map(x => `<div class="scr"><span class="sct">${x.c.vol ? `<em>${esc(x.c.vol)}</em> ` : ""}${esc(x.c.t)}</span><span class="scn">${x.how}</span><button type="button" class="sec sm" data-fnpv="${R.L.indexOf(x)}">Xem</button></div>`).join("")}</div><div class="acts"><button type="button" id="fnb_go">Lưu ${ch.length} chương</button></div>` : ""}
+${R.skip.length ? `<p class="mu">Bỏ qua: ${R.skip.slice(0, 8).map(x => esc(x)).join("; ")}${R.skip.length > 8 ? `; và ${R.skip.length - 8} chương khác` : ""}.</p>` : ""}`;
+}
+async function fnbScan(J) {
+  const s = wsS(); if (!s || FNB.busy) return; if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trong danh sách chương trước");
+  FNB.busy = true; $("#fnb_res").innerHTML = ""; const H = new Map(); let hn = 0;
+  if (J) for (const v of J.volumes || []) for (const c of v.chapters || []) { const k = hkKey(c.t); if (!H.has(k)) H.set(k, []); H.get(k).push(c); hn++ }
+  const L = s.chapters.filter(c => c.type !== "img" && !(c.pages && !c.file) && (c.file || c.text != null)).map(c => ({ c })), skip = []; let used = 0, k = 0;
+  try {
+    for (const x of L) {
+      k++; $("#fnb_p").textContent = `Đang đọc chương ${k}/${L.length}...`;
+      const hc = J ? (H.get(hkKey(x.c.t)) || []).shift() : null; if (hc) used++;
+      const hasNote = hc && (hc.blocks || []).some(b => b.p && /\[\^[\w-]{1,20}\]/.test(b.p));
+      const t = x.c.text ?? await getText(x.c.file); x.t = t;
+      if (/^\s*\[\^[\w-]{1,20}\]:/m.test(t)) { skip.push(`${x.c.t} (đã có chú thích kiểu mới)`); continue }
+      const old = fnOld(t), body = old ? old.body : t;
+      if (hasNote) { const r = fnPlace(body, hc.blocks.filter(b => b.p).map(b => String(b.p))); if (r.total || r.defs) { Object.assign(x, r, { out: r.text, how: `${r.placed}/${r.total} số đặt đúng chỗ${old ? ", bỏ đoạn chú thích cũ" : ""}` }); continue } }
+      if (old) { x.out = old.body + "\n\n" + old.notes.map(o => `[^${o.n}]: ${o.t}`).join("\n"); x.how = `${old.notes.length} chú thích đổi sang kiểu mới (chưa có số trong truyện)`; continue }
+    }
+    FNB.R = { L, skip, file: !!J, nomatch: J ? hn - used : 0 }; fnbDraw();
+    $("#fnb_p").textContent = "";
+  } catch (e) { $("#fnb_p").textContent = "❌ " + e.message } finally { FNB.busy = false }
+}
+$("#ws_fnb").onclick = () => { const b = $("#ws_fnbox"); b.hidden = !b.hidden; if (!b.hidden) { fnbDraw(); b.scrollIntoView({ block: "nearest" }) } };
+$("#fnb_x").onclick = () => { $("#ws_fnbox").hidden = true };
+$("#fnb_f").onclick = () => $("#fnb_in").click();
+$("#fnb_in").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; let J; try { J = JSON.parse(await f.text()) } catch (x) { return log("❌ File này không đọc được") }
+  if (J.kind !== "hako-export") return log("❌ Đây không phải file xuất từ Hako"); if (J.listOnly) return log('❌ File này chỉ có danh sách chương. Hãy xuất lại và bỏ tích "Chỉ lấy danh sách chương".');
+  if (!(J.volumes || []).some(v => (v.chapters || []).some(c => (c.blocks || []).some(b => b.p && /\[\^[\w-]{1,20}\]/.test(b.p))))) log("⚠️ File này không có chú thích kiểu mới. Có thể dấu trang Xuất từ Hako vẫn là bản cũ: hãy tải bản cập nhật lên web trước, rồi xuất lại. Web sẽ chỉ đổi đoạn chú thích cũ.");
+  fnbScan(J) };
+$("#fnb_old").onclick = () => fnbScan(null);
+$("#fnb_res").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !FNB.R) return;
+  if (b.dataset.fnpv != null) { const x = FNB.R.L[+b.dataset.fnpv]; return preview({ title: x.c.t, vol: x.c.vol, text: x.out }) }
+  if (b.id === "fnb_go") run(async () => { const s = wsS(), L = FNB.R.L.filter(x => x.out != null); let n = 0;
+    for (const x of L) { n++; log(`Đang lưu ${n}/${L.length}: ${x.c.t}...`); const t = fnTidy(x.out); if (x.c.text !== undefined) x.c.text = t; else await put(x.c.file, b64t(t), "Chú thích: " + x.c.t); x.c.words = trWords(t) }
+    await save(`Chú thích từ Hako: ${s.title}`); FNB.R = null; fnbDraw(); WS.W = null; wsDraw(); log(`✅ Đã cập nhật chú thích cho ${L.length} chương.`) });
+});
