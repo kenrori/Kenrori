@@ -794,6 +794,9 @@ const THEMES = [
   ["violet", "Tím mộng", "dark", "violet", ["#17122b", "#211a3b", "#ffb547"]],
   ["sepia", "Giấy cũ", "light", "sepia", ["#f4ecd8", "#ebe0c6", "#9c3d1c"]]];
 const root = document.documentElement;
+// Ảnh nền đầu trang (trang chủ, trang truyện) phủ kín bề ngang dù màn hình rộng hơn khung nội dung 1440px
+const gutSet = () => { const m = $("#main"), a = $("#app"); if (m && a) root.style.setProperty("--gut", Math.max(0, Math.floor((m.clientWidth - a.offsetWidth) / 2)) + "px") };
+try { new ResizeObserver(gutSet).observe($("#main")) } catch (e) { addEventListener("resize", gutSet) } gutSet();
 function thApply(id) {
   const T = THEMES.find(x => x[0] === id) || THEMES[0];
   if (T[2]) root.dataset.theme = T[2]; else delete root.dataset.theme;
