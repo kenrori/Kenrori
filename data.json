@@ -1303,6 +1303,28 @@
     },
     {
      "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 8",
+     "pages": [
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/001.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/002.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/003.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/004.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/005.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/006.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/007.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/008.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/009.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/010.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/011.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/012.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/013.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/014.webp"
+     ],
+     "type": "img"
+    },
+    {
+     "t": "Minh Họa",
      "date": "2026-11-27",
      "vol": "Tập 8",
      "type": "img",
@@ -8185,5 +8207,5 @@
   },
   "vid": false
  },
- "rev": 1795944688601
+ "rev": 1795944705995
 }
