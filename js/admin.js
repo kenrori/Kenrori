@@ -575,7 +575,7 @@ $("#manage").addEventListener("click", e => {
     run(async () => {
       $("#e_info").textContent = s.title; $("#e_title").value = c.t; $("#e_date").value = c.date || ""; $("#e_vol").value = c.vol || ""; const isImg = c.type === "img" || !!c.pages; $("#e_novel").hidden = k !== "novels" || isImg; $("#e_mn").hidden = !(k !== "novels" || isImg);
       const imgCh = k === "manga" || c.type === "img"; $("#e_imgw").hidden = !imgCh; if (imgCh) { EI = pagesOf(c).map(p => ({ p, u: pgSrc(c, p) })); eiRender() }
-      if (k === "novels" && !isImg) { log("Đang tải nội dung chương..."); $("#e_text").value = c.text ?? await getText(c.file) }
+      if (k === "novels" && !isImg) { log("Đang tải nội dung chương..."); $("#e_text").value = c.text ?? await getText(c.file); vcSync("e_text", VCAUTO === "e_text") } VCAUTO = "";
       tab("edit"); log("Đang sửa: " + c.t);
     });
   }
@@ -622,7 +622,7 @@ $("#ws_q").oninput = wsGrid;
 $("#ws_f").onclick = e => { const b = e.target.closest("[data-wf]"); if (!b) return; WS.f = b.dataset.wf; document.querySelectorAll("#ws_f .chip").forEach(x => x.classList.toggle("on", x === b)); wsGrid() };
 $("#ws_grid").onclick = e => { const b = e.target.closest("[data-ws]"); if (b) { const [k, i] = b.dataset.ws.split("|"); wsOpen(k, +i) } };
 $("#ws_new").onclick = () => { RET = "ws"; WS.k = null; tab("series"); $("#s_new").click() };
-function wsOpen(k, i) { const pick = WS.pick; WS.pick = null; $("#ws_pk").hidden = true; WS.k = k; WS.i = +i; WS.W = null; WS.dirty = false; WS.open = null; WS.last = null; RET = null; tab("ws"); $("#ws_home").hidden = true; $("#ws_one").hidden = false; wsDraw(); scrollTo(0, 0); if (pick === "chap") $("#ws_addb").click(); else if (pick === "tr") { if (k === "manga") log("Manga không dùng mục Dịch chương, hãy bấm + Thêm chương để đăng ảnh."); else $("#ws_tr").click() } }
+function wsOpen(k, i) { if (WS.k !== k || WS.i !== +i) { $("#ws_vcbox").hidden = true; VCB.R = null; VCF = null; $("#vc_res").innerHTML = ""; $("#vc_prog").textContent = "" } const pick = WS.pick; WS.pick = null; $("#ws_pk").hidden = true; WS.k = k; WS.i = +i; WS.W = null; WS.dirty = false; WS.open = null; WS.last = null; RET = null; tab("ws"); $("#ws_home").hidden = true; $("#ws_one").hidden = false; wsDraw(); scrollTo(0, 0); if (pick === "chap") $("#ws_addb").click(); else if (pick === "tr") { if (k === "manga") log("Manga không dùng mục Dịch chương, hãy bấm + Thêm chương để đăng ảnh."); else $("#ws_tr").click() } }
 $("#ws_back").onclick = () => { if (WS.dirty && !confirm("Bỏ các thay đổi chưa lưu?")) return; wsHome() };
 const wsVol = c => (c.vol || "").trim();
 function wsDraw() {
@@ -631,7 +631,7 @@ function wsDraw() {
   const W = WS.W, k = WS.k, kind = k === "manga" ? "manga" : "novel", vs = [...new Set(W.map(wsVol).filter(Boolean))];
   $("#ptitle").textContent = "Bộ truyện"; $("#ws_t").textContent = s.title;
   $("#ws_m").textContent = `${k === "manga" ? "Manga" : s.format || "Light Novel"}, ${s.status || "Đang dịch"}, ${s.chapters.length} chương${vs.length ? ", " + vs.length + " tập" : ""}`;
-  $("#ws_cvw").style.setProperty("--h", hueOf(s.title)); $("#ws_cv").src = imgSrc(s.cover); $("#ws_web").href = `index.html#${kind}/${s.slug}`; $("#ws_imp").hidden = k === "manga"; $("#ws_tr").hidden = k === "manga"; $("#ws_mb").hidden = k !== "manga"; if (k !== "manga") $("#ws_mbox").hidden = true;
+  $("#ws_cvw").style.setProperty("--h", hueOf(s.title)); $("#ws_cv").src = imgSrc(s.cover); $("#ws_web").href = `index.html#${kind}/${s.slug}`; $("#ws_imp").hidden = k === "manga"; $("#ws_vc").hidden = k === "manga"; if (k === "manga") $("#ws_vcbox").hidden = true; $("#ws_tr").hidden = k === "manga"; $("#ws_mb").hidden = k !== "manga"; if (k !== "manga") $("#ws_mbox").hidden = true;
   const runs = []; W.forEach((c, j) => { const v = wsVol(c), r = runs[runs.length - 1]; if (r && r.v === v) r.js.push(j); else runs.push({ v, js: [j] }) });
   if (!WS.open) WS.open = new Set(W.length <= 25 ? runs.map(r => r.v) : runs.filter(r => !r.v).map(r => r.v));
   const vc = s.vc || {}, wd = c => (c.type === "img" || (c.pages && kind === "novel")) ? (c.pages || []).length + " ảnh" : kind === "novel" ? (c.words || 0).toLocaleString("vi-VN") + " chữ" : (c.pages ? c.pages.length : c.n || 0) + " trang";
@@ -1671,7 +1671,7 @@ async function epubBlocks(f) {
   const nav = Object.values(man).find(i => /\bnav\b/.test(i.props));
   if (nav) { const d = xml(txt(nav.href), "application/xhtml+xml"), ns = [...d.getElementsByTagName("nav")], n = ns.find(x => /toc/.test(x.getAttribute("epub:type") || x.getAttribute("type") || "")) || ns[0]; if (n) [...n.getElementsByTagName("a")].forEach(a => a.getAttribute("href") && addToc(dir(nav.href), a.getAttribute("href"), a.textContent)) }
   if (!Object.keys(toc).length) { const sp = opf.querySelector("spine"), nx = sp && man[sp.getAttribute("toc")]; if (nx) { const d = xml(txt(nx.href)); [...d.getElementsByTagName("navPoint")].forEach(p => { const c = p.getElementsByTagName("content")[0], l = p.getElementsByTagName("text")[0]; if (c && l) addToc(dir(nx.href), c.getAttribute("src") || "", l.textContent) }) } }
-  const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && /html/.test(i.type) && !/\bnav\b/.test(i.props));
+  const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && (/html/.test(i.type) || /\.(x?html?|xml)$/i.test(i.href)) && !/ncx|opf/i.test(i.type) && !/\bnav\b/.test(i.props)); // có file ghi sai loại nội dung, nên xét cả đuôi file
   // Ảnh trang trí lặp lại ở nhiều chương (hoa văn, logo nhóm dịch): cùng một file ảnh có mặt trong từ 3 chương và quá nửa số chương thì bỏ
   const seen = new Map(), srcRx = /<(?:img|image)\b[^>]*?(?:src|xlink:href|href)\s*=\s*["']([^"']+)["']/gi;
   for (const it of spine) { const set = new Set(); for (const m of txt(it.href).matchAll(srcRx)) set.add(res(dir(it.href), m[1])); set.forEach(p => seen.set(p, (seen.get(p) || 0) + 1)) }
@@ -1787,6 +1787,22 @@ function hakoSegs(J) { // file xuất từ Hako: mỗi tập một nguồn, mỗ
   }
   return { out, miss };
 }
+/* ----- Dọn tên chương: bỏ phần đầu lặp lại ở mọi chương ("Web Novel — 1 — Tên" thành "Chương 1: Tên") ----- */
+function tidyTitles(L, extra = []) {
+  const T = L.filter(x => x.t && !x.pre), lead = t => { const m = /^(.{2,60}?)\s*(?:—|–|:|\||｜)\s*(?=\S)/.exec(t) || /^(.{2,60}?)\s+-\s+(?=\S)/.exec(t); return m ? m[1].trim() : null };
+  const cnt = new Map(); T.forEach(x => { const f = lead(x.t); if (f) cnt.set(f, (cnt.get(f) || 0) + 1) });
+  const bad = f => /^[\d.\s]+$/.test(f) || /^(chương|chapter|chap|phần|hồi|tập|quyển|vol|volume|part|episode|ep)\b/i.test(f);
+  const strip = [...cnt].filter(([f, n]) => !bad(f) && (n >= 3 && n >= T.length * .5 || extra.includes(f))).map(([f]) => f).sort((a, b) => b.length - a.length);
+  let n = 0;
+  for (const x of T) {
+    let t = x.t.trim();
+    for (const p of strip) if (t.startsWith(p)) { const r = t.slice(p.length).replace(/^\s*(?:—|–|-|:|\||｜)\s*/, ""); if (r && r !== t.slice(p.length)) { t = r; break } }
+    const m = /^(\d{1,4}(?:\.\d+)?)\s*(?:—|–|-|:|\.|\)|｜)\s*(\S.*)$/.exec(t);
+    if (m) t = `Chương ${m[1]}: ${m[2]}`; else if (/^\d{1,4}(?:\.\d+)?$/.test(t)) t = "Chương " + t;
+    if (t !== x.t) { x.t = t.slice(0, 200); n++ }
+  }
+  return { n, strip };
+}
 /* ----- Một file một chương: file .docx/.txt chép từ web (Hako...) mà bên trong chỉ có một chương, chia nhỏ "Phần 1, Phần 2" ----- */
 const HKJUNK = /^(?:(?:https?:\/\/)?(?:www\.)?(?:ln\.|docln\.)?hako\.(?:re|vn)\S*|(?:https?:\/\/)?docln\.(?:net|sbs)\S*|độ dài:\s*[\d.,]+\s*từ.*|lần cuối:.*|chương (?:trước|sau)|mục lục|tham gia hako.*|bình luận(?:\s*\(?\d+\)?)?|báo cáo(?: chương)?|chọn (?:font|cỡ chữ|màu nền).*)$/i;
 const FNT = ["Minh họa", "Lời mở đầu", "Mở đầu", "Vĩ thanh", "Lời bạt", "Lời kết", "Lời tác giả", "Lời người dịch", "Ngoại truyện", "Phụ lục", "Lời cảm ơn", "Prologue", "Epilogue", "Afterword", "Illustrations"];
@@ -1892,7 +1908,7 @@ function impRender() {
   const sel = IMP.filter(x => x.on), lost = IMP.filter(x => x.type === "text" && x.imgs.length).reduce((a, x) => a + x.imgs.length, 0);
   $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
   $("#i_note").textContent = [IMPINFO, lost ? `Có ${lost} ảnh nằm giữa các chương chữ, sẽ được đăng kèm ngay tại vị trí đó trong chương. Ảnh nằm riêng trong phần "Minh họa" được đăng thành chương minh họa.` : ""].filter(Boolean).join(" ");
-  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button></span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
+  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${x.vc} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button></span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
 }
 $("#i_go").onclick = () => run(async () => {
   if (!data.novels[+$("#i_ser").value]) throw new Error("Hãy tạo bộ truyện (novel) trước ở mục Bộ truyện");
@@ -1921,6 +1937,7 @@ $("#i_go").onclick = () => run(async () => {
     const sm = (s.side || "num"); IMP = [...by.values()].flatMap(L => L.some(x => x.fc) && L.every(x => x.fc || x.type === "img") ? chSort(L.map(x => ({ ...x, c0: x })), sm).map(x => x.c0) : L);
     const nfc = IMP.filter(x => x.fc).length; if (nfc) info.push(`${nfc} file Word/chữ được nhận là mỗi file một chương (trong file chỉ có một tiêu đề chương, các mục "Phần 1, Phần 2..." giữ nguyên bên trong chương)`);
   }
+  if ($("#i_tidy").checked) { const r = tidyTitles(IMP, [...new Set([s.title, ...IMP.map(x => (x.vol || "").trim())].filter(Boolean))]); if (r.n) info.push(`Đã dọn tên ${r.n} chương${r.strip.length ? ` (bỏ phần đầu lặp lại "${r.strip.join('", "')}")` : ""}, số ở đầu tên đổi thành "Chương N: tên"`) }
   $("#i_res").hidden = false; $("#i_tprog").textContent = ""; setTimeout(impTrSync, 0); $("#i_vols").innerHTML = [...new Set([...s.chapters.map(c => (c.vol || "").trim()), ...IMP.map(x => x.vol)].filter(Boolean))].map(v => `<option value="${esc(v)}">`).join(""); IMPINFO = info.join(". ") + "."; impRender();
   log(`✅ Đã chia thành ${IMP.length} phần (${useH ? "theo tiêu đề trong file" : "theo từ khóa"}). ${IMP.some(x => !x.vol) ? "Có phần chưa có tập, hãy điền ở cột Tập. " : ""}Hãy xem lại trước khi đăng.`);
   if (IMP.length === 1) log("Chỉ tìm thấy 1 phần. Thử đổi cách chia hoặc thêm từ khóa trong mục Cách chia chương.");
@@ -2480,14 +2497,15 @@ function ttApply(id, f) {
 function ttBar(id) {
   const ta = $("#" + id); if (!ta || $(`#tt_${id}`)) return;
   const w = document.createElement("div"); w.className = "ttb"; w.id = "tt_" + id;
-  w.innerHTML = `${Object.entries(TTF).map(([k, v]) => `<button type="button" class="sec sm" data-tt="${k}" title="${esc(v.h)}">${esc(v.t)}</button>`).join("")}<button type="button" class="sec sm" data-tt="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="sm lnk ttu" hidden>Hoàn tác</button><small class="mu ttm" aria-live="polite"></small>
-<div class="ttrp" hidden><label for="ttp_${id}">Mỗi dòng một cặp <code>từ cũ = từ mới</code>, ví dụ đổi tên nhân vật. Bảng này được nhớ riêng cho từng bộ trên máy này.</label><textarea id="ttp_${id}" rows="4" placeholder="Kazuto = Kirito&#10;Asuna-san = chị Asuna"></textarea><div class="acts"><button type="button" class="sm" data-tt="rpgo">Thay trong chương này</button></div></div>`;
+  w.innerHTML = `${Object.entries(TTF).map(([k, v]) => `<button type="button" class="sec sm" data-tt="${k}" title="${esc(v.h)}">${esc(v.t)}</button>`).join("")}<button type="button" class="sec sm" data-tt="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="sec sm" data-tt="vc" aria-expanded="false" title="Tìm từ viết sai, đặt dấu sai chỗ, lỗi dấu câu. Chạy ngay trên máy, không cần mạng">Soát chính tả</button><button type="button" class="sm lnk ttu" hidden>Hoàn tác</button><small class="mu ttm" aria-live="polite"></small>
+<div class="ttrp" hidden><label for="ttp_${id}">Mỗi dòng một cặp <code>từ cũ = từ mới</code>, ví dụ đổi tên nhân vật. Bảng này được nhớ riêng cho từng bộ trên máy này.</label><textarea id="ttp_${id}" rows="4" placeholder="Kazuto = Kirito&#10;Asuna-san = chị Asuna"></textarea><div class="acts"><button type="button" class="sm" data-tt="rpgo">Thay trong chương này</button></div></div><div class="scp" hidden aria-live="polite"></div>`;
   ta.before(w);
   w.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.classList.contains("ttu")) { if (ttUndo[id] != null) { ta.value = ttUndo[id]; ttUndo[id] = null; ta.dispatchEvent(new Event("input", { bubbles: true })); ttMsg(id, "Đã hoàn tác.") } return }
     const k = b.dataset.tt;
     if (TTF[k]) return ttApply(id, TTF[k].fn);
+    if (k === "vc") { const p = w.querySelector(".scp"); if (p.hidden) vcOpen(id); else { p.hidden = true; b.setAttribute("aria-expanded", "false") } return }
     if (k === "rp") { const p = w.querySelector(".ttrp"), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", open); if (open) { const sl = ttSlug(id); $(`#ttp_${id}`).value = (sl && ls.get("tt:" + sl)) || ""; $(`#ttp_${id}`).focus() } return }
     if (k === "rpgo") {
       const raw = $(`#ttp_${id}`).value, P = raw.split("\n").map(l => l.split("=")).filter(x => x.length >= 2 && x[0].trim()).map(([a, ...b]) => [a.trim(), b.join("=").trim()]);
@@ -2499,6 +2517,85 @@ function ttBar(id) {
   };
 }
 ["c_text", "e_text"].forEach(ttBar);
+/* ===== Soát chính tả tiếng Việt (bộ máy ở js/vncheck.js) ===== */
+const VCK = { sai: "Sai chính tả", dau: "Đặt dấu", cau: "Dấu câu, khoảng trắng", khac: "Khác", ai: "AI gợi ý" };
+const VCS = {}; // trạng thái theo từng ô nội dung
+let VCF = null, VCAUTO = ""; // VCF: tần suất từ của cả bộ (để gợi ý từ đúng), VCAUTO: ô sẽ tự mở bảng soát khi tải xong
+const vcDK = sl => "vcd:" + (sl || "");
+function vcDict(sl) {
+  const S = new Set(), add = w => S.add("w:" + w.toLowerCase().normalize("NFC"));
+  for (const k of new Set([vcDK(""), vcDK(sl)])) { try { JSON.parse(ls.get(k) || "[]").forEach(add) } catch (e) {} }
+  const gl = (sl && (ls.get("gl:" + sl) || GL[sl])) || ""; for (const l of String(gl).split("\n")) { const r = l.split("=").slice(1).join("="); for (const m of r.matchAll(/[\p{L}\p{M}]+/gu)) add(m[0]) }
+  return S;
+}
+function vcDictAdd(sl, w) { const k = vcDK(sl); let L = []; try { L = JSON.parse(ls.get(k) || "[]") } catch (e) {} w = w.toLowerCase().normalize("NFC"); if (!L.includes(w)) L.push(w); ls.set(k, JSON.stringify(L)) }
+const vcKey = (t, x) => x.id + "|" + t.slice(Math.max(0, x.s - 15), x.e + 15);
+const vcOpenP = id => { const p = $(`#tt_${id} .scp`); return p && !p.hidden };
+const vcSt = id => VCS[id] ||= { ai: [], ig: new Set(), cat: "all", n: 120, L: [], text: "", msg: "" };
+function vcOpen(id) { const p = $(`#tt_${id} .scp`); if (!p) return; p.hidden = false; $(`#tt_${id} [data-tt="vc"]`).setAttribute("aria-expanded", "true"); vcRun(id) }
+function vcSync(id, open) { const st = vcSt(id); st.ai = []; st.ig = new Set(); st.msg = ""; st.cat = "all"; st.n = 120; if (open) vcOpen(id); else if (vcOpenP(id)) vcRun(id) }
+function vcRun(id) {
+  const ta = $("#" + id), st = vcSt(id), text = ta.value, loc = VNC.freqOf(text), F = { get: k => (loc.get(k) || 0) + ((VCF && VCF.get(k)) || 0) };
+  let L = VNC.check(text, { ignore: vcDict(ttSlug(id)), freq: F });
+  if (!(L.length === 1 && L[0].id === "nfc")) { const lt = text.toLowerCase(); for (const a of st.ai) { const la = a.w.toLowerCase(); let i = -1; while ((i = lt.indexOf(la, i + 1)) >= 0) { const w = text.slice(i, i + la.length), f = w[0] !== w[0].toLowerCase() ? a.f[0].toUpperCase() + a.f.slice(1) : a.f; L.push({ s: i, e: i + la.length, w, k: "ai", m: a.m, f: [f], sure: false, id: "ai:" + la }) } } }
+  st.L = L.filter(x => !st.ig.has(vcKey(text, x))).sort((a, b) => a.s - b.s); st.text = text; vcDraw(id);
+}
+function vcCtx(t, x) {
+  if (x.line) return esc(t.slice(x.s, x.e).slice(0, 140)) + (x.e - x.s > 140 ? "…" : "");
+  const l0 = t.lastIndexOf("\n", x.s - 1) + 1, l1 = (i => i < 0 ? t.length : i)(t.indexOf("\n", x.e)), a = Math.max(l0, x.s - 45), b = Math.min(l1, x.e + 45), w = t.slice(x.s, x.e);
+  return (a > l0 ? "…" : "") + esc(t.slice(a, x.s)) + `<mark${/^\s*$/.test(w) ? ' class="sp"' : ""}>${w.trim() ? esc(w) : "␣".repeat(Math.max(1, w.length))}</mark>` + esc(t.slice(x.e, b)) + (b < l1 ? "…" : "");
+}
+const vcFixLbl = x => x.k === "cau" ? (x.f[0] === "(nfc)" ? "Gộp dấu" : "Sửa") : x.id === "rep" ? "Bỏ chữ lặp" : x.f[0] === "" ? "Xóa" : null;
+function vcDraw(id) {
+  const p = $(`#tt_${id} .scp`); if (!p || p.hidden) return; const st = vcSt(id), t = st.text, L = st.L;
+  const cnt = {}; L.forEach(x => cnt[x.k] = (cnt[x.k] || 0) + 1); if (st.cat !== "all" && !cnt[st.cat]) st.cat = "all";
+  const V = st.cat === "all" ? L : L.filter(x => x.k === st.cat), sure = L.filter(x => x.sure && x.f.length), same = x => L.filter(y => y.id === x.id && y.f[0] === x.f[0]).length;
+  const ai = (typeof PROV !== "undefined" && PROV.some(q => q.on));
+  p.innerHTML = `<div class="sch"><b>${L.length ? `Tìm thấy ${L.length} chỗ cần xem` : "Không thấy lỗi nào"}</b>${L.length ? `<span class="scchips">${[["all", "Tất cả", L.length], ...Object.keys(VCK).filter(k => cnt[k]).map(k => [k, VCK[k], cnt[k]])].map(([k, n, c]) => `<button type="button" class="chip${st.cat === k ? " on" : ""}" data-vcat="${k}">${n} <small>${c}</small></button>`).join("")}</span>` : ""}</div>
+<div class="acts sca">${sure.length ? `<button type="button" class="sm" data-vsure title="Chỉ sửa các lỗi chắc chắn: lỗi hay gặp, c/k, g/gh, ng/ngh, dấu đặt sai chỗ, khoảng trắng, viết hoa sau dấu chấm">Sửa nhanh ${sure.length} lỗi chắc chắn</button>` : ""}<button type="button" class="sec sm" data-vai title="${ai ? "Nhờ AI đọc cả chương để tìm lỗi mà máy không tự thấy được, như sai dấu hỏi ngã (gổ/gỗ), dùng nhầm từ (dành/giành)" : "Cần bật dịch vụ AI trong mục Dịch chương"}">${st.busy ? "Dừng AI" : "Soát kỹ bằng AI"}</button><button type="button" class="sec sm" data-vre>Soát lại</button><button type="button" class="sm lnk" data-vx>Đóng</button></div>
+${st.msg ? `<p class="scmsg">${esc(st.msg)}</p>` : ""}
+<div class="scl">${V.slice(0, st.n).map(x => { const i = L.indexOf(x), n = same(x), lb = vcFixLbl(x); return `<div class="sci k-${x.k}"><button type="button" class="scc" data-vgo="${i}" title="Tới chỗ này trong nội dung">${vcCtx(t, x)}</button><div class="scb"><span class="scm"><b>${VCK[x.k]}</b> ${esc(x.m)}</span><span class="scf">${x.f.length ? (lb ? `<button type="button" class="sm" data-vfix="${i}|0" title="${esc(x.f[0] === "(nfc)" ? "" : "Thành: " + x.f[0])}">${lb}</button>` : x.f.map((f, j) => `<button type="button" class="sm${j ? " sec" : ""}" data-vfix="${i}|${j}">${esc(f)}</button>`).join("")) : ""}${x.f.length && n > 1 ? `<button type="button" class="sec sm" data-vall="${i}">Sửa cả ${n} chỗ</button>` : ""}<button type="button" class="sec sm" data-vign="${i}">Bỏ qua</button>${/^w:/.test(x.id) ? `<button type="button" class="sm lnk" data-vdict="${i}" title="Từ này đúng (tên riêng, từ tượng thanh...). Lần sau không báo nữa, áp dụng cho cả bộ trên máy này">Từ này đúng</button>` : ""}</span></div></div>` }).join("")}${V.length > st.n ? `<button type="button" class="sec sm scmore" data-vmore>Xem thêm ${Math.min(120, V.length - st.n)} chỗ (còn ${V.length - st.n})</button>` : ""}</div>`;
+}
+function vcJump(ta, s, e) {
+  const cs = getComputedStyle(ta), m = document.createElement("div");
+  ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "wordSpacing", "tabSize", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].forEach(k => m.style[k] = cs[k]);
+  Object.assign(m.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre-wrap", overflowWrap: "break-word", left: "-9999px", top: "0", boxSizing: "border-box", width: ta.clientWidth + "px", border: "0" });
+  m.textContent = ta.value.slice(0, s) || "."; document.body.appendChild(m); const y = m.scrollHeight; m.remove();
+  ta.focus({ preventScroll: true }); ta.setSelectionRange(s, e); ta.scrollTop = Math.max(0, y - ta.clientHeight / 3);
+  const r = ta.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .6) ta.scrollIntoView({ block: "center" });
+}
+function vcFix(id, L, pick) {
+  const ta = $("#" + id), st = vcSt(id), before = ta.value; if (before !== st.text) { vcRun(id); st.msg = "Nội dung vừa thay đổi nên đã soát lại, hãy bấm lại."; return vcDraw(id) }
+  let t = before, last = Infinity, n = 0;
+  for (const x of [...L].sort((a, b) => b.s - a.s)) { if (x.e > last) continue; const v = pick(x); if (v == null) continue; t = VNC.apply(t, x, v); n++; if (v === "(nfc)") break; last = x.s }
+  if (t === before) return; ttUndo[id] = before; ta.value = t; ta.dispatchEvent(new Event("input", { bubbles: true })); ttMsg(id, `Đã sửa ${n} chỗ.`, true); st.msg = ""; vcRun(id);
+}
+async function vcAI(id) {
+  const st = vcSt(id), ta = $("#" + id); if (st.busy) { st.stop = true; st.msg = "Đang dừng sau phần hiện tại..."; return vcDraw(id) }
+  if (!PROV.some(q => q.on)) { st.msg = "Chưa bật dịch vụ AI nào. Vào mục Dịch chương, mở Cài đặt dịch tự động để thêm key (Gemini có gói miễn phí)."; return vcDraw(id) }
+  const parts = []; let cur = ""; for (const l of ta.value.split("\n")) { if (/^\s*\[img:[^\]]*\]\s*$/i.test(l)) continue; if (cur && cur.length + l.length > 2500) { parts.push(cur); cur = "" } cur += l + "\n" } if (cur.trim()) parts.push(cur);
+  if (!parts.length) return; st.busy = true; st.stop = false; let found = 0, k = 0;
+  try { for (; k < parts.length && !st.stop; k++) { st.msg = `AI đang soát phần ${k + 1}/${parts.length}...`; vcDraw(id); const r = await gem(VNC.aiPrompt(parts[k].trim())); for (const x of VNC.aiParse(r, parts[k])) if (!st.ai.some(a => a.w.toLowerCase() === x.w.toLowerCase())) { st.ai.push({ w: x.w.toLowerCase(), f: x.f[0].toLowerCase() === x.f[0] ? x.f[0] : x.f[0][0].toLowerCase() + x.f[0].slice(1), m: x.m }); found++ } }
+    st.msg = `${st.stop ? `Đã dừng sau ${k}/${parts.length} phần. ` : ""}AI tìm thêm ${found} chỗ${found ? ", xem ở nhóm AI gợi ý. AI có thể nhầm, hãy đọc kỹ trước khi sửa." : "."}` }
+  catch (e) { st.msg = "❌ " + e.message } finally { st.busy = false; vcRun(id) }
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest(".scp"); if (!p) return; const id = p.parentElement.id.slice(3), st = vcSt(id), b = e.target.closest("button"); if (!b) return; const d = b.dataset, L = st.L;
+  if (d.vcat) { st.cat = d.vcat; st.n = 120; return vcDraw(id) }
+  if (d.vmore != null) { st.n += 120; return vcDraw(id) }
+  if (d.vx != null) { p.hidden = true; $(`#tt_${id} [data-tt="vc"]`).setAttribute("aria-expanded", "false"); return }
+  if (d.vre != null) { st.msg = ""; return vcRun(id) }
+  if (d.vai != null) return vcAI(id);
+  if (d.vsure != null) { let n0 = 0; const ta = $("#" + id), t0 = ta.value; for (let k = 0; k < 3; k++) { const S = st.L.filter(x => x.sure && x.f.length); if (!S.length) break; vcFix(id, S, x => x.f[0]) } n0 = t0 === ta.value ? 0 : 1; if (n0) { ttUndo[id] = t0; ttMsg(id, "Đã sửa nhanh các lỗi chắc chắn.", true) } return }
+  if (d.vgo != null) { const x = L[+d.vgo]; if (x) vcJump($("#" + id), x.s, x.e); return }
+  if (d.vfix) { const [i, j] = d.vfix.split("|").map(Number), x = L[i]; if (x) vcFix(id, [x], () => x.f[j]); return }
+  if (d.vall != null) { const x = L[+d.vall]; if (x) vcFix(id, L.filter(y => y.id === x.id && y.f[0] === x.f[0]), y => y.f[0]); return }
+  if (d.vign != null) { const x = L[+d.vign]; if (x) { st.ig.add(vcKey(st.text, x)); vcRun(id) } return }
+  if (d.vdict != null) { const x = L[+d.vdict]; if (x) { vcDictAdd(ttSlug(id), x.w); st.msg = `Đã ghi nhớ "${x.w}" là từ đúng.`; vcRun(id) } return }
+});
+const vcT = {};
+document.addEventListener("input", e => { const id = e.target.id; if (!VCS[id] || !vcOpenP(id) || VCS[id].busy) return; clearTimeout(vcT[id]); vcT[id] = setTimeout(() => vcRun(id), 700) });
+
 
 /* ===== Xếp chương theo đúng thứ tự trên Hako ===== */
 const hkKey = t => String(t || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
@@ -2559,6 +2656,14 @@ $("#ws_side").onchange = () => { const s = wsS(); if (!s) return; const v = $("#
   addEventListener("resize", close); document.addEventListener("scroll", e => { if (!pop.contains(e.target)) close() }, true);
 })();
 
+const impText = x => x.body.map(l => l[0] === "\u0000" ? `[img:${l.slice(4)}]` : l).join("\n\n");
+function vcCount(x) { const sl = (data.novels[+$("#i_ser").value] || {}).slug; return VNC.check(impText(x), { ignore: vcDict(sl), freq: VCF || undefined }).length }
+$("#i_vc").onclick = () => {
+  const L = IMP.filter(x => x.type === "text"); if (!L.length) return log("Chưa có chương chữ nào để soát.");
+  VCF = new Map(); L.forEach(x => VNC.freqOf(impText(x), VCF)); let tot = 0, nc = 0; L.forEach(x => { x.vc = vcCount(x); tot += x.vc; if (x.vc) nc++ }); impRender();
+  log(tot ? `Soát xong ${L.length} chương: ${nc} chương có tổng ${tot} chỗ cần xem (nhãn đỏ "lỗi chính tả"). Bấm Sửa ở chương đó, bảng soát chính tả sẽ tự mở.` : `✅ Soát xong ${L.length} chương, không thấy lỗi chính tả nào máy tự nhận ra được.`);
+};
+
 /* ===== Sửa một chương trong danh sách nhập file, trước khi đăng ===== */
 let IE = null; // { i, imgs: [chỉ số ảnh gốc] }
 const ieBody = x => x.body.map(l => l[0] === "\u0000" ? `[img:${l.slice(4)}]` : l).join("\n\n");
@@ -2570,7 +2675,7 @@ function ieOpen(i) {
   if (img && !IE.imgs.length) IE.imgs = x.imgs.map((_, k) => k);
   $("#ie_vol").value = x.vol || ""; $("#ie_t").value = x.t; $("#ie_txw").hidden = img; $("#ie_imw").hidden = !img;
   if (img) ieImgs(); else { $("#ie_text").value = ieBody(x); $("#ie_hint").hidden = !x.imgs.length; $("#ie_text").dataset.v0 = $("#ie_text").value }
-  $("#iew").hidden = false; (img ? $("#ie_t") : $("#ie_text")).focus(); $("#ie_text").scrollTop = 0;
+  $("#iew").hidden = false; (img ? $("#ie_t") : $("#ie_text")).focus(); $("#ie_text").scrollTop = 0; if (!img) vcSync("ie_text", x.vc > 0);
 }
 const ieDirty = () => IE && (IE.dirty || (!$("#ie_txw").hidden && $("#ie_text").value !== $("#ie_text").dataset.v0) || $("#ie_t").value !== IMP[IE.i].t || $("#ie_vol").value !== (IMP[IE.i].vol || ""));
 function ieClose(ask) { if (ask && ieDirty() && !confirm("Bỏ các thay đổi chưa lưu?")) return; $("#iew").hidden = true; IE = null }
@@ -2594,7 +2699,7 @@ $("#ie_ok").onclick = () => {
   if (!t) return $("#ie_t").focus();
   if (x.type === "img") { const ch0 = ieDirty(); x.imgs = IE.imgs.map(k => x.imgs[k]); x.body = x.imgs.map((_, k) => "\u0000IMG" + k); IE.dirty = ch0; if (!x.imgs.length) x.on = false; x.w = 0 }
   else { const B = ieParse(x, $("#ie_text").value); x.body = B; x.w = B.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length; if (!B.length) x.on = false }
-  const ch = ieDirty(); x.t = t.slice(0, 200); x.vol = $("#ie_vol").value.trim(); if (ch) x.ed = 1;
+  const ch = ieDirty(); x.t = t.slice(0, 200); x.vol = $("#ie_vol").value.trim(); if (ch) x.ed = 1; if (x.vc != null && x.type === "text") x.vc = vcCount(x);
   ieClose(false); impRender(); log(ch ? `✅ Đã lưu thay đổi cho "${x.t}". Chương sẽ được đăng theo bản đã sửa.` : "Không có gì thay đổi.");
 };
 ttBar("ie_text");
@@ -2639,3 +2744,50 @@ dz.addEventListener("drop", async e => {
   const ents = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
   if (!ents.length) return; log("Đang đọc thư mục..."); for (const en of ents) await walk(en, ""); dirSet(L);
 });
+
+/* ----- Soát chính tả cả bộ ----- */
+const VCB = { T: new Map(), fresh: new Set(), R: null, stop: false, busy: false };
+async function vcbText(c) {
+  if (c.text != null) return c.text; const k = c.file; if (VCB.T.has(k)) return VCB.T.get(k); let t;
+  if (!VCB.fresh.has(k)) { try { const r = await fetch(siteBase() + k, { cache: "no-cache" }); if (r.ok) t = await r.text() } catch (e) {} }
+  if (t == null) t = await getText(k); VCB.T.set(k, t); return t;
+}
+function vcbDraw() {
+  const R = VCB.R, box = $("#vc_res"); if (!R) { box.innerHTML = ""; return }
+  const bad = R.L.filter(r => r.n), tot = bad.reduce((a, r) => a + r.n, 0), sum = {}; bad.forEach(r => Object.entries(r.by).forEach(([k, n]) => sum[k] = (sum[k] || 0) + n));
+  const W = [...R.W.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 40);
+  box.innerHTML = `<p><b>Đã soát ${R.L.length} chương.</b> ${bad.length ? `${bad.length} chương có tổng ${tot} chỗ cần xem (${Object.entries(sum).map(([k, n]) => VCK[k].toLowerCase() + " " + n).join(", ")}).` : "Không thấy lỗi nào máy tự nhận ra được."}</p>
+${bad.length ? `<div class="scbl">${bad.map(r => `<div class="scr${r.open ? " done" : ""}"><span class="sct">${r.c.vol ? `<em>${esc(r.c.vol)}</em> ` : ""}${esc(r.c.t)}</span><span class="scn"><b>${r.n}</b> chỗ <small>${Object.entries(r.by).map(([k, n]) => VCK[k].toLowerCase() + " " + n).join(", ")}</small></span><button type="button" class="sec sm" data-vced="${r.j}">${r.open ? "Đã mở, mở lại" : "Mở để sửa"}</button></div>`).join("")}</div>` : ""}
+${W.length ? `<h4 class="sch4">Từ nghi sai gặp nhiều nhất</h4><p class="mu">Nếu là tên riêng hay từ tượng thanh viết đúng, bấm Đúng để lần sau không báo nữa.</p><div class="scws">${W.map(([w, o]) => `<span class="scwi"><b>${esc(w)}</b> <small>${o.n} lần, ${o.c.size} chương${o.f ? `, nên là "${esc(o.f)}"` : ""}</small><button type="button" class="sm lnk" data-vcok="${esc(w)}">Đúng</button></span>`).join("")}</div>` : ""}`;
+}
+function vcbCheck() {
+  const sl = wsS().slug, ig = vcDict(sl), R = VCB.R; R.W = new Map();
+  for (const r of R.L) { const L = VNC.check(r.t, { ignore: ig, freq: VCF }); r.n = L.length; r.by = {}; L.forEach(x => { r.by[x.k] = (r.by[x.k] || 0) + 1; if (x.k === "sai" && /^w:/.test(x.id)) { const w = x.w.toLowerCase(), o = R.W.get(w) || { n: 0, c: new Set(), f: x.f[0] }; o.n++; o.c.add(r.j); R.W.set(w, o) } }) }
+  vcbDraw();
+}
+$("#ws_vc").onclick = () => { const b = $("#ws_vcbox"); b.hidden = !b.hidden; if (!b.hidden) { vcbDraw(); b.scrollIntoView({ block: "nearest" }) } };
+$("#vc_x").onclick = () => { $("#ws_vcbox").hidden = true };
+$("#vc_stop").onclick = () => { VCB.stop = true; $("#vc_prog").textContent = "Đang dừng..." };
+$("#vc_go").onclick = async () => {
+  const s = wsS(); if (!s || VCB.busy) return; const sel = wsPick().map(j => WS.W[j]._o || WS.W[j]);
+  const L = (sel.length ? sel : s.chapters).map(c => ({ c, j: s.chapters.indexOf(c) })).filter(({ c, j }) => j >= 0 && c.type !== "img" && (c.file || c.text != null) && !(c.pages && !c.file));
+  if (!L.length) return log("Bộ này chưa có chương chữ nào để soát.");
+  VCB.busy = true; VCB.stop = false; $("#vc_go").disabled = true; $("#vc_stop").hidden = false; let k = 0, fail = 0;
+  try {
+    const worker = async () => { while (k < L.length && !VCB.stop) { const r = L[k++]; try { r.t = await vcbText(r.c) } catch (e) { fail++; r.t = null } $("#vc_prog").textContent = `Đang tải chương ${Math.min(k, L.length)}/${L.length}...` } };
+    await Promise.all([1, 2, 3, 4].map(worker));
+    const ok = L.filter(r => r.t != null); VCF = new Map(); ok.forEach(r => VNC.freqOf(r.t, VCF));
+    VCB.R = { s, L: ok }; vcbCheck();
+    $("#vc_prog").textContent = `${VCB.stop ? "Đã dừng. " : ""}Soát xong ${ok.length}/${L.length} chương${fail ? `, ${fail} chương không tải được` : ""}.`;
+  } catch (e) { $("#vc_prog").textContent = "❌ " + e.message } finally { VCB.busy = false; $("#vc_go").disabled = false; $("#vc_stop").hidden = true }
+};
+$("#vc_res").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !VCB.R) return;
+  if (b.dataset.vcok) { vcDictAdd(wsS().slug, b.dataset.vcok); vcbCheck(); return }
+  if (b.dataset.vced != null) { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước khi sửa chương"); const j = +b.dataset.vced, r = VCB.R.L.find(x => x.j === j); if (r) { r.open = true; VCB.T.delete(r.c.file); VCB.fresh.add(r.c.file) }
+    VCAUTO = "e_text"; RET = "ws"; let bt = $("#manage").querySelector(`button[data-e="${WS.k}|${WS.i}|${j}"]`); if (!bt) { $("#m_q").value = ""; manage(); bt = $("#manage").querySelector(`button[data-e="${WS.k}|${WS.i}|${j}"]`) } bt?.click() }
+});
+$("#ws_tidy").onclick = () => { const s = wsS(); if (!s) return; if (!WS.W) wsDraw(); const W = WS.W, old = W.map(c => c.t), r = tidyTitles(W, [...new Set([s.title, ...W.map(c => (c.vol || "").trim())].filter(Boolean))]);
+  if (!r.n) return log("Tên chương đã gọn, không có gì cần dọn.");
+  const ex = W.map((c, j) => [old[j], c.t]).filter(([a, b]) => a !== b).slice(0, 2).map(([a, b]) => `"${a}" thành "${b}"`).join(", ");
+  WS.dirty = true; wsDraw(); log(`Đã dọn tên ${r.n} chương, ví dụ ${ex}. Kiểm tra rồi bấm Lưu thay đổi (hoặc Hoàn tác nếu không ưng).`) };
