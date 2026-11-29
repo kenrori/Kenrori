@@ -7060,7 +7060,14 @@
   },
   {
    "slug": "jinseigyakuten-uwakisare-enzai-wo-kiserareta-orega-gakuenichi-no-bisyoujo-ni-natsukareru",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Chương 1: Phản Bội Và Vu Khống",
+     "date": "2026-11-29",
+     "file": "novels/jinseigyakuten-uwakisare-enzai-wo-kiserareta-orega-gakuenichi-no-bisyoujo-ni-natsukareru/c1_mx1zyz3k.txt",
+     "words": 1267
+    }
+   ],
    "title": "Jinseigyakuten Uwakisare Enzai Wo Kiserareta Orega Gakuenichi No Bisyoujo Ni Natsukareru",
    "orig": "人生逆転~浮気され、えん罪を着せられた俺が、学園一の美少女に懐かれる~",
    "alts": [
@@ -13491,5 +13498,5 @@
   },
   "vid": false
  },
- "rev": 1795962360279
+ "rev": 1795966311730
 }
