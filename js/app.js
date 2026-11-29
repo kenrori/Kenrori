@@ -534,7 +534,7 @@ ${ADM ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}">${mr
   };
   if ($("#mrcm")) {
     let mounted = false; const cm = $("#mrc");
-    $("#mrcm").onclick = () => { cm.hidden = !cm.hidden; if (!cm.hidden && !mounted) { mounted = true; mountCmt($("#mrcb"), `${kind}/${s.slug}/${c.file || (c.pages && c.pages[0]) || c.t}`) } };
+    $("#mrcm").onclick = () => { cm.hidden = !cm.hidden; if (!cm.hidden && !mounted) { mounted = true; mountCmt($("#mrcb"), `${kind}/${s.slug}/${c.ck || c.file || (c.pages && c.pages[0]) || c.t}`) } };
     $("#mrcx").onclick = () => { cm.hidden = true };
   }
   RDKEY = d => step(C.dir === "rtl" && C.mode !== "strip" ? -d : d);
@@ -590,12 +590,12 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
   }
   if (rd.isConnected && !$(".pgv")) BM.init(`${kind}/${s.slug}`, i, rd, isImgCh(c) ? "ảnh" : kind === "manga" ? "trang" : "đoạn");
   if (window.KGP && rd.isConnected) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] });
-  if (cmtMode() === "anon" && rd.isConnected) { const bx = document.createElement("section"); app.appendChild(bx); CMT.mount(bx, `${kind}/${s.slug}/${c.file || (c.pages && c.pages[0]) || c.t}`) }
+  if (cmtMode() === "anon" && rd.isConnected) { const bx = document.createElement("section"); app.appendChild(bx); CMT.mount(bx, `${kind}/${s.slug}/${c.ck || c.file || (c.pages && c.pages[0]) || c.t}`) }
   const G = DATA.site.giscus;
   if (cmtMode() === "giscus" && G && G.repo && G.repoId && G.category && G.categoryId && rd.isConnected) {
     const box = document.createElement("section"); box.className = "sec rh"; box.innerHTML = '<div class="sh"><h2>Bình luận</h2></div>'; app.appendChild(box);
     const sc = document.createElement("script"); sc.src = "https://giscus.app/client.js";
-    Object.entries({ "data-repo": G.repo, "data-repo-id": G.repoId, "data-category": G.category, "data-category-id": G.categoryId, "data-mapping": "specific", "data-term": `${kind}/${s.slug}/${c.file || (c.pages && c.pages[0]) || c.t}`, "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0", "data-input-position": "top", "data-theme": "preferred_color_scheme", "data-lang": "vi", crossorigin: "anonymous" }).forEach(([k, v]) => sc.setAttribute(k, v));
+    Object.entries({ "data-repo": G.repo, "data-repo-id": G.repoId, "data-category": G.category, "data-category-id": G.categoryId, "data-mapping": "specific", "data-term": `${kind}/${s.slug}/${c.ck || c.file || (c.pages && c.pages[0]) || c.t}`, "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0", "data-input-position": "top", "data-theme": "preferred_color_scheme", "data-lang": "vi", crossorigin: "anonymous" }).forEach(([k, v]) => sc.setAttribute(k, v));
     sc.async = true; box.appendChild(sc);
   }
 }
