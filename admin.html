@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261130k">
+<link rel="stylesheet" href="css/admin.css?v=20261130m">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -235,6 +235,7 @@
 <div class="acts"><button type="button" id="dc_save">Lưu webhook</button><button type="button" class="sec" id="dc_test" disabled>Gửi tin thử</button><button type="button" class="sec dng" id="dc_del" disabled>Xóa</button></div></div>
 <h4>Cảnh báo độ tuổi theo thể loại</h4><p class="mu">Mỗi dòng một thể loại và số tuổi, ví dụ <code>Ecchi: 16</code>. Bộ nào có thể loại trong danh sách sẽ tự hiện nhãn và hỏi xác nhận tuổi trước khi đọc (16 trở lên). Ở từng bộ, ô "Giới hạn tuổi" có thể nâng lên hoặc tắt hẳn cảnh báo.</p><textarea id="agetags" style="min-height:96px" placeholder="Ecchi: 16"></textarea>
 <h4>Mục trên menu</h4><label class="ck"><input type="checkbox" id="vid_on"> Hiện mục Video Vietsub <small>(tắt thì mục này ẩn khỏi menu và kết quả tìm kiếm; video đã đăng vẫn còn, bật lại là hiện)</small></label>
+<label class="ck"><input type="checkbox" id="blog_on" checked> Hiện mục Blog <small>(nơi ai có tài khoản cũng đăng được bài. Cần chạy file blog.sql trong Supabase một lần. Tắt thì mục này ẩn, bài đã đăng vẫn còn)</small></label>
 <h4>Cách hiện tên</h4><label class="ck"><input type="checkbox" id="tcap"> Viết hoa chữ cái đầu mỗi chữ trong tên truyện và tên chương <small>(ví dụ "cô gái bên cửa sổ" thành "Cô Gái Bên Cửa Sổ". Khi bật, mỗi lần bạn lưu, tên mới nhập cũng tự được viết hoa)</small></label>
 <div class="acts"><button type="button" class="sec" id="tcap_go">Viết hoa tất cả tên đã lưu ngay</button></div>
 <h4>Khu Sáng tác</h4><label class="ck"><input type="checkbox" id="st_on"> Bật khu Sáng tác: người đọc tạo tài khoản và tự đăng truyện của mình <small>(cần chạy thêm file supabase-setup.sql)</small></label>
@@ -315,9 +316,9 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/vncheck.js?v=20261130k"></script>
-<script src="js/admin.js?v=20261130k"></script>
-<script src="js/game.js?v=20261130k"></script>
-<script src="js/admin-game.js?v=20261130k"></script>
+<script src="js/vncheck.js?v=20261130m"></script>
+<script src="js/admin.js?v=20261130m"></script>
+<script src="js/game.js?v=20261130m"></script>
+<script src="js/admin-game.js?v=20261130m"></script>
 </body>
 </html>
