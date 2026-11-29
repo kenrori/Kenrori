@@ -3361,6 +3361,24 @@
      "words": 7485
     },
     {
+     "t": "Bạch Dạ Tống Biệt Hội: Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Ngoại truyện",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c172_mx1o4i6a/001.webp",
+      "novels/mondaiji/c172_mx1o4i6a/002.webp",
+      "novels/mondaiji/c172_mx1o4i6a/003.webp"
+     ]
+    },
+    {
+     "t": "Bạch Dạ Tống Biệt Hội: Chương 1",
+     "date": "2026-11-29",
+     "vol": "Ngoại truyện",
+     "file": "novels/mondaiji/c173_mx1o4ieo.txt",
+     "words": 9033
+    },
+    {
      "t": "Giao Ma Vương VS Phong Thiên: Chương 1",
      "date": "2026-11-29",
      "vol": "Truyện ngắn",
@@ -9720,5 +9738,5 @@
   },
   "vid": false
  },
- "rev": 1795946363019
+ "rev": 1795946414643
 }
