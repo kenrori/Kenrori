@@ -727,6 +727,27 @@
      "words": 401
     },
     {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 4.5",
+     "pages": [
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/001.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/002.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/003.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/004.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/005.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/006.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/007.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/008.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/009.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/010.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/011.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/012.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/013.webp"
+     ],
+     "type": "img"
+    },
+    {
      "t": "Mở Đầu: Và Rồi Kỳ Nghỉ Hè Cũng Dần Đi Đến Hồi Kết",
      "date": "2026-11-26",
      "vol": "Tập 4.5",
@@ -8076,5 +8097,5 @@
   },
   "vid": false
  },
- "rev": 1795942296160
+ "rev": 1795944591760
 }
