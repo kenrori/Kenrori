@@ -4358,7 +4358,6 @@
      "type": "img",
      "pages": [
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/001.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/002.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/003.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/004.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/005.webp",
@@ -4376,7 +4375,8 @@
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/017.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/018.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/019.webp"
-     ]
+     ],
+     "ck": "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/001.webp"
     },
     {
      "t": "Mở Đầu",
@@ -8005,5 +8005,5 @@
   },
   "vid": false
  },
- "rev": 1795939322030
+ "rev": 1795939336165
 }
