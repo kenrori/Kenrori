@@ -3583,7 +3583,10 @@
     "Tập 9": "images/mondaiji-tap-9-mx1nugvw.jpg",
     "Tập 10": "images/mondaiji-tap-10-mx1nuq3i.jpg",
     "Tập 11": "images/mondaiji-tap-11-mx1nuxrl.jpg"
-   }
+   },
+   "rel": [
+    "novel:last-embryo"
+   ]
   },
   {
    "slug": "jorge-joestar",
@@ -6880,6 +6883,41 @@
     "Tập 4": "images/futago-matomete-kanojo-ni-shinai-tap-4-mx1jmkpc.jpg",
     "Tập 5": "images/futago-matomete-kanojo-ni-shinai-tap-5-mx1jmsp6.jpg"
    }
+  },
+  {
+   "slug": "last-embryo",
+   "chapters": [],
+   "title": "Last Embryo",
+   "orig": "ラストエンブリオ",
+   "alts": [],
+   "artist": "Momoco",
+   "author": "Tatsunoko Tarou",
+   "country": "jp",
+   "age": "",
+   "status": "Tạm ngưng",
+   "genres": [
+    "Hành động",
+    "Hài hước",
+    "Võ thuật",
+    "Fantasy",
+    "Isekai",
+    "Action"
+   ],
+   "desc": "Cầm giữ \"Chút ít\" đặc thù năng lực thiếu niên · Saigou Homura thu được một tin nhắn. Kéo ra kia bức tin nhắn trong nháy mắt, Homura bị ( được ) triệu hoán đến thế giới khác! Nơi nào là bởi do thần ma game · «Gift Game» ở đây chi phối thế giới. Bị ( được ) tồn tại một đôi tươi đẹp tai thỏ Lolita thiếu nữ · Kurosagi ở đây nghênh tiếp Homura, lập tức sẽ tham gia siêu đại hình «Gift Game»! ? Cùng cùng nhau bị ( được ) triệu hoán đến thế giới khác Ayazato Suzuka, Kudou Ayato, còn có xa cách 5 năm Sakamaki Izayoi cộng đồng khiêu chiến thậm chí liên lụy tới hiện thực thế giới quần thần game! !",
+   "src": "",
+   "team": [
+    {
+     "r": "Sự trở lại của Những Đứa Trẻ Rắc Rối",
+     "n": "https://www.facebook.com/LEvnfanpage"
+    }
+   ],
+   "prog": "",
+   "sched": "",
+   "format": "Light Novel",
+   "rel": [
+    "novel:mondaiji"
+   ],
+   "cover": "images/last-embryo-bia-mx1oetd4.jpg"
   }
  ],
  "manga": [
@@ -9892,5 +9930,5 @@
   },
   "vid": false
  },
- "rev": 1795946562864
+ "rev": 1795946895416
 }
