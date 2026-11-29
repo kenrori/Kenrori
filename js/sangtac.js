@@ -445,7 +445,12 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
   function bCard(u) { const h = bHost(u), n = SITEN[h] || SITEN[h.split(".").slice(-2).join(".")] || h; let path = ""; try { const x = new URL(u); path = decodeURIComponent(x.pathname + x.search).replace(/\/$/, "") } catch (e) {} return `<a class="blk" href="${esc(u)}" ${REL}><span class="blki" style="--h:${hue(h)}">${esc((h[0] || "?").toUpperCase())}</span><span class="blkt"><b>${esc(n)}</b><small>${esc(h + (path.length > 1 ? path : "")).slice(0, 120)}</small></span><span class="blkg">${ic(I.next)}</span></a>` }
   const LRX = /\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]}])/g;
   const emph = h => h.replace(/\*\*\*(?=\S)([^*\n]+?)\*\*\*/g, "<b><i>$1</i></b>").replace(/\*\*(?=\S)([^*\n]+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*(?=\S)([^*\n]+?)\*(?![*\w])/g, "$1<i>$2</i>").replace(/~~(?=\S)([^~\n]+?)~~/g, "<s>$1</s>");
-  function bInl(s) { let h = "", last = 0; for (const m of s.matchAll(LRX)) { h += emph(esc(s.slice(last, m.index))); const u = m[2] || m[3], t = m[1] || (u.replace(/^https?:\/\/(www\.)?/, "").length > 60 ? u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 57) + "..." : u.replace(/^https?:\/\/(www\.)?/, "")); h += `<a class="al" href="${esc(u)}" ${REL}>${emph(esc(t))}</a>`; last = m.index + m[0].length } return h + emph(esc(s.slice(last))) }
+  function bInl(s) { // link trước (giữ chỗ bằng ký tự đặc biệt), rồi đậm/nghiêng trên cả dòng, nên **[chữ](link)** vẫn đậm được
+    s = String(s).replace(/\u0001/g, ""); const A = []; let t = "", last = 0;
+    for (const m of s.matchAll(LRX)) { t += s.slice(last, m.index); const u = m[2] || m[3], bare = u.replace(/^https?:\/\/(www\.)?/, ""), tx = m[1] || (bare.length > 60 ? bare.slice(0, 57) + "..." : bare); A.push([u, tx]); t += `\u0001${A.length - 1}\u0001`; last = m.index + m[0].length }
+    t += s.slice(last);
+    return emph(esc(t)).replace(/\u0001(\d+)\u0001/g, (x, j) => { const [u, tx] = A[+j]; return `<a class="al" href="${esc(u)}" ${REL}>${emph(esc(tx))}</a>` });
+  }
   function bHtml(t) {
     const out = [], IL = []; let list = null, q = [];
     const close = () => { if (list) { out.push(`</${list}>`); list = null } if (q.length) { out.push(`<blockquote>${q.map(bInl).join("<br>")}</blockquote>`); q = [] } };
