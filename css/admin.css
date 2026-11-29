@@ -412,3 +412,4 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .r2how{margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:var(--s1)}.r2how summary{cursor:pointer;font-weight:700}
 .r2how ol{margin:10px 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}.r2how>p{font-size:.85rem;margin:6px 0 0}
 .r2c{margin:8px 0 6px;padding:10px;border-radius:8px;background:var(--bg);font-size:.78rem;overflow:auto;max-height:200px;white-space:pre}
+#p-proj .jown[hidden]{display:none}#j_plat{display:flex;flex-wrap:wrap;gap:6px}
