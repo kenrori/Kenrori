@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261129k">
+<link rel="stylesheet" href="css/admin.css?v=20261129m">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -169,17 +169,22 @@
 <div id="i_list" class="ilist"></div>
 <div class="acts"><button type="button" id="i_pub">Đăng các chương đã chọn</button></div></div></div>
 
-<form class="panel" id="p-proj"><h3>Dự án</h3><p class="mu">Thêm dự án mới, hoặc bấm Sửa ở mục Quản lý để chỉnh dự án có sẵn.</p>
-<div class="g2"><div class="full"><label for="j_title">Tên dự án</label><input id="j_title"></div>
-<div><label for="j_type">Loại</label><input id="j_type" list="j_types" placeholder="Userscript, Mod, Công cụ..."><datalist id="j_types"><option>Userscript</option><option>Mod</option><option>Công cụ</option><option>Bản dịch game</option></datalist></div>
-<div><label for="j_status">Tình trạng</label><select id="j_status"><option>Đang phát triển</option><option>Ổn định</option><option>Tạm dừng</option></select></div>
-<div><label for="j_ver">Phiên bản</label><input id="j_ver" placeholder="1.0.0"></div>
-<div><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div>
-<div class="full"><label for="j_desc">Mô tả</label><textarea id="j_desc"></textarea></div>
-<div class="full"><label for="j_links">Nút liên kết <small>(mỗi dòng: Tên nút | https://link)</small></label><textarea id="j_links" placeholder="Cài đặt | https://greasyfork.org/..."></textarea></div>
+<form class="panel" id="p-proj"><h3>Tiện ích</h3><p class="mu">Công cụ, trang web, phần mềm hay ho bạn muốn giới thiệu cho người đọc, kể cả thứ bạn tự làm. Thêm mới ở đây, hoặc bấm Sửa ở mục Quản lý để chỉnh mục có sẵn.</p>
+<div class="g2"><div class="full"><label for="j_title">Tên</label><input id="j_title" placeholder="Ví dụ: Calibre"></div>
+<div><label for="j_type">Loại</label><input id="j_type" list="j_types" placeholder="Phần mềm, Trang web..."><datalist id="j_types"><option>Phần mềm</option><option>Trang web</option><option>Tiện ích trình duyệt</option><option>Ứng dụng điện thoại</option><option>Công cụ dịch</option><option>Userscript</option><option>Mod game</option><option>Font chữ</option><option>Khác</option></datalist></div>
+<div><label for="j_price">Giá</label><select id="j_price"><option value="">Không ghi</option><option>Miễn phí</option><option>Có bản miễn phí</option><option>Trả phí</option></select></div>
+<div class="full"><label>Dùng được trên</label><div class="chips" id="j_plat" role="group" aria-label="Nền tảng"></div></div>
+<div class="full"><label for="j_desc">Nó là gì <small>(một hai câu)</small></label><textarea id="j_desc" placeholder="Phần mềm quản lý và chuyển đổi sách điện tử, đọc được EPUB, MOBI, PDF."></textarea></div>
+<div class="full"><label for="j_why">Vì sao nên dùng <small>(cảm nhận của bạn, không bắt buộc)</small></label><textarea id="j_why" placeholder="Mình dùng để đổi file EPUB sang định dạng đọc trên Kindle, chỉ mất vài giây."></textarea></div>
+<div class="full"><label for="j_links">Nút liên kết <small>(mỗi dòng: Tên nút | https://link)</small></label><textarea id="j_links" placeholder="Trang chủ | https://calibre-ebook.com&#10;Tải về | https://calibre-ebook.com/download"></textarea></div>
 <div class="full"><label for="j_how">Hướng dẫn sử dụng <small>(không bắt buộc)</small></label><textarea id="j_how"></textarea></div>
-<div class="full"><label for="j_img">Ảnh minh họa <small>(không bắt buộc)</small></label><input id="j_img" type="file" accept="image/*"></div></div>
-<div class="acts"><button>Lưu dự án</button></div></form>
+<div><label for="j_icon">Biểu tượng <small>(ảnh vuông, không bắt buộc)</small></label><input id="j_icon" type="file" accept="image/*"></div>
+<div><label for="j_img">Ảnh minh họa <small>(ảnh ngang, không bắt buộc)</small></label><input id="j_img" type="file" accept="image/*"></div>
+<div class="full"><label class="ck"><input type="checkbox" id="j_own"> Đây là thứ tôi tự làm (hiện nhãn "Kenrori làm", phiên bản và tình trạng)</label></div>
+<div class="jown"><label for="j_status">Tình trạng</label><select id="j_status"><option>Đang phát triển</option><option>Ổn định</option><option>Tạm dừng</option></select></div>
+<div class="jown"><label for="j_ver">Phiên bản</label><input id="j_ver" placeholder="1.0.0"></div>
+<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div></div>
+<div class="acts"><button>Lưu tiện ích</button><button type="button" class="sec" id="j_new" hidden>Thêm mục mới thay vì sửa</button></div></form>
 
 <form class="panel" id="p-tip"><h3>Mẹo game</h3><p class="mu">Mẹo mới hiện ở đầu danh sách.</p>
 <div class="g2"><div><label for="tp_title">Tiêu đề</label><input id="tp_title"></div><div><label for="tp_game">Game</label><input id="tp_game"></div>
@@ -296,15 +301,15 @@
 <section class="hss"><h4>Lịch sử thay đổi</h4><p class="mu">Mỗi lần lưu trong trang quản trị là một mục ở đây. Bấm Xem thay đổi để biết lần đó đổi gì. Khôi phục về lúc này đưa danh sách truyện và cài đặt trang web về đúng lúc đó, và lấy lại file chương, ảnh đã bị dọn. Khôi phục cũng là một lần lưu mới, nên luôn quay lại được.</p>
 <div id="hs" class="hsl"></div><div class="acts"><button type="button" class="sec" id="hs_more" hidden>Xem thêm</button></div></section></div>
 <div class="panel" id="p-man"><h3>Quản lý</h3><p class="mu">Gỡ một mục chỉ ẩn nó khỏi web, file ảnh và chương vẫn còn trong repo.</p>
-<input class="msearch" id="m_q" type="search" placeholder="Lọc theo tên truyện, mẹo, dự án..."><div id="manage"></div>
+<input class="msearch" id="m_q" type="search" placeholder="Lọc theo tên truyện, mẹo, tiện ích..."><div id="manage"></div>
 <details class="ms" id="gtool" style="margin-top:22px"><summary><span class="mti"><b>Thể loại</b><small>Đổi tên hoặc gộp thể loại cho tất cả các bộ cùng lúc</small></span></summary><div style="padding:4px 12px 14px"><p class="mu">Gõ tên mới rồi bấm Đổi tên. Nếu tên mới trùng một thể loại có sẵn, hai thể loại sẽ được gộp làm một. Để trống tên mới và bấm Gỡ để bỏ thể loại khỏi mọi bộ.</p><div id="g_list" class="lst"></div></div></details></div>
 </main>
 </div>
 <div id="log" class="fade"></div>
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/admin.js?v=20261129k"></script>
-<script src="js/game.js?v=20261129k"></script>
-<script src="js/admin-game.js?v=20261129k"></script>
+<script src="js/admin.js?v=20261129m"></script>
+<script src="js/game.js?v=20261129m"></script>
+<script src="js/admin-game.js?v=20261129m"></script>
 </body>
 </html>

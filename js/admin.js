@@ -224,7 +224,7 @@ const NI = {
   man: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'
 };
-const TABS = [["dash", "Tổng quan"], ["—", "Truyện"], ["ws", "Bộ truyện"], ["genre", "Thể loại"], ["—", "Game và công cụ"], ["proj", "Dự án"], ["tip", "Mẹo game"], ["—", "Khác"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý"]];
+const TABS = [["dash", "Tổng quan"], ["—", "Truyện"], ["ws", "Bộ truyện"], ["genre", "Thể loại"], ["—", "Game và công cụ"], ["proj", "Tiện ích"], ["tip", "Mẹo game"], ["—", "Khác"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý"]];
 const PT = { edit: "Sửa chương", vol: "Tập và bìa tập", series: "Bộ truyện", chap: "Thêm chương", tr: "Dịch chương", imp: "Nhập từ file" };
 /* Các trang chỉ mở được từ bên trong một bộ (không có trên menu) */
 const HID = ["series", "chap", "tr", "imp"];
@@ -517,7 +517,7 @@ function manage() {
     out.push(`<details class="ms"><summary>${thumb(s)}<span class="mti"><b>${esc(s.title)}</b><small>${k === "novels" ? (s.format || "Light Novel") : "Manga"}${s.author ? ", " + esc(s.author) : ""}, ${s.chapters.length} chương${s.status ? ", " + esc(s.status) : ""}</small></span><span class="mact"><button type="button" class="sec sm" data-s="${k}|${i}">Sửa bộ</button><button type="button" class="sec sm" data-v="${k}|${i}">Tập và bìa</button>${s.chapters.length > 1 ? `<button type="button" class="sec sm" data-o="${k}|${i}" title="Tự xếp: Minh họa, Mở đầu, Chương 1, 2, 3..., Vĩ thanh, Lời bạt">Sắp xếp chương</button>` : ""}<button type="button" class="dng sm" data-d="${k}|${i}">Gỡ bộ</button></span></summary><div class="mch">${s.chapters.map((c, j) => `<div class="mc"><span class="mcn">${j + 1}</span><span class="mct">${c.vol ? `<em>${esc(c.vol)}, </em>` : ""}${esc(c.t)}${c.type === "img" ? ` <em>(${c.pages.length} ảnh)</em>` : ""}</span><small>${c.date || ""}</small><span class="mca"><button type="button" data-e="${k}|${i}|${j}">Sửa</button><button type="button" data-m="${k}|${i}|${j}|-1" title="Chuyển lên"${j ? "" : " disabled"}>↑</button><button type="button" data-m="${k}|${i}|${j}|1" title="Chuyển xuống"${j < s.chapters.length - 1 ? "" : " disabled"}>↓</button><button type="button" class="dng" data-d="${k}|${i}|${j}" title="Gỡ chương">✕</button></span></div>`).join("") || '<p class="mu">Chưa có chương nào.</p>'}</div></details>`);
   });
   const grp = [];
-  for (const [k, l] of [["projects", "Dự án"], ["tips", "Mẹo game"], ["links", "Liên kết"], ["videos", "Video"]]) {
+  for (const [k, l] of [["projects", "Tiện ích"], ["tips", "Mẹo game"], ["links", "Liên kết"], ["videos", "Video"]]) {
     const rows = data[k].map((d, i) => [d, i]).filter(([d]) => hit(d)).map(([d, i]) => `<div class="li"><span class="lt">${esc(d.title)}${d.game ? ` <em>${esc(d.game)}</em>` : ""}</span>${k === "projects" ? `<button type="button" class="sec sm" data-p="${i}">Sửa</button>` : ""}<button type="button" class="dng sm" data-d="${k}|${i}">Gỡ</button></div>`).join("");
     if (rows) grp.push(`<div class="mgrp"><h4>${l}</h4><div class="lst">${rows}</div></div>`);
   }
@@ -702,20 +702,35 @@ $("#g_chips").onclick = e => { const b = e.target.closest("button[data-g]"); if 
 $("#s_genres").addEventListener("input", () => gChips());
 
 let pe = null;
+const PLAT = ["Windows", "macOS", "Linux", "Android", "iOS", "Web", "Chrome", "Firefox"];
+let JPL = new Set();
+function jPlat() { $("#j_plat").innerHTML = PLAT.map(x => `<button type="button" class="chip${JPL.has(x) ? " on" : ""}" data-pl="${x}" aria-pressed="${JPL.has(x)}">${x}</button>`).join("") }
+$("#j_plat").onclick = e => { const b = e.target.closest("[data-pl]"); if (!b) return; const x = b.dataset.pl; JPL.has(x) ? JPL.delete(x) : JPL.add(x); jPlat() };
+const jOwn = () => document.querySelectorAll("#p-proj .jown").forEach(x => x.hidden = !$("#j_own").checked);
+$("#j_own").onchange = jOwn;
+function jReset() { pe = null; $("#p-proj").reset(); JPL = new Set(); jPlat(); jOwn(); $("#j_date").value = new Date().toISOString().slice(0, 10); $("#j_new").hidden = true }
+$("#j_new").onclick = () => { jReset(); log("Đang thêm tiện ích mới.") };
+jPlat(); jOwn();
 $("#p-proj").onsubmit = e => { e.preventDefault(); run(async () => {
-  const title = $("#j_title").value.trim(); if (!title) throw new Error("Hãy nhập tên dự án");
+  const title = $("#j_title").value.trim(); if (!title) throw new Error("Hãy nhập tên tiện ích");
   const links = $("#j_links").value.split("\n").map(l => l.split("|").map(x => x.trim())).filter(([a, b]) => a && /^https?:\/\//.test(b || "")).map(([label, url]) => ({ label, url }));
-  const d = { title, type: $("#j_type").value.trim(), status: $("#j_status").value, version: $("#j_ver").value.trim(), date: $("#j_date").value, desc: $("#j_desc").value.trim(), links, howto: $("#j_how").value.trim(), img: pe != null ? (data.projects[pe].img || "") : "" };
-  const f = $("#j_img").files[0];
-  if (f) { const p = `images/projects/${slugify(title)}-${rid()}.${(f.name.split(".").pop() || "jpg").toLowerCase()}`; log("Đang tải ảnh..."); await put(p, await fileB64(f), "Ảnh dự án: " + title); d.img = p }
+  const old = pe != null ? data.projects[pe] : {}, own = $("#j_own").checked;
+  const d = { title, cat: $("#j_type").value.trim() || "Khác", price: $("#j_price").value, plat: PLAT.filter(x => JPL.has(x)), desc: $("#j_desc").value.trim(), why: $("#j_why").value.trim(), links, howto: $("#j_how").value.trim(), own, img: old.img || "", icon: old.icon || "" };
+  if (own) Object.assign(d, { status: $("#j_status").value, version: $("#j_ver").value.trim(), date: $("#j_date").value });
+  for (const k of Object.keys(d)) if (d[k] === "" || (Array.isArray(d[k]) && !d[k].length)) delete d[k];
+  const up = async (f, kind) => { const p = `images/projects/${slugify(title)}-${kind}-${rid()}.${(f.name.split(".").pop() || "jpg").toLowerCase()}`; log("Đang tải ảnh..."); await put(p, await fileB64(f), "Ảnh tiện ích: " + title); return p };
+  const fi = $("#j_icon").files[0], fm = $("#j_img").files[0];
+  if (fi) d.icon = await up(fi, "icon"); if (fm) d.img = await up(fm, "anh");
   if (pe != null) data.projects[pe] = d; else data.projects.unshift(d);
-  await save("Dự án: " + title); pe = null; e.target.reset(); $("#j_date").value = new Date().toISOString().slice(0, 10); done("✅ Đã lưu dự án. Web cập nhật sau 1–2 phút.");
+  await save("Tiện ích: " + title); jReset(); done("✅ Đã lưu tiện ích. Web cập nhật sau 1–2 phút.");
 }) };
 $("#manage").addEventListener("click", e => {
-  const b = e.target.closest("button[data-p]"); if (!b) return; pe = +b.dataset.p; const d = data.projects[pe];
-  $("#j_title").value = d.title; $("#j_type").value = d.type || ""; $("#j_status").value = d.status || "Đang phát triển"; $("#j_ver").value = d.version || ""; $("#j_date").value = d.date || "";
-  $("#j_desc").value = d.desc || ""; $("#j_links").value = (d.links || []).map(l => l.label + " | " + l.url).join("\n"); $("#j_how").value = d.howto || ""; $("#j_img").value = "";
-  tab("proj"); log("Đang sửa dự án: " + d.title + " (chọn ảnh mới nếu muốn đổi)");
+  const b = e.target.closest("button[data-p]"); if (!b) return; pe = +b.dataset.p; const d = data.projects[pe], own = d.own ?? !d.cat;
+  $("#j_title").value = d.title; $("#j_type").value = d.cat || d.type || ""; $("#j_price").value = d.price || ""; JPL = new Set(d.plat || []); jPlat();
+  $("#j_desc").value = d.desc || ""; $("#j_why").value = d.why || ""; $("#j_links").value = (d.links || []).map(l => l.label + " | " + l.url).join("\n"); $("#j_how").value = d.howto || "";
+  $("#j_own").checked = own; jOwn(); $("#j_status").value = d.status || "Đang phát triển"; $("#j_ver").value = d.version || ""; $("#j_date").value = d.date || new Date().toISOString().slice(0, 10);
+  $("#j_icon").value = ""; $("#j_img").value = ""; $("#j_new").hidden = false;
+  tab("proj"); log("Đang sửa tiện ích: " + d.title + " (chọn ảnh mới nếu muốn đổi)");
 });
 
 function siteLoad() {
@@ -2062,7 +2077,7 @@ function hdiff(A, B) { // những gì khác nhau từ A sang B, bằng lời d�
       if (ch.length) out.push(["mod", `${nm(k, b)}: đổi ${ch.map(f => FL[f]).join(", ")}`]);
     }
   }
-  const OT = { tips: "Mẹo game", links: "Liên kết", videos: "Video", projects: "Dự án" };
+  const OT = { tips: "Mẹo game", links: "Liên kết", videos: "Video", projects: "Tiện ích" };
   for (const [k, l] of Object.entries(OT)) { const a = A[k] || [], b = B[k] || []; if (jnorm(a) !== jnorm(b)) out.push(["mod", a.length === b.length ? `${l}: sửa nội dung` : `${l}: ${a.length} → ${b.length} mục`]) }
   if (jnorm(A.site || {}) !== jnorm(B.site || {})) out.push(["mod", "Đổi cài đặt trang web"]);
   return out;
