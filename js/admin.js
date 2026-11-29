@@ -90,7 +90,9 @@ const feedXml = () => {
 const tcap = t => typeof t === "string" ? t.split(/(\s+)/).map(w => w.replace(/^([^\p{L}\p{N}]*)(\p{Ll})/u, (m, a, b) => a + b.toLocaleUpperCase("vi"))).join("") : t;
 function tcapAll() { let n = 0; for (const k of Object.values(KEYS)) for (const s of data[k] || []) { const t = tcap(s.title); if (t !== s.title) { s.title = t; n++ } for (const c of s.chapters || []) { const u = tcap(c.t); if (u !== c.t) { c.t = u; n++ } } } return n }
 /* ===== Báo chương mới lên Discord (webhook khóa bằng PIN, chỉ lưu trên máy này) ===== */
-const DCRX = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
+const DCRX = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+(?:\?thread_id=\d+)?$/;
+// Tìm link webhook trong chữ đã dán (kể cả có khoảng trắng, dấu / cuối, /api/v10/ hay ?thread_id=...), trả về dạng chuẩn
+const dcParse = raw => { const m = /https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/(\d+)\/([\w-]+)\/?(?:\?[^\s]*)?/.exec(String(raw || "").replace(/\s+/g, "")); if (!m) return ""; const th = /[?&]thread_id=(\d+)/.exec(m[0]); return `https://discord.com/api/webhooks/${m[1]}/${m[2]}${th ? "?thread_id=" + th[1] : ""}` };
 let DCW = null, DCK = null, DCHOLD = false; // DCW: {url, on, all}; DCK: các chương đã biết, để chỉ báo chương mới
 const dcId = (s, c) => s.slug + "|" + (c.ck || c.file || (c.pages && c.pages[0]) || ((c.vol || "") + "/" + c.t));
 function dcKnown() { DCK = new Set(); for (const k of Object.values(KEYS)) for (const s of data[k] || []) for (const c of s.chapters || []) DCK.add(dcId(s, c)) }
@@ -103,7 +105,7 @@ function dcUI() {
   $("#dc_test").disabled = $("#dc_del").disabled = !on;
 }
 async function dcSend(body) {
-  const r = await fetch(DCW.url + "?wait=true", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(DCW.url + (DCW.url.includes("?") ? "&" : "?") + "wait=true", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(r.status === 404 ? "Webhook không còn tồn tại (có thể đã bị xóa trong Discord)" : "Discord trả lỗi " + r.status);
 }
 const absU = u => !u ? "" : /^https?:\/\//.test(u) ? u : siteBase() + u.replace(/^\.?\//, "");
@@ -170,7 +172,7 @@ async function save(msg) {
   watchLive(data.rev); dcNotify();
 }
 async function run(fn) {
-  const bs = [...document.querySelectorAll("button")]; bs.forEach(b => b.disabled = true); if (!RUND++) STAGE = [];
+  const bs = [...document.querySelectorAll("button")].filter(b => !b.disabled); bs.forEach(b => b.disabled = true); if (!RUND++) STAGE = []; // nút đang tắt sẵn thì sau đó vẫn tắt
   try { await fn(); if (RUND === 1 && STAGE && STAGE.length) await flush("Cập nhật") } catch (e) { log("❌ " + e.message) }
   finally { if (!--RUND) STAGE = null; bs.forEach(b => b.disabled = false) }
 }
@@ -1957,13 +1959,18 @@ $("#mb_go").onclick = () => run(async () => {
 });
 /* Gắn sự kiện: lưu nháp chương, cài Discord */
 ["c_title", "c_vol", "c_text"].forEach(id => $("#" + id)?.addEventListener("input", chdSave));
+const dcErr = m => { const e = $("#dc_err"); if (e) { e.textContent = m || ""; e.hidden = !m } };
+$("#dc_url") && $("#dc_url").addEventListener("input", () => dcErr(""));
 $("#dc_save") && ($("#dc_save").onclick = () => run(async () => {
-  if (!sessionPin) throw new Error("Hãy đăng nhập lại bằng PIN để lưu webhook"); needHttps();
-  const u = $("#dc_url").value.trim(); if (!u && !(DCW && DCW.url)) throw new Error("Dán link webhook Discord vào ô trên");
-  if (u && !DCRX.test(u)) throw new Error("Link không đúng dạng webhook Discord. Trong Discord: Cài đặt kênh > Tích hợp > Webhook > Sao chép URL Webhook.");
-  DCW = { url: u || DCW.url, on: $("#dc_on").checked, all: $("#dc_all").checked }; ls.set("dcwh", JSON.stringify(await seal(sessionPin, JSON.stringify(DCW)))); dcUI(); log("✅ Đã lưu cài đặt báo Discord trên máy này.");
-}));
-$("#dc_test") && ($("#dc_test").onclick = () => run(async () => { if (!DCW || !DCW.url) throw new Error("Chưa có webhook"); const S = data.site || {}; await dcSend({ username: (S.about && S.about.name) || "Kenrori", embeds: [{ title: "Thử kết nối", description: "Nếu bạn thấy tin này, web sẽ tự báo vào kênh này mỗi khi đăng chương mới.", url: siteBase(), color: 0xff00ff }] }); log("✅ Đã gửi tin thử. Mở Discord để xem.") }));
+  try {
+    if (!sessionPin) throw new Error("Hãy đăng xuất rồi đăng nhập lại bằng PIN để lưu webhook.");
+    needHttps();
+    const raw = $("#dc_url").value.trim(); if (!raw && !(DCW && DCW.url)) throw new Error("Hãy dán link webhook Discord vào ô trên.");
+    const u = raw ? dcParse(raw) : ""; if (raw && !u) throw new Error("Đây không phải link webhook Discord. Link đúng có dạng https://discord.com/api/webhooks/số/mã. Trong Discord: Cài đặt kênh > Tích hợp > Webhook > chọn webhook > Sao chép URL Webhook.");
+    DCW = { url: u || DCW.url, on: $("#dc_on").checked, all: $("#dc_all").checked }; ls.set("dcwh", JSON.stringify(await seal(sessionPin, JSON.stringify(DCW)))); dcErr(""); log("✅ Đã lưu webhook trên máy này. Bấm Gửi tin thử để kiểm tra.");
+  } catch (e) { dcErr(e.message); throw e }
+}).then(dcUI));
+$("#dc_test") && ($("#dc_test").onclick = () => run(async () => { if (!DCW || !DCW.url) throw new Error("Chưa có webhook"); dcErr(""); const S = data.site || {}; await dcSend({ username: (S.about && S.about.name) || "Kenrori", embeds: [{ title: "Thử kết nối", description: "Nếu bạn thấy tin này, web sẽ tự báo vào kênh này mỗi khi đăng chương mới.", url: siteBase(), color: 0xff00ff }] }); log("✅ Đã gửi tin thử. Mở Discord để xem.") }).then(dcUI));
 $("#dc_del") && ($("#dc_del").onclick = () => { if (!confirm("Xóa webhook Discord khỏi máy này?")) return; ls.del("dcwh"); DCW = null; dcUI(); log("✅ Đã xóa webhook.") });
 
 /* ===== Dấu trang xuất chương từ Hako ===== */
