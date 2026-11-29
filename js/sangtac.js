@@ -420,7 +420,7 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
 
   /* ---------- Blog: ai có tài khoản cũng đăng được bài (dịch linh tinh, chia sẻ, ghi chép) ---------- */
   const blogOn = () => { try { return acct() && DATA.site.blog !== false } catch (e) { return false } };
-  const BSEL = "id,title,content,cover_url,tags,published,hidden,pinned,created_at,updated_at,author_id,author:profiles(id,display_name,avatar_url)", BPG = 12, BMAX = 60000;
+  const BSEL = "id,title,content,cover_url,tags,published,hidden,pinned,created_at,updated_at,author_id,author:profiles(id,display_name,avatar_url)", BPG = 12, BMAX = 200000;
   const BA = async (act, a = {}) => { const r = await sb.rpc("blog_admin", { p: modPw() || null, act, a }); if (r.error && /blog_admin|schema cache|Could not find/i.test(r.error.message || "")) r.error = { message: "Máy chủ chưa có phần Blog: chủ web cần chạy file blog.sql trong Supabase." }; return r };
   const bErr = e => /posts|relation .* does not exist|schema cache|Could not find/i.test((e && e.message) || "") ? notice("Khu Blog chưa sẵn sàng trên máy chủ. Chủ web cần chạy file <b>blog.sql</b> trong Supabase (SQL Editor) một lần.") : errBox(e);
   function needLogin(h) { ss.set("stnext", h); toast("Hãy đăng nhập hoặc tạo tài khoản để viết bài"); go("#viet") }
@@ -467,9 +467,246 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
     }
     close(); return { html: out.join(""), imgs: IL };
   }
-  const bText = t => String(t || "").split("\n").map(l => l.trim()).filter(l => l && !/^\[img:/i.test(l) && !/^https?:\/\/\S+$/.test(l)).join(" ").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1").replace(/[*_~>#]+/g, "").replace(/\s+/g, " ").trim();
-  const bThumb = b => { if (isCover(b.cover_url)) return b.cover_url; for (const l of String(b.content || "").split("\n")) { const x = l.trim(), m = /^\[img:\s*(https:\/\/[^\s|\]]+)/i.exec(x); if (m) return m[1]; if (/^https?:\/\/\S+$/.test(x)) { const e = bEmbed(x); if (e && (e.img || e.th)) return e.img || e.th } } return "" };
+  const bTextMd = t => String(t || "").split("\n").map(l => l.trim()).filter(l => l && !/^\[img:/i.test(l) && !/^https?:\/\/\S+$/.test(l)).join(" ").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1").replace(/[*_~>#]+/g, "").replace(/\s+/g, " ").trim();
+  const bThumb = b => { if (isCover(b.cover_url)) return b.cover_url; if (isK(b.content)) return kThumb(b.content); for (const l of String(b.content || "").split("\n")) { const x = l.trim(), m = /^\[img:\s*(https:\/\/[^\s|\]]+)/i.exec(x); if (m) return m[1]; if (/^https?:\/\/\S+$/.test(x)) { const e = bEmbed(x); if (e && (e.img || e.th)) return e.img || e.th } } return "" };
+  const bText = t => isK(t) ? kText(t) : bTextMd(t);
   const bWords = t => (bText(t).match(/\S+/g) || []).length;
+  /* ---------- Bài dạng định dạng sẵn (soạn kiểu Google Docs): lưu HTML đã lọc, chỉ giữ thẻ và kiểu chữ an toàn ---------- */
+  const KHTML = "<!--kr1-->", isK = t => String(t || "").startsWith(KHTML);
+  const COLOK = v => /^#[0-9a-f]{3,8}$/i.test(v) || /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/i.test(v);
+  function cLum(v) { let m, r, g, b; if ((m = /^#([0-9a-f]{3,8})$/i.exec(v))) { let h = m[1]; if (h.length < 6) h = h.slice(0, 3).split("").map(c => c + c).join(""); r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16) } else if ((m = /(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?/.exec(v))) { if (m[4] != null && +m[4] === 0) return -2; [r, g, b] = [+m[1], +m[2], +m[3]] } else return -1; return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 }
+  const fsCls = v => { v = String(v || "").trim(); const px = /pt$/i.test(v) ? parseFloat(v) * 4 / 3 : /px$/i.test(v) ? parseFloat(v) : /em$/i.test(v) ? parseFloat(v) * 16 : /^[1-7]$/.test(v) ? [0, 10, 13, 16, 18, 24, 32, 40][+v] : 0; if (!px) return ""; return px < 13.5 ? "fs-s" : px < 17.5 ? "" : px < 22 ? "fs-l" : px < 30 ? "fs-xl" : "fs-xxl" };
+  const KSKIP = /^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|IFRAME|OBJECT|EMBED|SVG|INPUT|BUTTON|FORM|NOSCRIPT|TEMPLATE|SELECT|TEXTAREA|CANVAS|VIDEO|AUDIO|MATH)$/;
+  const KBLOCK = /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|LI|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|FIGURE|FIGCAPTION|HR|PRE|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|NAV|MAIN|DL|DT|DD|ADDRESS|CENTER)$/;
+  const realUrl = h => { try { const u = new URL(h); if (/(^|\.)google\.[a-z.]+$/.test(u.hostname) && u.pathname === "/url" && u.searchParams.get("q")) return u.searchParams.get("q") } catch (e) {} return h };
+  // Lọc HTML: o.ext = nội dung từ ngoài (dán, Google Docs, Word): dời bậc tiêu đề, bỏ màu đen/trắng mặc định; o.data = cho phép ảnh data: (sẽ tải lên kho ngay sau đó)
+  function kClean(src, o = {}) {
+    src = String(src || ""); const doc = new DOMParser().parseFromString(/<body[\s>]/i.test(src) ? src : "<!doctype html><body>" + src, "text/html"), M = {};
+    for (const st of doc.querySelectorAll("style")) for (const m of st.textContent.matchAll(/([^{}]+)\{([^}]*)\}/g)) for (const sel of m[1].split(",")) { const c = /^\s*(?:[a-z0-9]+)?\.([\w-]+)\s*$/i.exec(sel); if (c) M[c[1]] = (M[c[1]] || "") + ";" + m[2] }
+    const sty = el => { let s = ""; for (const c of el.classList || []) if (M[c]) s += ";" + M[c]; return s + ";" + (el.getAttribute("style") || "") };
+    const get = (s, p) => { let v = ""; for (const m of s.matchAll(new RegExp("(?:^|;)\\s*" + p + "\\s*:\\s*([^;]+)", "gi"))) v = m[1].trim().replace(/\s*!important$/i, ""); return v };
+    const out = document.createElement("div");
+    const blockOf = tg => /^H1$/.test(tg) ? (o.ext ? "H2" : "H2") : /^H2$/.test(tg) ? (o.ext ? "H3" : "H2") : /^H3$/.test(tg) ? (o.ext ? "H4" : "H3") : /^H[4-6]$/.test(tg) ? "H4" : tg;
+    const align = s => { const a = get(s, "text-align").toLowerCase(); return /^(center|right|justify)$/.test(a) ? a : "" };
+    const indent = s => { const v = get(s, "margin-left") || get(s, "padding-left"); const px = /pt$/.test(v) ? parseFloat(v) * 4 / 3 : parseFloat(v) || 0; return Math.max(0, Math.min(4, Math.round(px / 36))) };
+    const inlineWrap = (el, s, P, parent) => { // trả về phần tử con sâu nhất để chèn nội dung
+      const tg = el.tagName, fw = get(s, "font-weight"), fsty = get(s, "font-style"), td = get(s, "text-decoration") + " " + get(s, "text-decoration-line"), va = get(s, "vertical-align");
+      let b = /^(B|STRONG)$/.test(tg) && !/^(normal|[1-4]00)$/.test(fw) || /^(bold|bolder|[6-9]00)$/.test(fw), i = /^(I|EM|CITE|DFN)$/.test(tg) || /italic|oblique/.test(fsty), u = tg === "U" || /underline/.test(td) && tg !== "A", st = /^(S|STRIKE|DEL)$/.test(tg) || /line-through/.test(td);
+      if (/^(normal|[1-4]00)$/.test(fw)) b = false;
+      let col = get(s, "color"), bg = get(s, "background-color") || (tg === "MARK" ? "#fff176" : ""); if (tg === "FONT" && el.getAttribute("color")) col = el.getAttribute("color");
+      if (!COLOK(col) || (() => { const l = cLum(col); return l < 0 || l < .13 || l > .93 })()) col = "";
+      if (!COLOK(bg) || (() => { const l = cLum(bg); return l === -2 || l < 0 || l > .97 })()) bg = "";
+      let fc = fsCls(get(s, "font-size") || (tg === "FONT" ? el.getAttribute("size") : "")); [...(el.classList || [])].forEach(c => { if (/^fs-(s|l|xl|xxl)$/.test(c)) fc = c });
+      const sub = tg === "SUB" || /^sub$/.test(va), sup = tg === "SUP" || /^super$/.test(va);
+      let cur = parent; const add = n => { cur.appendChild(n); cur = n };
+      if (b && !P.b) add(document.createElement("b")); if (i && !P.i) add(document.createElement("i")); if (u && !P.u) add(document.createElement("u")); if (st && !P.s) add(document.createElement("s"));
+      if (sub) add(document.createElement("sub")); else if (sup) add(document.createElement("sup"));
+      if ((col && col !== P.c) || (bg && bg !== P.bg) || (fc && fc !== P.fs)) { const sp = document.createElement("span"); if (col && col !== P.c) sp.style.color = col; if (bg && bg !== P.bg) { sp.style.backgroundColor = bg; sp.className = "hl" } if (fc && fc !== P.fs) sp.classList.add(fc); add(sp) }
+      return { cur, Q: { b: P.b || b, i: P.i || i, u: P.u || u, s: P.s || st, c: col || P.c, bg: bg || P.bg, fs: fc || P.fs } };
+    };
+    const img = (el, parent, inl) => { let s = el.getAttribute("src") || ""; if (!(/^https:\/\//.test(s) || (o.data && /^data:image\/(png|jpe?g|gif|webp|avif|bmp);base64,/.test(s)))) return; const im = document.createElement("img"); im.src = s; const a = (el.getAttribute("alt") || "").trim(); if (a && a.length < 150) im.alt = a; else im.alt = "";
+      const w = parseFloat(get(sty(el), "width")) || parseFloat(el.getAttribute("width")) || 0; [...(el.classList || [])].forEach(c => { if (/^w-(s|m)$/.test(c)) im.className = c }); if (!im.className && w && o.ext) im.className = w < 300 ? "w-s" : w < 520 ? "w-m" : "";
+      if (inl) parent.appendChild(im); else { const f = document.createElement("figure"); f.className = "kimg" + ([...(el.closest("figure") || { classList: [] }).classList].find(c => /^w-(s|m)$/.test(c)) ? " " + [...el.closest("figure").classList].find(c => /^w-(s|m)$/.test(c)) : ""); f.appendChild(im); parent.appendChild(f); return f } };
+    const walk = (node, parent, P, inBlock) => {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) { let t = n.nodeValue; if (o.ext) t = t.replace(/[\r\n\t ]+/g, " "); if (!t) continue; if (!inBlock) { if (!t.trim()) continue; const p = document.createElement("p"); p.textContent = t.replace(/^\s+/, ""); parent.appendChild(p); continue } parent.appendChild(document.createTextNode(t)); continue }
+        if (n.nodeType !== 1) continue; const tg = n.tagName; if (KSKIP.test(tg)) continue;
+        const s = sty(n);
+        if (tg === "DIV" && n.classList.contains("kemb")) { const u = n.getAttribute("data-url") || ""; if (/^https?:\/\/\S+$/.test(u)) { const d = document.createElement("div"); d.className = "kemb"; d.setAttribute("data-url", u); (inBlock ? out : parent).appendChild(d) } continue }
+        if (tg === "BR") { parent.appendChild(document.createElement("br")); continue }
+        if (tg === "IMG") { img(n, parent, inBlock); continue }
+        if (tg === "HR") { if (!inBlock) parent.appendChild(document.createElement("hr")); continue }
+        if (tg === "A") { const h = realUrl(n.getAttribute("href") || ""); if (/^(https?:\/\/|mailto:)/i.test(h) && inBlock) { const { cur, Q } = inlineWrap(n, s, P, parent); const a = document.createElement("a"); a.href = h; cur.appendChild(a); walk(n, a, Q, true); if (!a.textContent.trim() && !a.querySelector("img")) a.remove(); } else walk(n, parent, P, inBlock); continue }
+        if (KBLOCK.test(tg) || (tg === "B" && !inBlock && [...n.children].some(c => KBLOCK.test(c.tagName)))) {
+          if (tg === "B" || /^(DIV|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|NAV|MAIN|CENTER|ADDRESS|DL)$/.test(tg)) { if ([...n.children].some(c => KBLOCK.test(c.tagName)) || !n.textContent.trim() && !n.querySelector("img")) { walk(n, inBlock ? parent : parent, P, inBlock); continue } }
+          if (inBlock && /^(UL|OL)$/.test(tg) && parent.closest && parent.closest("li")) { const li = parent.closest("li"), el = document.createElement(tg); li.appendChild(el); walk(n, el, P, false); if (!el.children.length) el.remove(); continue }
+          if (inBlock) { walk(n, parent, P, true); if (/^(P|DIV|H[1-6]|LI|DT|DD|TR)$/.test(tg)) parent.appendChild(document.createElement("br")); continue }
+          let t2 = /^(DIV|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|NAV|MAIN|CENTER|ADDRESS|DT|DD|PRE)$/.test(tg) ? "P" : blockOf(tg);
+          if (o.ext && /\btitle\b/.test(n.className)) t2 = "H2"; else if (o.ext && /\bsubtitle\b/.test(n.className)) t2 = "H3";
+          if (/^(THEAD|TBODY|TFOOT)$/.test(tg)) { walk(n, parent, P, false); continue }
+          if (t2 === "FIGCAPTION") { if (parent.tagName === "FIGURE") { const fc = document.createElement("figcaption"); parent.appendChild(fc); walk(n, fc, {}, true); if (!fc.textContent.trim()) fc.remove() } continue }
+          if (t2 === "FIGURE") { const imgEl = n.querySelector("img"); if (imgEl) { const f = img(imgEl, parent, false); const cap = n.querySelector("figcaption"); if (f && cap) { const fc = document.createElement("figcaption"); f.appendChild(fc); walk(cap, fc, {}, true); if (!fc.textContent.trim()) fc.remove() } } continue }
+          const el = document.createElement(t2); if (t2 === "OL") { const st0 = parseInt(n.getAttribute("start")); if (st0 > 1 && st0 < 1e4) el.setAttribute("start", st0) }
+          if (/^(TD|TH)$/.test(t2)) { const cs = parseInt(n.getAttribute("colspan")), rs = parseInt(n.getAttribute("rowspan")); if (cs > 1 && cs < 20) el.setAttribute("colspan", cs); if (rs > 1 && rs < 50) el.setAttribute("rowspan", rs) }
+          const al = align(s); if (al && /^(P|H2|H3|H4|LI|BLOCKQUOTE|TD|TH)$/.test(t2)) el.style.textAlign = al;
+          const ind = /^(P|H2|H3|H4)$/.test(t2) ? (Math.max(indent(s), +(([...(n.classList || [])].find(c => /^ind-[1-4]$/.test(c)) || "ind-0").slice(4)))) : 0; if (ind) el.className = "ind-" + ind;
+          if (t2 === "TABLE") { if (parent.closest && parent.closest("table")) continue; parent.appendChild(el); walk(n, el, P, false); if (!el.querySelector("td,th")) el.remove(); continue }
+          if (t2 === "TR") { parent.appendChild(el); walk(n, el, P, false); continue }
+          if (/^(UL|OL)$/.test(t2)) { const host = parent.tagName === "UL" || parent.tagName === "OL" ? (parent.lastElementChild || parent) : parent; host.appendChild(el); walk(n, el, P, false); if (!el.children.length) el.remove(); continue }
+          if (t2 === "LI" && !/^(UL|OL)$/.test(parent.tagName)) { const ul = document.createElement("ul"); parent.appendChild(ul); ul.appendChild(el) } else parent.appendChild(el);
+          const { cur, Q } = inlineWrap(n, s, P, el); walk(n, cur, Q, true);
+          continue;
+        }
+        // phần tử nội dòng: b, i, span, font...
+        if (!inBlock) { const p = document.createElement("p"); parent.appendChild(p); const { cur, Q } = inlineWrap(n, s, P, p); walk(n, cur, Q, true); continue }
+        const { cur, Q } = inlineWrap(n, s, P, parent); walk(n, cur, Q, true);
+      }
+    };
+    walk(doc.body, out, {}, false);
+    // dọn: bỏ thẻ nội dòng rỗng, gộp nhiều dòng trống, bỏ dòng trống đầu và cuối
+    for (let k = 0; k < 3; k++) out.querySelectorAll("b,i,u,s,span,sub,sup,a").forEach(x => { if (!x.textContent && !x.querySelector("img,br")) x.remove() });
+    out.querySelectorAll("p,h2,h3,h4,li,blockquote,td,th").forEach(x => { while (x.lastChild && x.lastChild.nodeName === "BR" && x.childNodes.length > 1) x.lastChild.remove() });
+    const empty = x => x && /^(P|H2|H3|H4)$/.test(x.tagName) && !x.textContent.trim() && !x.querySelector("img");
+    [...out.children].forEach(x => { if (empty(x) && empty(x.previousElementSibling)) x.remove() });
+    while (empty(out.firstElementChild)) out.firstElementChild.remove(); while (empty(out.lastElementChild)) out.lastElementChild.remove();
+    out.querySelectorAll("p,h2,h3,h4").forEach(x => { if (!x.childNodes.length) x.appendChild(document.createElement("br")) });
+    out.querySelectorAll("a").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer nofollow ugc") });
+    return out.innerHTML;
+  }
+  // Hiển thị bài dạng định dạng sẵn: lọc lại rồi đổi khối nhúng thành trình phát hoặc thẻ link
+  function kRender(t) {
+    const box = document.createElement("div"); box.innerHTML = kClean(String(t).slice(KHTML.length)); const IL = [];
+    box.querySelectorAll(".kemb").forEach(d => { const u = d.getAttribute("data-url"), e = bEmbed(u), w = document.createElement("div");
+      w.innerHTML = e && e.img ? `<figure class="kimg"><img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></figure>` : e ? `<div class="bemb${e.h === "doc" ? " bdoc" : ""}" style="${e.r ? `aspect-ratio:${e.r};` : e.h === "doc" ? "" : `height:${e.h}px;`}${e.mw ? `max-width:${e.mw}px;` : ""}"><iframe src="${esc(e.f)}" title="${esc(e.n)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>` : bCard(u);
+      d.replaceWith(...w.childNodes) });
+    box.querySelectorAll("img").forEach(im => { IL.push(im.getAttribute("src")); im.setAttribute("loading", "lazy"); im.dataset.z = IL.length - 1; im.className = (im.className + " kz").trim() });
+    return { html: box.innerHTML, imgs: IL };
+  }
+  const kText = t => { const d = new DOMParser().parseFromString(kClean(String(t).slice(KHTML.length)), "text/html"); d.querySelectorAll("p,h2,h3,h4,li,blockquote,td,th,br,figcaption").forEach(x => x.append(" ")); return d.body.textContent.replace(/\s+/g, " ").trim() };
+  const kThumb = t => { const m = /<img[^>]+src="(https:\/\/[^"]+)"/i.exec(String(t)); if (m) return m[1].replace(/&amp;/g, "&"); const e = /class="kemb"[^>]*data-url="([^"]+)"/i.exec(String(t)); if (e) { const x = bEmbed(e[1].replace(/&amp;/g, "&")); if (x && (x.img || x.th)) return x.img || x.th } return "" };
+
+  /* ---------- Khung soạn thảo kiểu Google Docs ---------- */
+  const KCOL = ["#e53935", "#fb8c00", "#f9a825", "#43a047", "#00acc1", "#1e88e5", "#5e35b1", "#d81b60", "#8d6e63", "#757575",
+    "#b71c1c", "#e65100", "#f57f17", "#1b5e20", "#006064", "#0d47a1", "#4a148c", "#880e4f", "#4e342e", "#424242",
+    "#ef9a9a", "#ffcc80", "#fff176", "#a5d6a7", "#80deea", "#90caf9", "#b39ddb", "#f48fb1", "#bcaaa4", "#bdbdbd"];
+  const KHL = ["#fff176", "#ffcc80", "#ef9a9a", "#f48fb1", "#ce93d8", "#90caf9", "#80deea", "#a5d6a7", "#e6ee9c", "#e0e0e0"];
+  const KI = {
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+    b: '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" stroke-width="2.4"/>', i: '<path d="M14 5h-4M14 19h-4M14 5l-4 14"/>', u: '<path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/>', s: '<path d="M5 12h14M16 7a4 3 0 0 0-8 0c0 4 8 2 8 7a4 3 0 0 1-8 0"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
+    emb: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', al: '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>', ac: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', ar: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>', aj: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+    ul: '<circle cx="5" cy="7" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="17" r="1.3"/><path d="M10 7h10M10 12h10M10 17h10"/>', ol: '<path d="M4 5h2v4M4 9h3M4 14.5a1.5 1.5 0 0 1 3 0c0 1-3 2-3 3h3M10 7h10M10 12h10M10 17h10"/>',
+    out: '<path d="M4 6h16M11 10h9M11 14h9M4 18h16M8 9l-3 3 3 3"/>', ind: '<path d="M4 6h16M11 10h9M11 14h9M4 18h16M5 9l3 3-3 3"/>', hr: '<path d="M3 12h18"/><path d="M7 7h10M7 17h10" opacity=".35"/>',
+    clr: '<path d="M5 5h11M10 5 7 19M15 13l6 6M21 13l-6 6"/>', q: '<path d="M7 7H4v5h3l-2 5M17 7h-3v5h3l-2 5"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', docs: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    hl: '<path d="m14 4 6 6-8 8H6v-6z"/><path d="M4 21h8"/>', tc: '<path d="M6 17 12 4l6 13M8.5 12h7"/>', unl: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7M4 4l16 16"/>'
+  };
+  const kic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${KI[k]}</svg>`;
+  const kembLabel = u => { const e = bEmbed(u); return `<span class="kemt">${kic(e && !e.img ? "emb" : e && e.img ? "img" : "link")}<b>${esc(e ? (e.img ? "Ảnh" : e.n) : (SITEN[bHost(u)] || bHost(u) || "Link"))}</b><small>${esc(u)}</small></span>` };
+  function kPrep(root) { root.querySelectorAll(".kemb").forEach(d => { d.contentEditable = "false"; d.innerHTML = kembLabel(d.getAttribute("data-url")) }); root.querySelectorAll("figure.kimg").forEach(f => { f.contentEditable = "false"; const c = f.querySelector("figcaption"); if (c) c.contentEditable = "true" }) }
+  function mdToK(t) { // bài cũ viết bằng dấu ** → HTML cho khung soạn mới
+    const o = []; for (let l of String(t || "").replace(/\r/g, "").split("\n")) { l = l.trim(); if (!l) continue; let m;
+      if ((m = /^\[img:\s*(https:\/\/[^\s|\]]+)\s*(?:\|\s*([^\]]*))?\]$/i.exec(l))) { o.push(`<figure class="kimg"><img src="${esc(m[1])}" alt="">${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>`); continue }
+      if (/^https?:\/\/\S+$/.test(l)) { o.push(`<div class="kemb" data-url="${esc(l)}"></div>`); continue }
+      o.push(bHtml(l).html) }
+    return kClean(o.join("").replace(/<\/ul><ul>/g, "").replace(/<\/ol><ol(?: start="\d+")?>/g, "").replace(/<\/blockquote><blockquote>/g, "<br>"));
+  }
+  function kEditor(host, html0, o = {}) {
+    host.innerHTML = `<div class="ked"><div class="ktb" role="toolbar" aria-label="Định dạng">
+<button type="button" data-k="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">${kic("undo")}</button><button type="button" data-k="redo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại">${kic("redo")}</button><i class="ksep"></i>
+<select data-k="blk" title="Kiểu đoạn" aria-label="Kiểu đoạn"><option value="p">Văn bản thường</option><option value="h2">Tiêu đề 1</option><option value="h3">Tiêu đề 2</option><option value="h4">Tiêu đề 3</option><option value="blockquote">Trích dẫn</option></select>
+<select data-k="fs" title="Cỡ chữ" aria-label="Cỡ chữ"><option value="s">Nhỏ</option><option value="" selected>Thường</option><option value="l">Lớn</option><option value="xl">Rất lớn</option><option value="xxl">Cực lớn</option></select><i class="ksep"></i>
+<button type="button" data-k="bold" title="Đậm (Ctrl+B)" aria-label="Đậm" aria-pressed="false">${kic("b")}</button><button type="button" data-k="italic" title="Nghiêng (Ctrl+I)" aria-label="Nghiêng" aria-pressed="false">${kic("i")}</button><button type="button" data-k="underline" title="Gạch chân (Ctrl+U)" aria-label="Gạch chân" aria-pressed="false">${kic("u")}</button><button type="button" data-k="strikeThrough" title="Gạch ngang" aria-label="Gạch ngang" aria-pressed="false">${kic("s")}</button>
+<button type="button" data-k="tc" class="kcol" title="Màu chữ" aria-label="Màu chữ" aria-haspopup="true">${kic("tc")}<i class="kbar" style="--c:var(--tx)"></i></button><button type="button" data-k="hl" class="kcol" title="Màu tô nền chữ" aria-label="Màu tô nền chữ" aria-haspopup="true">${kic("hl")}<i class="kbar" style="--c:#fff176"></i></button><i class="ksep"></i>
+<button type="button" data-k="link" title="Chèn link (Ctrl+K)" aria-label="Chèn link">${kic("link")}</button><button type="button" data-k="img" title="Chèn ảnh" aria-label="Chèn ảnh">${kic("img")}</button><button type="button" data-k="emb" title="Nhúng YouTube, Spotify, TikTok, link..." aria-label="Nhúng">${kic("emb")}</button>${o.docs ? `<button type="button" data-k="docs" title="Nhập từ Google Docs hoặc file Word" aria-label="Nhập từ Google Docs">${kic("docs")}</button>` : ""}<i class="ksep"></i>
+<button type="button" data-k="justifyLeft" title="Căn trái" aria-label="Căn trái">${kic("al")}</button><button type="button" data-k="justifyCenter" title="Căn giữa" aria-label="Căn giữa">${kic("ac")}</button><button type="button" data-k="justifyRight" title="Căn phải" aria-label="Căn phải">${kic("ar")}</button><button type="button" data-k="justifyFull" title="Căn đều hai bên" aria-label="Căn đều hai bên">${kic("aj")}</button><i class="ksep"></i>
+<button type="button" data-k="insertUnorderedList" title="Danh sách dấu đầu dòng" aria-label="Danh sách dấu đầu dòng">${kic("ul")}</button><button type="button" data-k="insertOrderedList" title="Danh sách đánh số" aria-label="Danh sách đánh số">${kic("ol")}</button><button type="button" data-k="outdent" title="Giảm thụt lề" aria-label="Giảm thụt lề">${kic("out")}</button><button type="button" data-k="indent" title="Tăng thụt lề" aria-label="Tăng thụt lề">${kic("ind")}</button><i class="ksep"></i>
+<button type="button" data-k="hr" title="Đường kẻ ngang" aria-label="Đường kẻ ngang">${kic("hr")}</button><button type="button" data-k="clear" title="Xóa định dạng (Ctrl+\\)" aria-label="Xóa định dạng">${kic("clr")}</button><span class="kfill"></span><button type="button" data-k="full" title="Toàn màn hình (Esc để thoát)" aria-label="Toàn màn hình" aria-pressed="false">${kic("full")}</button>
+<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-kf></div>
+<div class="kpop" hidden role="dialog"></div>
+<div class="kpage"><div class="kdoc kdx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(o.label || "Nội dung")}" data-ph="${esc(o.ph || "Bắt đầu viết...")}" spellcheck="true"></div><div class="kimgbar" hidden role="toolbar" aria-label="Ảnh"><button type="button" data-im="s">Nhỏ</button><button type="button" data-im="m">Vừa</button><button type="button" data-im="">Toàn khổ</button><button type="button" data-im="cap">Chú thích</button><button type="button" data-im="del" class="dng">Xóa ảnh</button></div></div>
+<div class="kfoot"><span class="kwc"></span><span class="kst">${esc(o.hint || "Gõ # rồi dấu cách để tạo tiêu đề, - để tạo danh sách, > để trích dẫn. Dán từ Google Docs, Word giữ nguyên chữ đậm, màu chữ.")}</span></div></div>`;
+    const W = host.querySelector(".ked"), ed = W.querySelector(".kdoc"), tb = W.querySelector(".ktb"), pop = W.querySelector(".kpop"), ib = W.querySelector(".kimgbar"); let R = null, imSel = null;
+    ed.innerHTML = html0 || "<p><br></p>"; kPrep(ed); try { document.execCommand("defaultParagraphSeparator", false, "p") } catch (e) {}
+    const norm = () => { // Chrome hay lồng danh sách vào trong <p> và tạo <div> cho dòng mới: dọn lại, giữ nguyên chỗ con trỏ
+      const s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = r && inEd(r.startContainer) ? [r.startContainer, r.startOffset, r.endContainer, r.endOffset] : null, MAP = new Map(); let moved = false;
+      const toP = d => { const np = document.createElement("p"); for (const a of ["style", "class"]) if (d.getAttribute(a)) np.setAttribute(a, d.getAttribute(a)); np.append(...d.childNodes); if (!np.childNodes.length) np.innerHTML = "<br>"; d.replaceWith(np); MAP.set(d, np); moved = true };
+      ed.querySelectorAll(":scope > p").forEach(p => { if (p.querySelector(":scope > ul, :scope > ol, :scope > div, :scope > h2, :scope > h3, :scope > h4, :scope > blockquote, :scope > p, :scope > figure, :scope > hr")) { [...p.children].forEach(k => { if (k.tagName === "DIV" && !k.classList.contains("kemb")) toP(k) }); const kids = [...p.childNodes]; p.replaceWith(...kids); MAP.set(p, kids[0] || ed); moved = true } });
+      ed.querySelectorAll(":scope > div:not(.kemb)").forEach(toP);
+      if (moved && b) { const fix = n => MAP.get(n) || n; const sc = fix(b[0]), ec = fix(b[2]); if (sc.isConnected && ec.isConnected) { try { const r2 = document.createRange(); r2.setStart(sc, Math.min(b[1], sc.nodeType === 3 ? sc.length : sc.childNodes.length)); r2.setEnd(ec, Math.min(b[3], ec.nodeType === 3 ? ec.length : ec.childNodes.length)); s.removeAllRanges(); s.addRange(r2) } catch (e) {} } }
+    };
+    const inEd = n => n && (n === ed || ed.contains(n));
+    const save = () => { const s = getSelection(); if (s.rangeCount && inEd(s.anchorNode)) R = s.getRangeAt(0).cloneRange() };
+    const restore = () => { const s = getSelection(); if (s.rangeCount && inEd(s.anchorNode)) { if (document.activeElement !== ed) ed.focus({ preventScroll: true }); return } ed.focus({ preventScroll: true }); if (R && R.startContainer.isConnected) { s.removeAllRanges(); s.addRange(R) } };
+    const exec = (c, v = null) => { restore(); document.execCommand("styleWithCSS", false, /^(foreColor|hiliteColor|backColor)$/.test(c)); const r = document.execCommand(c, false, v); document.execCommand("styleWithCSS", false, false); norm(); changed(); return r };
+    const blockAt = () => { const s = getSelection(); let n = s.anchorNode; while (n && n !== ed) { if (n.nodeType === 1 && /^(P|H2|H3|H4|BLOCKQUOTE|LI|DIV|FIGURE)$/.test(n.tagName) && n.parentNode === ed || n.nodeType === 1 && n.tagName === "LI") return n; n = n.parentNode } return null };
+    const topBlocks = () => { const s = getSelection(); if (!s.rangeCount) return []; const r = s.getRangeAt(0); return [...ed.children].filter(c => r.intersectsNode(c)) };
+    let tmr = null; const changed = () => { clearTimeout(tmr); tmr = setTimeout(() => { wc(); o.onChange && o.onChange() }, 250) };
+    const wc = () => { const t = ed.innerText.replace(/\s+/g, " ").trim(), n = t ? t.split(" ").length : 0; W.querySelector(".kwc").textContent = `${n.toLocaleString("vi-VN")} chữ, khoảng ${Math.max(1, Math.round(n / 230))} phút đọc`; ed.classList.toggle("kempty", !t && !ed.querySelector("img,.kemb,hr,li")) };
+    const state = () => { const s = getSelection(); if (!s.rangeCount || !inEd(s.anchorNode)) return; save();
+      for (const k of ["bold", "italic", "underline", "strikeThrough", "insertUnorderedList", "insertOrderedList"]) { const b = tb.querySelector(`[data-k="${k}"]`); let on = false; try { on = document.queryCommandState(k) } catch (e) {} b.classList.toggle("on", on); b.setAttribute("aria-pressed", on) }
+      const bl = blockAt(), tg = bl ? (bl.tagName === "LI" ? "p" : bl.tagName.toLowerCase()) : "p"; tb.querySelector('[data-k="blk"]').value = /^(p|h2|h3|h4|blockquote)$/.test(tg) ? tg : "p";
+      const al = bl ? getComputedStyle(bl).textAlign : "start"; ["justifyLeft", "justifyCenter", "justifyRight", "justifyFull"].forEach((k, j) => tb.querySelector(`[data-k="${k}"]`).classList.toggle("on", [/(left|start)/, /center/, /(right|end)/, /justify/][j].test(al)));
+      let n = s.anchorNode; n = n && n.nodeType === 3 ? n.parentNode : n; let fs = ""; while (n && n !== ed) { const c = [...(n.classList || [])].find(x => /^fs-/.test(x)); if (c) { fs = c.slice(3); break } n = n.parentNode } tb.querySelector('[data-k="fs"]').value = fs;
+      const cc = s.anchorNode && (s.anchorNode.nodeType === 3 ? s.anchorNode.parentNode : s.anchorNode), col = cc ? getComputedStyle(cc).color : ""; tb.querySelector('[data-k="tc"] .kbar').style.setProperty("--c", col || "var(--tx)");
+    };
+    document.addEventListener("selectionchange", () => { if (!ed.isConnected) return; if (inEd(getSelection().anchorNode)) state() });
+    tb.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault() });
+    pop.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault() });
+    ib.addEventListener("mousedown", e => e.preventDefault());
+    const closePop = () => { pop.hidden = true; pop.innerHTML = ""; tb.querySelectorAll("[aria-expanded]").forEach(b => b.setAttribute("aria-expanded", "false")) };
+    const openPop = (btn, html) => { const was = !pop.hidden && pop.dataset.for === btn.dataset.k; closePop(); if (was) return null; pop.innerHTML = html; pop.dataset.for = btn.dataset.k; pop.hidden = false; btn.setAttribute("aria-expanded", "true"); const r = btn.getBoundingClientRect(), h = W.getBoundingClientRect(); pop.style.left = Math.max(0, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)) + "px"; pop.style.top = (r.bottom - h.top + 6) + "px"; return pop };
+    const fsApply = v => { restore(); const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return toast("Hãy bôi đen chữ cần đổi cỡ"); document.execCommand("styleWithCSS", false, false); document.execCommand("fontSize", false, "7");
+      ed.querySelectorAll('font[size="7"]').forEach(f => { const sp = document.createElement("span"); if (v) sp.className = "fs-" + v; sp.append(...f.childNodes); f.replaceWith(sp); sp.querySelectorAll("[class*='fs-']").forEach(x => [...x.classList].filter(c => /^fs-/.test(c)).forEach(c => x.classList.remove(c))); if (!v && !sp.className) sp.replaceWith(...sp.childNodes) }); changed() };
+    const colApply = (cmd, v) => { if (v === "") { exec(cmd, cmd === "foreColor" ? "#010203" : "transparent"); ed.querySelectorAll("[style]").forEach(x => { if (cmd === "foreColor" && /rgb\(1, 2, 3\)|#010203/i.test(x.style.color)) x.style.removeProperty("color"); if (cmd !== "foreColor" && /transparent|rgba\(0, 0, 0, 0\)/.test(x.style.backgroundColor)) x.style.removeProperty("background-color"); if (!x.getAttribute("style")) x.removeAttribute("style") }) } else exec(cmd, v); };
+    const colPop = (btn, cmd) => { const L = cmd === "foreColor" ? KCOL : KHL; const p = openPop(btn, `<div class="kcp"><button type="button" class="kcdef" data-c="">${cmd === "foreColor" ? "Màu mặc định" : "Không tô màu"}</button><div class="kcg">${L.map(c => `<button type="button" class="kcs" data-c="${c}" style="--c:${c}" title="${c}" aria-label="Màu ${c}"></button>`).join("")}</div><label class="kcc">Màu khác <input type="color" value="${cmd === "foreColor" ? "#e53935" : "#fff176"}"></label></div>`); if (!p) return;
+      p.onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; colApply(cmd, b.dataset.c); if (b.dataset.c) btn.querySelector(".kbar").style.setProperty("--c", b.dataset.c); closePop() };
+      p.querySelector("input[type=color]").onchange = e => { colApply(cmd, e.target.value); btn.querySelector(".kbar").style.setProperty("--c", e.target.value); closePop() } };
+    const linkPop = btn => { restore(); const s = getSelection(); let a = s.anchorNode; a = a && (a.nodeType === 3 ? a.parentNode : a); a = a && a.closest ? a.closest("a") : null; if (a && !inEd(a)) a = null;
+      const p = openPop(btn, `<div class="klp"><input type="url" placeholder="Dán link, ví dụ https://..." value="${esc(a ? a.getAttribute("href") : "")}" aria-label="Địa chỉ link"><button type="button" class="kbtn pri" data-l="ok">Áp dụng</button>${a ? `<button type="button" class="kbtn" data-l="rm">Bỏ link</button>` : ""}</div>`); if (!p) return; const inp = p.querySelector("input"); setTimeout(() => inp.focus(), 0);
+      const ok = () => { let u = inp.value.trim(); if (!u) return; if (!/^(https?:\/\/|mailto:)/i.test(u)) u = "https://" + u; restore(); if (a) a.setAttribute("href", u); else if (getSelection().isCollapsed) document.execCommand("insertHTML", false, `<a href="${esc(u)}">${esc(u.replace(/^https?:\/\/(www\.)?/, ""))}</a>&nbsp;`); else document.execCommand("createLink", false, u); closePop(); changed() };
+      p.onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return; if (b.dataset.l === "ok") ok(); else { restore(); const r = document.createRange(); r.selectNodeContents(a); const s2 = getSelection(); s2.removeAllRanges(); s2.addRange(r); document.execCommand("unlink"); closePop(); changed() } };
+      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok() } if (e.key === "Escape") { closePop(); restore() } } };
+    const insertBlock = html => { restore(); document.execCommand("insertHTML", false, html + "<p><br></p>"); kPrep(ed); changed() };
+    const embPop = btn => { const p = openPop(btn, `<div class="klp"><input type="url" placeholder="Link YouTube, Spotify, TikTok, Google Drive, X, Facebook..." aria-label="Link cần nhúng"><button type="button" class="kbtn pri" data-l="ok">Nhúng</button><small class="kph">Dán link rồi bấm Nhúng.</small></div>`); if (!p) return; const inp = p.querySelector("input"); setTimeout(() => inp.focus(), 0);
+      inp.oninput = () => { const u = inp.value.trim(), e = bEmbed(u); p.querySelector(".kph").textContent = !/^https?:\/\/\S+\.\S+/.test(u) ? "Link cần bắt đầu bằng https://" : e ? (e.img ? "Sẽ hiện thành ảnh." : `Sẽ hiện trình phát ${e.n}.`) : `Sẽ hiện thành thẻ link tới ${SITEN[bHost(u)] || bHost(u)}.` };
+      const ok = () => { const u = inp.value.trim(); if (!/^https?:\/\/\S+\.\S+/.test(u)) return; closePop(); insertBlock(`<div class="kemb" data-url="${esc(u)}"></div>`) };
+      p.onclick = e => { if (e.target.closest('[data-l="ok"]')) ok() }; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok() } if (e.key === "Escape") { closePop(); restore() } } };
+    const upImgs = async files => { files = [...files].filter(IMGOK); if (!files.length) return; if (files.length > 20) return toast("Mỗi lần chèn tối đa 20 ảnh"); const st = W.querySelector(".kst"), old = st.textContent; let html = "";
+      try { for (let k = 0; k < files.length; k++) { st.textContent = `Đang tải ảnh ${k + 1}/${files.length}...`; const u = await upImg(await fitImg(files[k], 1600, 2400), "blog"); o.onUpload && o.onUpload(u); html += `<figure class="kimg"><img src="${esc(u)}" alt=""></figure>` } insertBlock(html) } catch (x) { toast(viMsg(x)) } st.textContent = old };
+    const rehost = async () => { // ảnh dán từ ngoài: chép về kho của web
+      const L = [...ed.querySelectorAll("img")].filter(im => !/\/storage\/v1\/object\/public\/covers\//.test(im.src)); if (!L.length) return; const st = W.querySelector(".kst"), old = st.textContent; let k = 0;
+      for (const im of L) { k++; st.textContent = `Đang chép ảnh ${k}/${L.length} về kho của web...`; let u = null; try { u = await gdImg(im.getAttribute("src")) } catch (e) {} if (u && /\/storage\/v1\/object\/public\/covers\//.test(u)) { o.onUpload && o.onUpload(u); im.src = u } else if (/^data:/.test(im.getAttribute("src"))) (im.closest("figure") || im).remove() }
+      st.textContent = old; changed() };
+    const pasteHtml = (html, ext = true) => { const c = kClean(html, { ext, data: true }); if (!c.trim()) return; restore(); document.execCommand("insertHTML", false, c); kPrep(ed); changed(); rehost() };
+    tb.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k;
+      if (k === "undo" || k === "redo") return exec(k);
+      if (/^justify/.test(k)) { const want = { justifyLeft: "", justifyCenter: "center", justifyRight: "right", justifyFull: "justify" }[k]; exec(k); const sel = getSelection(); if (sel.rangeCount) { const r = sel.getRangeAt(0), C = [...ed.querySelectorAll("p,h2,h3,h4,li,blockquote,figure")].filter(x => r.intersectsNode(x) && !x.querySelector("li,p")); C.forEach(x => { const cur = (x.style.textAlign || "").replace(/^(left|start)$/, ""); if (cur !== want) { if (want) x.style.textAlign = want; else x.style.removeProperty("text-align"); if (!x.getAttribute("style")) x.removeAttribute("style") } }); changed() } return state() }
+      if (/^(bold|italic|underline|strikeThrough|insertUnorderedList|insertOrderedList)$/.test(k)) { exec(k); return state() }
+      if (k === "indent" || k === "outdent") { restore(); const bl = blockAt(); if (bl && bl.tagName === "LI") exec(k); else topBlocks().filter(x => /^(P|H2|H3|H4)$/.test(x.tagName)).forEach(x => { const n = +(([...x.classList].find(c => /^ind-/.test(c)) || "ind-0").slice(4)) + (k === "indent" ? 1 : -1); [...x.classList].filter(c => /^ind-/.test(c)).forEach(c => x.classList.remove(c)); if (n > 0) x.classList.add("ind-" + Math.min(4, n)); if (!x.className) x.removeAttribute("class") }); return changed() }
+      if (k === "tc") return colPop(b, "foreColor"); if (k === "hl") return colPop(b, "hiliteColor");
+      if (k === "link") return linkPop(b); if (k === "emb") return embPop(b); if (k === "img") { save(); return tb.querySelector("[data-kf]").click() } if (k === "docs") return o.docs && o.docs();
+      if (k === "hr") return insertBlock("<hr>");
+      if (k === "clear") { exec("removeFormat"); restore(); topBlocks().forEach(x => { x.removeAttribute("style"); x.removeAttribute("class") }); ed.querySelectorAll("span:not([class]):not([style])").forEach(sp => sp.replaceWith(...sp.childNodes)); return changed() }
+      if (k === "full") { const on = W.classList.toggle("kfull"); b.setAttribute("aria-pressed", on); document.body.classList.toggle("stfoc", on); restore(); return }
+    });
+    tb.addEventListener("change", e => { const s = e.target.closest("select"); if (!s) return; if (s.dataset.k === "blk") { exec("formatBlock", "<" + s.value + ">"); state() } else if (s.dataset.k === "fs") fsApply(s.value); ed.focus({ preventScroll: true }); if (R && R.startContainer.isConnected) { const g = getSelection(); g.removeAllRanges(); g.addRange(R) } });
+    tb.querySelector("[data-kf]").onchange = e => { const f = [...e.target.files]; e.target.value = ""; upImgs(f) };
+    document.addEventListener("mousedown", e => { if (!ed.isConnected) return; if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".ktb")) closePop(); if (!ib.hidden && !ib.contains(e.target) && !(e.target.closest && e.target.closest("figure.kimg"))) { ib.hidden = true; imSel && imSel.classList.remove("sel"); imSel = null } });
+    W.addEventListener("keydown", e => { if (e.key === "Escape" && W.classList.contains("kfull") && pop.hidden) { W.classList.remove("kfull"); document.body.classList.remove("stfoc"); tb.querySelector('[data-k="full"]').setAttribute("aria-pressed", "false") } });
+    ed.addEventListener("keydown", e => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); save(); return linkPop(tb.querySelector('[data-k="link"]')) }
+      if (mod && e.key === "\\") { e.preventDefault(); return tb.querySelector('[data-k="clear"]').click() }
+      if (mod && e.shiftKey && (e.key === "7" || e.key === "&")) { e.preventDefault(); return exec("insertOrderedList") }
+      if (mod && e.shiftKey && (e.key === "8" || e.key === "*")) { e.preventDefault(); return exec("insertUnorderedList") }
+      if (e.key === "Tab") { e.preventDefault(); return tb.querySelector(`[data-k="${e.shiftKey ? "outdent" : "indent"}"]`).click() }
+      if (e.key === " ") { const s = getSelection(); if (!s.isCollapsed) return; const bl = blockAt(); if (!bl || bl.tagName === "LI") return; const r = document.createRange(); r.setStart(bl, 0); r.setEnd(s.anchorNode, s.anchorOffset); const t = r.toString(); const map = { "#": ["formatBlock", "<h2>"], "##": ["formatBlock", "<h3>"], "###": ["formatBlock", "<h4>"], "-": ["insertUnorderedList"], "*": ["insertUnorderedList"], "1.": ["insertOrderedList"], "1)": ["insertOrderedList"], ">": ["formatBlock", "<blockquote>"] }; if (!map[t]) return; e.preventDefault(); r.deleteContents(); if (!bl.textContent) bl.innerHTML = "<br>"; const r2 = document.createRange(); r2.setStart(bl, 0); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); exec(...map[t]); state() }
+      if (e.key === "Enter" && !e.shiftKey) { const bl = blockAt(); if (bl && /^(H2|H3|H4|BLOCKQUOTE)$/.test(bl.tagName)) { const s = getSelection(), r = document.createRange(); r.selectNodeContents(bl); r.setStart(s.anchorNode, s.anchorOffset); if (!r.toString().length) { e.preventDefault(); const p = document.createElement("p"); p.innerHTML = "<br>"; bl.after(p); const r2 = document.createRange(); r2.setStart(p, 0); s.removeAllRanges(); s.addRange(r2); changed() } } }
+    });
+    ["keyup", "mouseup", "input"].forEach(ev => ed.addEventListener(ev, save));
+    ed.addEventListener("input", () => { norm(); changed(); if (!ed.firstElementChild) ed.innerHTML = "<p><br></p>" });
+    ed.addEventListener("paste", e => { const cd = e.clipboardData; if (!cd) return; const f = [...(cd.files || [])]; e.preventDefault();
+      if (f.some(IMGOK) && !cd.getData("text/html")) return upImgs(f);
+      const h = cd.getData("text/html"); if (h) return pasteHtml(h);
+      const t = cd.getData("text/plain"); if (!t) return; const L = t.replace(/\r/g, "").split(/\n/); if (L.length === 1 && !/^https?:\/\/\S+$/.test(t.trim())) { document.execCommand("insertText", false, t); return }
+      pasteHtml(L.map(l => l.trim() ? (/^https?:\/\/\S+$/.test(l.trim()) ? `<p><a href="${esc(l.trim())}">${esc(l.trim())}</a></p>` : `<p>${esc(l)}</p>`) : "").join(""), false) });
+    ed.addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); ed.classList.add("drop") } }); ed.addEventListener("dragleave", () => ed.classList.remove("drop"));
+    ed.addEventListener("drop", e => { ed.classList.remove("drop"); const f = [...e.dataTransfer.files]; if (!f.some(IMGOK)) return; e.preventDefault(); const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (r) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); save() } upImgs(f) });
+    ed.addEventListener("click", e => { const f = e.target.closest("figure.kimg"); if (!f || e.target.closest("figcaption")) return; imSel && imSel.classList.remove("sel"); imSel = f; f.classList.add("sel"); const r = f.getBoundingClientRect(), pr = W.querySelector(".kpage").getBoundingClientRect(); ib.hidden = false; ib.style.top = (r.top - pr.top + 8) + "px"; ib.style.left = Math.max(8, r.left - pr.left + r.width / 2 - ib.offsetWidth / 2) + "px" });
+    ib.onclick = e => { const b = e.target.closest("[data-im]"); if (!b || !imSel) return; const v = b.dataset.im, im = imSel.querySelector("img");
+      if (v === "del") { const nx = imSel.nextElementSibling; imSel.remove(); imSel = null; ib.hidden = true; if (nx) { const r = document.createRange(); r.setStart(nx, 0); const s = getSelection(); s.removeAllRanges(); s.addRange(r) } return changed() }
+      if (v === "cap") { let c = imSel.querySelector("figcaption"); if (!c) { c = document.createElement("figcaption"); c.contentEditable = "true"; c.textContent = "Chú thích ảnh"; imSel.appendChild(c) } ib.hidden = true; c.focus(); const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return changed() }
+      imSel.classList.remove("w-s", "w-m"); if (v) imSel.classList.add("w-" + v); if (im) im.className = ""; changed() };
+    wc();
+    return {
+      el: ed, focus: () => ed.focus(),
+      get: () => { const c = kClean(ed.innerHTML); return c.trim() ? KHTML + c : "" },
+      set: h => { ed.innerHTML = h || "<p><br></p>"; kPrep(ed); wc() },
+      insert: h => { pasteHtml(h) }, insertClean: h => { restore(); if (!ed.textContent.trim() && !ed.querySelector("img,.kemb")) { ed.innerHTML = h; kPrep(ed) } else { document.execCommand("insertHTML", false, h); kPrep(ed) } changed() },
+      text: () => ed.innerText, words: () => (ed.innerText.match(/\S+/g) || []).length, save, rehost
+    };
+  }
+
   const bAuthor = b => (b.author && b.author.display_name) || "Thành viên";
   const bWhen = b => { const c = fmtD(day(b.created_at)), u = new Date(b.updated_at) - new Date(b.created_at) > 6e5; return `<time datetime="${esc(b.created_at)}" title="${esc(new Date(b.created_at).toLocaleString("vi-VN"))}">${ago(day(b.created_at))}</time>${u ? `<span class="mu" title="Sửa lần cuối ${esc(new Date(b.updated_at).toLocaleString("vi-VN"))}">, đã sửa</span>` : ""}` };
   const bCardHtml = b => { const th = bThumb(b), ex = bText(b.content).slice(0, 190); return `<article class="blc${b.pinned ? " pin" : ""}"><a class="blca" href="#blog/${esc(b.id)}" aria-label="${esc(b.title)}"></a>${th ? `<span class="blth"><img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>` : ""}<div class="blcb"><div class="blau"><a href="#tg/${esc(b.author_id)}">${avHtml(b.author, "sm")}<span>${esc(bAuthor(b))}</span></a><span class="mu">${bWhen(b)}</span>${b.pinned ? `<span class="pill blpin">Ghim</span>` : ""}${!b.published ? '<em class="drf">Nháp</em>' : ""}${b.hidden ? '<em class="bad">Bị ẩn</em>' : ""}</div><h3>${esc(b.title)}</h3>${ex ? `<p>${esc(ex)}${bText(b.content).length > 190 ? "..." : ""}</p>` : ""}${(b.tags || []).length ? `<div class="bltg">${b.tags.map(g => `<a class="pill" href="#blog/the/${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}</div>` : ""}</div></article>` };
@@ -508,16 +745,17 @@ ${mine ? "" : `<div class="flt blf"><input id="bq" type="search" placeholder="T�
     const { data: b, error } = await sb.from("posts").select(BSEL).eq("id", id).maybeSingle();
     if (error) { app.innerHTML = bErr(error); return } if (!b) { app.innerHTML = notice('Không tìm thấy bài này. Có thể bài đã bị xóa, là bản nháp hoặc đã bị ẩn. <a class="al" href="#blog">Về Blog</a>'); return }
     document.title = `${b.title} | Blog Kenrori`;
-    const own = me && me.id === b.author_id, mod = isMod() || !!modPw(), B = bHtml(b.content); window.BLI = [...(isCover(b.cover_url) ? [b.cover_url] : []), ...B.imgs];
+    const own = me && me.id === b.author_id, mod = isMod() || !!modPw(), B = isK(b.content) ? kRender(b.content) : bHtml(b.content); window.BLI = [...(isCover(b.cover_url) ? [b.cover_url] : []), ...B.imgs];
     if (isCover(b.cover_url)) B.html = B.html.replace(/lbShow\((\d+)\)/g, (m, n) => `lbShow(${+n + 1})`);
     app.innerHTML = `<article class="blp"><a class="blbk" href="#blog">${ic(I.prev)}Blog</a>
 <header class="blph">${(b.tags || []).length ? `<div class="bltg">${b.tags.map(g => `<a class="pill" href="#blog/the/${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}</div>` : ""}<h1>${esc(b.title)}</h1>
 <div class="blau big"><a href="#tg/${esc(b.author_id)}">${avHtml(b.author)}<span><b>${esc(bAuthor(b))}</b><small>${bWhen(b)}, ${Math.max(1, Math.round(bWords(b.content) / 230))} phút đọc</small></span></a></div>
 ${!b.published || b.hidden ? `<p class="stwarn">${b.hidden ? "Bài này đang bị ban kiểm duyệt ẩn, chỉ người đăng và kiểm duyệt thấy." : "Đây là bản nháp, chỉ bạn thấy."}</p>` : ""}</header>
 ${isCover(b.cover_url) ? `<button type="button" class="blcv" onclick="LBL=window.BLI;lbShow(0)" aria-label="Phóng to ảnh bìa"><img src="${esc(b.cover_url)}" alt=""></button>` : ""}
-<div class="blbody">${B.html || '<p class="mu">Bài chưa có nội dung.</p>'}</div>
+<div class="blbody kdx">${B.html || '<p class="mu">Bài chưa có nội dung.</p>'}</div>
 <footer class="blft"><div class="acts"><button class="btn" onclick="ST.share()">${ic(I.share)}Chia sẻ</button>${own || mod ? `<a class="btn" href="#blog/sua/${esc(b.id)}">${ic(I.edit)}Sửa bài</a><button class="btn dngb" onclick="ST.bDel('${esc(b.id)}')">Xóa</button>` : ""}${mod ? `<button class="btn" onclick="ST.bPin('${esc(b.id)}',${!b.pinned})">${b.pinned ? "Bỏ ghim" : "Ghim lên đầu"}</button><button class="btn" onclick="ST.bHide('${esc(b.id)}',${!b.hidden})">${b.hidden ? "Bỏ ẩn" : "Ẩn bài"}</button>` : ""}${me && !own ? `<button class="btn" onclick="ST.bReport('${esc(b.id)}')">Báo cáo vi phạm</button>` : ""}</div>
 <a class="blmore" href="#tg/${esc(b.author_id)}">Xem trang của ${esc(bAuthor(b))}</a></footer></article>`;
+    { const bd = app.querySelector(".blbody"), off = isCover(b.cover_url) ? 1 : 0; if (bd) bd.addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.BLI; lbShow(+im.dataset.z + off) } }) }
     if (b.published && !b.hidden && (DATA.site.cmt || "anon") === "anon" && window.CMT) { const bx = document.createElement("section"); bx.className = "blcm"; app.appendChild(bx); CMT.mount(bx, "bl/" + b.id) }
   }
 
@@ -578,97 +816,74 @@ ${isCover(b.cover_url) ? `<button type="button" class="blcv" onclick="LBL=window
     else { const { error } = await sb.from("posts").select("id").limit(1); if (error) { app.innerHTML = bErr(error); return } }
     if (prof && prof.banned) { app.innerHTML = notice("Tài khoản của bạn đang bị khóa nên không thể đăng bài."); return }
     const dk = "bldr:" + (id || "moi"); let dr = null; try { dr = JSON.parse(ls.get(dk) || "null") } catch (e) {}
-    const hasDr = dr && (dr.t !== b.title || dr.c !== b.content);
+    const hasDr = dr && dr.c != null && (dr.t !== b.title || dr.c !== b.content);
     let tags = [...(b.tags || [])], cover = b.cover_url || null; const fresh = new Set();
     document.title = (id ? "Sửa bài" : "Viết bài") + " | Blog Kenrori";
     app.innerHTML = `<section class="sec stf blf2w"><div class="sh"><h2>${id ? "Sửa bài" : "Viết bài mới"}</h2><a class="more all" href="${id ? "#blog/" + esc(id) : "#blog"}">${id ? "Về bài viết" : "Về Blog"}</a></div>
 ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy này (${esc(new Date(dr.at).toLocaleString("vi-VN"))}). <button class="lnk" id="b_rs">Khôi phục</button> <button class="lnk" id="b_rx">Bỏ qua</button></p>` : ""}
-<label for="b_t">Tiêu đề</label><input id="b_t" maxlength="200" value="${esc(b.title)}" placeholder="Ví dụ: Dịch nhanh lời bạt tập 3 của tác giả">
-<div class="blcvw"><div><label>Ảnh bìa <small>(không bắt buộc, hiện ở đầu bài và trong danh sách)</small></label><div class="acts" style="margin:4px 0 0"><button type="button" class="btn sm" id="b_cvb">${ic(I.img)}${cover ? "Đổi ảnh bìa" : "Chọn ảnh bìa"}</button><button type="button" class="btn sm" id="b_cvx"${cover ? "" : " hidden"}>Bỏ ảnh bìa</button><input type="file" id="b_cvf" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div></div><img id="b_cvp" alt="" ${isCover(cover) ? `src="${esc(cover)}"` : "hidden"}></div>
-<label for="b_tg">Thẻ <small>(tối đa 8, gõ rồi bấm Enter)</small></label><div class="bltgi" id="b_tgw"><span id="b_tgl"></span><input id="b_tg" maxlength="24" placeholder="${tags.length ? "" : "Ví dụ: Dịch, Tin tức, Light Novel"}" list="b_tgs"><datalist id="b_tgs"></datalist></div>
-<label for="b_c">Nội dung <small id="b_n"></small></label>
-<div class="sttb bltb" role="toolbar" aria-label="Định dạng"><button type="button" class="btn sm" id="b_img">${ic(I.img)}Chèn ảnh</button><button type="button" class="btn sm" id="b_emb" aria-expanded="false">${ic(I.link)}Nhúng link</button><button type="button" class="btn sm" id="b_gd" aria-expanded="false">${ic(I.dl)}Nhập từ Google Docs</button><span class="bltsep"></span><button type="button" class="btn sm" data-md="b" title="Chữ đậm">Đậm</button><button type="button" class="btn sm" data-md="i" title="Chữ nghiêng">Nghiêng</button><button type="button" class="btn sm" data-md="h" title="Tiêu đề nhỏ">Tiêu đề</button><button type="button" class="btn sm" data-md="q" title="Trích dẫn">Trích dẫn</button><button type="button" class="btn sm" data-md="l" title="Danh sách gạch đầu dòng">Danh sách</button><input id="b_if" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div>
-<div class="blembw blgd" id="b_gw" hidden><input id="b_gu" type="url" placeholder="Dán link Google Docs, ví dụ https://docs.google.com/document/d/..." aria-label="Link Google Docs"><button type="button" class="btn sm pri" id="b_ggo">Lấy nội dung</button><span class="mu">hoặc</span><button type="button" class="btn sm" id="b_gfb">Chọn file Word (.docx)</button><input type="file" id="b_gf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
-<small id="b_gk" class="mu">Tài liệu cần bật chia sẻ "Bất kỳ ai có đường liên kết". Giữ được tiêu đề, chữ đậm, nghiêng, gạch, link, danh sách và ảnh; màu chữ, phông chữ, căn giữa và bảng sẽ thành chữ thường. Lấy xong bạn vẫn sửa và xem trước được trước khi đăng.</small></div>
-<div class="blembw" id="b_ew" hidden><input id="b_eu" type="url" placeholder="Dán link YouTube, Spotify, TikTok, Google Drive, X, Facebook hoặc trang bất kỳ" aria-label="Link cần nhúng"><button type="button" class="btn sm pri" id="b_ego">Chèn</button><small id="b_ek" class="mu">Mỗi link đứng riêng một dòng sẽ hiện thành trình phát hoặc thẻ link.</small></div>
-<textarea id="b_c" class="stbig" maxlength="${BMAX}" placeholder="Viết nội dung ở đây. Mỗi đoạn một dòng.&#10;Dán link YouTube, Spotify... vào một dòng riêng để nhúng trình phát.&#10;**chữ đậm**, *chữ nghiêng*, ## Tiêu đề, > trích dẫn, - danh sách">${esc(b.content)}</textarea>
+<input id="b_t" class="bltit" maxlength="200" value="${esc(b.title)}" placeholder="Tiêu đề bài viết" aria-label="Tiêu đề">
+<div class="blmeta"><div class="blcvw"><div><span class="lbl">Ảnh bìa <small>(không bắt buộc)</small></span><div class="acts" style="margin:4px 0 0"><button type="button" class="btn sm" id="b_cvb">${ic(I.img)}${cover ? "Đổi ảnh bìa" : "Chọn ảnh bìa"}</button><button type="button" class="btn sm" id="b_cvx"${cover ? "" : " hidden"}>Bỏ ảnh bìa</button><input type="file" id="b_cvf" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div></div><img id="b_cvp" alt="" ${isCover(cover) ? `src="${esc(cover)}"` : "hidden"}></div>
+<div class="bltgw"><label for="b_tg">Thẻ <small>(tối đa 8, gõ rồi bấm Enter)</small></label><div class="bltgi" id="b_tgw"><span id="b_tgl"></span><input id="b_tg" maxlength="24" list="b_tgs"><datalist id="b_tgs"></datalist></div></div></div>
+<div class="blembw blgd" id="b_gw" hidden><input id="b_gu" type="url" placeholder="Dán link Google Docs, ví dụ https://docs.google.com/document/d/..." aria-label="Link Google Docs"><button type="button" class="btn sm pri" id="b_ggo">Lấy nội dung</button><span class="mu">hoặc</span><button type="button" class="btn sm" id="b_gfb">Chọn file Word (.docx)</button><button type="button" class="btn sm" id="b_gx" aria-label="Đóng">Đóng</button><input type="file" id="b_gf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<small id="b_gk" class="mu">Tài liệu cần bật chia sẻ "Bất kỳ ai có đường liên kết". Giữ được tiêu đề, chữ đậm, nghiêng, gạch chân, màu chữ, màu tô, cỡ chữ, căn lề, danh sách, bảng và ảnh. Phông chữ riêng sẽ đổi về phông của web. Lấy xong vẫn sửa được trước khi đăng.</small></div>
+<div id="b_ed"></div>
 <label class="ck"><input type="checkbox" id="b_p" ${b.published ? "checked" : ""}> Đăng công khai <small>(bỏ chọn để lưu nháp, chỉ bạn thấy)</small></label>
 <p class="aerr" id="b_err" role="alert"></p><div class="acts"><button class="btn pri" id="b_save" title="Ctrl+S">${id ? "Lưu bài" : "Đăng bài"}</button><button class="btn" id="b_pv">Xem trước</button><small class="stas" id="b_as" aria-live="polite"></small></div></section>
-<section class="sec blp" id="b_pvw" hidden aria-label="Xem trước"><div class="sh"><h2>Xem trước</h2></div><header class="blph"><h1 id="b_pvt"></h1></header><div class="blbody" id="b_pvc"></div></section>`;
-    const ta = $("#b_c");
-    const upd = () => { $("#b_n").textContent = `(${bWords(ta.value).toLocaleString("vi-VN")} chữ, ${ta.value.length.toLocaleString("vi-VN")}/${BMAX.toLocaleString("vi-VN")} ký tự)` };
+<section class="sec blp" id="b_pvw" hidden aria-label="Xem trước"><div class="sh"><h2>Xem trước</h2><button class="btn sm" id="b_pvx">Đóng xem trước</button></div><header class="blph"><h1 id="b_pvt"></h1></header><div class="blbody kdx" id="b_pvc"></div></section>`;
+    let tmr = null; const keep = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (!$("#b_t")) return; ls.set(dk, JSON.stringify({ t: $("#b_t").value, c: E.get(), at: Date.now() })); $("#b_as").textContent = "Bản nháp tự lưu trên máy này lúc " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }, 900) };
+    const html0 = isK(b.content) ? kClean(b.content.slice(KHTML.length)) : b.content ? mdToK(b.content) : "";
+    const E = kEditor($("#b_ed"), html0, { label: "Nội dung bài", ph: "Bắt đầu viết bài ở đây...", docs: () => { const w = $("#b_gw"); w.hidden = !w.hidden; if (!w.hidden) { E.save(); $("#b_gu").focus(); w.scrollIntoView({ block: "nearest" }) } }, onChange: keep, onUpload: u => fresh.add(u) });
+    $("#b_t").addEventListener("input", keep);
     const drawTags = () => { $("#b_tgl").innerHTML = tags.map((g, j) => `<span class="pill bltgx">${esc(g)}<button type="button" data-tx="${j}" aria-label="Bỏ thẻ ${esc(g)}">×</button></span>`).join(""); $("#b_tg").placeholder = tags.length ? (tags.length >= 8 ? "Đủ 8 thẻ" : "Thêm thẻ") : "Ví dụ: Dịch, Tin tức, Light Novel"; $("#b_tg").disabled = tags.length >= 8 };
-    let tmr = null; const keep = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (!ta.isConnected) return; ls.set(dk, JSON.stringify({ t: $("#b_t").value, c: ta.value, at: Date.now() })); $("#b_as").textContent = "Bản nháp tự lưu trên máy này lúc " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }, 800) };
-    upd(); drawTags(); ["b_t", "b_c"].forEach(i => $("#" + i).addEventListener("input", () => { upd(); keep() }));
+    drawTags();
     (async () => { try { const { data } = await sb.from("posts").select("tags").eq("published", true).eq("hidden", false).limit(300); const C = new Map(); (data || []).forEach(x => (x.tags || []).forEach(g => C.set(g, (C.get(g) || 0) + 1))); $("#b_tgs").innerHTML = [...C].sort((a, c) => c[1] - a[1]).slice(0, 40).map(([g]) => `<option value="${esc(g)}">`).join("") } catch (e) {} })();
-    if (hasDr) { $("#b_rs").onclick = () => { $("#b_t").value = dr.t; ta.value = dr.c; upd(); $("#b_dr").remove() }; $("#b_rx").onclick = () => { ls.del(dk); $("#b_dr").remove() } }
+    if (hasDr) { $("#b_rs").onclick = () => { $("#b_t").value = dr.t; E.set(isK(dr.c) ? kClean(dr.c.slice(KHTML.length)) : mdToK(dr.c)); $("#b_dr").remove() }; $("#b_rx").onclick = () => { ls.del(dk); $("#b_dr").remove() } }
     const addTag = () => { let g = $("#b_tg").value.replace(/\s+/g, " ").replace(/[<>#,]/g, "").trim().slice(0, 24); if (!g) return; if (tags.length >= 8) return toast("Tối đa 8 thẻ"); if (!tags.some(x => x.toLocaleLowerCase("vi") === g.toLocaleLowerCase("vi"))) tags.push(g); $("#b_tg").value = ""; drawTags(); $("#b_tg").focus() };
     $("#b_tg").onkeydown = e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTag() } else if (e.key === "Backspace" && !e.target.value && tags.length) { tags.pop(); drawTags() } };
-    $("#b_tg").onchange = () => { if (C_ok($("#b_tg").value)) addTag() }; const C_ok = v => [...$("#b_tgs").options].some(o => o.value === v);
     $("#b_tg").onblur = () => { if ($("#b_tg").value.trim()) addTag() };
     $("#b_tgl").onclick = e => { const x = e.target.closest("[data-tx]"); if (x) { tags.splice(+x.dataset.tx, 1); drawTags() } };
     $("#b_tgw").onclick = e => { if (e.target.id === "b_tgw") $("#b_tg").focus() };
-    // ảnh bìa
     $("#b_cvb").onclick = () => $("#b_cvf").click();
     $("#b_cvf").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !IMGOK(f)) return; const bt = $("#b_cvb"); bt.disabled = true; bt.textContent = "Đang tải ảnh...";
       try { const u = await upImg(await fitImg(f, 1600, 1600), "blog"); fresh.add(u); cover = u; $("#b_cvp").src = u; $("#b_cvp").hidden = false; $("#b_cvx").hidden = false } catch (x) { toast(viMsg(x)) } bt.disabled = false; bt.innerHTML = `${ic(I.img)}Đổi ảnh bìa` };
     $("#b_cvx").onclick = () => { cover = null; $("#b_cvp").hidden = true; $("#b_cvx").hidden = true; $("#b_cvb").innerHTML = `${ic(I.img)}Chọn ảnh bìa` };
-    // chèn một khối (ảnh, link) thành dòng riêng ngay sau dòng có con trỏ
-    const insLines = L => { const v = ta.value; let p = ta.selectionStart ?? v.length; if (p > 0 && v[p - 1] !== "\n") { const e = v.indexOf("\n", p); p = e < 0 ? v.length : e } const pre = v.slice(0, p), post = v.slice(p), A = (pre && !pre.endsWith("\n") ? "\n" : "") + L.join("\n") + (post && !post.startsWith("\n") ? "\n" : "\n"); ta.value = pre + A + post; const k = pre.length + A.length; ta.focus(); ta.setSelectionRange(k, k); upd(); keep() };
-    const doUp = async files => { files = [...files].filter(IMGOK); if (!files.length) return toast("Hãy chọn ảnh JPG, PNG, WebP hoặc GIF"); if (files.length > 20) return toast("Mỗi lần chèn tối đa 20 ảnh"); const bt = $("#b_img"); if (bt.disabled) return; bt.disabled = true;
-      try { const L = []; for (let i = 0; i < files.length; i++) { bt.textContent = `Đang tải ảnh ${i + 1}/${files.length}...`; const u = await upImg(await fitImg(files[i], 1600, 2400), "blog"); fresh.add(u); L.push(`[img:${u}]`) } insLines(L); toast(`Đã chèn ${L.length} ảnh`) } catch (x) { toast(viMsg(x)) } bt.disabled = false; bt.innerHTML = `${ic(I.img)}Chèn ảnh` };
-    $("#b_img").onclick = () => $("#b_if").click(); $("#b_if").onchange = e => { const f = [...e.target.files]; e.target.value = ""; doUp(f) };
-    ta.addEventListener("paste", e => { const f = [...((e.clipboardData && e.clipboardData.files) || [])]; if (f.some(IMGOK)) { e.preventDefault(); doUp(f) } });
-    ta.addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); ta.classList.add("drop") } }); ta.addEventListener("dragleave", () => ta.classList.remove("drop"));
-    ta.addEventListener("drop", e => { ta.classList.remove("drop"); const f = [...e.dataTransfer.files]; if (f.length) { e.preventDefault(); doUp(f) } });
-    // nhúng link
-    const ekind = u => { const e = bEmbed(u); return !/^https?:\/\/\S+\.\S+$/.test(u) ? "Link cần bắt đầu bằng https://" : e ? (e.img ? "Sẽ hiện thành ảnh." : `Sẽ hiện trình phát ${e.n} ngay trong bài.`) : `Sẽ hiện thành thẻ link tới ${SITEN[bHost(u)] || bHost(u)}.` };
-    $("#b_emb").onclick = e => { const w = $("#b_ew"), o = w.hidden; w.hidden = !o; e.currentTarget.setAttribute("aria-expanded", o); if (o) $("#b_eu").focus() };
-    $("#b_eu").oninput = e => { $("#b_ek").textContent = e.target.value.trim() ? ekind(e.target.value.trim()) : "Mỗi link đứng riêng một dòng sẽ hiện thành trình phát hoặc thẻ link." };
-    const eGo = () => { const u = $("#b_eu").value.trim(); if (!/^https?:\/\/\S+\.\S+$/.test(u)) { $("#b_ek").textContent = "Link cần bắt đầu bằng https://"; return } insLines([u]); $("#b_eu").value = ""; $("#b_ew").hidden = true; $("#b_emb").setAttribute("aria-expanded", "false"); toast("Đã chèn link") };
-    $("#b_gd").onclick = e => { const w = $("#b_gw"), o = w.hidden; w.hidden = !o; e.currentTarget.setAttribute("aria-expanded", o); if (o) $("#b_gu").focus() };
-    const gdApply = async (R, src) => {
-      const bt = $("#b_ggo"), fb = $("#b_gfb"); let n = 0;
-      if (R.imgs.length > 40) toast(`Tài liệu có ${R.imgs.length} ảnh, chỉ lấy 40 ảnh đầu`);
-      const U = []; for (let k = 0; k < R.imgs.length; k++) { if (k >= 40) { U.push(null); continue } $("#b_gk").textContent = `Đang chép ảnh ${k + 1}/${Math.min(40, R.imgs.length)} sang kho của web...`; let u = null; try { u = await gdImg(R.imgs[k].src) } catch (e) {} if (u && u.includes("/storage/v1/object/public/covers/")) fresh.add(u); U.push(u); if (u) n++ }
-      const L = R.lines.map(l => { const m = /^\u0000IMG(\d+)\u0000$/.exec(l); if (!m) return l; const u = U[+m[1]], a = R.imgs[+m[1]].alt; return u ? `[img:${u}${a && a.length < 120 ? "|" + a.replace(/[\]|]/g, "") : ""}]` : null }).filter(Boolean);
-      if (!L.length) throw new Error("Tài liệu không có nội dung đọc được.");
-      if (!$("#b_t").value.trim() && R.title) $("#b_t").value = R.title.slice(0, 200);
-      if (!ta.value.trim()) { ta.value = L.join("\n"); ta.setSelectionRange(0, 0) } else insLines(L);
-      upd(); keep(); $("#b_gw").hidden = true; $("#b_gd").setAttribute("aria-expanded", "false"); $("#b_gu").value = "";
-      toast(`Đã lấy nội dung từ ${src}${n ? `, ${n} ảnh` : ""}. Hãy sửa rồi bấm Xem trước.`); ta.focus();
-    };
+    // Nhập từ Google Docs hoặc Word: giữ màu chữ, cỡ chữ, căn lề
     const gdBusy = (on, m) => { ["b_ggo", "b_gfb", "b_gu"].forEach(i => $("#" + i).disabled = on); if (m) $("#b_gk").textContent = m };
     const gdErr = e => { gdBusy(false); $("#b_gk").textContent = "❌ " + viMsg(e) };
-    $("#b_ggo").onclick = async () => { const u = $("#b_gu").value.trim(), id = (/\/document\/d\/([\w-]{20,})/.exec(u) || [])[1]; if (!id || /\/d\/e\//.test(u)) { $("#b_gk").textContent = /\/d\/e\//.test(u) ? 'Đây là link "Xuất bản lên web". Để lấy nội dung, hãy dán link sửa tài liệu (dạng https://docs.google.com/document/d/.../edit). Muốn giữ nguyên thiết kế thì dùng Nhúng link với link này.' : "Link Google Docs cần có dạng https://docs.google.com/document/d/..."; return }
-      gdBusy(true, "Đang tải tài liệu từ Google..."); try { const R = gdToLines(await gdFetch(id)); await gdApply(R, "Google Docs") } catch (e) { return gdErr(e) } gdBusy(false) };
+    const gdUse = async (html, src, name) => { const doc = new DOMParser().parseFromString(html, "text/html"), title = ((doc.querySelector("title") || {}).textContent || name || "").trim();
+      const box = document.createElement("div"); box.innerHTML = kClean(html, { ext: true, data: true }); const L = [...box.querySelectorAll("img")];
+      for (let k = 0; k < L.length; k++) { if (k >= 40) { (L[k].closest("figure") || L[k]).remove(); continue } $("#b_gk").textContent = `Đang chép ảnh ${k + 1}/${Math.min(40, L.length)} sang kho của web...`; let u = null; try { u = await gdImg(L[k].getAttribute("src")) } catch (e) {} if (u) { if (u.includes("/storage/v1/object/public/covers/")) fresh.add(u); L[k].setAttribute("src", u) } else (L[k].closest("figure") || L[k]).remove() }
+      if (!box.textContent.trim() && !box.querySelector("img")) throw new Error("Tài liệu không có nội dung đọc được.");
+      if (!$("#b_t").value.trim() && title) $("#b_t").value = title.slice(0, 200);
+      E.insertClean(box.innerHTML); $("#b_gw").hidden = true; $("#b_gu").value = ""; gdBusy(false, ""); toast(`Đã lấy nội dung từ ${src}. Sửa thoải mái rồi bấm Xem trước.`); keep() };
+    $("#b_gx").onclick = () => { $("#b_gw").hidden = true };
+    $("#b_ggo").onclick = async () => { const u = $("#b_gu").value.trim(), pid = (/\/document\/d\/([\w-]{20,})/.exec(u) || [])[1]; if (!pid || /\/d\/e\//.test(u)) { $("#b_gk").textContent = /\/d\/e\//.test(u) ? 'Đây là link "Xuất bản lên web". Hãy dán link sửa tài liệu (dạng https://docs.google.com/document/d/.../edit). Muốn nhúng nguyên trang thì dùng nút Nhúng.' : "Link Google Docs cần có dạng https://docs.google.com/document/d/..."; return }
+      gdBusy(true, "Đang tải tài liệu từ Google..."); try { await gdUse(await gdFetch(pid), "Google Docs") } catch (e) { return gdErr(e) } };
     $("#b_gu").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#b_ggo").click() } };
     $("#b_gfb").onclick = () => $("#b_gf").click();
     $("#b_gf").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; gdBusy(true, "Đang đọc file Word...");
       try { if (!window.mammoth) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được bộ đọc file Word. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) });
-        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }), R = gdToLines(r.value); if (!R.title) R.title = f.name.replace(/\.docx$/i, ""); await gdApply(R, "file Word") } catch (x) { return gdErr(x) } gdBusy(false) };
-    $("#b_ego").onclick = eGo; $("#b_eu").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); eGo() } };
-    // định dạng nhanh
-    document.querySelector(".bltb").addEventListener("click", e => { const bt = e.target.closest("[data-md]"); if (!bt) return; const k = bt.dataset.md, v = ta.value, a = ta.selectionStart, z = ta.selectionEnd, sel = v.slice(a, z);
-      if (k === "b" || k === "i") { const w = k === "b" ? "**" : "*", t = sel || (k === "b" ? "chữ đậm" : "chữ nghiêng"); ta.value = v.slice(0, a) + w + t + w + v.slice(z); ta.focus(); ta.setSelectionRange(a + w.length, a + w.length + t.length) }
-      else { const pre = { h: "## ", q: "> ", l: "- " }[k], l0 = v.lastIndexOf("\n", a - 1) + 1, l1 = (i => i < 0 ? v.length : i)(v.indexOf("\n", Math.max(a, z - 1))); const L = v.slice(l0, l1).split("\n").map(x => x.startsWith(pre) ? x.slice(pre.length) : pre + x.replace(/^(#{1,3} |> |- )/, "")); const nv = L.join("\n"); ta.value = v.slice(0, l0) + nv + v.slice(l1); ta.focus(); ta.setSelectionRange(l0, l0 + nv.length) }
-      upd(); keep() });
-    $("#b_pv").onclick = () => { $("#b_pvw").hidden = false; $("#b_pvt").textContent = $("#b_t").value || "Chưa có tiêu đề"; const B = bHtml(ta.value); window.BLI = B.imgs; $("#b_pvc").innerHTML = (isCover(cover) ? `<img class="blcvi" src="${esc(cover)}" alt="">` : "") + (B.html || '<p class="mu">Chưa có nội dung.</p>'); $("#b_pvw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) };
+        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }); await gdUse(r.value, "file Word", f.name.replace(/\.docx$/i, "")) } catch (x) { return gdErr(x) } };
+    const show = () => { $("#b_pvw").hidden = false; $("#b_pvt").textContent = $("#b_t").value || "Chưa có tiêu đề"; const c = E.get(), B = c ? kRender(c) : { html: "", imgs: [] }; window.BLI = B.imgs; $("#b_pvc").innerHTML = (isCover(cover) ? `<img class="blcvi" src="${esc(cover)}" alt="">` : "") + (B.html || '<p class="mu">Chưa có nội dung.</p>'); $("#b_pvw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) };
+    $("#b_pv").onclick = show; $("#b_pvx").onclick = () => { $("#b_pvw").hidden = true; E.focus() };
+    $("#b_pvc").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.BLI || []; lbShow(+im.dataset.z) } });
     const ksave = e => { if (!$("#b_save")) return removeEventListener("keydown", ksave); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("#b_save").click() } }; addEventListener("keydown", ksave);
     $("#b_save").onclick = async e => {
-      const bt = e.currentTarget, err = m => { $("#b_err").textContent = m }, title = $("#b_t").value.trim(), content = ta.value.normalize("NFC").trim();
+      const bt = e.currentTarget, err = m => { $("#b_err").textContent = m }, title = $("#b_t").value.trim(), content = E.get().normalize("NFC");
       if ($("#b_tg").value.trim()) addTag();
-      if (!title) { $("#b_t").focus(); return err("Hãy nhập tiêu đề.") } if (!content && !cover) { ta.focus(); return err("Bài chưa có nội dung.") }
+      if (!title) { $("#b_t").focus(); return err("Hãy nhập tiêu đề.") } if (!content && !cover) { E.focus(); return err("Bài chưa có nội dung.") }
+      if (content.length > BMAX) return err(`Bài quá dài (${content.length.toLocaleString("vi-VN")} ký tự, tối đa ${BMAX.toLocaleString("vi-VN")}). Hãy tách thành nhiều bài.`);
       busy(bt, true); err("");
       try {
         const row = { title, content, tags, cover_url: cover, published: $("#b_p").checked };
         const r = id ? await sb.from("posts").update(row).eq("id", id).select("id").single() : await sb.from("posts").insert(row).select("id").single();
         if (r.error) throw r.error; clearTimeout(tmr); ls.del(dk); removeEventListener("keydown", ksave);
-        const keepU = new Set([...imgsIn(content).map(x => x.u), cover]); [...fresh].filter(u => !keepU.has(u)).forEach(u => rmImg(u));
+        const keepU = new Set([...[...content.matchAll(/src="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&")), cover]); [...fresh].filter(u => !keepU.has(u)).forEach(u => rmImg(u));
         if (id && b.cover_url && b.cover_url !== cover && b.author_id === me.id) rmImg(b.cover_url);
         toast(row.published ? (id ? "Đã lưu bài" : "Đã đăng bài") : "Đã lưu nháp"); go("#blog/" + r.data.id);
-      } catch (x) { err(/posts|schema cache|does not exist/i.test(x.message || "") ? "Máy chủ chưa có phần Blog: chủ web cần chạy file blog.sql trong Supabase." : viMsg(x)); busy(bt, false) }
+      } catch (x) { err(/posts|schema cache|does not exist/i.test(x.message || "") ? "Máy chủ chưa có phần Blog: chủ web cần chạy file blog.sql trong Supabase." : /content_check|check constraint/i.test(x.message || "") ? "Bài dài hơn giới hạn của máy chủ. Chủ web hãy chạy lại file blog.sql mới để nâng giới hạn." : viMsg(x)); busy(bt, false) }
     };
+    if (!id && !hasDr) $("#b_t").focus();
   }
 
   /* ---------- Chuỗi ngày viết, chế độ tập trung, màn hình sau khi đăng ---------- */
@@ -1168,6 +1383,50 @@ body.stfoc{overflow:hidden}
 .bltb{flex-wrap:wrap;gap:6px}.bltsep{width:1px;height:22px;background:var(--bd);margin:0 2px}
 .blembw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;padding:10px;background:var(--s1);border-radius:10px}.blembw input{flex:1 1 300px;min-width:0}.blembw small{flex-basis:100%}
 @media (max-width:640px){.blc:has(.blth){grid-template-columns:minmax(0,1fr)}.blth{min-height:0;aspect-ratio:16/9}.blp{margin-top:12px}.blbody{font-size:1rem}}
+.stf input#b_t.bltit{width:100%;font-size:1.6rem;font-weight:800;padding:10px 4px;border:0;border-bottom:2px solid var(--bd);background:transparent;border-radius:0;margin:4px 0 14px;color:var(--tx)}.stf input#b_t.bltit:focus{outline:none;box-shadow:none;border-bottom-color:var(--ac)}
+.blmeta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:end;margin-bottom:14px}.blmeta .lbl{font-weight:600;font-size:.92rem}.blmeta .blcvw{margin:0}
+.ked{position:relative;border:1px solid var(--bd);border-radius:14px;background:var(--s1);margin:6px 0 12px}
+.ktb{position:sticky;top:var(--top,56px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 8px;background:var(--s1);border-bottom:1px solid var(--bd);border-radius:14px 14px 0 0}
+.ktb button{all:unset;box-sizing:border-box;width:32px;height:32px;display:inline-grid;place-items:center;border-radius:7px;color:var(--tx);cursor:pointer;position:relative}
+.ktb button:hover{background:var(--s2)}.ktb button.on{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}.ktb button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.ktb .i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ked .ktb select{width:auto;min-height:0;height:32px;padding:0 26px 0 8px;font-size:.86rem;border-radius:7px;border:0;background-color:transparent;color:var(--tx);cursor:pointer}.ked .ktb select:hover{background-color:var(--s2)}
+.ked .ktb select[data-k=blk]{width:158px}.ked .ktb select[data-k=fs]{width:104px}
+.ksep{width:1px;height:20px;background:var(--bd);margin:0 4px}.kfill{flex:1}
+.kcol .kbar{position:absolute;left:7px;right:7px;bottom:5px;height:3px;border-radius:2px;background:var(--c)}
+.kpop{position:absolute;z-index:8;background:var(--bg);border:1px solid var(--bd);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.22);padding:10px}
+.kcp{display:flex;flex-direction:column;gap:8px;width:250px}.kcg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.kcs{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}.kcs:hover{transform:scale(1.18)}.kcs:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.kcdef{all:unset;cursor:pointer;font-size:.86rem;padding:6px 8px;border-radius:7px}.kcdef:hover{background:var(--s2)}
+.kcc{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--mu)}.stf .ked .kcc input[type=color]{width:44px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.klp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:min(420px,80vw)}.ked .klp input{flex:1 1 220px;min-width:0}.kph{flex-basis:100%;color:var(--mu);font-size:.8rem}
+.kbtn{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;background:var(--s2);font-size:.86rem;font-weight:600}.kbtn.pri{background:var(--ac);color:var(--aci,#fff)}
+.kpage{position:relative;padding:28px 20px;background:color-mix(in srgb,var(--s2) 55%,var(--s1));border-radius:0 0 0 0}
+.kdoc{max-width:780px;min-height:62vh;margin:0 auto;background:var(--bg);padding:52px 60px;border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.12),0 0 0 1px var(--bd);outline:none;caret-color:var(--ac)}
+.kdoc.kempty::before{content:attr(data-ph);position:absolute;color:var(--mu);pointer-events:none}
+.kdoc.drop{box-shadow:0 0 0 3px var(--ac)}
+.kfoot{display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;font-size:.8rem;color:var(--mu);border-top:1px solid var(--bd)}
+.kemb{display:block;margin:0 0 1em;padding:12px 14px;border:1px dashed color-mix(in srgb,var(--ac) 50%,var(--bd));border-radius:10px;background:var(--s1);user-select:none}
+.kemt{display:flex;align-items:center;gap:10px;min-width:0}.kemt .i{width:22px;height:22px;stroke:var(--ac);fill:none;stroke-width:2;flex:none}.kemt b{flex:none}.kemt small{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kdoc figure.kimg{cursor:pointer}.kdoc figure.kimg.sel img{outline:3px solid var(--ac);outline-offset:2px}
+.kimgbar{position:absolute;z-index:7;display:flex;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 20px rgb(0 0 0/.2)}
+.kimgbar button{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;font-size:.84rem;font-weight:600}.kimgbar button:hover{background:var(--s2)}.kimgbar .dng{color:var(--err,#d93636)}
+.ked.kfull{position:fixed;inset:0;z-index:96;margin:0;border-radius:0;display:flex;flex-direction:column}.ked.kfull .ktb{position:static;border-radius:0}.ked.kfull .kpage{flex:1;overflow:auto}.ked.kfull .kfoot{border-radius:0}
+.kdx{font-size:1.06rem;line-height:1.8;overflow-wrap:anywhere}
+.kdx p{margin:0 0 .9em}.kdx h2{font-size:1.5rem;margin:1.4em 0 .5em;line-height:1.3}.kdx h3{font-size:1.25rem;margin:1.3em 0 .45em}.kdx h4{font-size:1.08rem;margin:1.2em 0 .4em}
+.kdx>:first-child{margin-top:0}
+.kdx blockquote{margin:0 0 1em;padding:10px 16px;border-left:3px solid #8b6cff;background:var(--s1);border-radius:0 10px 10px 0}
+.kdx ul,.kdx ol{margin:0 0 1em;padding-left:1.6em}.kdx li{margin:.2em 0}.kdx li>ul,.kdx li>ol{margin:.2em 0}
+.kdx hr{border:0;border-top:1px solid var(--bd);margin:1.6em 0}.kdx a{color:var(--ac);text-decoration:underline;text-underline-offset:2px}
+.kdx figure.kimg{margin:0 auto 1.2em;text-align:center}.kdx figure.kimg img{max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto}.kdx figure.kimg figcaption{font-size:.86rem;color:var(--mu);margin-top:6px;outline:none}
+.kdx figure.w-s{max-width:40%}.kdx figure.w-m{max-width:68%}.kdx img{max-width:100%;height:auto;border-radius:6px;vertical-align:middle}.kdx img.w-s{max-width:40%}.kdx img.w-m{max-width:68%}.kdx p>img:only-child{display:inline-block}
+.kdx img.kz{cursor:zoom-in}
+.kdx .fs-s{font-size:.85em}.kdx .fs-l{font-size:1.25em}.kdx .fs-xl{font-size:1.6em;line-height:1.35}.kdx .fs-xxl{font-size:2.1em;line-height:1.25}
+.kdx .ind-1{margin-left:2em}.kdx .ind-2{margin-left:4em}.kdx .ind-3{margin-left:6em}.kdx .ind-4{margin-left:8em}
+.kdx span.hl{color:#16141f;border-radius:2px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.kdx table{border-collapse:collapse;margin:0 0 1.2em;width:100%;display:block;overflow-x:auto}.kdx td,.kdx th{border:1px solid var(--bd);padding:6px 10px;vertical-align:top}.kdx th{background:var(--s1)}
+.kdx sub,.kdx sup{font-size:.75em}
+@media (max-width:700px){.blmeta{grid-template-columns:1fr}.kpage{padding:10px 6px}.kdoc{padding:22px 16px;min-height:55vh}.ked .ktb select[data-k=blk]{width:130px}.stf input#b_t.bltit{font-size:1.3rem}.ked .ktb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ked .ktb button,.ked .ktb select{flex:none}.kdx .ind-3,.kdx .ind-4{margin-left:4em}.kdx figure.w-s{max-width:60%}}
 @media (prefers-reduced-motion:reduce){.sdr,.sdc{animation:none;stroke-dashoffset:0}.sdbadge i{display:none}.stgbb i{transition:none}}
 @media (max-width:600px){.stdone .sdst{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stdone .sdst>div{padding:10px}.stdone .sdst b{font-size:1.25rem}.stdone .sdst small{font-size:.74rem}.stdone{padding:26px 14px 20px;margin-top:14px}.sdac .btn{flex:1 1 100%;justify-content:center}.sdst b{font-size:1.45rem}}
 `; document.head.appendChild(st2) }

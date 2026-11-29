@@ -488,3 +488,5 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .pvfn{color:var(--ac);font-weight:700;font-size:.7em}.pvfns{margin-top:24px;padding-top:12px;border-top:1px solid var(--bd);font-size:.9rem}.pvfns ol{margin:6px 0 0;padding-left:1.6em}
 @media(max-width:600px){.fnl li{grid-template-columns:auto minmax(0,1fr)}.fnact{grid-column:2}}
 .fnbs{margin:4px 0 10px;padding-left:1.4em;font-size:.9rem;display:flex;flex-direction:column;gap:4px}
+#pv_msel{width:100%}.pvmst{display:block;margin-top:6px;font-size:.84rem;color:var(--mu)}.pvmst.ok{color:var(--on,#1f9d55)}.pvmst.err{color:var(--err)}.pvmst .lnk{font-size:inherit}.pvs select{max-width:320px;padding:4px 8px;font-size:.85rem}
+.pvmsg{font-size:.88rem;align-self:center}.pvmsg.ok{color:var(--on,#1f9d55)}.pvmsg.err{color:var(--err)}.pvs input{width:200px;padding:4px 8px;font-size:.85rem;margin-right:4px}
