@@ -3302,7 +3302,10 @@
    "prog": "",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/mondaiji-bia.jpg"
+   "cover": "images/mondaiji-bia.jpg",
+   "vc": {
+    "Tập 1": "images/mondaiji-tap-1-mx1nrgku.jpg"
+   }
   },
   {
    "slug": "jorge-joestar",
@@ -9611,5 +9614,5 @@
   },
   "vid": false
  },
- "rev": 1795945630942
+ "rev": 1795945805761
 }
