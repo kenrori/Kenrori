@@ -3338,6 +3338,27 @@
      "vol": "Ngoại Truyện",
      "file": "novels/mondaiji/c166_mx1o11k7.txt",
      "words": 2862
+    },
+    {
+     "t": "Hầu Gái Ma Cà Rồng Và Nhà Thơ: Chương 01",
+     "date": "2026-11-29",
+     "vol": "Ngoại truyện",
+     "file": "novels/mondaiji/c167_mx1o291d.txt",
+     "words": 4858
+    },
+    {
+     "t": "Hầu Gái Ma Cà Rồng Và Nhà Thơ: Chương 02",
+     "date": "2026-11-29",
+     "vol": "Ngoại truyện",
+     "file": "novels/mondaiji/c168_mx1o291e.txt",
+     "words": 5954
+    },
+    {
+     "t": "Hầu Gái Ma Cà Rồng Và Nhà Thơ: Chương 03",
+     "date": "2026-11-29",
+     "vol": "Ngoại truyện",
+     "file": "novels/mondaiji/c169_mx1o291f.txt",
+     "words": 7485
     }
    ],
    "title": "Mondaiji-tachi Ga Isekai Kara Kuru Sou Desu Yo?",
@@ -9685,5 +9706,5 @@
   },
   "vid": false
  },
- "rev": 1795946252840
+ "rev": 1795946309189
 }
