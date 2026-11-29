@@ -4985,7 +4985,23 @@
     "hidden": false,
     "order": 21
    }
-  ]
+  ],
+  "tcap": true,
+  "ageTags": {
+   "Ecchi": 16,
+   "Gore": 16,
+   "Mature": 18,
+   "Adult": 18,
+   "Smut": 18,
+   "Người lớn": 18,
+   "18+": 18
+  },
+  "kiku": {
+   "on": true,
+   "name": "",
+   "ai": false
+  },
+  "vid": false
  },
- "rev": 1795914191914
+ "rev": 1795916121117
 }
