@@ -1787,11 +1787,35 @@ function hakoSegs(J) { // file xuất từ Hako: mỗi tập một nguồn, mỗ
   }
   return { out, miss };
 }
+/* ----- Một file một chương: file .docx/.txt chép từ web (Hako...) mà bên trong chỉ có một chương, chia nhỏ "Phần 1, Phần 2" ----- */
+const HKJUNK = /^(?:(?:https?:\/\/)?(?:www\.)?(?:ln\.|docln\.)?hako\.(?:re|vn)\S*|(?:https?:\/\/)?docln\.(?:net|sbs)\S*|độ dài:\s*[\d.,]+\s*từ.*|lần cuối:.*|chương (?:trước|sau)|mục lục|tham gia hako.*|bình luận(?:\s*\(?\d+\)?)?|báo cáo(?: chương)?|chọn (?:font|cỡ chữ|màu nền).*)$/i;
+const FNT = ["Minh họa", "Lời mở đầu", "Mở đầu", "Vĩ thanh", "Lời bạt", "Lời kết", "Lời tác giả", "Lời người dịch", "Ngoại truyện", "Phụ lục", "Lời cảm ơn", "Prologue", "Epilogue", "Afterword", "Illustrations"];
+const fold = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9.]/g, "");
+function fileTitle(base) {
+  base = base.trim(); const f = fold(base);
+  if (/^\d+(?:[.,]\d+)?$/.test(base)) return "Chương " + base.replace(",", ".");
+  for (const t of FNT) { const k = fold(t); if (f === k || (f.startsWith(k) && /^\d+(?:\.\d+)?$/.test(f.slice(k.length)))) return (t === "Illustrations" ? "Minh họa" : t) + (f.length > k.length ? " " + f.slice(k.length) : "") }
+  return base.replace(/_+/g, " ").replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").trim();
+}
+// Dòng tiêu đề lớn (Chương N, Mở đầu, Lời bạt...), không tính "Phần N" vì đó thường là đoạn nhỏ trong chương
+const bigHead = b => { if (b.img || !b.t) return false; const t = b.t.trim(); if (t.length > 100) return false; if (/^(chương|chapter|chap\.?|hồi|第)\s*[\dIVXLC一二三四五六七八九十百]/i.test(t)) return true; const k = chKey({ t }); return !!k && k[0] !== 2 && k[0] !== 4 && (b.h > 0 || t.length <= 40) };
+const bigCount = B => B.filter(bigHead).length;
+function oneChap(B, fname) {
+  const base = String(fname || "").split("/").pop().replace(/\.[^.]+$/, "");
+  let L = B.filter(b => b.img || !HKJUNK.test(b.t.trim())), t = "";
+  const ti = L.slice(0, 12).findIndex(bigHead);
+  if (ti >= 0 && L.slice(0, ti).every(b => !b.img && b.t.length <= 150)) { t = L[ti].t.trim(); L = L.slice(ti + 1) } // bỏ tên bộ, tên tập ở đầu trang
+  if (!t) t = fileTitle(base) || "Chương";
+  const g = { t: t.slice(0, 200), vol: "", body: [], imgs: [], fc: 1 };
+  for (const b of L) { if (b.img) { g.imgs.push(b.img); g.body.push("\u0000IMG" + (g.imgs.length - 1)) } else g.body.push(b.t) }
+  const w = g.body.filter(x => x[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length, img = g.imgs.length > 0 && (w <= 5 || (w < 60 && /minh h(ọa|oạ)|hình ảnh|ảnh màu|illustration/i.test(g.t)));
+  return { ...g, w, type: img ? "img" : "text", on: w > 0 || img };
+}
 async function impSources() {
   if (IDIR.length) return await dirSources();
   const fs = [...$("#i_file").files].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true })), out = [];
   if (fs.length) { for (const f of fs) {
-    if (/\.json$/i.test(f.name)) { log("Đang đọc " + f.name + "..."); let J; try { J = JSON.parse(await f.text()) } catch (e) { throw new Error(f.name + " không phải file xuất từ Hako") } if (J.kind !== "hako-export") throw new Error(f.name + " không phải file xuất từ Hako"); if (J.listOnly) throw new Error(f.name + " chỉ có danh sách chương, không có nội dung. File này dùng cho nút Xếp theo Hako trong trang Bộ truyện."); const r = hakoSegs(J); r.out.forEach(x => x.miss = r.miss); out.push(...r.out); continue } const B = await impBlocks(f); out.push({ name: B.title ? `${B.title} (${f.name})` : f.name, B }) } return out }
+    if (/\.json$/i.test(f.name)) { log("Đang đọc " + f.name + "..."); let J; try { J = JSON.parse(await f.text()) } catch (e) { throw new Error(f.name + " không phải file xuất từ Hako") } if (J.kind !== "hako-export") throw new Error(f.name + " không phải file xuất từ Hako"); if (J.listOnly) throw new Error(f.name + " chỉ có danh sách chương, không có nội dung. File này dùng cho nút Xếp theo Hako trong trang Bộ truyện."); const r = hakoSegs(J); r.out.forEach(x => x.miss = r.miss); out.push(...r.out); continue } const B = await impBlocks(f); out.push({ name: B.title ? `${B.title} (${f.name})` : f.name, fn: f.name, B }) } return out }
   return [{ name: "", B: await impBlocks(null) }];
 }
 async function impBlocks(f) {
@@ -1882,14 +1906,21 @@ $("#i_go").onclick = () => run(async () => {
     if (src.img) { if (src.img.vol) { const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], k = volNum(src.img.vol), m = !ex.includes(src.img.vol) && k != null && ex.find(v => volNum(v) === k); if (m) src.img.vol = m } IMP.push(src.img); info.push(`${src.name}: ${src.img.imgs.length} ảnh minh họa`); continue }
     if (!src.B.length) { info.push((src.name || "Nội dung") + ": trống"); continue }
     if (src.img) { IMP.push(src.img); info.push(`${src.name}: ${src.img.imgs.length} ảnh minh họa`); continue }
-    const r = impSplit(src.B); useH ||= r.useH;
-    if (src.dirVol != null) { const base = src.name.split("/").pop().replace(/\.[^.]+$/, "").trim(); if (r.segs.length === 1 && base && !/^\d+$/.test(base) && (r.segs[0].pre || !r.segs[0].t || /^Phần \d+$/i.test(r.segs[0].t))) r.segs[0].t = base; // một file một chương: lấy tên file làm tên chương
+    const many = S.filter(x => x.B && !/\.epub$/i.test(x.fn || "")).length > 1, per = many && !/\.epub$/i.test(src.fn || "") && bigCount(src.B) <= 1; // nhiều file, mỗi file chỉ có một chương
+    const r = per ? { useH: false, segs: [oneChap(src.B, src.fn)] } : impSplit(src.B); useH ||= r.useH;
+    if (per && src.dirVol == null) { const own = $("#i_vol").value.trim(), fm = volIn((src.fn || "").replace(/\.[^.]+$/, "").replace(/[_.]+/g, " ")), pv = IMP.length ? IMP[IMP.length - 1].vol : ""; r.segs[0].vol = fm ? "Tập " + numOf(fm[1]) : own || pv || ""; const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], g = r.segs[0], k = volNum(g.vol), m = g.vol && !ex.includes(g.vol) && k != null && ex.find(v => volNum(v) === k); if (m) g.vol = m; IMP.push(g); continue }
+    if (src.dirVol != null) { const base = src.name.split("/").pop().replace(/\.[^.]+$/, "").trim(); if (!per && r.segs.length === 1 && base && !/^\d+$/.test(base) && (r.segs[0].pre || !r.segs[0].t || /^Phần \d+$/i.test(r.segs[0].t))) r.segs[0].t = base; // một file một chương: lấy tên file làm tên chương
       if (src.dirVol) { const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], k = volNum(src.dirVol), m = !ex.includes(src.dirVol) && k != null && ex.find(v => volNum(v) === k); if (m) src.dirVol = m } // khớp tập đã có, ví dụ Vol1 thành "Tập 1: Lớp D"
-      r.segs.forEach(g => { if (src.dirVol) g.vol = src.dirVol }); IMP.push(...r.segs); info.push(`${src.name}: ${r.segs.length} phần${src.dirVol ? ", " + src.dirVol + " (theo tên thư mục)" : ""}`); continue }
+      r.segs.forEach(g => { if (src.dirVol) g.vol = src.dirVol }); IMP.push(...r.segs); if (!per) info.push(`${src.name}: ${per ? "1 chương" : r.segs.length + " phần"}${src.dirVol ? ", " + src.dirVol + " (theo tên thư mục)" : ""}`); continue }
     const v = impVols(r.segs, src.name, s, carry); carry = v.n; IMP.push(...r.segs);
     info.push(`${src.name ? src.name + ": " : ""}${r.segs.length} phần, ${v.vols.length ? v.vols.join(", ") + (v.src ? " (nhận từ " + v.src + ")" : "") : "chưa nhận ra tập"}`);
   }
   if (!IMP.length) throw new Error("Không tìm thấy nội dung để chia");
+  { // nhiều file, mỗi file một chương: xếp lại trong từng tập (Minh họa, Mở đầu, Chương 1, 2... 10, Vĩ thanh, Lời bạt)
+    const by = new Map(); IMP.forEach(x => { const v = x.vol || ""; if (!by.has(v)) by.set(v, []); by.get(v).push(x) });
+    const sm = (s.side || "num"); IMP = [...by.values()].flatMap(L => L.some(x => x.fc) && L.every(x => x.fc || x.type === "img") ? chSort(L.map(x => ({ ...x, c0: x })), sm).map(x => x.c0) : L);
+    const nfc = IMP.filter(x => x.fc).length; if (nfc) info.push(`${nfc} file Word/chữ được nhận là mỗi file một chương (trong file chỉ có một tiêu đề chương, các mục "Phần 1, Phần 2..." giữ nguyên bên trong chương)`);
+  }
   $("#i_res").hidden = false; $("#i_tprog").textContent = ""; setTimeout(impTrSync, 0); $("#i_vols").innerHTML = [...new Set([...s.chapters.map(c => (c.vol || "").trim()), ...IMP.map(x => x.vol)].filter(Boolean))].map(v => `<option value="${esc(v)}">`).join(""); IMPINFO = info.join(". ") + "."; impRender();
   log(`✅ Đã chia thành ${IMP.length} phần (${useH ? "theo tiêu đề trong file" : "theo từ khóa"}). ${IMP.some(x => !x.vol) ? "Có phần chưa có tập, hãy điền ở cột Tập. " : ""}Hãy xem lại trước khi đăng.`);
   if (IMP.length === 1) log("Chỉ tìm thấy 1 phần. Thử đổi cách chia hoặc thêm từ khóa trong mục Cách chia chương.");
@@ -2548,7 +2579,7 @@ async function dirSources() {
       out.push({ name: (v || "Ảnh") + " (ảnh)", img: { t: "Minh họa", vol: v, body: imgs.map((_, i) => "\u0000IMG" + i), imgs, w: 0, type: "img", on: true } }) }
     for (const x of L.filter(x => IDOK.test(x.path))) {
       if (/\.json$/i.test(x.path)) continue; // file Hako nên nhập riêng
-      out.push({ name: x.path.split("/").slice(top).join("/"), B: await impBlocks(x.f), dirVol: v });
+      out.push({ name: x.path.split("/").slice(top).join("/"), fn: x.path, B: await impBlocks(x.f), dirVol: v });
     }
   }
   return out;
