@@ -1868,6 +1868,104 @@
      "type": "img"
     },
     {
+     "t": "Mở Đầu: Lời Độc Thoại Của Horikita Suzune : Cô Gái Trong Gương.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c206_mx1n7nhk.txt",
+     "words": 915
+    },
+    {
+     "t": "Chương 01: Lễ Tốt Nghiệp",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c207_mx1n7nhk.txt",
+     "words": 20864
+    },
+    {
+     "t": "Chương 02 : Hẹn Hò Cùng Hiyori.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c208_mx1n7no9.txt",
+     "words": 4038
+    },
+    {
+     "t": "Chương 03: Con Chiên Lạc Lối.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c209_mx1n7nqc.txt",
+     "words": 22912
+    },
+    {
+     "t": "Chương 04: Anh Em.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c210_mx1n7nug.txt",
+     "words": 12430
+    },
+    {
+     "t": "Chương 05: Những Nghi Ngờ Của Matsushita",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c211_mx1n7nyp.txt",
+     "words": 12851
+    },
+    {
+     "t": "Chương Kết: Thanh Xuân Nở Rộ.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c212_mx1n7o0s.txt",
+     "words": 4603
+    },
+    {
+     "t": "Ngoại Truyện – Kei: Người Đã Trở Nên Thân Thuộc Với Tôi.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c213_mx1n7o2w.txt",
+     "words": 3515
+    },
+    {
+     "t": "Ngoại Truyện – Chiaki: Đấu Trí",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c214_mx1n7o2x.txt",
+     "words": 1152
+    },
+    {
+     "t": "Ngoại Truyện – Ryuuen Kakeru: Những Điều Trở Nên Rõ Ràng Sau 1 Năm.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c215_mx1n7o2x.txt",
+     "words": 3637
+    },
+    {
+     "t": "Ngoại Truyện – Hiyori: Nhờ Đọc Sách Đó.",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c216_mx1n7o2x.txt",
+     "words": 762
+    },
+    {
+     "t": "Ngoại Truyện – Arisu: Dự Đoán Về Tương Lai",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c217_mx1n7o2x.txt",
+     "words": 460
+    },
+    {
+     "t": "Ngoại Truyện – Honami: Kỳ Nghỉ Xuân Của Ichinose Honami - Ngày Cuối",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c218_mx1n7o2y.txt",
+     "words": 823
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 11.5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi/c219_mx1n7o2y.txt",
+     "words": 498
+    },
+    {
      "t": "Minh Họa",
      "date": "2026-11-27",
      "vol": "Tập 11.75",
@@ -8272,5 +8370,5 @@
   },
   "vid": false
  },
- "rev": 1795944765620
+ "rev": 1795944882347
 }
