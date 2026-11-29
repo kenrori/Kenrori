@@ -424,3 +424,9 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 
 .wsr .wsv{all:unset;cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .wsr .wsv:hover{color:var(--ac);text-decoration:underline}.wsr .wsv:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
+
+.vlpop{position:fixed;z-index:400;overflow:auto;padding:4px;border-radius:10px;background:var(--s1);border:1px solid var(--bd);box-shadow:0 12px 32px #0005;display:flex;flex-direction:column;gap:1px}
+.vlpop[hidden]{display:none}
+.vlpop button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 12px;border-radius:7px;cursor:pointer;color:var(--tx);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vlpop button:hover,.vlpop button.on{background:var(--s2)}.vlpop button[aria-selected=true]{font-weight:700;color:var(--ac)}
+.vlnew{padding:8px 12px;font-size:.85rem;color:var(--mu);border-top:1px solid var(--bd);margin-top:2px}
