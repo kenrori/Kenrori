@@ -1788,6 +1788,7 @@ function hakoSegs(J) { // file xuất từ Hako: mỗi tập một nguồn, mỗ
   return { out, miss };
 }
 async function impSources() {
+  if (IDIR.length) return await dirSources();
   const fs = [...$("#i_file").files].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true })), out = [];
   if (fs.length) { for (const f of fs) {
     if (/\.json$/i.test(f.name)) { log("Đang đọc " + f.name + "..."); let J; try { J = JSON.parse(await f.text()) } catch (e) { throw new Error(f.name + " không phải file xuất từ Hako") } if (J.kind !== "hako-export") throw new Error(f.name + " không phải file xuất từ Hako"); if (J.listOnly) throw new Error(f.name + " chỉ có danh sách chương, không có nội dung. File này dùng cho nút Xếp theo Hako trong trang Bộ truyện."); const r = hakoSegs(J); r.out.forEach(x => x.miss = r.miss); out.push(...r.out); continue } const B = await impBlocks(f); out.push({ name: B.title ? `${B.title} (${f.name})` : f.name, B }) } return out }
@@ -1878,8 +1879,14 @@ $("#i_go").onclick = () => run(async () => {
       src.segs.forEach(g => { if (!g.vol || ex.includes(g.vol)) return; const k = volNum(g.vol), m = k != null && ex.find(v => volNum(v) === k); if (m) g.vol = m });
       IMP.push(...src.segs); info.push(`${src.name}: ${src.segs.length} chương${src.miss && src === S.find(x => x.segs) ? `. Có ${src.miss} ảnh không lấy được từ Hako, chỗ đó ghi "Thiếu ảnh minh họa" để bạn bổ sung sau` : ""}`); continue;
     }
+    if (src.img) { if (src.img.vol) { const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], k = volNum(src.img.vol), m = !ex.includes(src.img.vol) && k != null && ex.find(v => volNum(v) === k); if (m) src.img.vol = m } IMP.push(src.img); info.push(`${src.name}: ${src.img.imgs.length} ảnh minh họa`); continue }
     if (!src.B.length) { info.push((src.name || "Nội dung") + ": trống"); continue }
-    const r = impSplit(src.B); useH ||= r.useH; const v = impVols(r.segs, src.name, s, carry); carry = v.n; IMP.push(...r.segs);
+    if (src.img) { IMP.push(src.img); info.push(`${src.name}: ${src.img.imgs.length} ảnh minh họa`); continue }
+    const r = impSplit(src.B); useH ||= r.useH;
+    if (src.dirVol != null) { const base = src.name.split("/").pop().replace(/\.[^.]+$/, "").trim(); if (r.segs.length === 1 && base && !/^\d+$/.test(base) && (r.segs[0].pre || !r.segs[0].t || /^Phần \d+$/i.test(r.segs[0].t))) r.segs[0].t = base; // một file một chương: lấy tên file làm tên chương
+      if (src.dirVol) { const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], k = volNum(src.dirVol), m = !ex.includes(src.dirVol) && k != null && ex.find(v => volNum(v) === k); if (m) src.dirVol = m } // khớp tập đã có, ví dụ Vol1 thành "Tập 1: Lớp D"
+      r.segs.forEach(g => { if (src.dirVol) g.vol = src.dirVol }); IMP.push(...r.segs); info.push(`${src.name}: ${r.segs.length} phần${src.dirVol ? ", " + src.dirVol + " (theo tên thư mục)" : ""}`); continue }
+    const v = impVols(r.segs, src.name, s, carry); carry = v.n; IMP.push(...r.segs);
     info.push(`${src.name ? src.name + ": " : ""}${r.segs.length} phần, ${v.vols.length ? v.vols.join(", ") + (v.src ? " (nhận từ " + v.src + ")" : "") : "chưa nhận ra tập"}`);
   }
   if (!IMP.length) throw new Error("Không tìm thấy nội dung để chia");
@@ -2520,3 +2527,44 @@ $("#ws_side").onchange = () => { const s = wsS(); if (!s) return; const v = $("#
   pop.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) pick(b.dataset.v) });
   addEventListener("resize", close); document.addEventListener("scroll", e => { if (!pop.contains(e.target)) close() }, true);
 })();
+
+/* ===== Nhập cả thư mục: Vol1, Vol2... mỗi thư mục con là một tập ===== */
+let IDIR = []; // [{ f, path }]
+const IDOK = /\.(epub|docx|pdf|txt|md|json)$/i, IDIMG = /\.(jpe?g|png|webp|gif|avif)$/i;
+const dirVolName = n => { const m = /(?:^|[^a-z])(?:vol(?:ume)?|tập|tap|quyển|quyen|book|v)\s*[._-]?\s*(\d+(?:[.,]\d+)?)/i.exec(n) || /^(\d+(?:[.,]\d+)?)$/.exec(n.trim()); return m ? "Tập " + m[1].replace(",", ".") : n.trim() };
+function dirSet(L) {
+  IDIR = L.filter(x => IDOK.test(x.path) || IDIMG.test(x.path)).sort((a, b) => a.path.localeCompare(b.path, "vi", { numeric: true }));
+  const vols = new Set(IDIR.map(x => x.path.split("/").slice(0, -1).slice(-1)[0] || "")), nf = IDIR.filter(x => IDOK.test(x.path)).length, ni = IDIR.length - nf;
+  $("#i_dirn").textContent = IDIR.length ? `Đã chọn thư mục: ${nf} file chữ${ni ? `, ${ni} ảnh` : ""}, ${vols.size} thư mục. Bấm Đọc và chia chương.` : "Thư mục không có file nào nhập được (.epub, .docx, .pdf, .txt, .md hoặc ảnh).";
+  $("#i_dirx").hidden = !IDIR.length; if (IDIR.length) $("#i_file").value = "";
+}
+async function dirSources() {
+  const out = [], top = IDIR.every(x => x.path.split("/").length > 2) ? 1 : 0; // bỏ tên thư mục gốc nếu mọi file đều nằm trong nó
+  const volOf = x => { const seg = x.path.split("/").slice(top, -1); return seg.length ? dirVolName(seg[0]) : "" };
+  const groups = new Map(); for (const x of IDIR) { const v = volOf(x); if (!groups.has(v)) groups.set(v, []); groups.get(v).push(x) }
+  for (const [v, L] of groups) {
+    const im = L.filter(x => IDIMG.test(x.path));
+    if (im.length) { log(`Đang đọc ${im.length} ảnh${v ? " của " + v : ""}...`); const imgs = []; for (const x of im) imgs.push(await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(x.f) }));
+      out.push({ name: (v || "Ảnh") + " (ảnh)", img: { t: "Minh họa", vol: v, body: imgs.map((_, i) => "\u0000IMG" + i), imgs, w: 0, type: "img", on: true } }) }
+    for (const x of L.filter(x => IDOK.test(x.path))) {
+      if (/\.json$/i.test(x.path)) continue; // file Hako nên nhập riêng
+      out.push({ name: x.path.split("/").slice(top).join("/"), B: await impBlocks(x.f), dirVol: v });
+    }
+  }
+  return out;
+}
+$("#i_dirb").onclick = () => $("#i_dir").click();
+$("#i_dir").onchange = () => dirSet([...$("#i_dir").files].map(f => ({ f, path: f.webkitRelativePath || f.name })));
+$("#i_dirx").onclick = () => { IDIR = []; $("#i_dir").value = ""; $("#i_dirx").hidden = true; $("#i_dirn").textContent = "hoặc kéo thả thư mục vào đây."; };
+$("#i_file").addEventListener("change", () => { if ($("#i_file").files.length && IDIR.length) $("#i_dirx").click() });
+const dz = $("#i_drop");
+["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over") }));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove("over")));
+dz.addEventListener("drop", async e => {
+  e.preventDefault(); const L = [], walk = (en, base) => new Promise(ok => {
+    if (en.isFile) en.file(f => { L.push({ f, path: base + f.name }); ok() }, () => ok());
+    else if (en.isDirectory) { const r = en.createReader(), all = [], more = () => r.readEntries(async es => { if (!es.length) { for (const c of all) await walk(c, base + en.name + "/"); ok() } else { all.push(...es); more() } }, () => ok()); more() } else ok();
+  });
+  const ents = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!ents.length) return; log("Đang đọc thư mục..."); for (const en of ents) await walk(en, ""); dirSet(L);
+});
