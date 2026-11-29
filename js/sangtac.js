@@ -102,6 +102,7 @@
     const el = $("#stu"); if (!el) return; el.hidden = !acct();
     el.title = prof ? (enabled() ? "Góc tác giả: " : "Tài khoản: ") + prof.display_name : "Đăng nhập";
     el.innerHTML = prof ? avHtml(prof) : ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
+    const k = (prof && prof.role) || ""; if (authBtn.k !== k) { authBtn.k = k; try { if (typeof renderSide === "function") renderSide() } catch (e) {} } // hiện hoặc ẩn mục Quản lý trên menu
   }
 
   /* ---------- Thẻ truyện ---------- */
@@ -974,7 +975,12 @@ ${mile ? `<div class="sdmile">${ic(I.spark)}<span>Cột mốc mới: cả truy�
 
 
   /* ---------- Kiểm duyệt ---------- */
-  const modTabs = cur => `<div class="utabs mtabs" role="tablist"><a role="tab" class="${cur === "bc" ? "on" : ""}" href="#kiem-duyet">Báo cáo và truyện bị ẩn</a><a role="tab" class="${cur === "tk" ? "on" : ""}" href="#kiem-duyet/tai-khoan">Tài khoản</a></div>`;
+  const modHelp = adm => { const open = !ls.get("modhelp"); return `<details class="modhelp"${open ? " open" : ""} ontoggle="if(!this.open)localStorage.setItem('modhelp','1')"><summary>Bạn làm được gì ở đây? (bấm để ${open ? "thu gọn" : "xem"})</summary><ul>
+<li><b>Thẻ "Báo cáo và truyện bị ẩn"</b>: xử lý báo cáo vi phạm về truyện Sáng tác và bài Blog, ẩn hoặc bỏ ẩn truyện và bài, mở khóa tài khoản.</li>
+<li><b>Thẻ "Thành viên"</b>: tìm thành viên${adm ? " (thấy cả email)" : ""}, ${adm ? "đổi vai trò, " : ""}khóa tài khoản, ẩn hết truyện của một người.${window.KGP && KGP.on && KGP.on() && adm ? ' Nút <b>Tu luyện</b> cạnh mỗi thành viên để cộng, trừ điểm, phát hoặc thu vật phẩm; nút <b>Phát cho toàn bộ thành viên</b> ở đầu danh sách.' : ""}</li>
+<li><b>Ngay trên trang</b>: cuối mỗi bài Blog có nút Sửa, Xóa, Ẩn, Ghim; dưới mỗi bình luận có nút ẩn hoặc xóa; truyện Sáng tác của người khác cũng mở trang sửa được.</li>
+${adm ? '<li>Cài đặt cửa hàng, danh hiệu, thành tựu, hiệu ứng và cấu hình Tu luyện hiện chỉ chủ web chỉnh được, trong trang quản trị.</li>' : ""}</ul></details>` };
+  const modTabs = cur => `<div class="utabs mtabs" role="tablist"><a role="tab" class="${cur === "bc" ? "on" : ""}" href="#kiem-duyet">Báo cáo và truyện bị ẩn</a><a role="tab" class="${cur === "tk" ? "on" : ""}" href="#kiem-duyet/tai-khoan">Thành viên</a></div>`;
   const RL = { user: "Thành viên", mod: "Kiểm duyệt viên", admin: "Quản trị viên" };
   // Mọi thao tác kiểm duyệt đi qua hàm st_admin: mod/admin đã đăng nhập, hoặc chủ web có mật khẩu kiểm duyệt
   const A = async (act, a = {}) => { const r = await sb.rpc("st_admin", { p: modPw() || null, act, a }); if (r.error && /st_admin|function|schema cache/i.test(r.error.message || "")) r.error = { message: "Máy chủ chưa có bảng điều khiển kiểm duyệt. Hãy chạy lại file supabase-setup.sql mới trong Supabase." }; return r };
@@ -986,7 +992,7 @@ ${mile ? `<div class="sdmile">${ic(I.spark)}<span>Cột mốc mới: cả truy�
     const who = await A("whoami"); if (who.error) { app.innerHTML = /mật khẩu|kiểm duyệt/i.test(who.error.message || "") ? noMod() : errBox(who.error); return }
     const adm = !!who.data.admin, ref = (/^https:\/\/([a-z0-9-]+)\.supabase\.(co|in)/.exec(cfg().url || "") || [])[1];
     let q = "", f = "all", page = 0, rows = [], total = 0, tmr = null;
-    app.innerHTML = `<section class="sec"><div class="sh"><h2>Kiểm duyệt</h2><a class="more all" href="#viet">Về Góc tác giả</a></div>${modTabs("tk")}
+    app.innerHTML = `<section class="sec"><div class="sh"><h2>Kiểm duyệt</h2>${enabled() ? '<a class="more all" href="#viet">Về Góc tác giả</a>' : ""}</div>${modTabs("tk")}${modHelp(adm)}
 <div class="acf"><input id="ac_q" type="search" placeholder="${adm ? "Tìm theo tên hoặc email" : "Tìm theo tên hiển thị"}" aria-label="Tìm tài khoản"><div class="acc" role="group" aria-label="Lọc">${[["all", "Tất cả"], ["writers", "Đã viết truyện"], ["new", "Mới 7 ngày"], ["mod", "Ban kiểm duyệt"], ["banned", "Bị khóa"]].map(([k, l]) => `<button type="button" class="fc${k === "all" ? " on" : ""}" data-af="${k}">${l}</button>`).join("")}</div></div>
 <p class="mu" id="ac_n"></p>${adm && window.KGP && KGP.on() ? `<div class="acbulk"><span id="ac_sc">Chưa chọn tài khoản nào</span><button class="btn sm" id="ac_bk" disabled>Thao tác hàng loạt</button><button class="btn sm" id="ac_ball">Phát cho toàn bộ thành viên</button></div>` : ""}<div id="ac_l" class="acl"><p class="mu">Đang tải...</p></div><div class="acts" style="justify-content:center;margin-top:14px"><button class="btn" id="ac_more" hidden>Xem thêm</button></div>
 <p class="mu acnote">${who.data.owner ? "Bạn đang quản lý bằng mật khẩu kiểm duyệt của chủ web: có toàn quyền, đổi được vai trò và thấy email. " : adm ? "Bạn là quản trị viên: đổi được vai trò và thấy email. " : "Kiểm duyệt viên khóa được tài khoản và ẩn truyện; chỉ quản trị viên đổi được vai trò. "}Muốn xóa hẳn một tài khoản, vào Supabase › Authentication › Users${ref ? ` (<a class="al" href="https://supabase.com/dashboard/project/${esc(ref)}/auth/users" target="_blank" rel="noopener">mở trang đó</a>)` : ""}.</p></section>`;
@@ -1023,7 +1029,7 @@ ${mile ? `<div class="sdmile">${ic(I.spark)}<span>Cột mốc mới: cả truy�
     const rp = await A("queue"); if (rp.error && /mật khẩu|kiểm duyệt/i.test(rp.error.message || "") && !/Máy chủ/.test(rp.error.message)) { app.innerHTML = noMod(); return }
     const bq = blogOn() ? await BA("queue").catch(() => ({})) : {}, BQ = (bq && !bq.error && bq.data) || null, bids = new Set(((BQ && BQ.reports) || []).map(r => r.id));
     const Q = rp.data || {}, R = (Q.reports || []).filter(r => !bids.has(r.id)).map(r => ({ ...r, reporter: { display_name: r.reporter }, work: r.work_id ? { id: r.work_id, title: r.work, hidden: r.work_hidden, author_id: r.author_id } : null, chapter: r.chapter_id ? { id: r.chapter_id, title: r.chapter } : null })), H = (Q.hidden || []).map(w => ({ ...w, author: { display_name: w.author } })), B = Q.banned || [];
-    app.innerHTML = `<section class="sec"><div class="sh"><h2>Kiểm duyệt</h2><a class="more all" href="#viet">Về Góc tác giả</a></div>${modTabs("bc")}${rp.error ? errBox(rp.error) : ""}
+    app.innerHTML = `<section class="sec"><div class="sh"><h2>Kiểm duyệt</h2>${enabled() ? '<a class="more all" href="#viet">Về Góc tác giả</a>' : ""}</div>${modTabs("bc")}${modHelp((prof && prof.role === "admin") || !!modPw())}${rp.error ? errBox(rp.error) : ""}
 <h3>Báo cáo chưa xử lý (${R.length})</h3>${R.length ? `<div class="stl">${R.map(r => `<div class="stli col"><span class="stb"><b>${r.work ? `<a class="al" href="#st/${esc(r.work.id)}${r.chapter ? "/" + esc(r.chapter.id) : ""}" target="_blank">${esc(r.work.title)}${r.chapter ? ", " + esc(r.chapter.title) : ""}</a>` : "Truyện đã bị xóa"}</b><small>${esc((r.reporter && r.reporter.display_name) || "Ẩn danh")} báo cáo ${ago(day(r.created_at)).toLowerCase()}: ${esc(r.reason)}</small></span><span class="acts" style="margin:0">${r.work ? (r.work.hidden ? `<button class="btn sm" onclick="ST.hide('${esc(r.work.id)}',false)">Bỏ ẩn truyện</button>` : `<button class="btn sm dngb" onclick="ST.hide('${esc(r.work.id)}',true)">Ẩn truyện</button>`) + `<button class="btn sm dngb" onclick="ST.ban('${esc(r.work.author_id)}',true)">Khóa tác giả</button>` : ""}<button class="btn sm" onclick="ST.resolve(${+r.id})">Đã xử lý</button></span></div>`).join("")}</div>` : '<p class="mu">Không có báo cáo nào.</p>'}
 <h3>Truyện đang bị ẩn (${H.length})</h3>${H.length ? `<div class="stl">${H.map(w => `<div class="stli"><span class="stb"><b><a class="al" href="#st/${esc(w.id)}">${esc(w.title)}</a></b><small>${esc(aName(w))}</small></span><button class="btn sm" onclick="ST.hide('${esc(w.id)}',false)">Bỏ ẩn</button></div>`).join("")}</div>` : '<p class="mu">Không có truyện nào bị ẩn.</p>'}
 ${BQ ? `<h3>Blog: báo cáo chưa xử lý (${BQ.reports.length})</h3>${BQ.reports.length ? `<div class="stl">${BQ.reports.map(r => `<div class="stli col"><span class="stb"><b>${r.post_id ? `<a class="al" href="#blog/${esc(r.post_id)}" target="_blank">${esc(r.title || "Bài viết")}</a>${r.hidden ? ' <em class="bad">Đang ẩn</em>' : ""}` : "Bài đã bị xóa"}</b><small>${esc(r.reporter || "")}: ${esc(r.reason)}</small></span>${r.post_id ? `<button class="btn sm" onclick="ST.bHide('${esc(r.post_id)}',${!r.hidden})">${r.hidden ? "Bỏ ẩn" : "Ẩn bài"}</button><button class="btn sm dngb" onclick="ST.bDel('${esc(r.post_id)}')">Xóa bài</button>` : ""}<button class="btn sm" onclick="ST.bResolve(${+r.id})">Đã xử lý</button></div>`).join("")}</div>` : '<p class="mu">Không có báo cáo nào về bài blog.</p>'}
@@ -1068,7 +1074,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
         if (sub === "w") return await pWorkEdit(parts[2]);
         if (sub === "c") return await pChapEdit(parts[2], parts[3]);
         if (sub === "ho-so") return pProfile();
-        if (!enabled()) { location.replace(DATA.site.game === true ? "#tu-luyen" : "#home"); return }
+        if (!enabled()) { location.replace(isMod() ? "#kiem-duyet" : DATA.site.game === true ? "#tu-luyen" : "#home"); return }
         return await pMine();
       }
     } catch (e) { app.innerHTML = errBox(e) }
@@ -1431,6 +1437,7 @@ body.stfoc{overflow:hidden}
 .kdx table{border-collapse:collapse;margin:0 0 1.2em;width:100%;display:block;overflow-x:auto}.kdx td,.kdx th{border:1px solid var(--bd);padding:6px 10px;vertical-align:top}.kdx th{background:var(--s1)}
 .kdx sub,.kdx sup{font-size:.75em}
 @media (max-width:700px){.blmeta{grid-template-columns:1fr}.kpage{padding:10px 6px}.kdoc{padding:22px 16px;min-height:55vh}.ked .ktb select[data-k=blk]{width:130px}.stf input#b_t.bltit{font-size:1.3rem}.ked .ktb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ked .ktb button,.ked .ktb select{flex:none}.kdx .ind-3,.kdx .ind-4{margin-left:4em}.kdx figure.w-s{max-width:60%}}
+.modhelp{background:var(--s1);border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:.92rem}.modhelp summary{cursor:pointer;font-weight:700}.modhelp ul{margin:8px 0 2px;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;line-height:1.55}
 @media (prefers-reduced-motion:reduce){.sdr,.sdc{animation:none;stroke-dashoffset:0}.sdbadge i{display:none}.stgbb i{transition:none}}
 @media (max-width:600px){.stdone .sdst{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stdone .sdst>div{padding:10px}.stdone .sdst b{font-size:1.25rem}.stdone .sdst small{font-size:.74rem}.stdone{padding:26px 14px 20px;margin-top:14px}.sdac .btn{flex:1 1 100%;justify-content:center}.sdst b{font-size:1.45rem}}
 `; document.head.appendChild(st2) }
