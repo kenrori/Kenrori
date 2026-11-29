@@ -4315,6 +4315,15 @@
      "vol": "Tập 1",
      "file": "novels/futago-matomete-kanojo-ni-shinai/c20_mx1ggrsx.txt",
      "words": 532
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "type": "img",
+     "pages": [
+      "novels/futago-matomete-kanojo-ni-shinai/c20_mx1gjs8x/001.webp"
+     ]
     }
    ],
    "title": "Futago Matomete \"Kanojo\" Ni Shinai?",
@@ -7355,5 +7364,5 @@
   },
   "vid": false
  },
- "rev": 1795933657571
+ "rev": 1795933690363
 }
