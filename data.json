@@ -8026,7 +8026,122 @@
   },
   {
    "slug": "last-embryo",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "type": "img",
+     "pages": [
+      "novels/last-embryo/c1_mx1shh80/001.webp",
+      "novels/last-embryo/c1_mx1shh80/002.webp",
+      "novels/last-embryo/c1_mx1shh80/003.webp",
+      "novels/last-embryo/c1_mx1shh80/004.webp",
+      "novels/last-embryo/c1_mx1shh80/005.webp",
+      "novels/last-embryo/c1_mx1shh80/006.webp",
+      "novels/last-embryo/c1_mx1shh80/007.webp",
+      "novels/last-embryo/c1_mx1shh80/008.webp",
+      "novels/last-embryo/c1_mx1shh80/009.webp",
+      "novels/last-embryo/c1_mx1shh80/010.webp",
+      "novels/last-embryo/c1_mx1shh80/011.webp",
+      "novels/last-embryo/c1_mx1shh80/012.webp",
+      "novels/last-embryo/c1_mx1shh80/013.webp",
+      "novels/last-embryo/c1_mx1shh80/014.webp",
+      "novels/last-embryo/c1_mx1shh80/015.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c2_mx1shil5.txt",
+     "words": 131
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c3_mx1shiyg.txt",
+     "words": 7054
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c4_mx1shj2b.txt",
+     "words": 6797
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c5_mx1shj2d.txt",
+     "words": 3046
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c6_mx1shj66.txt",
+     "words": 5209
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c7_mx1shja3.txt",
+     "words": 8457
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c8_mx1shja5.txt",
+     "words": 10731
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c9_mx1shjdt.txt",
+     "words": 4878
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c10_mx1shjhs.txt",
+     "words": 3682
+    },
+    {
+     "t": "Chương 9",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c11_mx1shjlf.txt",
+     "words": 7651
+    },
+    {
+     "t": "Chương 10",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c12_mx1shjt2.txt",
+     "words": 1046
+    },
+    {
+     "t": "10+1",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c13_mx1shjt2.txt",
+     "words": 1050
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/last-embryo/c14_mx1shjt2.txt",
+     "words": 394
+    }
+   ],
    "title": "Last Embryo",
    "orig": "ラストエンブリオ",
    "alts": [],
@@ -11070,5 +11185,5 @@
   },
   "vid": false
  },
- "rev": 1795953627240
+ "rev": 1795953741598
 }
