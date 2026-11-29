@@ -3304,7 +3304,8 @@
    "format": "Light Novel",
    "cover": "images/mondaiji-bia.jpg",
    "vc": {
-    "Tập 1": "images/mondaiji-tap-1-mx1nrgku.jpg"
+    "Tập 1": "images/mondaiji-tap-1-mx1nrgku.jpg",
+    "Tập 2": "images/mondaiji-tap-2-mx1nrvs8.jpg"
    }
   },
   {
@@ -9614,5 +9615,5 @@
   },
   "vid": false
  },
- "rev": 1795945805761
+ "rev": 1795945825467
 }
