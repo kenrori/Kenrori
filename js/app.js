@@ -783,8 +783,32 @@ app.addEventListener("click", e => { if (e.target.matches("details img")) { LBL 
 $("#lb").onclick = e => { if (e.target.closest(".lbp")) lbShow(LBI - 1); else if (e.target.closest(".lbn")) lbShow(LBI + 1); else if (e.target.closest(".lbx") || e.target.id === "lb") lbClose() };
 let lbX = null; $("#lb").addEventListener("touchstart", e => lbX = e.touches[0].clientX, { passive: true });
 $("#lb").addEventListener("touchend", e => { if (lbX == null) return; const dx = e.changedTouches[0].clientX - lbX; lbX = null; if (Math.abs(dx) > 50 && LBL.length > 1) lbShow(LBI + (dx < 0 ? 1 : -1)) });
-const root = document.documentElement; if (ls.get("theme")) root.dataset.theme = ls.get("theme");
-$("#th").onclick = () => { const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), n = cur === "dark" ? "light" : "dark"; root.dataset.theme = n; ls.set("theme", n) };
+// Giao diện: sáng, tối và các bộ màu khác. Mỗi bộ màu dựa trên nền sáng hoặc tối (data-theme) và có màu riêng (data-skin)
+const THEMES = [
+  ["auto", "Theo máy", "", "", ["#fbfaff", "#15131f", "#ff00ff"]],
+  ["light", "Sáng", "light", "", ["#fbfaff", "#f0eef8", "#b800b8"]],
+  ["dark", "Tối", "dark", "", ["#15131f", "#201d2d", "#ff00ff"]],
+  ["oled", "Đen tuyền", "dark", "oled", ["#000000", "#0e0e12", "#ff4dff"]],
+  ["jade", "Ngọc bích", "dark", "jade", ["#0f1b1a", "#162826", "#2fd3a0"]],
+  ["indigo", "Đêm chàm", "dark", "indigo", ["#0f1426", "#171e36", "#ff8a5c"]],
+  ["violet", "Tím mộng", "dark", "violet", ["#17122b", "#211a3b", "#ffb547"]],
+  ["sepia", "Giấy cũ", "light", "sepia", ["#f4ecd8", "#ebe0c6", "#9c3d1c"]]];
+const root = document.documentElement;
+function thApply(id) {
+  const T = THEMES.find(x => x[0] === id) || THEMES[0];
+  if (T[2]) root.dataset.theme = T[2]; else delete root.dataset.theme;
+  if (T[3]) root.dataset.skin = T[3]; else delete root.dataset.skin;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = T[0] === "auto" ? "#ff00ff" : T[4][0];
+  document.querySelectorAll("#thm [data-th]").forEach(b => b.setAttribute("aria-checked", b.dataset.th === T[0]));
+}
+const thCur = () => ls.get("skin") || ls.get("theme") || "auto"; // "theme" cũ (light/dark) vẫn dùng được
+thApply(thCur());
+$("#thm").innerHTML = THEMES.map(([id, name, , , c]) => `<button type="button" role="menuitemradio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("");
+const thOpen = o => { $("#thm").hidden = !o; $("#th").setAttribute("aria-expanded", o); if (o) ($("#thm [aria-checked=true]") || $("#thm button")).focus() };
+$("#th").onclick = e => { e.stopPropagation(); thOpen($("#thm").hidden) };
+$("#thm").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; const id = b.dataset.th; ls.set("skin", id); ls.set("theme", ""); thApply(id); thOpen(false); $("#th").focus() };
+$("#thm").onkeydown = e => { const B = [...$("#thm").querySelectorAll("button")], i = B.indexOf(document.activeElement); if (e.key === "Escape") { thOpen(false); $("#th").focus() } else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); B[(i + (e.key === "ArrowDown" ? 1 : B.length - 1)) % B.length].focus() } };
+document.addEventListener("click", e => { if (!$("#thm").hidden && !e.target.closest(".thw")) thOpen(false) });
 addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; $("#pg").style.width = (h > 0 ? scrollY / h * 100 : 0) + "%"; $("#pg").style.opacity = $("#rd") ? 1 : 0; $("#up").hidden = scrollY < 600; setClear() }, { passive: true });
 $("#up").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 addEventListener("click", e => { const p = $("#rsp"), path = e.composedPath(); if (p && !p.hidden && !path.includes(p) && !path.includes($("#rsb"))) rsToggle(false) });
