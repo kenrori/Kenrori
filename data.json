@@ -5774,6 +5774,24 @@
  ],
  "projects": [
   {
+   "title": "LightNovel Crawler",
+   "cat": "Phần mềm",
+   "plat": [
+    "Windows",
+    "Linux"
+   ],
+   "desc": "LightNovel-Crawler (thường được viết tắt là lncrawl) là một công cụ mã nguồn mở miễn phí viết bằng ngôn ngữ Python, chuyên dùng để tải tự động (cào dữ liệu) tiểu thuyết chữ (light novel, web novel) từ các trang web đọc truyện trực tuyến và đóng gói thành các định dạng sách điện tử hoàn chỉnh để đọc ngoại tuyến (offline).",
+   "links": [
+    {
+     "label": "Tải Về",
+     "url": "https://github.com/lncrawl/lightnovel-crawler"
+    }
+   ],
+   "howto": "1.Tải bản đóng gói từ GitHub Releases:2 phút.Truy cập trang phát hành chính thức tại [github.com/lncrawl/lightnovel-crawler/releases](https://github.com/lncrawl/lightnovel-crawler/releases). Tại bản phát hành (Release) mới nhất trên cùng, cuộn xuống phần Assets và tải file dành cho Windows (thường có tên dạng lncrawl-win64.zip hoặc lncrawl.exe).Verification: File .zip hoặc .exe xuất hiện trong thư mục Downloads trên máy tính của bạn.2.Giải nén và vượt qua cảnh báo Windows:1 phút.Nếu tải file .zip, hãy giải nén ra một thư mục riêng biệt (ví dụ D:\\Tools\\lncrawl). Nhấp đúp chuột vào file lncrawl.exe để chạy. Nếu Windows SmartScreen hiện bảng cảnh báo xanh \"Windows protected your PC\", nhấn More info rồi chọn Run anyway.Verification: Một cửa sổ dòng lệnh (màn hình đen) mở ra và sẵn sàng nhận thao tác, không bị tắt ngang.3.Nhập link truyện và cấu hình thông số tải:3 phút.Trong cửa sổ dòng lệnh vừa mở, dán đường link (URL) trang mục lục của bộ light novel/web novel bạn muốn tải (nhấn chuột phải vào cửa sổ đen để dán) rồi nhấn Enter. Lần lượt làm theo các câu hỏi hiển thị trên màn hình bằng phím mũi tên và Enter:Chọn phạm vi chương: Chọn tải toàn bộ (All) hoặc nhập khoảng chương muốn tải (ví dụ: 1-50).Chọn định dạng xuất file: Dùng phím mũi tên hoặc phím Space để đánh dấu chọn định dạng mong muốn (khuyên dùng epub cho điện thoại/máy đọc sách, hoặc pdf / txt), sau đó nhấn Enter.Chọn cách đóng gói: Chọn gộp toàn bộ thành 1 file duy nhất hoặc chia nhỏ thành nhiều tập.Verification: Thanh tiến trình (Progress bar) bắt đầu chạy phần trăm tải từng chương trên màn hình.4.Lấy file sách điện tử thành phẩm:1 phút.Đợi đến khi thanh tiến trình đạt 100% và công cụ báo hoàn tất đóng gói. Mở thư mục chứa file lncrawl.exe ban đầu (hoặc thư mục Lightnovels nằm trong C:\\Users\\<Tên_Máy_Tính>\\Lightnovels), tìm thư mục mang tên bộ truyện vừa tải và mở thư mục con tương ứng với định dạng bạn đã chọn (ví dụ thư mục epub).Verification: File sách hoàn chỉnh (ví dụ Ten_Truyen.epub) nằm bên trong và mở đọc được bình thường trên ứng dụng đọc sách.",
+   "own": false,
+   "icon": "images/projects/lightnovel-crawler-icon-mx18txi3.png"
+  },
+  {
    "title": "HaruNeko",
    "cat": "Phần mềm",
    "price": "Miễn phí",
@@ -6246,5 +6264,5 @@
   },
   "vid": false
  },
- "rev": 1795920440838
+ "rev": 1795920726750
 }
