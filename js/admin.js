@@ -496,7 +496,9 @@ const CK = [
 const CHN = new RegExp(`(?:^|[\\s:\\-–—(\\[,])(?:chương|chapter|chap|ch\\.?|hồi|phần|tiết|episode|ep\\.?|part|act|第)\\s*${NUM}`, "iu"), LEAD = new RegExp(`^${NUM}\\s*[.:\\-–—)]`, "iu");
 function chKey(c) {
   const t = (c.t || "").normalize("NFC").trim(), num = (m => m ? numOf(m[1]) : null)(CHN.exec(t) || LEAD.exec(t));
-  for (const [r, re] of CK) if (re.test(t)) { const m = /(\d+(?:[.,]\d+)?)/.exec(t.replace(re, "")); return [r, m ? numOf(m[1]) : 0] }
+  // "320 - Ngoại truyện ...": bỏ số thứ tự ở đầu rồi mới xét loại chương, để ngoại truyện không bị xếp lẫn vào chương chính theo số 320
+  const ld = LEAD.exec(t), t2 = ld ? t.slice(ld[0].length).trim() : t;
+  for (const [r, re] of CK) if (re.test(t2)) { const m = /(\d+(?:[.,]\d+)?)/.exec(t2.replace(re, "")) || (ld && [0, ld[1]]); return [r, m ? numOf(m[1]) : 0] }
   if (num != null && !isNaN(num)) return [2, num];
   return null;
 }
@@ -510,7 +512,15 @@ function chSort(list) {
   const isImgCh = c => c.type === "img" || (!!c.pages && !c.file && !c.text);
   return groups.flatMap(g => { let last = [0.5, 0];
     const K = g.items.map(({ c, i }) => { let k = chKey(c); if (!k && isImgCh(c) && !/\d/.test(c.t || "")) k = [0, 0]; if (k) last = k; return { c, i, k: k || last } });
-    return K.sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i).map(x => x.c) });
+    // Ngoại truyện giữ nguyên chỗ đang đứng: đi theo chương chính đứng ngay trước nó (như thứ tự đăng trên Hako)
+    const side = x => x.k[0] === 4, main = K.filter(x => !side(x)).sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i), after = new Map(), head = [];
+    let prevMain = null; K.slice().sort((a, b) => a.i - b.i).forEach(x => { if (!side(x)) { prevMain = x; return } if (!prevMain) head.push(x); else { if (!after.has(prevMain)) after.set(prevMain, []); after.get(prevMain).push(x) } });
+    if (!main.length) return K.sort((a, b) => a.k[1] - b.k[1] || a.i - b.i).map(x => x.c);
+    const out = []; let headDone = false;
+    for (const x of main) { if (!headDone && x.k[0] >= 2) { out.push(...head); headDone = true } out.push(x, ...(after.get(x) || [])) }
+    if (!headDone) out.push(...head);
+    return out.map(x => x.c);
+  });
 }
 function manage() {
   const q = ($("#m_q")?.value || "").trim().toLowerCase(), hit = o => !q || JSON.stringify(o).toLowerCase().includes(q), out = [];
@@ -1750,7 +1760,7 @@ function hakoSegs(J) { // file xuất từ Hako: mỗi tập một nguồn, mỗ
 async function impSources() {
   const fs = [...$("#i_file").files].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true })), out = [];
   if (fs.length) { for (const f of fs) {
-    if (/\.json$/i.test(f.name)) { log("Đang đọc " + f.name + "..."); let J; try { J = JSON.parse(await f.text()) } catch (e) { throw new Error(f.name + " không phải file xuất từ Hako") } if (J.kind !== "hako-export") throw new Error(f.name + " không phải file xuất từ Hako"); const r = hakoSegs(J); r.out.forEach(x => x.miss = r.miss); out.push(...r.out); continue } const B = await impBlocks(f); out.push({ name: B.title ? `${B.title} (${f.name})` : f.name, B }) } return out }
+    if (/\.json$/i.test(f.name)) { log("Đang đọc " + f.name + "..."); let J; try { J = JSON.parse(await f.text()) } catch (e) { throw new Error(f.name + " không phải file xuất từ Hako") } if (J.kind !== "hako-export") throw new Error(f.name + " không phải file xuất từ Hako"); if (J.listOnly) throw new Error(f.name + " chỉ có danh sách chương, không có nội dung. File này dùng cho nút Xếp theo Hako trong trang Bộ truyện."); const r = hakoSegs(J); r.out.forEach(x => x.miss = r.miss); out.push(...r.out); continue } const B = await impBlocks(f); out.push({ name: B.title ? `${B.title} (${f.name})` : f.name, B }) } return out }
   return [{ name: "", B: await impBlocks(null) }];
 }
 async function impBlocks(f) {
@@ -2421,3 +2431,22 @@ function ttBar(id) {
   };
 }
 ["c_text", "e_text"].forEach(ttBar);
+
+/* ===== Xếp chương theo đúng thứ tự trên Hako ===== */
+const hkKey = t => String(t || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+$("#ws_hk").onclick = () => { if (!wsS()) return; $("#ws_hkf").value = ""; $("#ws_hkf").click() };
+$("#ws_hkf").onchange = async () => {
+  const f = $("#ws_hkf").files[0]; if (!f) return;
+  let J; try { J = JSON.parse(await f.text()) } catch (e) { return log("❌ File này không đọc được") }
+  if (J.kind !== "hako-export") return log("❌ Đây không phải file xuất từ Hako");
+  const order = new Map(); let k = 0; for (const v of J.volumes || []) for (const c of v.chapters || []) { const key = hkKey(c.t); if (!order.has(key)) order.set(key, []); order.get(key).push(k++) }
+  const W = WS.W, pos = W.map(c => { const L = order.get(hkKey(c.t)); return L && L.length ? L.shift() : null });
+  const hit = pos.filter(x => x != null).length; if (!hit) return log("❌ Không có chương nào trùng tên với file Hako này. Bạn có chọn nhầm bộ không?");
+  // chương có trên Hako xếp theo thứ tự Hako; chương không có thì đi theo chương đứng ngay trước nó
+  const idx = W.map((c, j) => j), matched = idx.filter(j => pos[j] != null).sort((a, b) => pos[a] - pos[b]), after = new Map(), head = []; let prev = null;
+  idx.forEach(j => { if (pos[j] != null) { prev = j; return } if (prev == null) head.push(j); else { if (!after.has(prev)) after.set(prev, []); after.get(prev).push(j) } });
+  const next = [...head, ...matched.flatMap(j => [j, ...(after.get(j) || [])])].map(j => W[j]);
+  if (chSort(next).every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự trên Hako.");
+  WS.W = chSort(next); WS.last = null; wsDirty(); // rồi xếp chương chính theo số, ngoại truyện giữ đúng chỗ như trên Hako
+  log(`Đã xếp ${hit} chương theo thứ tự trên Hako${W.length - hit ? `, ${W.length - hit} chương không có trên Hako được xếp theo số chương` : ""}. Kiểm tra rồi bấm Lưu thay đổi.`);
+};
