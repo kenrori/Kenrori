@@ -46,7 +46,7 @@ const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truy�
   ["—", "", "Tu luyện"], ["tu-luyen", "crown", "Tu luyện của tôi"], ["cua-hang", "gem", "Cửa hàng"], ["kho-do", "box2", "Kho đồ"], ["bang-xep-hang", "rank", "Bảng xếp hạng"],
   ["—", "", "Cộng đồng"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"],
   ["—", "", "Kenrori"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"], ["links", "link", "Liên kết"], ["about", "info", "Giới thiệu"],
-  ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"]];
+  ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"], ["kiem-duyet/tu-luyen", "gem", "Cửa hàng và Tu luyện"]];
 function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t) } t.textContent = m; t.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500) }
 async function shareS(k, slug) {
   const s = (DATA[KEY[k]] || []).find(x => x.slug === slug); if (!s) return;
@@ -72,7 +72,7 @@ function setTitle(a, b, c, s) {
 function renderSide() {
   const cnt = { novels: DATA.novels.filter(x => !isWN(x)).length, webnovel: DATA.novels.filter(isWN).length, manga: DATA.manga.length }, cur = (document.querySelector("#nv a.on") || {}).dataset?.k;
   const gOn = !!(window.KGP && KGP.on()), GK = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang"];
-  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—")).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
+  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (k !== "kiem-duyet/tu-luyen" || (DATA.site.game === true && !!(window.ST && ST.isAdmin && ST.isAdmin()))) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—")).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
   navBadge();
   const dc = (DATA.site.about || {}).discord;
   $("#sfoot").innerHTML = (/^https?:\/\//.test(dc || "") ? `<a class="dcb" href="${esc(dc)}" target="_blank" rel="noopener">Tham gia Discord</a>` : "") + (installEv ? `<a class="dcb ins" href="javascript:void 0" onclick="doInstall()">${ic(I.dl)}Cài ứng dụng</a>` : "") + `<a href="admin.html">Quản trị</a><span>© Kenrori</span>`;
@@ -777,7 +777,7 @@ function route() {
   if (!window.ST && ["sang-tac", "viet", "st", "tg", "noi-quy", "kiem-duyet", "blog"].includes(a)) { app.innerHTML = `<section class="sec"><p class="empty">${sbOn() ? "Chưa tải được file js/sangtac.js. Hãy tải thư mục js lên GitHub rồi tải lại trang." : "Khu Sáng tác và tài khoản chưa được bật. Quản trị viên cần kết nối Supabase trong trang quản trị."}</p></section>`; return }
   if (window.ST && ST.handles(a)) {
     reading_ = a === "st" && !!c; sideMode(); document.body.classList.toggle("rdg", reading_);
-    document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", (x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")) || (x.dataset.k === "blog" && a === "blog") || (a === "kiem-duyet" && x.dataset.k === (b === "tai-khoan" ? "kiem-duyet/tai-khoan" : "kiem-duyet"))));
+    document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", (x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")) || (x.dataset.k === "blog" && a === "blog") || (a === "kiem-duyet" && x.dataset.k === (b === "tai-khoan" || b === "tu-luyen" ? "kiem-duyet/" + b : "kiem-duyet"))));
     scrollTo(0, 0); setClear();
     ST.route().then(() => { scrollTo(0, 0); setClear(); shArrows(); gcCount() });
     return;

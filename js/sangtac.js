@@ -979,12 +979,45 @@ ${mile ? `<div class="sdmile">${ic(I.spark)}<span>Cột mốc mới: cả truy�
 <li><b>Thẻ "Báo cáo và truyện bị ẩn"</b>: xử lý báo cáo vi phạm về truyện Sáng tác và bài Blog, ẩn hoặc bỏ ẩn truyện và bài, mở khóa tài khoản.</li>
 <li><b>Thẻ "Thành viên"</b>: tìm thành viên${adm ? " (thấy cả email)" : ""}, ${adm ? "đổi vai trò, " : ""}khóa tài khoản, ẩn hết truyện của một người.${window.KGP && KGP.on && KGP.on() && adm ? ' Nút <b>Tu luyện</b> cạnh mỗi thành viên để cộng, trừ điểm, phát hoặc thu vật phẩm; nút <b>Phát cho toàn bộ thành viên</b> ở đầu danh sách.' : ""}</li>
 <li><b>Ngay trên trang</b>: cuối mỗi bài Blog có nút Sửa, Xóa, Ẩn, Ghim; dưới mỗi bình luận có nút ẩn hoặc xóa; truyện Sáng tác của người khác cũng mở trang sửa được.</li>
-${adm ? '<li>Cài đặt cửa hàng, danh hiệu, thành tựu, hiệu ứng và cấu hình Tu luyện hiện chỉ chủ web chỉnh được, trong trang quản trị.</li>' : ""}</ul></details>` };
-  const modTabs = cur => `<div class="utabs mtabs" role="tablist"><a role="tab" class="${cur === "bc" ? "on" : ""}" href="#kiem-duyet">Báo cáo và truyện bị ẩn</a><a role="tab" class="${cur === "tk" ? "on" : ""}" href="#kiem-duyet/tai-khoan">Thành viên</a></div>`;
+${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): sửa cửa hàng, danh hiệu và vật phẩm, thành tựu, Buff và sự kiện, cấu hình điểm; phát thưởng cho toàn bộ thành viên và xem nhật ký. Thay đổi có hiệu lực ngay.</li>' : ""}${adm ? '<li>Bật hoặc tắt cả hệ thống Tu luyện, thể loại truyện và cài đặt trang web vẫn chỉ chủ web chỉnh được, trong trang quản trị.</li>' : ""}</ul></details>` };
+  const isAdm = () => !!(prof && !prof.banned && prof.role === "admin") || !!modPw();
+  const gTab = () => DATA.site.game === true && isAdm(); // thẻ Tu luyện: chỉ Quản trị viên, khi hệ thống Tu luyện đang bật
+  const modTabs = cur => `<div class="utabs mtabs" role="tablist"><a role="tab" class="${cur === "bc" ? "on" : ""}" href="#kiem-duyet">Báo cáo và truyện bị ẩn</a><a role="tab" class="${cur === "tk" ? "on" : ""}" href="#kiem-duyet/tai-khoan">Thành viên</a>${gTab() ? `<a role="tab" class="${cur === "tl" ? "on" : ""}" href="#kiem-duyet/tu-luyen">Tu luyện</a>` : ""}</div>`;
   const RL = { user: "Thành viên", mod: "Kiểm duyệt viên", admin: "Quản trị viên" };
   // Mọi thao tác kiểm duyệt đi qua hàm st_admin: mod/admin đã đăng nhập, hoặc chủ web có mật khẩu kiểm duyệt
   const A = async (act, a = {}) => { const r = await sb.rpc("st_admin", { p: modPw() || null, act, a }); if (r.error && /st_admin|function|schema cache/i.test(r.error.message || "")) r.error = { message: "Máy chủ chưa có bảng điều khiển kiểm duyệt. Hãy chạy lại file supabase-setup.sql mới trong Supabase." }; return r };
   const noMod = () => `<section class="sec"><div class="stmodg"><h2>Trang dành cho ban kiểm duyệt</h2>${ADM ? `<p>Bạn đang mở trang quản trị trên máy này nhưng chưa nhập mật khẩu kiểm duyệt, hoặc mật khẩu chưa đúng.</p><ol><li>Trong Supabase › SQL Editor, chạy <code>select public.set_comment_password('mật-khẩu-của-bạn');</code> (cần chạy binh-luan.sql trước).</li><li>Mở <a class="al" href="admin.html#site/mk">Quản trị › Cài đặt</a>, nhập đúng mật khẩu đó vào ô Mật khẩu kiểm duyệt và lưu.</li><li>Quay lại trang này.</li></ol>` : `<p>Đăng nhập bằng tài khoản đã được cấp quyền kiểm duyệt hoặc quản trị để tiếp tục.</p>`}<div class="acts">${me ? "" : '<a class="btn pri" href="#viet/dang-nhap">Đăng nhập</a>'}<a class="btn" href="#home">Về trang chủ</a></div></div></section>`;
+  /* ---------- Quản lý Tu luyện trên web (chỉ Quản trị viên) ----------
+     Dùng lại đúng màn hình của trang quản trị (js/admin-game.js). Mọi thao tác đi qua hàm game_admin trên Supabase,
+     máy chủ tự kiểm tra tài khoản có phải Quản trị viên không, nên không cần token GitHub. */
+  let kgaP = null;
+  const kgaLog = m => { m = String(m || ""); const el = $("#kga_log"), t = m.replace(/^(✅|❌|⚠️)\s*/, ""); if (!el) return toast(t); el.textContent = t; el.className = "kgalog" + (/^✅/.test(m) ? " ok" : /^❌/.test(m) ? " err" : ""); el.hidden = false; clearTimeout(kgaLog.t); kgaLog.t = setTimeout(() => { el.hidden = true }, /^✅/.test(m) ? 4000 : /^❌/.test(m) ? 9000 : 6000) };
+  const kgaRun = async fn => { const bs = [...document.querySelectorAll(".kga button")].filter(b => !b.disabled); bs.forEach(b => b.disabled = true); try { await fn() } catch (e) { kgaLog("❌ " + viMsg(e)) } finally { bs.forEach(b => b.disabled = false) } };
+  const kgaPut = async (path, b64) => { // ảnh hiệu ứng: lưu vào kho ảnh Supabase của chính tài khoản
+    if (/\.gif$/i.test(path)) throw new Error("Trên web chỉ tải được ảnh PNG, WebP hoặc JPG. Ảnh GIF hãy nhờ chủ web tải trong trang quản trị.");
+    const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return await upImg(new Blob([u8], { type: /\.jpe?g$/i.test(path) ? "image/jpeg" : "image/webp" }), "fx");
+  };
+  const kgaLoad = () => window.KGAME ? Promise.resolve() : (kgaP = kgaP || (async () => {
+    if (!window.KG) throw new Error("Chưa tải được js/game.js. Hãy tải đủ thư mục js lên GitHub rồi tải lại trang.");
+    const r = await fetch("js/admin-game.js" + (VER ? "?v=" + VER : "")); if (!r.ok) throw new Error("Chưa có file js/admin-game.js trên web. Hãy tải đủ thư mục js lên GitHub.");
+    const src = await r.text();
+    window.KGA_SITE = true;
+    window.KGA_RPC = async (act, a) => { const x = await sb.rpc("game_admin", { p: modPw() || null, act, a }); if (x.error) throw new Error(/game_admin|schema cache|Could not find/i.test(x.error.message || "") ? "Máy chủ chưa có hệ thống Tu luyện: chủ web cần chạy file tu-luyen.sql trong Supabase." : viMsg(x.error)); return x.data };
+    const noSave = async () => { throw new Error("Phần này chỉ chủ web chỉnh được, trong trang quản trị.") };
+    new Function("data", "log", "run", "save", "put", "rid", src)({ site: DATA.site, novels: [], manga: [] }, kgaLog, kgaRun, noSave, kgaPut, () => Date.now().toString(36));
+    if (!window.KGAME) throw new Error("Không mở được màn hình Tu luyện.");
+  })().catch(e => { kgaP = null; throw e }));
+  async function pGameAdm() {
+    document.title = "Quản lý Tu luyện | Kenrori";
+    await loadProf(); if (!isMod() && !modPw()) { app.innerHTML = noMod(); return }
+    const who = await A("whoami"); if (who.error) { app.innerHTML = /mật khẩu|kiểm duyệt/i.test(who.error.message || "") ? noMod() : errBox(who.error); return }
+    if (!who.data.admin) { app.innerHTML = `<section class="sec"><div class="stmodg"><h2>Chỉ dành cho Quản trị viên</h2><p>Cửa hàng, thành tựu và cấu hình Tu luyện ảnh hưởng tới điểm của mọi người, nên chỉ tài khoản có vai trò Quản trị viên mới chỉnh được. Kiểm duyệt viên vẫn xử lý báo cáo và bình luận như bình thường.</p><div class="acts"><a class="btn" href="#kiem-duyet">Về trang Kiểm duyệt</a></div></div></section>`; return }
+    if (DATA.site.game !== true) { app.innerHTML = `<section class="sec"><div class="stmodg"><h2>Hệ thống Tu luyện đang tắt</h2><p>Chủ web cần bật Tu luyện trong trang quản trị trước. Sau đó thẻ Tu luyện sẽ hiện ở đây.</p><div class="acts"><a class="btn" href="#kiem-duyet">Về trang Kiểm duyệt</a></div></div></section>`; return }
+    app.innerHTML = `<section class="sec"><div class="sh"><h2>Kiểm duyệt</h2>${enabled() ? '<a class="more all" href="#viet">Về Góc tác giả</a>' : ""}</div>${modTabs("tl")}<div class="kga"><div id="gm"><p class="mu">Đang tải...</p></div></div><div id="kga_log" class="kgalog" role="status" aria-live="polite" hidden></div></section>`;
+    try { await kgaLoad() } catch (e) { const g = $("#gm"); if (g) g.innerHTML = errBox(e); return }
+    const g = $("#gm"); if (!g) return; g.innerHTML = ""; KGAME.open();
+  }
   const relT = ts => { if (!ts) return "chưa đăng nhập lần nào"; const d = (Date.now() - new Date(ts)) / 864e5; return d < 1 ? "hoạt động hôm nay" : d < 2 ? "hoạt động hôm qua" : d < 30 ? `hoạt động ${Math.floor(d)} ngày trước` : `hoạt động ${new Date(ts).toLocaleDateString("vi-VN")}` };
   async function pAccounts() {
     document.title = "Quản lý tài khoản | Kenrori";
@@ -1065,7 +1098,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
       if (a === "blog") { const s1 = parts[1]; if (!s1 || s1 === "the") return await pBlog("all", s1 === "the" ? parts[2] : ""); if (s1 === "viet" || s1 === "sua" || s1 === "cua-toi") { if (!me) return needLogin(location.hash); if (s1 === "cua-toi") return await pBlog("mine"); return await pBlogEdit(s1 === "sua" ? parts[2] : null) } return await pPost(s1) }
       if (a === "st") return parts[2] ? await pRead(parts[1], parts[2]) : await pWork(parts[1]);
       if (a === "tg") { await pWriter(parts[1]); return afterWriter(parts[1]) }
-      if (a === "kiem-duyet") return parts[1] === "tai-khoan" ? await pAccounts() : await pMod();
+      if (a === "kiem-duyet") return parts[1] === "tai-khoan" ? await pAccounts() : parts[1] === "tu-luyen" ? await pGameAdm() : await pMod();
       if (a === "viet") {
         const sub = parts[1];
         if (!me) return pAuth(sub === "dang-ky" ? "reg" : sub === "quen-mat-khau" ? "forgot" : "login");
@@ -1118,7 +1151,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
 
   /* ---------- Hành động gọi từ nút ---------- */
   window.ST = {
-    enabled, acct, client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(),
+    enabled, acct, client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
     handles: a => ST_ROUTES.includes(a) || /^(access_token|error|type)=/.test(a || ""), route,
     async homeShelf() {
       const el = $("#st_home"); if (!el) return; if (!enabled()) return el.remove();
