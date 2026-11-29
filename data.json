@@ -1970,7 +1970,108 @@
   },
   {
    "slug": "mondaiji",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c1_mx1nj4ud/001.webp",
+      "novels/mondaiji/c1_mx1nj4ud/002.webp",
+      "novels/mondaiji/c1_mx1nj4ud/003.webp",
+      "novels/mondaiji/c1_mx1nj4ud/004.webp",
+      "novels/mondaiji/c1_mx1nj4ud/005.webp",
+      "novels/mondaiji/c1_mx1nj4ud/006.webp",
+      "novels/mondaiji/c1_mx1nj4ud/007.webp",
+      "novels/mondaiji/c1_mx1nj4ud/008.webp",
+      "novels/mondaiji/c1_mx1nj4ud/009.webp",
+      "novels/mondaiji/c1_mx1nj4ud/010.webp",
+      "novels/mondaiji/c1_mx1nj4ud/011.webp",
+      "novels/mondaiji/c1_mx1nj4ud/012.webp",
+      "novels/mondaiji/c1_mx1nj4ud/013.webp",
+      "novels/mondaiji/c1_mx1nj4ud/014.webp",
+      "novels/mondaiji/c1_mx1nj4ud/015.webp"
+     ]
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c2_mx1nj69l.txt",
+     "words": 3084
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c3_mx1nj69l.txt",
+     "words": 3228
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c4_mx1nj6c4.txt",
+     "words": 15141
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c5_mx1nj6hh.txt",
+     "words": 13477
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c6_mx1nj6md.txt",
+     "words": 13210
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c7_mx1nj6or.txt",
+     "words": 22757
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c8_mx1nj6u0.txt",
+     "words": 8268
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c9_mx1nj6u1.txt",
+     "words": 6196
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c10_mx1nj6u2.txt",
+     "words": 12930
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c11_mx1nj6wd.txt",
+     "words": 2246
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/mondaiji/c12_mx1nj6yt.txt",
+     "words": 1751
+    }
+   ],
    "title": "Mondaiji-tachi Ga Isekai Kara Kuru Sou Desu Yo?",
    "orig": "問題児たちが異世界から来るそうですよ?",
    "alts": [
@@ -8302,5 +8403,5 @@
   },
   "vid": false
  },
- "rev": 1795945335680
+ "rev": 1795945420195
 }
