@@ -499,13 +499,17 @@ function chKey(c) {
   // "320 - Ngoại truyện ...": số ở đầu là số thứ tự chung với chương chính (320 đứng sau 319), nên xếp cùng chương chính theo số đó.
   // Ngoại truyện không có số ở đầu thì giữ nguyên chỗ đang đứng (xem chSort).
   const ld = LEAD.exec(t);
-  if (ld && !CHN.test(t) && CK.some(([r, re]) => r === 4 && re.test(t.slice(ld[0].length).trim()))) return [2, numOf(ld[1])];
+  if (ld && !CHN.test(t) && CK.some(([r, re]) => r === 4 && re.test(t.slice(ld[0].length).trim()))) return [4, numOf(ld[1]), 1]; // cách xếp tùy cài đặt của bộ (chSort)
   for (const [r, re] of CK) if (re.test(t)) { const m = /(\d+(?:[.,]\d+)?)/.exec(t.replace(re, "")); return [r, m ? numOf(m[1]) : 0] }
   if (num != null && !isNaN(num)) return [2, num];
   return null;
 }
 const volNum = v => { const m = new RegExp(`(?:tập|volume|vol\\.?|quyển|book|arc|phần)\\s*${NUM}`, "iu").exec(v || "") || new RegExp(`^${NUM}(?![\\p{L}\\d])`, "u").exec((v || "").trim()); return m ? numOf(m[1]) : null };
-function chSort(list) {
+// side: cách xếp ngoại truyện có số ở đầu ("467 - Ngoại truyện..."), chọn riêng cho từng bộ
+//   num: số đó chung dãy với số chương chính (320 đứng sau Chương 319)
+//   pos: số đó là thứ tự đăng gốc, đặt ngoại truyện ở đúng vị trí thứ N trong tập
+//   keep: giữ nguyên chỗ đang đứng
+function chSort(list, sideMode = "num") {
   // Giữ các tập theo số tập (tập không có số đứng sau tập trước nó), trong mỗi tập xếp theo loại rồi theo số chương.
   const groups = []; const by = new Map();
   list.forEach((c, i) => { const v = (c.vol || "").trim(); if (!by.has(v)) { const g = { v, first: i, items: [] }; by.set(v, g); groups.push(g) } by.get(v).items.push({ c, i }) });
@@ -513,14 +517,19 @@ function chSort(list) {
   groups.sort((a, b) => a.n - b.n || a.first - b.first);
   const isImgCh = c => c.type === "img" || (!!c.pages && !c.file && !c.text);
   return groups.flatMap(g => { let last = [0.5, 0];
-    const K = g.items.map(({ c, i }) => { let k = chKey(c); if (!k && isImgCh(c) && !/\d/.test(c.t || "")) k = [0, 0]; if (k) last = k; return { c, i, k: k || last } });
+    let K = g.items.map(({ c, i }) => { let k = chKey(c); if (!k && isImgCh(c) && !/\d/.test(c.t || "")) k = [0, 0]; if (k) last = k; return { c, i, k: k || last } });
     // Ngoại truyện giữ nguyên chỗ đang đứng: đi theo chương chính đứng ngay trước nó (như thứ tự đăng trên Hako)
+    const lead = x => x.k[0] === 4 && x.k[2];
+    if (sideMode === "num") K.forEach(x => { if (lead(x)) x.k = [2, x.k[1]] });
+    const posL = sideMode === "pos" ? K.filter(lead).sort((a, b) => a.k[1] - b.k[1] || a.i - b.i) : [];
+    if (posL.length) K = K.filter(x => !posL.includes(x));
     const side = x => x.k[0] === 4, main = K.filter(x => !side(x)).sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i), after = new Map(), head = [];
     let prevMain = null; K.slice().sort((a, b) => a.i - b.i).forEach(x => { if (!side(x)) { prevMain = x; return } if (!prevMain) head.push(x); else { if (!after.has(prevMain)) after.set(prevMain, []); after.get(prevMain).push(x) } });
-    if (!main.length) return K.sort((a, b) => a.k[1] - b.k[1] || a.i - b.i).map(x => x.c);
     const out = []; let headDone = false;
-    for (const x of main) { if (!headDone && x.k[0] >= 2) { out.push(...head); headDone = true } out.push(x, ...(after.get(x) || [])) }
-    if (!headDone) out.push(...head);
+    if (!main.length) out.push(...K.sort((a, b) => a.k[1] - b.k[1] || a.i - b.i));
+    else { for (const x of main) { if (!headDone && x.k[0] >= 2) { out.push(...head); headDone = true } out.push(x, ...(after.get(x) || [])) }
+      if (!headDone) out.push(...head) }
+    for (const x of posL) out.splice(Math.min(Math.max(x.k[1] - 1, 0), out.length), 0, x); // ngoại truyện số N đứng ở vị trí thứ N
     return out.map(x => x.c);
   });
 }
@@ -549,7 +558,7 @@ let ed = null;
 $("#manage").addEventListener("click", e => {
   const bs = e.target.closest("button[data-s]"), bm = e.target.closest("button[data-m]"), be = e.target.closest("button[data-e]"), bo = e.target.closest("button[data-o]");
   if (bo) {
-    e.preventDefault(); const [k, i] = bo.dataset.o.split("|"), s = data[k][+i], L = chSort(s.chapters);
+    e.preventDefault(); const [k, i] = bo.dataset.o.split("|"), s = data[k][+i], L = chSort(s.chapters, s.side);
     if (L.every((c, j) => c === s.chapters[j])) return log("✅ Các chương của " + s.title + " đã đúng thứ tự, không cần sắp xếp.");
     const moved = L.filter((c, j) => c !== s.chapters[j]).length, show = L.slice(0, 25).map((c, j) => `${j + 1}. ${c.vol ? c.vol + ", " : ""}${c.t}`).join("\n");
     if (!confirm(`Sắp xếp lại ${s.chapters.length} chương của "${s.title}" (${moved} chương đổi vị trí)?\n\nThứ tự mới:\n${show}${L.length > 25 ? "\n..." : ""}`)) return;
@@ -630,7 +639,7 @@ function wsDraw() {
   $("#ws_list").innerHTML = runs.map(r => `<div class="vg${WS.open.has(r.v) ? " open" : ""}${r.v ? "" : " nov"}" data-v="${esc(r.v)}"><div class="vgh"><input type="checkbox" class="vga" aria-label="Chọn cả nhóm">${r.v ? `<label class="vcv2" title="Đổi bìa ${esc(r.v)}">${vc[r.v] ? `<img src="${esc(vc[r.v])}" alt="" onerror="this.remove()">` : "+bìa"}<input type="file" accept="image/*" hidden data-wvc="${esc(r.v)}"></label>` : ""}<button type="button" class="vgt"><b>${r.v ? esc(r.v) : "Chưa có tập"}</b><small>${r.js.length} chương, số ${r.js[0] + 1}${r.js.length > 1 ? "–" + (r.js[r.js.length - 1] + 1) : ""}</small></button>${r.v ? `<button type="button" class="sec sm" data-wren="${esc(r.v)}">Đổi tên</button>` : ""}</div><div class="vgb">${r.js.map(row).join("")}</div></div>`).join("") || '<p class="mu" style="padding:10px">Bộ này chưa có chương nào. Bấm Thêm chương để đăng chương đầu tiên.</p>';
   $("#ws_vols").innerHTML = vs.map(v => `<option value="${esc(v)}">`).join("");
   $("#ws_exp").textContent = runs.length && runs.every(r => WS.open.has(r.v)) ? "Thu gọn hết" : "Mở hết";
-  $("#ws_dirty").hidden = !WS.dirty; wsSync();
+  $("#ws_side").value = s.side || "num"; $("#ws_dirty").hidden = !WS.dirty; wsSync();
   if ($("#p-chap").classList.contains("inws")) { $("#c_ser").value = kind + "|" + WS.i; chapUI() }
 }
 function wsSync() {
@@ -685,11 +694,11 @@ $("#ws_rm").onclick = () => { const L = wsPick(); if (!L.length || !confirm(`G�
 $("#ws_exp").onclick = () => { const all = $("#ws_exp").textContent === "Thu gọn hết"; WS.open = new Set(all ? [] : WS.W.map(wsVol)); wsDraw() };
 $("#ws_sort").onclick = () => { let W = WS.W; const vs = new Set(W.map(wsVol)), seg = vs.size <= 1 ? vAutoPlan(W) : [];
   if (seg.length >= 2 && confirm(`Bộ này ${[...vs][0] ? "mới chỉ có 1 tập" : "chưa chia tập"}, nếu sắp xếp ngay thì Chương 1 của các tập sẽ bị trộn vào nhau. Chia tập trước rồi mới sắp xếp?\n\n${seg.map(g => `${g.name}: chương ${g.js[0] + 1}–${g.js[g.js.length - 1] + 1}, bắt đầu bằng "${W[g.js[0]].t.slice(0, 40)}"`).join("\n")}\n\nBấm Hủy để chỉ sắp xếp, không chia tập.`)) { seg.forEach(g => g.js.forEach(j => W[j].vol = g.name)); WS.open = null }
-  const L = chSort(W); if (L.every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự."); WS.W = L; WS.last = null; wsDirty(); log("Đã sắp xếp. Kiểm tra lại rồi bấm Lưu thay đổi.") };
+  const L = chSort(W, wsS().side); if (L.every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự."); WS.W = L; WS.last = null; wsDirty(); log("Đã sắp xếp. Kiểm tra lại rồi bấm Lưu thay đổi.") };
 $("#ws_auto").onclick = () => { const W = WS.W, seg = vAutoPlan(W); if (seg.length < 2) return log("Không tìm thấy chỗ chuyển tập (Minh họa hoặc Mở đầu nằm giữa các chương). Hãy chọn chương rồi gán tập bằng tay.");
   if (seg.every(g => g.js.every(j => wsVol(W[j]) === g.name))) return log("✅ Các chương đã được chia tập đúng.");
   if (!confirm(`Chia thành ${seg.length} tập?\n\n${seg.map(g => `${g.name}: chương ${g.js[0] + 1}–${g.js[g.js.length - 1] + 1}, bắt đầu bằng "${W[g.js[0]].t.slice(0, 40)}"`).join("\n")}`)) return;
-  seg.forEach(g => g.js.forEach(j => W[j].vol = g.name)); WS.W = chSort(W); WS.open = null; WS.last = null; wsDirty(); log("Đã chia tập và xếp lại chương trong từng tập. Kiểm tra rồi bấm Lưu thay đổi.") };
+  seg.forEach(g => g.js.forEach(j => W[j].vol = g.name)); WS.W = chSort(W, wsS().side); WS.open = null; WS.last = null; wsDirty(); log("Đã chia tập và xếp lại chương trong từng tập. Kiểm tra rồi bấm Lưu thay đổi.") };
 $("#ws_save").onclick = () => run(async () => { const s = wsS(); if (!s || !WS.dirty) return; s.chapters = WS.W.map(({ _o, ...c }) => { if (!wsVol(c)) delete c.vol; return c }); await save("Sắp xếp chương: " + s.title); WS.dirty = false; WS.W = null; WS.last = null; done("✅ Đã lưu thay đổi của " + s.title + ". Web cập nhật sau 1–2 phút."); wsDraw() });
 $("#ws_undo").onclick = () => { WS.dirty = false; WS.W = null; WS.last = null; wsDraw(); log("Đã hoàn tác.") };
 $("#ws_addb").onclick = () => { const f = $("#p-chap"); if (f.classList.contains("inws")) return wsPark(); if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước khi thêm chương");
@@ -1865,7 +1874,7 @@ $("#i_go").onclick = () => run(async () => {
 $("#i_list").addEventListener("input", e => { const t = e.target; if (t.dataset.it != null) IMP[+t.dataset.it].t = t.value; if (t.dataset.ivol != null) IMP[+t.dataset.ivol].vol = t.value });
 $("#i_list").addEventListener("change", e => { const t = e.target; if (t.dataset.ion != null) { IMP[+t.dataset.ion].on = t.checked; t.closest(".irow").classList.toggle("off", !t.checked); $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${IMP.filter(x => x.on).length} để đăng` } });
 $("#i_list").addEventListener("click", e => { const b = e.target.closest("button[data-ipv]"); if (!b) return; const x = IMP[+b.dataset.ipv]; x.type === "img" ? preview({ title: x.t, vol: x.vol, imgs: x.imgs }) : preview({ title: x.t, vol: x.vol, text: x.body.map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) });
-$("#i_sort").onclick = () => { const L = chSort(IMP.map(x => ({ ...x, c0: x }))).map(x => x.c0); const same = L.every((x, j) => x === IMP[j]); IMP = L; impRender(); log(same ? "✅ Danh sách đã đúng thứ tự." : "✅ Đã sắp xếp lại danh sách. Kiểm tra rồi bấm Đăng.") };
+$("#i_sort").onclick = () => { const ts = (() => { try { const [k, i] = $("#i_ser").value.split("|"); return data[KEYS[k] || k][+i].side } catch (e) { return "num" } })(), L = chSort(IMP.map(x => ({ ...x, c0: x })), ts).map(x => x.c0); const same = L.every((x, j) => x === IMP[j]); IMP = L; impRender(); log(same ? "✅ Danh sách đã đúng thứ tự." : "✅ Đã sắp xếp lại danh sách. Kiểm tra rồi bấm Đăng.") };
 $("#i_bulkgo").onclick = () => { const v = $("#i_bulk").value.trim(), L = IMP.filter(x => x.on); if (!L.length) return log("❌ Chưa chọn mục nào"); L.forEach(x => x.vol = v); impRender(); log(v ? `✅ Đã gán ${v} cho ${L.length} mục.` : `✅ Đã bỏ tập của ${L.length} mục.`) };
 $("#i_all").onclick = () => { IMP.forEach(x => x.on = true); impRender() }; $("#i_none").onclick = () => { IMP.forEach(x => x.on = false); impRender() };
 $("#i_pub").onclick = () => {
@@ -1903,7 +1912,7 @@ $("#i_pub").onclick = () => {
           if (at >= 0) s.chapters.splice(at + 1, 0, ch); else if (nx >= 0) s.chapters.splice(nx, 0, ch); else s.chapters.push(ch) }
         added++; x.on = false;
       }
-    } finally { if (added) { if ($("#i_resort").checked) s.chapters = chSort(s.chapters); log("Đang lưu danh sách chương..."); await save(`Nhập ${added} chương: ${s.title}`); impFill() } }
+    } finally { if (added) { if ($("#i_resort").checked) s.chapters = chSort(s.chapters, s.side); log("Đang lưu danh sách chương..."); await save(`Nhập ${added} chương: ${s.title}`); impFill() } }
     impRender(); done(`✅ Đã đăng ${L.length} chương vào "${s.title}". Web cập nhật sau 1–2 phút.`);
   });
 };
@@ -2451,7 +2460,10 @@ $("#ws_hkf").onchange = async () => {
   const idx = W.map((c, j) => j), matched = idx.filter(j => pos[j] != null).sort((a, b) => pos[a] - pos[b]), after = new Map(), head = []; let prev = null;
   idx.forEach(j => { if (pos[j] != null) { prev = j; return } if (prev == null) head.push(j); else { if (!after.has(prev)) after.set(prev, []); after.get(prev).push(j) } });
   const next = [...head, ...matched.flatMap(j => [j, ...(after.get(j) || [])])].map(j => W[j]);
-  if (chSort(next).every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự trên Hako.");
-  WS.W = chSort(next); WS.last = null; wsDirty(); // rồi xếp chương chính theo số, ngoại truyện giữ đúng chỗ như trên Hako
+  if (chSort(next, "keep").every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự trên Hako.");
+  WS.W = chSort(next, "keep"); WS.last = null; wsDirty(); // rồi xếp chương chính theo số, ngoại truyện giữ đúng chỗ như trên Hako
   log(`Đã xếp ${hit} chương theo thứ tự trên Hako${W.length - hit ? `, ${W.length - hit} chương không có trên Hako được xếp theo số chương` : ""}. Kiểm tra rồi bấm Lưu thay đổi.`);
 };
+
+$("#ws_side").onchange = () => { const s = wsS(); if (!s) return; const v = $("#ws_side").value; if (v === "num") delete s.side; else s.side = v; WS.dirty = true;
+  log({ num: "Ngoại truyện có số ở đầu sẽ xếp chung dãy số với chương chính.", pos: "Ngoại truyện có số N ở đầu sẽ đứng ở vị trí thứ N trong tập (theo thứ tự đăng gốc).", keep: "Ngoại truyện sẽ giữ nguyên chỗ đang đứng." }[v] + " Bấm Sắp xếp tự động để áp dụng, rồi Lưu thay đổi."); wsDraw() };
