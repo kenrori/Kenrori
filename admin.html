@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261129w">
+<link rel="stylesheet" href="css/admin.css?v=20261129x">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -252,7 +252,7 @@
 <div class="acts"><button type="button" class="sec" id="kko_go">Thêm bộ đồ</button></div>
 <div id="kko_list" class="kkol"></div>
 <h4>Thống kê lượt xem (GoatCounter)</h4><p class="mu">Đăng ký miễn phí tại goatcounter.com, rồi nhập mã trang của bạn (phần đứng trước .goatcounter.com). Để trống để tắt. Lượt xem trên máy đã đăng nhập quản trị không được tính.</p>
-<label for="gc_code">Mã GoatCounter</label><input id="gc_code" placeholder="kenrori">
+<label for="gc_code">Mã GoatCounter <small>(tên trang GoatCounter của bạn, ví dụ kenrori; dán cả đoạn &lt;script&gt; cũng được, web tự lấy ra)</small></label><input id="gc_code" placeholder="kenrori" autocomplete="off" spellcheck="false">
 <h4>Địa chỉ web cho RSS</h4><label for="w_url">Để trống nếu dùng địa chỉ github.io mặc định</label><input id="w_url" placeholder="https://username.github.io/kho-game/">
 <div class="acts"><button>Lưu cài đặt</button></div></form>
 
@@ -309,8 +309,8 @@
 <div id="log" class="fade"></div>
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/admin.js?v=20261129w"></script>
-<script src="js/game.js?v=20261129w"></script>
-<script src="js/admin-game.js?v=20261129w"></script>
+<script src="js/admin.js?v=20261129x"></script>
+<script src="js/game.js?v=20261129x"></script>
+<script src="js/admin-game.js?v=20261129x"></script>
 </body>
 </html>
