@@ -3278,6 +3278,66 @@
      "vol": "Tập 11",
      "file": "novels/mondaiji/c158_mx1nnpjz.txt",
      "words": 704
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "type": "img",
+     "pages": [
+      "novels/mondaiji/c159_mx1o115p/001.webp",
+      "novels/mondaiji/c159_mx1o115p/002.webp",
+      "novels/mondaiji/c159_mx1o115p/003.webp"
+     ]
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: 1+2",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c160_mx1o11d7.txt",
+     "words": 4290
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: 3+4",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c161_mx1o11ij.txt",
+     "words": 1736
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: 5+6",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c162_mx1o11ij.txt",
+     "words": 2792
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: 7+8+9+10",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c163_mx1o11ik.txt",
+     "words": 5469
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: 11+12",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c164_mx1o11k6.txt",
+     "words": 3288
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: 13+14",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c165_mx1o11k6.txt",
+     "words": 1701
+    },
+    {
+     "t": "Cuộc Mạo Hiểm Lớn Của Lily: 15+16 (End)",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c166_mx1o11k7.txt",
+     "words": 2862
     }
    ],
    "title": "Mondaiji-tachi Ga Isekai Kara Kuru Sou Desu Yo?",
@@ -9625,5 +9685,5 @@
   },
   "vid": false
  },
- "rev": 1795945968003
+ "rev": 1795946252840
 }
