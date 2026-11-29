@@ -7351,6 +7351,41 @@
     "novel:youkoso-jitsuryoku-shijou-shugi"
    ],
    "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-bia-mx1b68wy.jpg"
+  },
+  {
+   "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen",
+   "chapters": [],
+   "title": "Youkoso Jitsuryoku Shijou Shugi No Kyoushitsu E Năm Ba",
+   "orig": "ようこそ実力至上主義の教室へ 3年生編",
+   "alts": [
+    "Welcome to the Classroom of the Supreme Ability Doctrine: 3rd Year",
+    "Classroom of the Elite: Year 3"
+   ],
+   "artist": "Tomoseshunsaku",
+   "author": "Shōgo Kinugasa",
+   "country": "",
+   "age": "",
+   "status": "Đang dịch",
+   "genres": [
+    "Học đường",
+    "Lãng mạn",
+    "Hài hước",
+    "Drama",
+    "Romance",
+    "Comedy"
+   ],
+   "desc": "“Bây giờ, chúng ta hãy có một chế độ trọng dụng người tài thực sự.”\n\nSau khi vượt qua “Kỳ thi đặc biệt cuối năm” vào cuối năm hai, Horikita và những cựu học sinh 1-D hiện đang ở Lớp A, chào đón năm học thứ ba của mình. Tuy nhiên, nhân vật chính, Kiyotaka Ayanokōji, cuối cùng lại chuyển lớp.\n\nNhững học sinh trong lớp của Horikita rơi vào tình trạng hỗn loạn và bối rối—— nhưng có một sự thật tàn khốc.\n\nHorikita và những học sinh năm ba khác trong lớp A sẽ phải đánh bại Kiyotaka Ayanokōji để tốt nghiệp.\n\nKhi Ryūen và lớp B đang dần vươn mình, những mối liên kết mới được hình thành giữa lớp C của Ayanokoji và lớp D của Ichinose, kỳ thi đặc biệt đầu tiên của năm thứ ba, “Kỳ thi kiểm tra toàn diện học lực của toàn lớp và thiểu số” được công bố!\n\nChỉ có một lớp có thể tốt nghiệp từ lớp A. Lớp nào sẽ giành chiến thắng!?\n\n“Phiên bản năm thứ 3” được mong đợi từ lâu chính thức bắt đầu",
+   "src": "",
+   "team": [
+    {
+     "r": "",
+     "n": "Đức Phúc"
+    }
+   ],
+   "prog": "",
+   "sched": "",
+   "format": "Light Novel",
+   "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen-bia-mx1cdq87.jpg"
   }
  ],
  "manga": [
@@ -10360,5 +10395,5 @@
   },
   "vid": false
  },
- "rev": 1795926410192
+ "rev": 1795926689324
 }
