@@ -183,6 +183,16 @@ function tiHow(i) {
   g.innerHTML = `<div class="tidh"><h3>Hướng dẫn: ${esc(d.title)}</h3><button type="button" class="tidx" aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></div><div class="tidb md">${mdl(d.howto)}</div>`;
   g.showModal(); g.querySelector(".tidb").scrollTop = 0;
 }
+// Nhóm thực hiện: "Tên - Nhóm (1 - 189)" thành tên, nhóm và khoảng chương; vai trò "Thành viên" thì không hiện
+const teamOf = t => {
+  let n = String(t.n || "").trim(), rng = "", grp = ""; const m = /\s*[([]([^()[\]]*\d[^()[\]]*)[)\]]\s*$/.exec(n); if (m) { rng = m[1].trim(); n = n.slice(0, m.index).trim() }
+  const g = n.split(/\s+[-–—|]\s+/); if (g.length > 1) { n = g[0]; grp = g.slice(1).join(" - ") }
+  const role = t.r && !/^thành viên$/i.test(t.r.trim()) ? t.r.trim() : "", now = /hiện tại|đến nay|^nay$|nay\s*$|now|present|nay/i.test(rng);
+  const [a, b] = rng.split(/\s*[-–—~]\s*|\s+đến\s+/); const nb = x => /^\d+$/.test((x || "").trim());
+  const r = !rng ? "" : now ? `Chương ${(a || "").trim()} đến nay` : nb(a) && nb(b) ? `Chương ${a.trim()}–${b.trim()}` : nb(a) && !b ? `Chương ${a.trim()}` : rng;
+  return { n, grp, role, r, now };
+};
+const teamHtml = (team, kind) => `<ol class="team${team.length > 1 ? " tl" : ""}">${team.map(teamOf).map(x => `<li class="tm${x.now ? " now" : ""}"><span class="tma" style="--h:${hue(x.n)}" aria-hidden="true">${esc([...x.n][0] || "?")}</span><div class="tmb"><b>${esc(x.n)}</b>${x.role || x.grp ? `<small>${esc([x.role, x.grp].filter(Boolean).join(", "))}</small>` : ""}${x.r || x.now ? `<span class="tmr">${esc(kind === "manga" ? x.r : x.r)}${x.now ? `<i>Đang thực hiện</i>` : ""}</span>` : ""}</div></li>`).join("")}</ol>`;
 const tiOwn = d => d.own ?? !d.cat; // mục cũ (thời còn là "Dự án") là đồ Kenrori tự làm
 const tiCat = d => d.cat || d.type || "Khác";
 const tiCard = (d, i) => {
@@ -437,7 +447,7 @@ function detail(kind, s) {
   const tags = (s.genres || []).filter(g => !gHid(g)).map(g => `<a class="pill" href="${gHref(g)}"${(gMeta(g) || {}).color ? ` style="box-shadow:inset 3px 0 0 ${esc(gMeta(g).color)}"` : ""}>${esc(g)}</a>`).join("");
   const shownAlt = s.orig || (s.alts || [])[0], alt = [s.orig, ...(s.alts || [])].filter(x => x && x !== shownAlt);
   const team = (s.team || []).filter(t => t.n), vc = s.vc || {};
-  const info = [["Tác giả", pLinks(s.author) || "Chưa rõ"], s.artist ? ["Họa sĩ minh họa", pLinks(s.artist)] : null, /^https?:\/\//.test(s.src || "") ? ["Tác phẩm gốc", `<a class="al" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.src.replace(/^https?:\/\//, "").slice(0, 40))}</a>`] : null, team.length ? ["Nhóm thực hiện", team.map(t => `<div><span class="tr">${esc(t.r || "Thành viên")}</span> ${esc(t.n)}</div>`).join("")] : null, alt.length ? ["Tên khác", altHtml(alt, hasJP(s.orig))] : null, ["Loại", fmtOf(kind, s)], ageOf(s).a >= 13 ? ["Độ tuổi", `<span class="agb a${ageOf(s).a} inl">${ageOf(s).a}+</span>${ageOf(s).why.length ? ` <small>do thể loại ${ageOf(s).why.map(esc).join(", ")}</small>` : ""}`] : null, ctryOf(kind, s) ? ["Quốc gia", ctryName(ctryOf(kind, s))] : null, ["Tình trạng", stDot(s) || "Chưa rõ"], ["Số chương", n], nv ? ["Số tập", nv] : null, kind === "novel" ? ["Tổng số chữ", fmtN(sum(s)) || "Chưa rõ"] : null, ["Cập nhật", fmtD(latest(s)) || "Chưa có"]].filter(Boolean);
+  const info = [["Tác giả", pLinks(s.author) || "Chưa rõ"], s.artist ? ["Họa sĩ minh họa", pLinks(s.artist)] : null, /^https?:\/\//.test(s.src || "") ? ["Tác phẩm gốc", `<a class="al" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.src.replace(/^https?:\/\//, "").slice(0, 40))}</a>`] : null, team.length ? ["Nhóm thực hiện", teamHtml(team, kind)] : null, alt.length ? ["Tên khác", altHtml(alt, hasJP(s.orig))] : null, ["Loại", fmtOf(kind, s)], ageOf(s).a >= 13 ? ["Độ tuổi", `<span class="agb a${ageOf(s).a} inl">${ageOf(s).a}+</span>${ageOf(s).why.length ? ` <small>do thể loại ${ageOf(s).why.map(esc).join(", ")}</small>` : ""}`] : null, ctryOf(kind, s) ? ["Quốc gia", ctryName(ctryOf(kind, s))] : null, ["Tình trạng", stDot(s) || "Chưa rõ"], ["Số chương", n], nv ? ["Số tập", nv] : null, kind === "novel" ? ["Tổng số chữ", fmtN(sum(s)) || "Chưa rõ"] : null, ["Cập nhật", fmtD(latest(s)) || "Chưa có"]].filter(Boolean);
   const fav = isFav(kind, s.slug), lu = latest(s); markSeen(kind, s);
   const upd = lu ? `<div class="cr cru${(Date.now() - Date.parse(lu)) / 864e5 < 3 ? " fresh" : ""}" title="Cập nhật ngày ${fmtD(lu)}"><span>Cập nhật</span><b>${ago(lu)}</b></div>` : "";
   app.innerHTML = `<div class="tpb"><div class="hb" ${bgStyle(s)}></div>${hasJP(s.orig) ? `<div class="hv" lang="ja" aria-hidden="true">${esc(s.orig)}</div>` : ""}</div>
@@ -517,7 +527,7 @@ function mangaRead(kind, s, i, c, pg, base, repU) {
 ${/^https?:\/\//.test(repU || "") ? `<a class="mrbtn" href="${esc(repU)}" target="_blank" rel="noopener">${mri("flag")}Báo lỗi chương</a>` : ""}
 <hr>
 ${cmtMode() === "anon" || (cmtMode() === "giscus" && (DATA.site.giscus || {}).repoId) ? `<button type="button" class="mrbtn" id="mrcm">${mri("chat")}Bình luận</button>` : ""}
-${team.length ? `<div class="mrg"><small>Nhóm thực hiện</small>${team.map(t => `<div class="mrl">${mri(/nhóm|team/i.test(t.r || "") ? "team" : "user")}<span>${esc(t.n)}${t.r ? `<em>${esc(t.r)}</em>` : ""}</span></div>`).join("")}</div>` : ""}
+${team.length ? `<div class="mrg"><small>Nhóm thực hiện</small>${team.map(t => { const x = teamOf(t); return `<div class="mrl">${mri(/nhóm|team/i.test(t.r || "") ? "team" : "user")}<span>${esc(x.n)}${x.role || x.grp || x.r ? `<em>${esc([x.role, x.grp, x.r].filter(Boolean).join(", "))}</em>` : ""}</span></div>` }).join("")}</div>` : ""}
 <hr>
 <div class="mrset">${Object.keys(MRO).map(cyc).join("")}</div>
 ${ADM ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}">${mri("edit")}Sửa chương</a>` : ""}
