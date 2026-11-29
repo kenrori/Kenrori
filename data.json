@@ -8140,6 +8140,131 @@
      "vol": "Tập 1",
      "file": "novels/last-embryo/c14_mx1shjt2.txt",
      "words": 394
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "type": "img",
+     "pages": [
+      "novels/last-embryo/c15_mx1sj3a6/001.webp",
+      "novels/last-embryo/c15_mx1sj3a6/002.webp",
+      "novels/last-embryo/c15_mx1sj3a6/003.webp",
+      "novels/last-embryo/c15_mx1sj3a6/004.webp",
+      "novels/last-embryo/c15_mx1sj3a6/005.webp",
+      "novels/last-embryo/c15_mx1sj3a6/006.webp",
+      "novels/last-embryo/c15_mx1sj3a6/007.webp",
+      "novels/last-embryo/c15_mx1sj3a6/008.webp",
+      "novels/last-embryo/c15_mx1sj3a6/009.webp",
+      "novels/last-embryo/c15_mx1sj3a6/010.webp",
+      "novels/last-embryo/c15_mx1sj3a6/011.webp",
+      "novels/last-embryo/c15_mx1sj3a6/012.webp",
+      "novels/last-embryo/c15_mx1sj3a6/013.webp",
+      "novels/last-embryo/c15_mx1sj3a6/014.webp",
+      "novels/last-embryo/c15_mx1sj3a6/015.webp",
+      "novels/last-embryo/c15_mx1sj3a6/016.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "type": "img",
+     "pages": [
+      "novels/last-embryo/c16_mx1sj495/001.webp",
+      "novels/last-embryo/c16_mx1sj495/002.webp",
+      "novels/last-embryo/c16_mx1sj495/003.webp",
+      "novels/last-embryo/c16_mx1sj495/004.webp",
+      "novels/last-embryo/c16_mx1sj495/005.webp",
+      "novels/last-embryo/c16_mx1sj495/006.webp",
+      "novels/last-embryo/c16_mx1sj495/007.webp",
+      "novels/last-embryo/c16_mx1sj495/008.webp",
+      "novels/last-embryo/c16_mx1sj495/009.webp"
+     ]
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c17_mx1sj4wl.txt",
+     "words": 2431
+    },
+    {
+     "t": "Chương 1",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c18_mx1sj4wm.txt",
+     "words": 4068
+    },
+    {
+     "t": "Chương 2",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c19_mx1sj4wo.txt",
+     "words": 7148
+    },
+    {
+     "t": "Chương 3",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c20_mx1sj4yj.txt",
+     "words": 7113
+    },
+    {
+     "t": "Chương 4",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c21_mx1sj526.txt",
+     "words": 5942
+    },
+    {
+     "t": "Chương 5",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c22_mx1sj528.txt",
+     "words": 7778
+    },
+    {
+     "t": "Chương 6",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c23_mx1sj54d.txt",
+     "words": 4308
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c24_mx1sj56g.txt",
+     "words": 13331
+    },
+    {
+     "t": "Chương 8",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c25_mx1sj56l.txt",
+     "words": 4985
+    },
+    {
+     "t": "Chương 9",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c26_mx1sj5ai.txt",
+     "words": 4374
+    },
+    {
+     "t": "Kết Thúc",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c27_mx1sj5c9.txt",
+     "words": 5313
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/last-embryo/c28_mx1sj5cb.txt",
+     "words": 950
     }
    ],
    "title": "Last Embryo",
@@ -11185,5 +11310,5 @@
   },
   "vid": false
  },
- "rev": 1795953741598
+ "rev": 1795953816151
 }
