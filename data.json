@@ -4512,6 +4512,31 @@
      ]
     },
     {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "type": "img",
+     "pages": [
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/001.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/002.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/003.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/004.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/005.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/006.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/007.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/008.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/009.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/010.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/011.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/012.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/013.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/014.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/015.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/016.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/017.webp"
+     ],
+     "vol": "Tập 2"
+    },
+    {
      "t": "Mở Đầu",
      "date": "2026-11-29",
      "vol": "Tập 3",
@@ -4949,30 +4974,6 @@
      "vol": "Tập 5",
      "file": "novels/futago-matomete-kanojo-ni-shinai/c117_mx1hzybo.txt",
      "words": 633
-    },
-    {
-     "t": "Minh Họa",
-     "date": "2026-11-29",
-     "type": "img",
-     "pages": [
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/001.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/002.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/003.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/004.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/005.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/006.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/007.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/008.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/009.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/010.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/011.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/012.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/013.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/014.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/015.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/016.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/017.webp"
-     ]
     }
    ],
    "title": "Futago Matomete \"Kanojo\" Ni Shinai?",
@@ -8020,5 +8021,5 @@
   },
   "vid": false
  },
- "rev": 1795938869719
+ "rev": 1795938893053
 }
