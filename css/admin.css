@@ -419,3 +419,5 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .ttrp{flex:1 1 100%;padding:10px 12px;border-radius:10px;background:var(--s1)}.ttrp label{font-size:.85rem;font-weight:500}.ttrp textarea{min-height:90px}.ttrp .acts{margin-top:6px}
 
 .dcerr{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--err,#e5484d) 14%,transparent);color:var(--err,#e5484d);font-size:.86rem}
+
+.wsside{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mu)}.wsside select{width:auto;padding:6px 8px;font-size:.85rem}
