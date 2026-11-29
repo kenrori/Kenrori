@@ -7356,7 +7356,568 @@
   },
   {
    "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c1_mx1ckxsv.txt",
+     "words": 229
+    },
+    {
+     "t": "Mở Đầu: \"Kết Thúc Những Ngày Thường\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c2_mx1ckyij.txt",
+     "words": 807
+    },
+    {
+     "t": "Chương 1: \"Hỗn Loạn\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c3_mx1ckyik.txt",
+     "words": 5048
+    },
+    {
+     "t": "Chương 2: \"Xác Nhận\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c4_mx1ckymz.txt",
+     "words": 3560
+    },
+    {
+     "t": "Chương 3: \"Một Năm Bắt Đầu\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c5_mx1ckyn0.txt",
+     "words": 13390
+    },
+    {
+     "t": "Chương 4: \"Nhìn Một Cách Khách Quan\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c6_mx1ckyn2.txt",
+     "words": 7635
+    },
+    {
+     "t": "Chương 5: \"Giao Thoa\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c7_mx1ckyr4.txt",
+     "words": 16591
+    },
+    {
+     "t": "Chương 6: \"Cuộc Sống Ở Lớp C\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c8_mx1ckyvt.txt",
+     "words": 4963
+    },
+    {
+     "t": "Chương 7: \"Thất Bại Của Ayanokouji\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c9_mx1ckyzx.txt",
+     "words": 13119
+    },
+    {
+     "t": "Chương 8: \"Kẻ Thù Và Đồng Minh\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c10_mx1ckz8d.txt",
+     "words": 6074
+    },
+    {
+     "t": "Chương Kết: \"Điều Đang Chờ Đợi Phía Trước\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c11_mx1ckzh5.txt",
+     "words": 6891
+    },
+    {
+     "t": "Ibuki Mio's SS: \"Điều Đang Nghĩ Trong Lòng\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c12_mx1ckzpz.txt",
+     "words": 2719
+    },
+    {
+     "t": "Shiraishi Asuka's SS: \"Bí Mật Được Giấu Kín\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c13_mx1ckzq0.txt",
+     "words": 704
+    },
+    {
+     "t": "Hasebe Haruka's SS: \"Hỗ Trợ Tinh Thần\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c14_mx1ckzq0.txt",
+     "words": 1356
+    },
+    {
+     "t": "Morishita Ai's SS - \"Gatling Gun\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c15_mx1ckzq0.txt",
+     "words": 475
+    },
+    {
+     "t": "Ibuki Mio's SS - \"Lo Lắng?\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c16_mx1ckzq0.txt",
+     "words": 474
+    },
+    {
+     "t": "Shiraishi Asuka's SS - \"Đôi Tai Khác\"",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c17_mx1ckzq1.txt",
+     "words": 460
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c18_mx1ckzq1.txt",
+     "words": 363
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c19_mx1ckzq1.txt",
+     "words": 146
+    },
+    {
+     "t": "Mở Đầu: \"Lời Độc Thoại Của Nanase Tsubasa\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c20_mx1cl0gq.txt",
+     "words": 1083
+    },
+    {
+     "t": "Chương 1: \"Hòa Nhập\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c21_mx1cl0gq.txt",
+     "words": 10641
+    },
+    {
+     "t": "Chương 2: \"Kỳ Thi Yên Bình\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c22_mx1cl0lb.txt",
+     "words": 8719
+    },
+    {
+     "t": "Chương 3: \"Hiểu Về Đối Phương\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c23_mx1cl0ld.txt",
+     "words": 22488
+    },
+    {
+     "t": "Chương 4: \"Tìm Kiếm Tri Thức\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c24_mx1cl0qi.txt",
+     "words": 9135
+    },
+    {
+     "t": "Chương 5: \"Lòng Dũng Cảm Của Yamamura\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c25_mx1cl0vq.txt",
+     "words": 9656
+    },
+    {
+     "t": "Chương 6: \"Họa Phúc Như Sợi Dây Thừng Xoắn\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c26_mx1cl18w.txt",
+     "words": 10506
+    },
+    {
+     "t": "Chương 7: \"Người Quan Sát\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c27_mx1cl1kz.txt",
+     "words": 6491
+    },
+    {
+     "t": "Chương Kết: \"Một Câu Chuyện Khác Bắt Đầu\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c28_mx1cl1r6.txt",
+     "words": 5200
+    },
+    {
+     "t": "Morishita Ai's SS: \"Ear Gun\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c29_mx1cl24q.txt",
+     "words": 478
+    },
+    {
+     "t": "Shiraishi Asuka's SS: \"Tiếng Nói Cất Giấu Trong Tim\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c30_mx1cl24q.txt",
+     "words": 325
+    },
+    {
+     "t": "Ichinose Honami's SS: \"Yêu Quá Đi Mất…\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c31_mx1cl24q.txt",
+     "words": 525
+    },
+    {
+     "t": "Shiina Hiyori's SS: \"Trái Tim Lay Động\"",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c32_mx1cl24q.txt",
+     "words": 431
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c33_mx1cl24q.txt",
+     "words": 440
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c34_mx1cl24r.txt",
+     "words": 104
+    },
+    {
+     "t": "Mở Đầu: \"Lời Độc Thoại Của Shiina Hiyori\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c35_mx1cl393.txt",
+     "words": 355
+    },
+    {
+     "t": "Chương 1: \"Khai Mạc – Kỳ Thi Đặc Biệt Trò Chơi Sinh Tồn\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c36_mx1cl393.txt",
+     "words": 13740
+    },
+    {
+     "t": "Chương 2: \"Tập Kích\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c37_mx1cl397.txt",
+     "words": 15367
+    },
+    {
+     "t": "Chương 3: \"Áp Lực Vô Hình\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c38_mx1cl3fc.txt",
+     "words": 12614
+    },
+    {
+     "t": "Chương 4: \"Cơ Duyên\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c39_mx1cl3lk.txt",
+     "words": 11156
+    },
+    {
+     "t": "Chương 5: \"Liên Minh\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c40_mx1cl3y0.txt",
+     "words": 5465
+    },
+    {
+     "t": "Chương 6: \"Mục Đích Thực Sự\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c41_mx1cl43z.txt",
+     "words": 10583
+    },
+    {
+     "t": "Chương 7: \"Thời Khắc Quyết Chiến\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c42_mx1cl4a8.txt",
+     "words": 11873
+    },
+    {
+     "t": "Chương Kết: \"Hãy Cho Ta Thấy\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c43_mx1cl4sy.txt",
+     "words": 7809
+    },
+    {
+     "t": "Horikita Suzune's SS: \"Mâu Thuẫn?\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c44_mx1cl4yw.txt",
+     "words": 642
+    },
+    {
+     "t": "Morishita Ai's SS: \"Vinh Dự\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c45_mx1cl4yw.txt",
+     "words": 533
+    },
+    {
+     "t": "Shiraishi Asuka's SS: \"Không Màu Và Trong Suốt\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c46_mx1cl4yw.txt",
+     "words": 771
+    },
+    {
+     "t": "Shiina Hiyori's SS: \"Trốn Tránh\"",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c47_mx1cl4yx.txt",
+     "words": 402
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 3",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c48_mx1cl4yx.txt",
+     "words": 576
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c49_mx1cl4yx.txt",
+     "words": 36
+    },
+    {
+     "t": "Mở Đầu: \"Lời Độc Thoại Của Ibuki Mio\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c50_mx1cl5wu.txt",
+     "words": 483
+    },
+    {
+     "t": "Chương 1: \"Kỳ Thi Đặc Biệt Thu Thập Token\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c51_mx1cl5wu.txt",
+     "words": 14273
+    },
+    {
+     "t": "Chương 2: \"Từ Một Rạn Nứt Nhỏ\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c52_mx1cl611.txt",
+     "words": 27816
+    },
+    {
+     "t": "Chương 3: \"Thử Thách Đang Đến Gần\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c53_mx1cl656.txt",
+     "words": 9340
+    },
+    {
+     "t": "Chương 4: \"Hồ Bơi Riêng Của Nanase Và Amasawa\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c54_mx1cl658.txt",
+     "words": 6585
+    },
+    {
+     "t": "Chương 5: \"Những Ứng Cử Viên\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c55_mx1cl659.txt",
+     "words": 9927
+    },
+    {
+     "t": "Chương 6: \"Tôi Sẽ Làm Bất Cứ Điều Gì\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c56_mx1cl698.txt",
+     "words": 9294
+    },
+    {
+     "t": "Chương 7: \"Những Mưu Đồ Đan Xen\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c57_mx1cl6dj.txt",
+     "words": 7734
+    },
+    {
+     "t": "Chương 8: \"Một Thoáng Suy Nghĩ\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c58_mx1cl6hh.txt",
+     "words": 8290
+    },
+    {
+     "t": "Chương Kết: \"Sự Tồn Tại Đặc Biệt\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c59_mx1cl6pr.txt",
+     "words": 7849
+    },
+    {
+     "t": "Ichinose Honami's SS: \"Liên Kết Suy Nghĩ\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c60_mx1cl72c.txt",
+     "words": 592
+    },
+    {
+     "t": "Kushida Kikyou's SS: \"Dù Có Vẻ Đáng Nghi\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c61_mx1cl72c.txt",
+     "words": 1032
+    },
+    {
+     "t": "Kouenji Rokusuke & Wang Mei-yu's SS: \"Sợi Chỉ Vô Hình\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c62_mx1cl72c.txt",
+     "words": 797
+    },
+    {
+     "t": "Nanase Tsubassa's SS: \"Chuyện Tình Cảm Của Nanase\"",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c63_mx1cl72d.txt",
+     "words": 526
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c64_mx1cl72d.txt",
+     "words": 532
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c65_mx1cl7dn.txt",
+     "words": 177
+    },
+    {
+     "t": "Mở Đầu: \"Lời Độc Thoại Của Amasawa Ichika\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c66_mx1cl81z.txt",
+     "words": 1170
+    },
+    {
+     "t": "Chương 1: \"Tâm Điểm Chú Ý\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c67_mx1cl81z.txt",
+     "words": 24396
+    },
+    {
+     "t": "Chương 2: \"Ayanokouji Bị Phong Tỏa\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c68_mx1cl8a2.txt",
+     "words": 10626
+    },
+    {
+     "t": "Chương 3: \"Chiến Lược Của Ishigami\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c69_mx1cl8ei.txt",
+     "words": 7409
+    },
+    {
+     "t": "Chương 4: \"Hiện Tại, Quá Khứ Và Tương Lai\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c70_mx1cl8ng.txt",
+     "words": 15921
+    },
+    {
+     "t": "Chương 5: \"Amasawa Hành Động\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c71_mx1cl8w8.txt",
+     "words": 21179
+    },
+    {
+     "t": "Chương 6: \"99%\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c72_mx1cl94r.txt",
+     "words": 10243
+    },
+    {
+     "t": "Chương Kết: \"Và Rồi, Kỳ Nghỉ Hè Cuối Cùng Đã Đến\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c73_mx1cl94t.txt",
+     "words": 6355
+    },
+    {
+     "t": "Sakayanagi Arisu's SS: \"Trong Những Ngày Tháng Vô Định\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c74_mx1cl992.txt",
+     "words": 3975
+    },
+    {
+     "t": "Horikita Suzune's SS: \"Tôi Thực Sự Rất Ghét\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c75_mx1cl993.txt",
+     "words": 963
+    },
+    {
+     "t": "Amasawa Ichika's SS: \"Lịch Hẹn Tạm Trước\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c76_mx1cl993.txt",
+     "words": 1328
+    },
+    {
+     "t": "Kuze Nagi's SS: \"Bên Ngoài Những Con Số\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c77_mx1cl993.txt",
+     "words": 714
+    },
+    {
+     "t": "Nanase Tsubasa's SS: \"Điều Kiện Để Đạt Điểm Tuyệt Đối\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c78_mx1cl993.txt",
+     "words": 742
+    },
+    {
+     "t": "Shiina Hiyori's SS: \"Khoảng Cách Đến Buổi Hẹn\"",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c79_mx1cl993.txt",
+     "words": 1498
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 5",
+     "file": "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen/c80_mx1cl994.txt",
+     "words": 680
+    }
+   ],
    "title": "Youkoso Jitsuryoku Shijou Shugi No Kyoushitsu E Năm Ba",
    "orig": "ようこそ実力至上主義の教室へ 3年生編",
    "alts": [
@@ -10401,5 +10962,5 @@
   },
   "vid": false
  },
- "rev": 1795926738069
+ "rev": 1795927040538
 }
