@@ -421,3 +421,6 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .dcerr{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--err,#e5484d) 14%,transparent);color:var(--err,#e5484d);font-size:.86rem}
 
 .wsside{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mu)}.wsside select{width:auto;padding:6px 8px;font-size:.85rem}
+
+.wsr .wsv{all:unset;cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.wsr .wsv:hover{color:var(--ac);text-decoration:underline}.wsr .wsv:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
