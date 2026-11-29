@@ -788,3 +788,6 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 @media(max-width:760px){.kga .g2,.kga .g4{grid-template-columns:1fr}}
 .kgalog{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:min(92vw,560px);padding:10px 16px;border-radius:8px;background:var(--tx);color:var(--bg);font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .kgalog.ok{background:#04a74b;color:#fff}.kgalog.err{background:#d93636;color:#fff}
+
+/* Ô ngày giờ, thanh cuộn... theo nền tối */
+:root[data-theme=dark]{color-scheme:dark}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}

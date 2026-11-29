@@ -490,7 +490,11 @@ body.clear #kchip{background:#ffffff26;color:#fff}
 .kmg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .kmf{display:flex;flex-direction:column;gap:8px;background:var(--s1);border-radius:12px;padding:12px}.kmf h4{margin:4px 0}.kmf label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--mu)}.kmf label.ck{flex-direction:row;align-items:center;color:var(--tx)}.kmf input,.kmf select{background:var(--bg)}
 .kmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
-.kmi{display:flex;flex-wrap:wrap;gap:6px}.kmi>span{display:flex;flex-direction:column;gap:2px;background:var(--s1);border-radius:8px;padding:6px 10px;font-size:.85rem}.kmi>span.dead{opacity:.5}.kmi small{color:var(--mu);font-size:.72rem}
+.kmf .btn{justify-content:center}.kmf .btn:not(.pri){background:var(--bg);border:1px solid var(--bd)}.kmf .btn:not(.pri):hover{background:var(--s2)}.kmf .btn.dngb{color:#e5484d}.kmf .btn.dngb:hover{background:#d93636;border-color:#d93636;color:#fff}
+.kmf .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 0}.kmf .kmr>.btn{padding:7px 10px;border-radius:8px}.kmf .kmr>select{height:100%}.kmf .kgp-pick{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:38px}
+.kmf input[type=checkbox]{width:18px;height:18px;flex:none;padding:0;accent-color:var(--ac)}.kmf label.ck{gap:8px;font-size:.88rem;margin-top:2px}
+.kmf>h4:not(:first-child){margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}
+.kmi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.kmi>span{min-width:0}.kmi>span>.kt{max-width:100%}.kmi>span{display:flex;flex-direction:column;gap:2px;background:var(--s1);border-radius:8px;padding:6px 10px;font-size:.85rem}.kmi>span.dead{opacity:.5}.kmi small{color:var(--mu);font-size:.72rem}
 .cmi .klvb{font-size:.72rem;font-weight:700;color:var(--ac);background:var(--acs);border-radius:4px;padding:0 5px}
 .cmh .kt{margin:0 2px}
 /* ===== Trang Tu luyện: thẻ đạo, ô thống kê có biểu tượng động, thành tựu dạng huy chương ===== */

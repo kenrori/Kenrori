@@ -1306,7 +1306,7 @@ function trSys() {
 
 NGUYÊN TẮC
 1. Dịch ý theo câu, không dịch từng chữ. Được đảo trật tự, tách câu dài, gộp câu vụn cho tự nhiên, nhưng không thêm, không bớt ý, không bỏ sót câu nào.
-2. Giữ đúng số đoạn: mỗi đoạn gốc thành đúng một đoạn dịch, các đoạn cách nhau một dòng trống.
+2. Giữ đúng số đoạn: mỗi đoạn gốc thành đúng một đoạn dịch, các đoạn cách nhau một dòng trống. Tên chương, tiêu đề phần, dòng ghi góc nhìn nhân vật ở đầu chương cũng là một đoạn và phải dịch sang tiếng Việt như mọi đoạn khác (chỉ giữ nguyên tên riêng); không được để nguyên tiếng gốc.
 3. Xưng hô quan trọng nhất: chọn cặp xưng và gọi theo bối cảnh, tuổi, vai vế, mức thân thiết và thái độ trong cảnh; mỗi cặp nhân vật giữ nhất quán (có thể bất đối xứng, ví dụ A gọi B là cậu xưng tôi, B gọi A là anh xưng em). Câu thoại không có chủ ngữ thì suy ra người nói từ ngữ cảnh.
 4. Bỏ đại từ thừa. Tránh văn dịch: "một cách + tính từ", "việc" đầu câu, nhiều "của" liên tiếp, "bị/được" thừa, "điều đó", "nó" chỉ sự việc, "đã" ở mọi câu, lặp "anh ấy/cô ấy", lặp dẫn thoại "cô ấy nói", lặp một từ cảm xúc trong cùng đoạn.
 5. Từ tượng thanh, tượng hình chuyển thành từ Việt (ドキドキ → thình thịch, ニヤニヤ → cười nham nhở, ぎゅっ → ôm chặt), không phiên âm. Chơi chữ: ưu tiên giữ được cái hay, cái buồn cười.
@@ -1315,7 +1315,7 @@ NGUYÊN TẮC
 ${TRL[src] ? "8. " + TRL[src] + "\n" : ""}${/Nhật/.test(src) ? "9. Hậu tố gọi tên tiếng Nhật: " + (TRH[$("#t_hon").value] || TRH.keep3) + ".\n" : ""}
 THỂ LOẠI VÀ VĂN PHONG: ${g[1]}${st ? "\nYÊU CẦU THÊM VỀ VĂN PHONG: " + st : ""}
 ${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}${nt ? "\nGHI CHÚ CỦA NGƯỜI DỊCH CHO BỘ NÀY, BẮT BUỘC THEO:\n" + nt + "\n" : ""}${br ? "\nPHÂN TÍCH CHƯƠNG NÀY (nhân vật và xưng hô đã chốt, dùng thống nhất cho mọi phần):\n" + br + "\n" : ""}
-Chỉ trả về bản dịch. Không giải thích, không ghi chú, không tiêu đề, không lặp lại bản gốc, không bọc trong dấu \`\`\`.`;
+Chỉ trả về bản dịch. Không giải thích, không ghi chú, không tự thêm tiêu đề mới, không lặp lại bản gốc, không bọc trong dấu \`\`\`.`;
 }
 const trUser = (txt, ctx) => `${ctx ? `Ngữ cảnh ngay trước (chỉ để giữ mạch văn và xưng hô, KHÔNG dịch lại, KHÔNG đưa vào kết quả):\n"""\n${ctx}\n"""\n\n` : ""}Dịch đoạn sau. Đoạn gốc có ${trParas(txt).length} đoạn văn, bản dịch phải có đúng ${trParas(txt).length} đoạn:\n"""\n${txt}\n"""`;
 const trPolishUser = (src, draft) => `Dưới đây là bản gốc và bản dịch nháp. Hãy biên tập bản dịch như một biên tập viên truyện: sửa chỗ sai nghĩa hoặc sót ý so với bản gốc, sửa câu còn mùi văn dịch, thống nhất xưng hô và tên riêng, làm câu mượt, tự nhiên hơn. Giữ đúng số đoạn của bản nháp. Chỉ trả về bản dịch đã biên tập.\n\nBẢN GỐC:\n"""\n${src}\n"""\n\nBẢN DỊCH NHÁP:\n"""\n${draft}\n"""`;
@@ -1353,6 +1353,18 @@ ${src.slice(0, 14000)}
 """`;
   const t = await gem(user, { sys }); $("#t_brief").value = t.replace(/^```[\w-]*\s*\n?|\n?```\s*$/g, "").trim(); $("#t_bw").hidden = false; trDraft();
 }
+/* Lưới an toàn: đoạn nào AI để nguyên tiếng gốc (hay gặp ở tên chương) thì dịch lại riêng một lượt */
+const TRFOREIGN = a => /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(a) || (a.match(/[A-Za-z]{2,}/g) || []).length >= 2;
+async function trFixSame(cs) {
+  if (/Việt/.test($("#t_src").value)) return 0;
+  const fix = [];
+  cs.forEach((c, k) => { const sp = trParas(c), op = trParas(TRP.parts[k] || ""); if (sp.length !== op.length) return; sp.forEach((p, i) => { const a = p.trim(); if (a === op[i].trim() && a.length < 400 && !/^\[img:/.test(a) && TRFOREIGN(a)) fix.push([k, i, a]) }) });
+  if (!fix.length) return 0;
+  const t = await gem(`Các dòng sau bị sót, chưa được dịch (thường là tên chương, tiêu đề hoặc câu ngắn). Dịch từng dòng sang tiếng Việt theo đúng văn phong và bảng tên riêng đã cho, chỉ giữ nguyên tên riêng. Trả về đúng ${fix.length} dòng, mỗi dòng bắt đầu bằng số thứ tự như dưới đây, không giải thích.\n` + fix.map((x, j) => `${j + 1}. ${x[2]}`).join("\n"), { sys: trSys() });
+  const L = {}; String(t).split("\n").forEach(l => { const m = /^\s*(\d+)[.)]\s*(.+)$/.exec(l); if (m) L[+m[1]] = trClean(m[2]) });
+  let n = 0; fix.forEach(([k, i], j) => { const v = L[j + 1]; if (!v) return; const op = trParas(TRP.parts[k]); op[i] = v; TRP.parts[k] = op.join("\n\n"); n++ });
+  return n;
+}
 async function trRun(fresh) {
   const raw = $("#t_in").value; if (!raw.trim()) throw new Error("Hãy dán bản gốc vào ô bên trái");
   const src = trPre(raw), fast = $("#t_mode").value === "fast", cs = chunks(src, fast ? 4200 : 2400), key = hashS(src) + ":" + cs.length + ":" + (fast ? 1 : 0), polish = $("#t_pol2").checked;
@@ -1378,7 +1390,8 @@ async function trRun(fresh) {
   const miss = cs.length - doneN();
   if (err) throw new Error(err.message.replace(/[.\s]*$/, ".") + (miss ? ` Còn ${miss} phần chưa dịch, bấm Dịch tiếp để dịch nốt.` : ""));
   if (miss) { prog(`Đã dừng. Xong ${doneN()}/${cs.length} phần, bấm Dịch tiếp để dịch nốt.`); return }
-  prog(`✅ Đã dịch xong ${cs.length} phần trong ${trSec(t0)} (dịch vụ cuối: ${trLastBy}). Đọc lại và chỉnh sửa trước khi đăng.`);
+  let nfix = 0; try { prog("Đang kiểm tra dòng nào còn sót chưa dịch (ví dụ tên chương)..."); nfix = await trFixSame(cs); if (nfix) { paint(); trDraft() } } catch (e) { log("Chưa dịch lại được dòng bị sót: " + e.message) }
+  prog(`✅ Đã dịch xong ${cs.length} phần trong ${trSec(t0)} (dịch vụ cuối: ${trLastBy})${nfix ? `, dịch bổ sung ${nfix} dòng bị sót` : ""}. Đọc lại và chỉnh sửa trước khi đăng.`);
 }
 async function trGo(fresh) { trBusy(true); $("#t_stop").hidden = false; try { await trRun(fresh) } catch (e) { $("#t_prog").textContent = "❌ " + e.message; log("❌ " + e.message) } trBusy(false); $("#t_stop").hidden = true }
 $("#t_all").onclick = () => { if ($("#t_out").value.trim() && !confirm("Ô bản dịch đang có nội dung, dịch lại từ đầu sẽ ghi đè. Tiếp tục?")) return; if ($("#t_bon").checked) $("#t_brief").value = ""; trGo(true) };
