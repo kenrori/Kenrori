@@ -1404,7 +1404,9 @@
     }
    ],
    "prog": "",
-   "sched": ""
+   "sched": "",
+   "country": "",
+   "age": ""
   },
   {
    "slug": "cubexcursedxcurious",
@@ -6244,5 +6246,5 @@
   },
   "vid": false
  },
- "rev": 1795920233035
+ "rev": 1795920440838
 }
