@@ -651,7 +651,8 @@ $("#ws_list").addEventListener("click", e => {
     let b = $("#manage").querySelector(`button[data-e="${WS.k}|${WS.i}|${j}"]`); if (!b) { $("#m_q").value = ""; manage(); b = $("#manage").querySelector(`button[data-e="${WS.k}|${WS.i}|${j}"]`) } b?.click(); return }
   const rn = t.closest("[data-wren]");
   if (rn) { const s = wsS(), old = rn.dataset.wren, nw = (prompt(`Đổi tên "${old}" thành:`, old) || "").trim(); if (!nw || nw === old) return;
-    run(async () => { for (const c of [...s.chapters, ...W]) if (wsVol(c) === old) c.vol = nw; if (s.vc && s.vc[old]) { s.vc[nw] = s.vc[old]; delete s.vc[old] } if (WS.open.delete(old)) WS.open.add(nw); await save(`Đổi tên tập: ${s.title} - ${old} thành ${nw}`); done(`✅ Đã đổi tên ${old} thành ${nw}.`); wsDraw() }); return }
+    const merge = s.chapters.some(c => wsVol(c) === nw); if (merge && !confirm(`Đã có "${nw}". Gộp toàn bộ chương của "${old}" vào "${nw}"?`)) return;
+    run(async () => { for (const c of [...s.chapters, ...W]) if (wsVol(c) === old) c.vol = nw; if (merge) { s.chapters = volRegroup(s.chapters); if (WS.W) WS.W = volRegroup(WS.W) } if (s.vc && s.vc[old]) { if (!s.vc[nw]) s.vc[nw] = s.vc[old]; delete s.vc[old] } if (WS.open.delete(old)) WS.open.add(nw); await save(`Đổi tên tập: ${s.title} - ${old} thành ${nw}`); done(`✅ Đã đổi tên ${old} thành ${nw}.`); wsDraw() }); return }
   const cb = t.closest(".vgb input");
   if (cb) { const j = +cb.value; if (e.shiftKey && wsShift != null) { const [a, b] = [Math.min(wsShift, j), Math.max(wsShift, j)]; document.querySelectorAll("#ws_list .vgb input").forEach(x => { if (+x.value >= a && +x.value <= b) x.checked = cb.checked }) } wsShift = j; wsSync() }
 });
@@ -660,7 +661,11 @@ $("#ws_list").addEventListener("change", e => {
   const f = e.target.closest("[data-wvc]"); if (!f || !f.files[0]) return; const s = wsS(), v = f.dataset.wvc, file = f.files[0];
   run(async () => { log("Đang tải bìa " + v + "..."); const p = `images/${s.slug}-${slugify(v) || "tap"}-${rid()}.jpg`; await put(p, await resize(file), "Bìa " + v + ": " + s.title); s.vc = { ...(s.vc || {}), [v]: p }; await save("Bìa tập: " + s.title + " - " + v); done("✅ Đã đổi bìa " + v + "."); wsDraw() });
 });
-const wsSetVol = v => { const L = wsPick(); if (!L.length) return; L.forEach(j => { if (v) WS.W[j].vol = v; else delete WS.W[j].vol }); if (v) WS.open.add(v); else WS.open.add(""); WS.last = null; wsDirty() };
+// Gom chương cùng tên tập về một chỗ (theo chỗ tập đó xuất hiện đầu tiên), giữ nguyên thứ tự bên trong
+const volRegroup = L => { const g = new Map(); L.forEach(c => { const v = wsVol(c); if (!g.has(v)) g.set(v, []); g.get(v).push(c) }); return [...g.values()].flat() };
+const wsSetVol = v => { const L = wsPick(); if (!L.length) return; const had = v && WS.W.some((c, j) => wsVol(c) === v && !L.includes(j));
+  L.forEach(j => { if (v) WS.W[j].vol = v; else delete WS.W[j].vol }); WS.W = volRegroup(WS.W); if (v) WS.open.add(v); else WS.open.add(""); WS.last = null; wsDirty();
+  log(v ? `Đã ${had ? "gộp" : "đưa"} ${L.length} chương vào ${v}${had ? ", xếp sau các chương sẵn có của tập" : ""}. Bấm Sắp xếp nếu muốn xếp lại theo số chương, rồi bấm Lưu thay đổi.` : `Đã bỏ ${L.length} chương khỏi tập. Bấm Lưu thay đổi để lưu.`) };
 $("#ws_set").onclick = () => { const v = $("#ws_vol").value.trim(); if (!v) return log("❌ Nhập tên tập trước"); wsSetVol(v); $("#ws_vol").value = "" };
 $("#ws_unset").onclick = () => wsSetVol("");
 $("#ws_none").onclick = () => { document.querySelectorAll("#ws_list input[type=checkbox]").forEach(c => c.checked = false); wsSync() };
