@@ -734,3 +734,10 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 .thm button:hover,.thm button:focus-visible{background:var(--s2);outline:none}
 .thm button[aria-checked=true]{font-weight:700}.thm button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--ac)}
 .thsw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #8884;background:conic-gradient(var(--c) 0 33%,var(--a) 0 67%,var(--b) 0)}
+
+/* Khung mời tham gia cộng đồng: đổi màu theo giao diện đang chọn */
+.dcta{background:radial-gradient(90% 150% at 100% 0%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 65%),radial-gradient(60% 120% at 0% 100%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 70%),linear-gradient(120deg,var(--s1),var(--s2));color:var(--tx);border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd))}
+.dcta p{opacity:1;color:color-mix(in srgb,var(--tx) 82%,transparent)}
+.dcta .btn{background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 22%,transparent)}
+.dcta .btn:hover{background:color-mix(in srgb,var(--tx) 18%,transparent)}
+.dcta .dcbtn{background:var(--ac);color:var(--aci);border-color:transparent}.dcta .dcbtn:hover{background:var(--ach);color:var(--aci)}
