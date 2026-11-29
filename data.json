@@ -205,6 +205,28 @@
    "slug": "youkoso-jitsuryoku-shijou-shugi",
    "chapters": [
     {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 0",
+     "pages": [
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/001.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/002.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/003.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/004.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/005.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/006.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/007.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/008.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/009.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/010.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/011.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/012.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/013.webp",
+      "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/014.webp"
+     ],
+     "type": "img"
+    },
+    {
      "t": "Mở Đầu",
      "date": "2026-11-27",
      "vol": "Tập 0",
@@ -8054,5 +8076,5 @@
   },
   "vid": false
  },
- "rev": 1795940678483
+ "rev": 1795941238346
 }
