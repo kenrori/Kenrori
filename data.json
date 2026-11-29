@@ -4583,14 +4583,10 @@
   },
   {
    "title": "Battle Macros GBF",
-   "type": "Công cụ",
-   "status": "Ổn định",
-   "version": "1.0.0",
-   "date": "2026-11-26",
-   "desc": "Tool Auto Farm cho tựa game Granblue Fantasy trên Website",
-   "links": [],
-   "howto": "Tải Tampermonkey\nCài đặt\nEnjoy",
-   "img": ""
+   "cat": "Công cụ",
+   "desc": "Tool Auto Farm cho tựa game Granblue Fantasy trên Website\nCó thể áp dụng cho cả bản Steam và Gốc",
+   "howto": "Hãy tải Tampermonkey|https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=vi&pli=1\nTiếp theo cài đặt|https://greasyfork.org/vi/scripts/603925-battle-macros-vi%E1%BB%87t-h%C3%B3a-raid-sandbox-auto-farm\nEnjoy",
+   "own": false
   }
  ],
  "site": {
@@ -5024,5 +5020,5 @@
   },
   "vid": false
  },
- "rev": 1795917696792
+ "rev": 1795918060459
 }
