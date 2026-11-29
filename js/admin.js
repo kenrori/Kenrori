@@ -83,7 +83,7 @@ const feedXml = () => {
   const x = t => String(t ?? "").replace(/[<>&"']/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
   const items = []; for (const k of ["novel", "manga"]) data[KEYS[k]].forEach(s => s.chapters.forEach((c, i) => items.push({ k, s, c, i })));
   items.sort((p, q) => (q.c.date || "").localeCompare(p.c.date || "") || q.i - p.i);
-  const it = items.slice(0, 30).map(({ k, s, c, i }) => `<item><title>${x(s.title)} – ${x((c.vol ? c.vol + " · " : "") + c.t)}</title><link>${x(base + "#" + k + "/" + s.slug + "/" + i)}</link><guid isPermaLink="false">${x(k + ":" + s.slug + ":" + (c.file || (c.pages && c.pages[0]) || c.t))}</guid>${c.date ? `<pubDate>${new Date(c.date + "T00:00:00Z").toUTCString()}</pubDate>` : ""}</item>`).join("");
+  const it = items.slice(0, 30).map(({ k, s, c, i }) => `<item><title>${x(s.title)} – ${x((c.vol ? c.vol + " · " : "") + c.t)}</title><link>${x(base + "#" + k + "/" + s.slug + "/" + i)}</link><guid isPermaLink="false">${x(k + ":" + s.slug + ":" + (c.ck || c.file || (c.pages && c.pages[0]) || c.t))}</guid>${c.date ? `<pubDate>${new Date(c.date + "T00:00:00Z").toUTCString()}</pubDate>` : ""}</item>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Kenrori</title><link>${x(base)}</link><description>Chương mới cập nhật</description><language>vi</language>${it}</channel></rss>`;
 };
 /* Viết hoa chữ cái đầu mỗi chữ trong tên truyện và tên chương (khi bật "Cách hiện tên"). Chạy mỗi lần lưu. */
@@ -92,7 +92,7 @@ function tcapAll() { let n = 0; for (const k of Object.values(KEYS)) for (const 
 /* ===== Báo chương mới lên Discord (webhook khóa bằng PIN, chỉ lưu trên máy này) ===== */
 const DCRX = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 let DCW = null, DCK = null, DCHOLD = false; // DCW: {url, on, all}; DCK: các chương đã biết, để chỉ báo chương mới
-const dcId = (s, c) => s.slug + "|" + (c.file || (c.pages && c.pages[0]) || ((c.vol || "") + "/" + c.t));
+const dcId = (s, c) => s.slug + "|" + (c.ck || c.file || (c.pages && c.pages[0]) || ((c.vol || "") + "/" + c.t));
 function dcKnown() { DCK = new Set(); for (const k of Object.values(KEYS)) for (const s of data[k] || []) for (const c of s.chapters || []) DCK.add(dcId(s, c)) }
 async function dcLoad() { DCW = null; try { const o = JSON.parse(ls.get("dcwh") || "null"); if (o && sessionPin) DCW = JSON.parse(await unseal(sessionPin, o)) } catch (e) {} dcUI() }
 function dcUI() {
@@ -574,7 +574,7 @@ $("#p-edit").onsubmit = e => { e.preventDefault(); run(async () => {
       if (!b64) b64 = await fileB64(x.f);
       const p = `${dir}${String(j + 1).padStart(3, "0")}-${rid()}.${ext}`; log(`Đang tải ảnh mới ${up}/${nw}...`); await pagePut(p, b64, `${s.title} ${t} ảnh ${j + 1}`, toR); out.push(p); x.p = p; x.f = null;
     }
-    c.pages = out; delete c.dir; delete c.n; delete c.pad; delete c.ext;
+    keepCk(c); c.pages = out; delete c.dir; delete c.n; delete c.pad; delete c.ext;
   }
   await save("Sửa chương: " + s.title + " - " + t); ed = null; done("✅ Đã lưu chỉnh sửa. Web cập nhật sau 1–2 phút."); goRet();
 }) };
@@ -2167,7 +2167,7 @@ function rzRun() {
   const sel = $("#rz_ser").value, [W, Q] = RZQ[$("#rz_q").value];
   if (!confirm("Bắt đầu nén lại ảnh? Trong lúc nén, đừng đóng trang này. Bấm Dừng thì phần đã nén vẫn được lưu.")) return;
   const warn = e => { e.preventDefault(); e.returnValue = "" };
-  RZ = { run: true, stop: false, msg: "", pct: 0 }; addEventListener("beforeunload", warn);
+  RZ = { run: true, stop: false, msg: "", pct: 0 }; addEventListener("beforeunload", warn); DCHOLD = true; // không báo Discord cho chương chỉ đổi file ảnh
   $("#rz_go").hidden = $("#rz_test").hidden = true; $("#rz_stop").hidden = false; $("#rz_pw").hidden = false;
   run(async () => {
     let doneCh = 0, before = 0, after = 0, imgs = 0;
@@ -2175,9 +2175,9 @@ function rzRun() {
       await repoTree(true); const { L, sz } = rzList(sel), have = new Set(TREE.files.map(f => f.path)), total = L.length;
       let pend = [], bytes = 0;
       const commit = async () => {
-        if (!pend.length) return; const back = pend.map(x => ({ c: x.c, o: { pages: x.c.pages, dir: x.c.dir, n: x.c.n, pad: x.c.pad, ext: x.c.ext } }));
-        for (const x of pend) { x.c.pages = x.pages; delete x.c.dir; delete x.c.n; delete x.c.pad; delete x.c.ext }
-        try { await save(`Nén lại ảnh: ${pend.length} chương`) } catch (e) { for (const { c, o } of back) { for (const k of ["pages", "dir", "n", "pad", "ext"]) { if (o[k] === undefined) delete c[k]; else c[k] = o[k] } } STAGE.length = 0; throw e }
+        if (!pend.length) return; const back = pend.map(x => ({ c: x.c, o: { pages: x.c.pages, dir: x.c.dir, n: x.c.n, pad: x.c.pad, ext: x.c.ext, ck: x.c.ck } }));
+        for (const x of pend) { keepCk(x.c); x.c.pages = x.pages; delete x.c.dir; delete x.c.n; delete x.c.pad; delete x.c.ext }
+        try { await save(`Nén lại ảnh: ${pend.length} chương`) } catch (e) { for (const { c, o } of back) { for (const k of ["pages", "dir", "n", "pad", "ext", "ck"]) { if (o[k] === undefined) delete c[k]; else c[k] = o[k] } } STAGE.length = 0; throw e }
         doneCh += pend.length; pend = []; bytes = 0;
       };
       for (let ci = 0; ci < L.length; ci++) {
@@ -2205,7 +2205,7 @@ function rzRun() {
     } catch (e) {
       RZ.run = false; rzSt(`Dừng vì lỗi: ${e.message}. Phần đã nén (${doneCh} chương) đã được lưu. Bấm Bắt đầu nén để làm tiếp.`); throw e;
     } finally {
-      RZ.run = false; removeEventListener("beforeunload", warn); TREE = null; SZ = null;
+      RZ.run = false; removeEventListener("beforeunload", warn); TREE = null; SZ = null; DCHOLD = false; dcKnown();
       try { await szGet(true); szRender(); dash() } catch (e) {} HS = null; histLoad();
     }
   });
@@ -2247,6 +2247,8 @@ async function r2Req(method, key, body, C = R2) {
     throw new Error({ SignatureDoesNotMatch: "Sai Secret Access Key", InvalidAccessKeyId: "Sai Access Key ID", NoSuchBucket: "Không có kho ảnh tên này, kiểm tra lại tên kho", AccessDenied: "Khóa này không có quyền ghi vào kho ảnh này (cần quyền Object Read & Write cho đúng kho)", InvalidArgument: "Access Key ID hoặc Secret Access Key không đúng dạng" }[code] || `R2 báo lỗi ${r.status}${code ? " (" + code + ")" : ""}`);
   }
 }
+// Giữ mã bình luận và mã thông báo của chương khi đổi tên file ảnh (nén, chuyển kho, sửa ảnh)
+const keepCk = c => { if (!c.ck && !c.file) c.ck = (c.pages && c.pages[0]) || c.t };
 const pagePut = (p, b64, msg, toR2) => toR2 ? r2Req("PUT", p, b64bytes(b64)) : put(p, b64, msg);
 function r2Probe(url) { // ảnh có xem được qua địa chỉ công khai không
   return new Promise((ok, no) => { const i = new Image(), t = setTimeout(() => no(new Error("Không mở được ảnh qua địa chỉ công khai (quá lâu)")), 20000); i.onload = () => { clearTimeout(t); ok() }; i.onerror = () => { clearTimeout(t); no(new Error("Chưa xem được ảnh qua địa chỉ công khai. Kiểm tra bước 2 (bật R2.dev subdomain) và ô Địa chỉ công khai.")) }; i.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now() });
@@ -2274,7 +2276,8 @@ function r2MvRender() {
   const { on, off } = r2Count(), sz = TREE ? new Map(TREE.files.map(f => [f.path, f.size])) : null;
   let by = 0; if (sz) for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (c.r2 || (k === "novels" && c.type !== "img")) continue; for (const p of pagesOf(c)) by += sz.get(p) || 0 }
   box.innerHTML = `<div class="rzbox"><h4>Chuyển ảnh cũ sang R2</h4><p class="mu">${on ? `${on} chương đã ở R2. ` : ""}${off ? `Còn <b>${off} chương</b>${by ? ` (${fmtB(by)})` : ""} có ảnh đang nằm trên GitHub. Web chép từng ảnh sang R2, chép đủ cả chương rồi mới xóa bản trên GitHub, nên người đọc không bị mất ảnh lúc nào. Bạn dừng được bất cứ lúc nào, lần sau bấm lại thì làm tiếp.` : "Mọi ảnh chương đã nằm trên R2."}</p>
-${off ? `<div class="acts"><button type="button" id="mv_go"${MV.run ? " hidden" : ""}>Chuyển ${off} chương sang R2</button><button type="button" class="sec" id="mv_stop"${MV.run ? "" : " hidden"}>Dừng</button></div>` : ""}
+${off ? `<label class="ck"><input type="checkbox" id="mv_cz"${MV.cz === false ? "" : " checked"}${MV.run ? " disabled" : ""}> Nén ảnh nặng (trên 250 KB) trong lúc chuyển, như công cụ nén</label>
+<div class="acts"><button type="button" id="mv_go"${MV.run ? " hidden" : ""}>Chuyển ${off} chương sang R2</button><button type="button" class="sec" id="mv_stop"${MV.run ? "" : " hidden"}>Dừng</button></div>` : ""}
 <div class="rzp" id="mv_pw"${MV.run ? "" : " hidden"}><i id="mv_pb" style="width:${MV.pct}%"></i></div><p class="mu rzst" id="mv_st" aria-live="polite">${esc(MV.msg)}</p></div>`;
   const g = $("#mv_go"); if (g) g.onclick = r2Move; const sb = $("#mv_stop"); if (sb) { sb.onclick = () => { MV.stop = true; mvSt("Đang dừng sau chương hiện tại...") }; sb.disabled = false }
 }
@@ -2303,39 +2306,50 @@ function r2Move() {
   if (MV.run) return; if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác ở trang Bộ truyện trước");
   if (!confirm("Chuyển ảnh chương sang R2? Trong lúc chuyển, đừng đóng trang này. Bấm Dừng thì phần đã chuyển vẫn được lưu.")) return;
   const warn = e => { e.preventDefault(); e.returnValue = "" };
-  MV = { run: true, stop: false, msg: "", pct: 0 }; addEventListener("beforeunload", warn); r2MvRender();
+  MV = { run: true, stop: false, msg: "", pct: 0, cz: $("#mv_cz") ? $("#mv_cz").checked : true }; addEventListener("beforeunload", warn); DCHOLD = true; r2MvRender();
   run(async () => {
-    let n = 0, imgs = 0, bytes = 0, skip = 0;
+    let n = 0, imgs = 0, bytes = 0, skip = 0, after = 0;
     try {
       await repoTree(true); const sz = new Map(TREE.files.map(f => [f.path, f])), L = [];
       for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (c.r2 || (k === "novels" && c.type !== "img")) continue; const P = pagesOf(c); if (P.length) L.push({ s, c, P }) }
       let pend = [], probed = false;
+      const F = ["pages", "dir", "n", "pad", "ext", "ck", "r2"];
       const commit = async () => {
-        if (!pend.length) return; for (const x of pend) x.c.r2 = 1;
-        try { await save(`Chuyển ảnh ${pend.length} chương sang R2`) } catch (e) { for (const x of pend) delete x.c.r2; STAGE.length = 0; throw e }
+        if (!pend.length) return; const back = pend.map(x => ({ c: x.c, o: Object.fromEntries(F.map(k => [k, x.c[k]])) }));
+        for (const x of pend) { if (x.out) { keepCk(x.c); x.c.pages = x.out; delete x.c.dir; delete x.c.n; delete x.c.pad; delete x.c.ext } x.c.r2 = 1 }
+        try { await save(`Chuyển ảnh ${pend.length} chương sang R2`) } catch (e) { for (const { c, o } of back) for (const k of F) { if (o[k] === undefined) delete c[k]; else c[k] = o[k] } STAGE.length = 0; throw e }
         n += pend.length; pend = [];
       };
       for (let ci = 0; ci < L.length; ci++) {
         if (MV.stop) break;
-        const x = L[ci]; let ok = true;
+        const x = L[ci], names = new Set(x.P), out = []; let ok = true, ch = false;
         for (let k = 0; k < x.P.length; k++) {
-          const p = x.P[k]; mvSt(`Chương ${ci + 1}/${L.length}: ${x.s.title}, ${x.c.t}, ảnh ${k + 1}/${x.P.length}. Đã chuyển ${fmtB(bytes)}.`, ci / L.length * 100);
+          const p = x.P[k]; mvSt(`Chương ${ci + 1}/${L.length}: ${x.s.title}, ${x.c.t}, ảnh ${k + 1}/${x.P.length}. Đã chuyển ${fmtB(bytes)}${MV.cz && after < bytes ? `, sau khi nén còn ${fmtB(after)}` : ""}.`, ci / L.length * 100);
           let b; try { b = await rzFetch(p, sz) } catch (e) { ok = false; break }
-          await r2Req("PUT", p, new Uint8Array(await b.arrayBuffer())); imgs++; bytes += b.size;
+          imgs++; bytes += b.size;
+          if (MV.cz && b.size > RZMIN && !/\.gif$/i.test(p)) { // nén ảnh nặng rồi mới đưa lên
+            const r = await squeezeParts(b, ...RZQ.std), ns = r ? r.reduce((t, y) => t + y.size, 0) : 0;
+            if (r && ns <= b.size * .85) {
+              const stem = p.replace(/\.[^./]+$/, ""), nm = r.length === 1 && /\.webp$/i.test(p) && r[0].ext === "webp" ? [p] : r.map((y, q) => { let v = `${stem}${r.length > 1 ? "-" + (q + 1) : ""}.${y.ext}`, z = 1; while (v !== p && names.has(v)) v = `${stem}${r.length > 1 ? "-" + (q + 1) : ""}-z${z++}.${y.ext}`; names.add(v); return v });
+              for (let q = 0; q < r.length; q++) await r2Req("PUT", nm[q], b64bytes(r[q].b64));
+              out.push(...nm); after += ns; if (nm.length !== 1 || nm[0] !== p) ch = true; continue;
+            }
+          }
+          await r2Req("PUT", p, new Uint8Array(await b.arrayBuffer())); out.push(p); after += b.size;
         }
         if (!ok) { skip++; continue } // thiếu ảnh trên GitHub: để nguyên chương này
-        if (!probed) { mvSt("Đang kiểm tra ảnh đã xem được qua địa chỉ công khai chưa..."); await r2Probe(r2Pub() + x.P[0]); probed = true }
-        x.P.forEach(p => { if (sz.has(p)) STAGE.push({ path: p, sha: null }) }); pend.push(x);
+        if (!probed) { mvSt("Đang kiểm tra ảnh đã xem được qua địa chỉ công khai chưa..."); await r2Probe(r2Pub() + out[0]); probed = true }
+        x.P.forEach(p => { if (sz.has(p)) STAGE.push({ path: p, sha: null }) }); if (ch) x.out = out; pend.push(x);
         if (pend.length >= 10) { mvSt(`Đang lưu lên GitHub... Đã chuyển ${fmtB(bytes)}.`); await commit() }
       }
       mvSt("Đang lưu phần cuối lên GitHub..."); await commit();
       MV.run = false; TREE = null; SZ = null;
-      mvSt(`${MV.stop ? "Đã dừng" : "Xong"}: chuyển ${imgs.toLocaleString("vi-VN")} ảnh của ${n} chương (${fmtB(bytes)}) sang R2.${skip ? ` ${skip} chương bị thiếu ảnh trên GitHub nên giữ nguyên.` : ""}${MV.stop ? " Bấm Chuyển để làm tiếp phần còn lại." : ""}`, 100);
+      mvSt(`${MV.stop ? "Đã dừng" : "Xong"}: chuyển ${imgs.toLocaleString("vi-VN")} ảnh của ${n} chương (${fmtB(bytes)}${after < bytes ? `, nén còn ${fmtB(after)}` : ""}) sang R2.${skip ? ` ${skip} chương bị thiếu ảnh trên GitHub nên giữ nguyên.` : ""}${MV.stop ? " Bấm Chuyển để làm tiếp phần còn lại." : ""}`, 100);
       done(`✅ Đã chuyển ${n} chương sang R2, trang web nhẹ đi ${fmtB(bytes)}. Web cập nhật sau 1–2 phút.`);
     } catch (e) {
       MV.run = false; mvSt(`Dừng vì lỗi: ${e.message}. Phần đã chuyển (${n} chương) đã được lưu. Bấm Chuyển để làm tiếp.`); throw e;
     } finally {
-      MV.run = false; removeEventListener("beforeunload", warn); TREE = null; SZ = null;
+      MV.run = false; removeEventListener("beforeunload", warn); TREE = null; SZ = null; DCHOLD = false; dcKnown();
       try { await szGet(true); szRender(); dash() } catch (e) {} r2MvRender(); HS = null; histLoad();
     }
   });
