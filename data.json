@@ -147,6 +147,1343 @@
      "date": "2026-11-28",
      "file": "novels/yuushashoukan/c21_mwzxkauk.txt",
      "words": 2653
+    },
+    {
+     "t": "1 – Dị Giới Yên Bình (1)",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c22_mx18gbgu.txt",
+     "words": 14
+    },
+    {
+     "t": "1 – Dị Giới Yên Bình (2)",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c23_mx18gbgu.txt",
+     "words": 14
+    },
+    {
+     "t": "2 – Nhất Định Là Một Death Flag",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c24_mx18gbgu.txt",
+     "words": 16
+    },
+    {
+     "t": "3 – Công Tước Là Một Người Tốt",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c25_mx18gbgu.txt",
+     "words": 16
+    },
+    {
+     "t": "4 – Ma Vương Chỉ Là Một Đứa Tép Riu",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c26_mx18gbgu.txt",
+     "words": 20
+    },
+    {
+     "t": "5 – Anh Hùng Thực Sự Là Một Người Vĩ Đại",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c27_mx18gbgv.txt",
+     "words": 22
+    },
+    {
+     "t": "6 – Tôi Gặp Một Con Quỷ Bí Ẩn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c28_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "7 - Bánh Bông Lan Từ Trên Trời Cao",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c29_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "8 - Bắt Đầu Cuộc Hành Trình",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c30_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "9 - Cô Ấy Là Một Chiến Binh!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c31_mx18gbgv.txt",
+     "words": 16
+    },
+    {
+     "t": "10 - Chênh Lệch Trình Độ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c32_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "11 - Tôi Không Phải Lolicon!!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c33_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "12- Lời Mời Từ Phương Xa",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c34_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "13 - Đúng Như Tôi Nghĩ, Bạn Bè Của Một Con Quỷ Dở Hơi Thì Cũng Dở Hơi Như Vậy!!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c35_mx18gbgv.txt",
+     "words": 40
+    },
+    {
+     "t": "14 - Nhất Định Là Hầu Gái!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c36_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "15 - Họ Là Gia Đình",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c37_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "16 – Tin Tưởng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c38_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "17 – Giao Đoạn: Miyama Kaito—Con Tim Mỏng Giòn Và Yếu Ớt.",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c39_mx18gbgv.txt",
+     "words": 24
+    },
+    {
+     "t": "18 – Giao Đoạn: Kuromueina, Quỷ Nhân Hiền Hậu Từ Hư Không.",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c40_mx18gbgv.txt",
+     "words": 24
+    },
+    {
+     "t": "19 – Bạn Bè",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c41_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "20 – Mối Quan Hệ Cheat",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c42_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "21 – Thông Hiểu Lẫn Nhau",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c43_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "22 – Giao Đoạn: Kusunoki Aoi, Mối Tình Đầu Bị Giam Cầm",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c44_mx18gbgv.txt",
+     "words": 24
+    },
+    {
+     "t": "23 – Không Thượng Uyển",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c45_mx18gbgv.txt",
+     "words": 10
+    },
+    {
+     "t": "24 – Cô Ấy Bị Bệnh Ngốc!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c46_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "25 – Phúc Lộc Thần Linh",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c47_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "26 – Một Người Thú Vị",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c48_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "27 – Rắc Rối",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c49_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "28 – Bất Khả Kháng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c50_mx18gbgv.txt",
+     "words": 10
+    },
+    {
+     "t": "29 – Con Không Thể Thắng Được Cô Ấy",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c51_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "30 – Cô Ấy Đặc Biệt Hơn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c52_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "31 – Vi Hành",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c53_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "32 – Fan Cuồng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c54_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "33 – Cô Ấy Thấy Hết",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c55_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "34 – Giao Đoạn: Tiệc Trà Trắng Và Đen – Tri Thức Nửa Vời",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c56_mx18gbgv.txt",
+     "words": 28
+    },
+    {
+     "t": "35 – Cô Ấy Đang Có Một Khoảng Thời Gian Khó Khăn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c57_mx18gbgv.txt",
+     "words": 24
+    },
+    {
+     "t": "36 – Giản Dị",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c58_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "37 - Thức Tỉnh",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c59_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "38 - Dường Như Nó Là Một Năng Lực Cheat",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c60_mx18gbgv.txt",
+     "words": 20
+    },
+    {
+     "t": "39 – Họ Không Hợp Nhau Chút Nào",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c61_mx18gbgv.txt",
+     "words": 16
+    },
+    {
+     "t": "40 – Trở Thành Riajuu",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c62_mx18gbgv.txt",
+     "words": 10
+    },
+    {
+     "t": "41 – Shiro-San Vẫn Thế",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c63_mx18gbgv.txt",
+     "words": 10
+    },
+    {
+     "t": "42 – Mẫu Thần",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c64_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "43 – Tôi Mệt",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c65_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "44 – Thân Thiết",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c66_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "45 – Một Lời Mời Đi Hẹn Hò",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c67_mx18gbgv.txt",
+     "words": 16
+    },
+    {
+     "t": "46 – Bắt Đầu Cuộc Hẹn Với Kuro",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c68_mx18gbgv.txt",
+     "words": 16
+    },
+    {
+     "t": "47 – Cắm Flag",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c69_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "48 – Tôi Không Nếm Được.",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c70_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "49 – Âm Thế Vương Quá Bá!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c71_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "50 – Yêu",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c72_mx18gbgv.txt",
+     "words": 6
+    },
+    {
+     "t": "51 – Chúng Con Đã Trở Thành Bạn Bè",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c73_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "52 – Isis Remnant (1) – Vị Vua Của Sự Chết Chóc",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c74_mx18gbgv.txt",
+     "words": 24
+    },
+    {
+     "t": "53 – Isis Remnant (2) ~ Người Cô Ấy Đã Luôn Tìm Kiếm ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c75_mx18gbgv.txt",
+     "words": 28
+    },
+    {
+     "t": "54 – Sợ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c76_mx18gbgv.txt",
+     "words": 6
+    },
+    {
+     "t": "55 – Có Vẻ Tôi Đang Trở Nên Thân Thiết Với Sieg-San",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c77_mx18gbgv.txt",
+     "words": 24
+    },
+    {
+     "t": "56 – Một Ngày Khó Khăn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c78_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "57 – Lilia-San Lại Xỉu Nữa Rồi!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c79_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "58 – Có Vẻ Neun-San Là Anh Hùng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c80_mx18gbgv.txt",
+     "words": 16
+    },
+    {
+     "t": "59 – Có Ổn Không Nếu Tôi Thể Hiện Mặt Ngầu Của Mình Dù Chỉ Một Chút?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c81_mx18gbgv.txt",
+     "words": 34
+    },
+    {
+     "t": "60 – Tôi Chưa Thể Tin Ngay Điều Ấy",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c82_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "61 – Tôi Đã Biết Được Một Mặt Khác Của Kuro",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c83_mx18gbgv.txt",
+     "words": 22
+    },
+    {
+     "t": "62 – Tôi Có Cảm Giác Mình Đang Trở Nên Gần Gũi Hơn Với Kuro",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c84_mx18gbgv.txt",
+     "words": 30
+    },
+    {
+     "t": "63 – Tôi Đụng Phải Một Chủ Tiệm Kì Lạ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c85_mx18gbgv.txt",
+     "words": 20
+    },
+    {
+     "t": "64 – Cô Ta Là Một Người Dở Hơi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c86_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "65 – Cô Ta Thiếu Kĩ Năng Kinh Doanh Một Cách Trầm Trọng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c87_mx18gbgv.txt",
+     "words": 26
+    },
+    {
+     "t": "66 – Vương Vấn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c88_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "67 – Tôi Sẽ Cố Chủ Động Hơn Nữa",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c89_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "68 – Tôi Sẽ Được Cấp Bằng Sáng Chế",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c90_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "69 – Tôi Được Tuyển Dụng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c91_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "70 – Tôi Gặp Được Bố Mẹ Của Sieg-San",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c92_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "71 – Tôi Nhớ Chúng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c93_mx18gbgv.txt",
+     "words": 10
+    },
+    {
+     "t": "72 – Một Điều Phức Tạp Vừa Xảy Ra",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c94_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "73 – Trao Đổi Thư Từ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c95_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "74 – Tôi Sẽ Nghe Về Quá Khứ Của Lilia-San",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c96_mx18gbgv.txt",
+     "words": 20
+    },
+    {
+     "t": "75 – Họ Là Bạn Thuở Nhỏ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c97_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "76 – Đối Đầu Một Cự Quái",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c98_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "77 – Tử Vương Phẫn Nộ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c99_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "78 – “Tuyệt Diệt”",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c100_mx18gbgv.txt",
+     "words": 8
+    },
+    {
+     "t": "79 – Quá Nghiêm Túc Là Một Vấn Đề",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c101_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "80 – Tôi Nghĩ Nó Đã Được Hàn Gắn.",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c102_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "81 – Là Lỗi Của Shiro-San",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c103_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "82 – Em Ấy Rất Ngoan Ngoãn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c104_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "83 – Giao Đoạn: Vương Quốc Symphonia ~ Chuyến Viếng Thăm Của Thiên Địa Vương ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c105_mx18gbgv.txt",
+     "words": 32
+    },
+    {
+     "t": "84 – Sự Yêu Mến Của Một Tinh Linh",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c106_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "85 – Chúng Tôi Đang Trở Nên Gần Gũi Hơn, Phải Không?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c107_mx18gbgv.txt",
+     "words": 24
+    },
+    {
+     "t": "86 – Giao Đoạn: Sieglinde ~ Những Suy Nghĩ Bất Thành Lời ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c108_mx18gbgv.txt",
+     "words": 26
+    },
+    {
+     "t": "87 – Tôi Là Ứng Cử Viên Vô Địch!?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c109_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "88 – Có Một Lượng Lớn Tinh Linh Nơi Đây",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c110_mx18gbgv.txt",
+     "words": 20
+    },
+    {
+     "t": "89 – Gặp Gỡ Thiên Địa Vương",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c111_mx18gbgv.txt",
+     "words": 14
+    },
+    {
+     "t": "90 – Tôi Được Cảnh Báo",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c112_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "91 – Giao Đoạn: Huyễn Vương Vô Diện ~ Vị Vua Của Vực Thẳm ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c113_mx18gbgv.txt",
+     "words": 30
+    },
+    {
+     "t": "92 – Kết Quả Sẽ Rất Khả Quan",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c114_mx18gbgv.txt",
+     "words": 16
+    },
+    {
+     "t": "93 – Một Shura Đã Xuất Hiện Ở Đó",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c115_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "94 – Tôi Nghĩ Mình Đã Giúp Được Sieg-San",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c116_mx18gbgv.txt",
+     "words": 18
+    },
+    {
+     "t": "95 – Đúng Như Tôi Nghĩ, Lilia-San Đã Bất Tỉnh",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c117_mx18gbgv.txt",
+     "words": 20
+    },
+    {
+     "t": "96 – Cô Ấy Cũng Đến",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c118_mx18gbgv.txt",
+     "words": 12
+    },
+    {
+     "t": "97 – Tôi Gần Gũi Hơn Với Kuro...",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c119_mx18gbgw.txt",
+     "words": 16
+    },
+    {
+     "t": "97 – Ex – Thanh Đo Mức Độ Yêu Mến (Affection Meter) Của Phái Nữ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c120_mx18gbgw.txt",
+     "words": 30
+    },
+    {
+     "t": "98 – Cô Ấy Hết Thuốc Chữa Rồi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c121_mx18gbgw.txt",
+     "words": 16
+    },
+    {
+     "t": "99 – Tôi Lại Gặp Thêm Một Người Nữa",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c122_mx18gbgw.txt",
+     "words": 18
+    },
+    {
+     "t": "100 - Cô Ấy Là Thần Định Mệnh",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c123_mx18gbgw.txt",
+     "words": 16
+    },
+    {
+     "t": "101 - Chronois-San Dường Như Đang Có Một Khoảng Thời Gian Khó Khăn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c124_mx18gbgw.txt",
+     "words": 26
+    },
+    {
+     "t": "102 – Chuyện Gì Đã Xảy Ra Thế?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c125_mx18gbgw.txt",
+     "words": 16
+    },
+    {
+     "t": "103 – Cô Ấy Thách Đấu Tôi Trong Một Trò Chơi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c126_mx18gbgw.txt",
+     "words": 22
+    },
+    {
+     "t": "104 – Chắc Hôm Nay Là Ngày May Mắn Của Tôi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c127_mx18gbgw.txt",
+     "words": 22
+    },
+    {
+     "t": "105 – Tôi Cược Lớn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c128_mx18gbgw.txt",
+     "words": 10
+    },
+    {
+     "t": "106 – Tôi Có Thú Cưng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c129_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "107 – Tao Ngộ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c130_mx18gbgw.txt",
+     "words": 8
+    },
+    {
+     "t": "108 – Cô Ta Là Ai Thế?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c131_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "109 – Người Ta Gọi Ông Ấy Là Minh Vương Quả Không Sai",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c132_mx18gbgw.txt",
+     "words": 26
+    },
+    {
+     "t": "110 – Thông Tin Về Tôi Đã Được Truyền Đi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c133_mx18gbgw.txt",
+     "words": 20
+    },
+    {
+     "t": "111 – Cô Ấy Thích Động Vật",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c134_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "112 – Cô Ấy Có Được Thông Tin Từ Đâu Đó",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c135_mx18gbgw.txt",
+     "words": 22
+    },
+    {
+     "t": "113 – Bắt Đầu Trận Chiến",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c136_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "114 – Đổi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c137_mx18gbgw.txt",
+     "words": 6
+    },
+    {
+     "t": "115 – Kẻ Mạnh Nhất Xuất Hiện",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c138_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "116 – Một Người Bí Hiểm",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c139_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "117 – Tôi Gọi Chronois-San Là Nhân Vật Chính Được Không?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c140_mx18gbgw.txt",
+     "words": 22
+    },
+    {
+     "t": "118 – Bắt Đầu Bữa Tiệc",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c141_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "119 – Một Người Cực Kỳ Bí Hiểm",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c142_mx18gbgw.txt",
+     "words": 16
+    },
+    {
+     "t": "120 – Ai Nấy Đều Ngỡ Ngàng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c143_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "121 – Rắc Rối Tiếp Theo",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c144_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "122 – Kí Kết Thỏa Thuận",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c145_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "123 – Vẫn Chẳng Biết Gì Cả",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c146_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "124 – Thứ Gì Cũng Khủng Khiếp",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c147_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "125 – Đặt Chân Đến Quỷ Quốc",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c148_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "126 – Một Con Rồng Cao Thấu Bầu Trời Đã Xuất Hiện",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c149_mx18gbgw.txt",
+     "words": 24
+    },
+    {
+     "t": "127 – Người Ra Dáng Quân Vương Nhất",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c150_mx18gbgw.txt",
+     "words": 16
+    },
+    {
+     "t": "128 – Hội Chứng Tên Biến Thái May Mắn!?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c151_mx18gbgw.txt",
+     "words": 18
+    },
+    {
+     "t": "129 – Ngắn Mạch Não",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c152_mx18gbgw.txt",
+     "words": 10
+    },
+    {
+     "t": "130 – Chúng Ta Có Thể Không Làm Vậy Được Không?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c153_mx18gbgw.txt",
+     "words": 22
+    },
+    {
+     "t": "131 – Đa Thê",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c154_mx18gbgw.txt",
+     "words": 8
+    },
+    {
+     "t": "132 – Hạnh Phúc Đong Đầy",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c155_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "133 – Tôi Tận Hưởng Điều Ấy Từ Tận Đáy Lòng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c156_mx18gbgw.txt",
+     "words": 22
+    },
+    {
+     "t": "134 – Một Tồn Tại Bí Hiểm",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c157_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "135 – Bởi Vì Xấu Hổ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c158_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "136 – Cô Ta Đang Nói Cái Quái Gì Thế?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c159_mx18gbgw.txt",
+     "words": 20
+    },
+    {
+     "t": "137 – Cô Ấy Tính Cả Rồi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c160_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "138 – Huyễn Vương Này, Cô Rảnh Rỗi Đến Vậy Cơ À?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c161_mx18gbgw.txt",
+     "words": 24
+    },
+    {
+     "t": "139 – Huyễn Vương, Vô Diện",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c162_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "140 – Alice Vẫn Như Ngày Nào",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c163_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "141 – Giao Đoạn: Alice ~ Suy Nghĩ Ẩn Mình Trong Bóng Đêm ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c164_mx18gbgw.txt",
+     "words": 28
+    },
+    {
+     "t": "142 – Chương Đặc Biệt – Nếu: ~ Kuromueina ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c165_mx18gbgw.txt",
+     "words": 20
+    },
+    {
+     "t": "143 – Một Người Kỳ Lạ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c166_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "144 – Sắp Có Chiến Tranh Hay Gì À?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c167_mx18gbgw.txt",
+     "words": 18
+    },
+    {
+     "t": "145 – Chúng Tôi Sẽ Đi Biển",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c168_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "146 – Chronois-San Đáng Thương",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c169_mx18gbgw.txt",
+     "words": 10
+    },
+    {
+     "t": "147 – Cô Lơ Là Quá Đó!!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c170_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "148 – Một Nữ Thần Quyến Rũ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c171_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "149 – Rắc Rối Đã Đến",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c172_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "150 – Một Người Bao Dung",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c173_mx18gbgw.txt",
+     "words": 12
+    },
+    {
+     "t": "151 – Tôi Mời Kuro Đi Chơi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c174_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "152 – Hơi Khác So Với Những Gì Tôi Nghĩ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c175_mx18gbgw.txt",
+     "words": 20
+    },
+    {
+     "t": "153 – Đáng Sợ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c176_mx18gbgw.txt",
+     "words": 8
+    },
+    {
+     "t": "154 – Chuyến Thăm Của Quốc Vương Bệ Hạ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c177_mx18gbgw.txt",
+     "words": 18
+    },
+    {
+     "t": "155 – Một Người Anh Yêu Thương Em Gái Mình",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c178_mx18gbgw.txt",
+     "words": 20
+    },
+    {
+     "t": "156 – Một Lời Hứa Đi Chơi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c179_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "157 – Những Người Quan Trọng Với Mình",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c180_mx18gbgw.txt",
+     "words": 16
+    },
+    {
+     "t": "158 – Em Ấy Biết",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c181_mx18gbgw.txt",
+     "words": 10
+    },
+    {
+     "t": "159 – Mối Liên Hệ Kì Lạ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c182_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "160 – Ai Đó Như Em Ấy",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c183_mx18gbgw.txt",
+     "words": 14
+    },
+    {
+     "t": "161 – Tôi Hỏi Sai Người Rồi!!",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c184_mx18gbgx.txt",
+     "words": 14
+    },
+    {
+     "t": "162 – Họ Là Bạn Thân Của Nhau",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c185_mx18gbgx.txt",
+     "words": 16
+    },
+    {
+     "t": "163 – Tội Nghiệp Lilywood-San",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c186_mx18gbgx.txt",
+     "words": 10
+    },
+    {
+     "t": "164 – Cô Ấy Thích Rồng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c187_mx18gbgx.txt",
+     "words": 12
+    },
+    {
+     "t": "165 – Neun-San Rất Kì Lạ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c188_mx18gbgx.txt",
+     "words": 12
+    },
+    {
+     "t": "166 – Tôi Bị Mắng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c189_mx18gbgx.txt",
+     "words": 10
+    },
+    {
+     "t": "167 – Sắp Có Gì Đó Lớn Xảy Ra",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c190_mx18gbgx.txt",
+     "words": 18
+    },
+    {
+     "t": "168 – Chương Đặc Biệt – Nếu: ~ Isis Remnant ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c191_mx18gbgx.txt",
+     "words": 22
+    },
+    {
+     "t": "169 – Họ Đều Là Những Chú Chim Non Của Kuro",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c192_mx18gbgx.txt",
+     "words": 22
+    },
+    {
+     "t": "170 – Ước Nguyện Của Mọi Người",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c193_mx18gbgx.txt",
+     "words": 14
+    },
+    {
+     "t": "171 – Thổ Lộ",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c194_mx18gbgx.txt",
+     "words": 8
+    },
+    {
+     "t": "172 - .",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c195_mx18gbgx.txt",
+     "words": 6
+    },
+    {
+     "t": "173 – Giao Đoạn: Kuromueina (1) ~ Một Nửa Sự Toàn Năng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c196_mx18gbgx.txt",
+     "words": 24
+    },
+    {
+     "t": "174 – Giao Đoạn: Kuromueina (2) ~ Trái Tim Nở Rộ ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c197_mx18gbgx.txt",
+     "words": 24
+    },
+    {
+     "t": "175 – Giao Đoạn: Kuromueina (3) ~ Điều Em Mong Muốn, Chính Là Hạnh Phúc ~",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c198_mx18gbgx.txt",
+     "words": 32
+    },
+    {
+     "t": "176 – Người Ta Thường Làm Gì Khi Hẹn Hò?",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c199_mx18gbgx.txt",
+     "words": 20
+    },
+    {
+     "t": "177 – Hạnh Phúc",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c200_mx18gbgx.txt",
+     "words": 8
+    },
+    {
+     "t": "178 – Hi Vọng Mối Quan Hệ Của Chúng Tôi Sẽ Còn Sâu Đậm Hơn Trước",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c201_mx18gbgx.txt",
+     "words": 32
+    },
+    {
+     "t": "179 – Tràn Ngập Màu Nắng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c202_mx18gbgx.txt",
+     "words": 12
+    },
+    {
+     "t": "180 – Người Tôi Cần Hỏi",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c203_mx18gbgx.txt",
+     "words": 12
+    },
+    {
+     "t": "181 – Mối Quan Hệ Mình Muốn",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c204_mx18gbgx.txt",
+     "words": 14
+    },
+    {
+     "t": "182 – Việc Còn Lại",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c205_mx18gbgx.txt",
+     "words": 10
+    },
+    {
+     "t": "183 – Tỏ Tình",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c206_mx18gbgx.txt",
+     "words": 8
+    },
+    {
+     "t": "184 – Bảo Vệ Nụ Cười",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c207_mx18gbgx.txt",
+     "words": 12
+    },
+    {
+     "t": "185 – Tôi Sẽ Mời Alice Đi Ăn Thịt Nướng",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c208_mx18gbgx.txt",
+     "words": 20
+    },
+    {
+     "t": "186 – Vẫn Chưa Hết",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c209_mx18gbgx.txt",
+     "words": 10
+    },
+    {
+     "t": "187 – Ý Nghĩa Của Hạnh Phúc",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c210_mx18gbgx.txt",
+     "words": 14
+    },
+    {
+     "t": "188 – Lại Thêm Một Người Nữa",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c211_mx18gbgx.txt",
+     "words": 14
+    },
+    {
+     "t": "189 – Dường Như Rất Hợp",
+     "date": "2026-11-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c212_mx18gbgx.txt",
+     "words": 12
     }
    ],
    "title": "Yuusha Shoukan Ni Makikomareta Kedo, Isekai Wa Heiwa Deshita",
@@ -5033,5 +6370,5 @@
   },
   "vid": false
  },
- "rev": 1795919702303
+ "rev": 1795920091665
 }
