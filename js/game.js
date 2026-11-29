@@ -141,12 +141,19 @@
   // Phông chữ thêm từ trang quản trị (Google Fonts hoặc file tải lên thư mục fonts/custom/), lưu trong data.json > site.fonts
   const FCUS = new Set();
   const fontFam = f => String((f && f.family) || "").replace(/[^\p{L}\p{N} -]/gu, "").trim().slice(0, 60);
+  // Độ đậm thật sự có trong phông (mức khác trình duyệt sẽ dùng mức gần nhất hoặc tự làm đậm)
+  const FWS = { beaufort: [500, 700], serif: [400, 500, 600, 700, 800, 900], sans: [300, 400, 500, 600, 700, 800, 900], bold: [300, 400, 500, 600, 700, 800, 900] };
+  const weights = k => FWS[k] || (FONTS[k] && FONTS[k][3]) || null;
+  // Trang chỉ tải sẵn vài độ đậm. Danh hiệu chọn độ đậm hoặc kiểu nghiêng riêng thì tải thêm đủ bộ (chỉ một lần, chỉ khi cần)
+  const FULL = { serif: "Noto+Serif", sans: "Be+Vietnam+Pro", bold: "Be+Vietnam+Pro" }, FDONE = new Set();
+  const fullFont = k => { const f = FULL[k]; if (!f || FDONE.has(f)) return; FDONE.add(f); const w = f === "Noto+Serif" ? [400, 500, 600, 700, 800, 900] : [300, 400, 500, 600, 700, 800, 900], l = document.createElement("link"); l.rel = "stylesheet"; l.href = `https://fonts.googleapis.com/css2?family=${f}:ital,wght@${[0, 1].map(i => w.map(x => i + "," + x).join(";")).join(";")}&display=swap`; document.head.appendChild(l) };
   function addFonts(list) {
     for (const f of Array.isArray(list) ? list : []) {
       const fam = fontFam(f), id = String((f && f.id) || "");
       if (!fam || !/^[a-z0-9-]{1,40}$/.test(id)) continue;
       const key = "c-" + id, w = [400, 500, 600, 700, 800, 900].includes(+f.w) ? +f.w : 700;
-      FONTS[key] = [String(f.name || fam).slice(0, 40), `"${fam}","Be Vietnam Pro",system-ui,sans-serif`, { w, it: !!f.it }];
+      const fws = /^fonts\//.test(f.file || "") ? null : /^[0-9;]{1,40}$/.test(f.gw || "") ? f.gw.split(";").map(Number).filter(Boolean) : [400];
+      FONTS[key] = [String(f.name || fam).slice(0, 40), `"${fam}","Be Vietnam Pro",system-ui,sans-serif`, { w, it: !!f.it }, fws];
       const sig = key + "|" + fam + "|" + (f.file || "") + "|" + (f.gw || ""); if (FCUS.has(sig)) continue; FCUS.add(sig);
       if (/^fonts\/custom\/[\w.-]+\.(woff2?|ttf|otf)$/i.test(f.file || "")) {
         const st = document.createElement("style"); st.textContent = `@font-face{font-family:"${fam}";src:url("${f.file}");font-weight:100 900;font-display:swap}`; document.head.appendChild(st);
@@ -204,7 +211,7 @@
         fx: ok(s.fx, ["qi", "flame", "stars", "cel", "glow", "sweep"], "glow"), icon: IC[s.icon] ? s.icon : "", n: String(s.n || "").replace(/[^0-9A-Za-zÀ-ỹ]/g, "").slice(0, 4), img: IMGOK(s.img) ? s.img : "" };
     }
     return {
-      font: ok(s.font, Object.keys(FONTS), "beaufort"), color: col(s.color, "#9a9aa8"), grad: (Array.isArray(s.grad) ? s.grad : []).map(c => col(c, "")).filter(Boolean).slice(0, 6), gmove: !!s.gmove,
+      font: ok(s.font, Object.keys(FONTS), "beaufort"), fw: [300, 400, 500, 600, 700, 800, 900].includes(+s.fw) ? +s.fw : 0, fi: ok(s.fi, ["", "normal", "italic"], ""), color: col(s.color, "#9a9aa8"), grad: (Array.isArray(s.grad) ? s.grad : []).map(c => col(c, "")).filter(Boolean).slice(0, 6), gmove: !!s.gmove,
       stroke: { w: num(s.stroke && s.stroke.w, 0, 3, 0), c: col(s.stroke && s.stroke.c, "#000000") }, glow: { c: col(s.glow && s.glow.c, "#ffffff"), i: num(s.glow && s.glow.i, 0, 1, 0), r: s.glow && s.glow.r != null && s.glow.r !== "" ? num(s.glow.r, 0, 20, 6) : null },
       icon: IC[s.icon] ? s.icon : "", isz: num(s.isz, .6, 2.8, 1), iconc: col(s.iconc, ""), img: IMGOK(s.img) ? s.img : "", art: /^girl:[1-4]$/.test(s.art || "") || IMGOK(s.art) ? s.art : "",
       bg: ok(s.bg, Object.keys(BGS), "none"), bgc: (Array.isArray(s.bgc) ? s.bgc : []).map(c => col(c, "")).filter(Boolean).slice(0, 2), border: ok(s.border, Object.keys(BORDERS), "none"), bc: col(s.bc, "#ffffff"),
@@ -246,9 +253,10 @@
     const th = ok(item.theme, Object.keys(THEMES), "tutien"), q = Math.round(num(item.q ?? item.quality, 1, 7, 1)), st0 = item.style || {};
     // Danh hiệu kiểu mặc định: tự chọn biểu tượng hợp với tên; danh hiệu đã tự chỉnh kiểu thì giữ biểu tượng đã chọn
     const dflt = !Object.keys(st0).some(k => !["preset", "icon", "v"].includes(k)), s = resolve({ ...st0, preset: st0.preset || `${th}-${q}`, ...(dflt ? { icon: autoIcon(item.name, th, st0.icon), isz: 1.32 } : {}) });
+    if (s.fw || s.fi) fullFont(s.font);
     const r = rng(item.id || item.name), L = new Set(s.layers), g = s.grad.length ? s.grad : [s.color];
     const vars = [`--tc:${s.color}`, `--g:${gradCss(g.length > 1 ? g : [g[0], g[0]])}`, `--gl:${glowC(s.glow.c, s.glow.i)}`, `--gi:${s.glow.i}`, `--gr:${s.glow.r ?? Math.max(1, Math.round(s.glow.i * 7))}px`, `--sk:${s.stroke.w}px`, `--skc:${s.stroke.c}`, `--sp:${(1 / s.spd).toFixed(2)}`, `--op:${s.op}`,
-      `--b1:${s.bgc[0] || "#1b1630"}`, `--b2:${s.bgc[1] || s.bgc[0] || "#2b2448"}`, `--bc:${s.bc}`, `--ic:${s.iconc || g[Math.min(1, g.length - 1)]}`, `--isz:${s.isz}em`, `--ff:${FONTS[s.font][1].replace(/"/g, "'")}`, `--fw:${(FONTS[s.font][2] || {}).w || 700}`].join(";");
+      `--b1:${s.bgc[0] || "#1b1630"}`, `--b2:${s.bgc[1] || s.bgc[0] || "#2b2448"}`, `--bc:${s.bc}`, `--ic:${s.iconc || g[Math.min(1, g.length - 1)]}`, `--isz:${s.isz}em`, `--ff:${FONTS[s.font][1].replace(/"/g, "'")}`, `--fw:${s.fw || (FONTS[s.font][2] || {}).w || 700}`, ...(s.fw ? [`--fwi:${s.fw}`] : [])].join(";");
     let fx = "";
     if (L.has("aura")) fx += '<i class="kt-aura"></i>';
     if (L.has("aurora")) fx += '<i class="kt-aurora"></i>';
@@ -261,7 +269,7 @@
     const ring = L.has("ring") ? `<i class="kt-ring">${RING[th]}</i>` : "";
     const art = opt.noart ? "" : s.art ? `<span class="kt-av">${artHtml(s.art, 40)}</span>` : "";
     const ic = art ? art + (s.img ? `<span class="kt-ic"><img src="${esc(s.img)}" alt=""></span>` : "") : (s.img ? `<span class="kt-ic"><img src="${esc(s.img)}" alt=""></span>` : s.icon ? `<span class="kt-ic">${ring}${icon(s.icon)}</span>` : ring ? `<span class="kt-ic">${ring}</span>` : "");
-    const cls = `kt kt-q${q} kt-${th} kt-bg-${s.bg} kt-bd-${s.border}${s.gmove ? " kt-gm" : ""}${L.has("sweep") ? " kt-sw" : ""}${L.has("breathe") ? " kt-br" : ""}${s.glow.i > 0 ? " kt-gw" : ""}${s.img ? " kt-hi" : ""}${item.ex ?? item.exclusive ? " kt-ex" : ""} kt-${opt.size || "sm"}${s.font === "bold" ? " kt-it" : (FONTS[s.font][2] || {}).it ? " kt-ci" : ""}`;
+    const cls = `kt kt-q${q} kt-${th} kt-bg-${s.bg} kt-bd-${s.border}${s.gmove ? " kt-gm" : ""}${L.has("sweep") ? " kt-sw" : ""}${L.has("breathe") ? " kt-br" : ""}${s.glow.i > 0 ? " kt-gw" : ""}${s.img ? " kt-hi" : ""}${item.ex ?? item.exclusive ? " kt-ex" : ""} kt-${opt.size || "sm"}${s.font === "bold" ? " kt-it" : ""}${s.fi === "italic" || (!s.fi && s.font !== "bold" && (FONTS[s.font][2] || {}).it) ? " kt-ci" : s.fi === "normal" ? " kt-up" : ""}`;
     return `<span class="${cls}" style="${vars}" title="${esc(item.name)}, ${QN[q - 1]}${item.ex ?? item.exclusive ? ", độc quyền" : ""}">${fx || ps ? `<span class="kt-fx" aria-hidden="true">${fx}${ps ? `<span class="kt-ps">${ps}</span>` : ""}</span>` : ""}${ic}<span class="kt-t" data-t="${esc(item.name)}">${esc(item.name)}</span></span>`;
   }
 
@@ -698,8 +706,8 @@
 .kt-t{position:relative;min-width:0;padding:.32em .16em;margin:-.32em -.16em;color:var(--tc);background:var(--g);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:var(--sk) var(--skc);paint-order:stroke fill;background-size:200% 100%;overflow:hidden;text-overflow:ellipsis}
 .kt-q1 .kt-t{-webkit-text-fill-color:var(--tc);background:none}
 .kt-gw .kt-t{filter:drop-shadow(0 0 calc(var(--gr) * .35) var(--gl)) drop-shadow(0 0 var(--gr) var(--gl))}
-.kt-it .kt-t{font-weight:800;font-style:italic;font-family:"Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.02em}
-.kt-ci .kt-t{font-style:italic}
+.kt-it .kt-t{font-weight:var(--fwi,800);font-style:italic;font-family:"Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.02em}
+.kt-ci .kt-t{font-style:italic}.kt-up .kt-t{font-style:normal}
 .kt::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none}
 .kt-bg-plate::before{background:linear-gradient(135deg,var(--b1),var(--b2))}
 .kt-bg-scroll::before{background:radial-gradient(circle at 0 50%,var(--b2) 0 .45em,transparent .46em),radial-gradient(circle at 100% 50%,var(--b2) 0 .45em,transparent .46em),linear-gradient(180deg,var(--b2),var(--b1) 50%,var(--b2));border-radius:.8em}
@@ -855,6 +863,6 @@
   (document.head || document.documentElement).appendChild(css);
   fxMode();
 
-  window.KG = { DECO, DZ: { frame: Object.keys(DECO.FR), avatar_fx: Object.keys(DECO.AX), name_color: Object.keys(DECO.NC), name_fx: DECO.NF, profile_bg: DECO.SC, banner: DECO.SC, comment_frame: DECO.CF, badge: Object.keys(DECO.SHP), metal: Object.keys(DECO.MET) }, THEMES, QN, QC, KINDS, FONTS, PARTS, DIRS, LAYERS, BGS, BORDERS, IC, esc, icon, girl, art: artHtml, preset, resolve, title, name, avatar, cframe, bgStyle, badge, preview, fxMode, setDefault, watch, IMGOK, pickItem, chosen, addFonts };
+  window.KG = { DECO, DZ: { frame: Object.keys(DECO.FR), avatar_fx: Object.keys(DECO.AX), name_color: Object.keys(DECO.NC), name_fx: DECO.NF, profile_bg: DECO.SC, banner: DECO.SC, comment_frame: DECO.CF, badge: Object.keys(DECO.SHP), metal: Object.keys(DECO.MET) }, THEMES, QN, QC, KINDS, FONTS, PARTS, DIRS, LAYERS, BGS, BORDERS, IC, esc, icon, girl, art: artHtml, preset, resolve, title, name, avatar, cframe, bgStyle, badge, preview, fxMode, setDefault, watch, IMGOK, pickItem, chosen, addFonts, weights };
   try { if (typeof DATA !== "undefined" && DATA.site) addFonts(DATA.site.fonts) } catch (e) {}
 })();

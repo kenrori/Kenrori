@@ -105,7 +105,9 @@ ${f("daily_exp_cap", "Giới hạn EXP mỗi ngày (0 = không giới hạn)", c
 <div><label>Loại</label><select id="ge_kind" ${isNew ? "" : "disabled"}>${opt(KG.KINDS, it.kind)}</select></div><div><label>Chủ đề</label><select id="ge_theme">${opt(KG.THEMES, it.theme)}</select></div>
 <div><label>Phẩm chất</label><select id="ge_q">${KG.QN.map((l, i) => `<option value="${i + 1}"${it.quality === i + 1 ? " selected" : ""}>${l}</option>`).join("")}</select></div><div><label class="ck" style="margin-top:34px"><input type="checkbox" id="ge_ex"${it.exclusive ? " checked" : ""}> Độc quyền</label></div></div>
 <h4>Thư viện hiệu ứng mẫu</h4><div class="g2"><div><label>Mẫu</label><select id="ge_pre">${presetOpts.map(([k, l]) => `<option value="${k}"${k === st.preset ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div><div><label>Hoặc chép hiệu ứng từ</label><select id="ge_copy"><option value="">Chọn vật phẩm</option>${G.items.filter(x => x.kind === it.kind).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div></div><button type="button" class="sec sm" id="ge_apply">Áp dụng mẫu (ghi đè các ô hiệu ứng bên dưới)</button>
-${T ? `<h4>Chữ</h4><div class="g2"><div><label>Phông chữ <small>(${window.KGA_SITE ? "chủ web thêm phông mới trong trang quản trị" : "thêm phông ở Cài đặt trang web"})</small></label><select id="ge_font">${opt(Object.fromEntries(Object.entries(KG.FONTS).map(([k, v]) => [k, v[0]])), st.font)}</select></div><div><label>Màu chữ chính</label><input type="color" id="ge_color" value="${st.color.slice(0, 7)}"></div>
+${T ? `<h4>Chữ</h4><div class="g2"><div><label>Phông chữ <small>(${window.KGA_SITE ? "chủ web thêm phông mới trong trang quản trị" : "thêm phông ở Cài đặt trang web"})</small></label><select id="ge_font">${opt(Object.fromEntries(Object.entries(KG.FONTS).map(([k, v]) => [k, v[0]])), st.font)}</select></div>
+<div><label>Độ đậm và kiểu chữ</label><div class="gfw"><select id="ge_fw" aria-label="Độ đậm"></select><select id="ge_fi" aria-label="Kiểu chữ">${opt({ "": "Mặc định", normal: "Đứng", italic: "Nghiêng" }, st.fi || "")}</select></div><small class="mu" id="ge_fwn"></small></div>
+<div><label>Màu chữ chính</label><input type="color" id="ge_color" value="${st.color.slice(0, 7)}"></div>
 <div class="full"><label>Chuyển sắc (nhiều điểm màu)</label>${colors(st.grad, "ge_grad")}<label class="ck"><input type="checkbox" id="ge_gm"${st.gmove ? " checked" : ""}> Chữ chuyển sắc động</label></div>
 </div>
 <div class="gfx2"><section class="gfxc"><h5>Viền chữ (stroke)</h5><p class="mu">Nét liền bám sát mép từng chữ. Giúp chữ rõ trên nền sáng hoặc nền nhiều màu.</p>
@@ -142,7 +144,7 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
     const grad = () => QA("#ge_grad input[type=color]").map(i => i.value);
     function collect() {
       const s = { preset: Q("#ge_pre").value };
-      if (T) Object.assign(s, { font: v("#ge_font"), color: v("#ge_color"), grad: grad(), gmove: Q("#ge_gm").checked, stroke: { w: +v("#ge_sw"), c: v("#ge_sc") }, glow: { i: +v("#ge_gi"), r: +v("#ge_gr"), c: v("#ge_gc") },
+      if (T) Object.assign(s, { font: v("#ge_font"), fw: +v("#ge_fw") || 0, fi: v("#ge_fi"), color: v("#ge_color"), grad: grad(), gmove: Q("#ge_gm").checked, stroke: { w: +v("#ge_sw"), c: v("#ge_sc") }, glow: { i: +v("#ge_gi"), r: +v("#ge_gr"), c: v("#ge_gc") },
         icon: (Q(".gic .on") || {}).dataset?.ic || "", isz: +v("#ge_isz"), iconc: v("#ge_icc"), img: st.img || "", art: v("#ge_art"), bg: v("#ge_bg"), bgc: [v("#ge_b1"), v("#ge_b2")], border: v("#ge_bd"), bc: v("#ge_bc"),
         layers: QA("[data-ly]").filter(x => x.checked).map(x => x.dataset.ly).concat(Q("#ge_gm").checked ? [] : []), parts: QA(".gpt").map(r => ({ t: r.querySelector("[data-p=t]").value, n: +r.querySelector("[data-p=n]").value, dir: r.querySelector("[data-p=dir]").value, spd: +r.querySelector("[data-p=spd]").value, sz: +r.querySelector("[data-p=sz]").value, c: r.querySelector("[data-p=c]").value })),
         spd: +v("#ge_spd"), op: +v("#ge_op") });
@@ -161,8 +163,8 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
       Q("#pv_p").innerHTML = `<small>Trang hồ sơ</small><div class="gpp ${x.kind === "profile_bg" || x.kind === "banner" ? KG.bgStyle(I) : ""}">${KG.avatar('<span class="kav" style="--s:64px">Đ</span>', eq, 64)}<div><b class="gpn2">${KG.name(who, eq)}</b>${T ? KG.title(I, { size: "lg" }) : x.kind === "badge" ? KG.badge(I, 34) : ""}</div></div>`;
       Q("#pv_m").innerHTML = `<small>Điện thoại</small><div class="gmob"><div class="gch">${KG.avatar('<span class="kav" style="--s:28px">Đ</span>', eq, 28)}<b>${KG.name(who, eq)}</b>${sm}</div><p>Danh hiệu dài có bị tràn không?</p></div>`;
       if (T && Q("#pv_sk")) { // mẫu riêng cho viền và phát sáng, dùng đúng phông và màu đang chọn
-        const S2 = x.style, ff = (KG.FONTS[S2.font] || KG.FONTS.beaufort)[1].replace(/"/g, "'"), g = S2.grad && S2.grad.length > 1 ? `linear-gradient(90deg,${S2.grad.join(",")})` : S2.color, nm = esc(x.name || "Danh hiệu"), fm = (KG.FONTS[S2.font] || [])[2] || {}, it2 = S2.font === "bold" || fm.it ? "italic" : "normal";
-        const txt = (bg, ex) => `<span class="${bg}"><b style="font-family:${ff};font-style:${it2};font-weight:${fm.w || 700};background:${g};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;${ex}">${nm}</b></span>`;
+        const S2 = x.style, ff = (KG.FONTS[S2.font] || KG.FONTS.beaufort)[1].replace(/"/g, "'"), g = S2.grad && S2.grad.length > 1 ? `linear-gradient(90deg,${S2.grad.join(",")})` : S2.color, nm = esc(x.name || "Danh hiệu"), fm = (KG.FONTS[S2.font] || [])[2] || {}, it2 = S2.fi || (S2.font === "bold" || fm.it ? "italic" : "normal");
+        const txt = (bg, ex) => `<span class="${bg}"><b style="font-family:${ff};font-style:${it2};font-weight:${S2.fw || (S2.font === "bold" ? 800 : fm.w || 700)};background:${g};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;${ex}">${nm}</b></span>`;
         Q("#pv_sk").innerHTML = txt("d", `-webkit-text-stroke:${S2.stroke.w}px ${S2.stroke.c};paint-order:stroke fill`) + txt("l", `-webkit-text-stroke:${S2.stroke.w}px ${S2.stroke.c};paint-order:stroke fill`);
         const gc = S2.glow.c, a = Math.min(1, .25 + .85 * S2.glow.i), rr = S2.glow.r, hx = Math.round(a * 255).toString(16).padStart(2, "0"), gl = S2.glow.i > 0 ? `filter:drop-shadow(0 0 ${(rr * .35).toFixed(1)}px ${gc}${hx}) drop-shadow(0 0 ${rr}px ${gc}${hx})` : "";
         Q("#pv_gw").innerHTML = txt("d", gl) + txt("l", gl);
@@ -173,6 +175,12 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
     if (Q("#ge_bpk")) { const drawB = () => { Q("#ge_bcs").innerHTML = (it.bundle || []).length ? it.bundle.map(i => KG.chosen(G.items.find(x => x.id === i))).join("") : KG.chosen(null) }; drawB();
       Q("#ge_bpk").onclick = async () => { const r = await KG.pickItem({ items: G.items.filter(x => x.kind !== "bundle"), multi: true, title: "Chọn các món trong gói", selected: it.bundle || [] }); if (r) { it.bundle = r; drawB() } } }
     pv();
+    // Độ đậm: liệt kê mức có thật trong phông đang chọn, mức khác ghi rõ là giả lập
+    const FWL = { 300: "Mảnh", 400: "Thường", 500: "Vừa", 600: "Hơi đậm", 700: "Đậm", 800: "Rất đậm", 900: "Đậm nhất" };
+    const fwFill = (keep) => { const sel = Q("#ge_fw"); if (!sel) return; const k = v("#ge_font"), F = KG.FONTS[k] || [], dw = k === "bold" ? 800 : (F[2] || {}).w || 700, has = KG.weights ? KG.weights(k) : null, cur = keep != null ? keep : +sel.value || 0;
+      sel.innerHTML = `<option value="">Theo phông (${FWL[dw] || dw})</option>` + Object.entries(FWL).map(([w, l]) => `<option value="${w}"${+w === cur ? " selected" : ""}>${l} (${w})${has && !has.includes(+w) ? ", giả lập" : ""}</option>`).join("");
+      Q("#ge_fwn").textContent = !has ? "Phông tải lên từ file: độ đậm tùy file, mức không có sẽ được trình duyệt làm gần đúng." : has.length < 7 ? `Phông này có sẵn: ${has.map(w => FWL[w] || w).join(", ")}. Mức "giả lập" do trình duyệt tự làm đậm hoặc dùng mức gần nhất, nét có thể kém đẹp.` : "Phông này có đủ các độ đậm." };
+    if (Q("#ge_fw")) { fwFill(st.fw || 0); Q("#ge_font").addEventListener("change", () => fwFill()); pv() }
     b.querySelector(".gef").addEventListener("input", pv); b.querySelector(".gef").addEventListener("change", pv);
     b.onclick = e => {
       const ic = e.target.closest("[data-ic]"); if (ic) { QA(".gic button").forEach(x => x.classList.toggle("on", x === ic)); pv() }
@@ -358,7 +366,7 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
 .ggr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ggr span{display:inline-flex;align-items:center;gap:2px}.ggr input[type=color],.kmr2 input[type=color],input[type=color]{width:46px;height:34px;padding:2px}.ggr button{margin:0}
 .kmr2{display:flex;gap:6px}
 .gic{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.gic button{margin:0;width:36px;height:36px;padding:0;justify-content:center;background:var(--s1);color:var(--tx)}.gic button.on{background:var(--ac);color:#fff}.gic .kg-i{width:20px;height:20px}
-.glay{display:flex;flex-wrap:wrap;gap:4px 16px}.glay .ck{margin:4px 0}
+.gfw{display:flex;gap:8px}.gfw select{flex:1;min-width:0}.gfw select:first-child{flex:1.6}.glay{display:flex;flex-wrap:wrap;gap:4px 16px}.glay .ck{margin:4px 0}
 .gpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-radius:8px;background:var(--s1);margin-bottom:6px}.gpt label{display:flex;flex-direction:column;margin:0;font-size:.75rem}.gpt select{width:auto}.gpt button{margin:0}
 .gtw{overflow-x:auto}.gtb{width:100%;border-collapse:collapse;margin:8px 0;font-size:.88rem}.gtb th{text-align:left;font-weight:500;color:var(--mu);padding:4px 6px}.gtb td{padding:3px 4px;vertical-align:middle}.gtb input,.gtb select{padding:5px 8px;min-width:60px}
 .gtb.gn td:nth-child(2){white-space:nowrap}.gtb.gn button{margin:0 2px}.gtb tr.kid td:nth-child(3){padding-left:22px}.gtb tr.hid{opacity:.55}.gtb input[type=checkbox]{width:auto;min-width:0}
