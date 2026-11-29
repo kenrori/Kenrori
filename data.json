@@ -5490,7 +5490,8 @@
     "Tập 0": "images/youkoso-jitsuryoku-shijou-shugi-tap-0-mwyy0w9q.jpg"
    },
    "rel": [
-    "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen"
+    "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen",
+    "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen"
    ]
   },
   {
@@ -7348,7 +7349,8 @@
    "sched": "",
    "format": "Light Novel",
    "rel": [
-    "novel:youkoso-jitsuryoku-shijou-shugi"
+    "novel:youkoso-jitsuryoku-shijou-shugi",
+    "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen"
    ],
    "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-bia-mx1b68wy.jpg"
   },
@@ -7385,7 +7387,11 @@
    "prog": "",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen-bia-mx1cdq87.jpg"
+   "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen-bia-mx1cdq87.jpg",
+   "rel": [
+    "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen",
+    "novel:youkoso-jitsuryoku-shijou-shugi"
+   ]
   }
  ],
  "manga": [
@@ -10395,5 +10401,5 @@
   },
   "vid": false
  },
- "rev": 1795926689324
+ "rev": 1795926738069
 }
