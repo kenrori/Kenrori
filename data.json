@@ -5488,7 +5488,10 @@
     "Tập 11.75": "images/youkoso-jitsuryoku-shijou-shugi-tap-11-75-mwywznra.jpg",
     "Tập 7.5": "images/youkoso-jitsuryoku-shijou-shugi-tap-7-5-mwywzvgc.jpg",
     "Tập 0": "images/youkoso-jitsuryoku-shijou-shugi-tap-0-mwyy0w9q.jpg"
-   }
+   },
+   "rel": [
+    "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen"
+   ]
   },
   {
    "slug": "mondaiji",
@@ -5690,6 +5693,51 @@
     "manga:jinsei-gyakuten-uwaki-sare-enzai-wo-kiserareta-ore-ga-gakuen-ichi-no-bishoujo-ni-natsukareru"
    ],
    "cover": "images/jinseigyakuten-uwakisare-enzai-wo-kiserareta-orega-gakuenichi-no-bisyoujo-ni-natsukareru-bia-mwzvs31i.jpg"
+  },
+  {
+   "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen",
+   "chapters": [],
+   "title": "Youkoso Jitsuryoku Shijou Shugi No Kyoushitsu E Năm Hai",
+   "orig": "ようこそ実力至上主義の教室へ 2年生編",
+   "alts": [
+    "Welcome to the Classroom of the Supreme Ability Doctrine: 2nd Year",
+    "Classroom of the Elite: Year 2"
+   ],
+   "artist": "Tomoseshunsaku",
+   "author": "Shōgo Kinugasa",
+   "country": "jp",
+   "age": "",
+   "status": "Đang dịch",
+   "genres": [
+    "Học đường",
+    "Hài hước",
+    "Drama",
+    "Action",
+    "Comedy"
+   ],
+   "desc": "Ayanokōji cuối cùng cũng bước lên năm hai tại Trường Trung học Nâng cao, sau khi đã vượt qua kỳ thi cuối của năm nhất một cách an toàn cùng những âm mưu của Tsukishiro. Lễ khai giảng nhanh chóng được tổ chức sau kỳ nghỉ xuân ngắn ngủi. Những học sinh năm nhất mới cuối cùng cũng tới, như để chào đón tháng Tư đang đến gần. Sánh vai ngang hàng với các học sinh năm hai, những tân binh năm nhất sở hữu những cá tính độc đáo với đầy rẫy những thăng trầm.\n\nHơn thế nữa— Có một kẻ truy đuổi đến từ Phòng Trắng lẫn trong số họ.\n\nNhững kỳ thi đặc biệt chống lại các khối năm hai khác, những bước đệm để vươn lên lớp A, việc né tránh sự bám dai dẳng của Tsukishiro cùng các đợt tấn công của kẻ truy đuổi đồng thời tung đòn phản công, và cả những mối quan hệ giữa người với người của riêng họ. Những ngày đầu tiên của năm thứ hai tại Trường Trung học Nâng cao cuối cùng cũng sắp bắt đầu! Và chúng hoàn toàn không hề bình thường chút nào—",
+   "src": "",
+   "team": [
+    {
+     "r": "",
+     "n": "KARASU-KAI"
+    },
+    {
+     "r": "",
+     "n": "Fisherman"
+    },
+    {
+     "r": "",
+     "n": "Mikachi"
+    }
+   ],
+   "prog": "",
+   "sched": "",
+   "format": "Light Novel",
+   "rel": [
+    "novel:youkoso-jitsuryoku-shijou-shugi"
+   ],
+   "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-bia-mx1b68wy.jpg"
   }
  ],
  "manga": [
@@ -8699,5 +8747,5 @@
   },
   "vid": false
  },
- "rev": 1795924431663
+ "rev": 1795924660681
 }
