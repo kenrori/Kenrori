@@ -4184,13 +4184,6 @@
    "slug": "futago-matomete-kanojo-ni-shinai",
    "chapters": [
     {
-     "t": "Minh Họa",
-     "date": "2026-11-29",
-     "vol": "Tập 1",
-     "file": "novels/futago-matomete-kanojo-ni-shinai/c1_mx1ggri1.txt",
-     "words": 0
-    },
-    {
      "t": "Mở Đầu",
      "date": "2026-11-29",
      "vol": "Tập 1",
@@ -7362,5 +7355,5 @@
   },
   "vid": false
  },
- "rev": 1795933549762
+ "rev": 1795933657571
 }
