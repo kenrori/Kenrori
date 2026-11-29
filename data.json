@@ -4190,7 +4190,6 @@
      "type": "img",
      "pages": [
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/001.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/002.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/003.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/004.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/005.webp",
@@ -4209,7 +4208,8 @@
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/018.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/019.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/020.webp"
-     ]
+     ],
+     "ck": "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/001.webp"
     },
     {
      "t": "Twintalk! ② Người Hai Chị Em Thích...?",
@@ -8005,5 +8005,5 @@
   },
   "vid": false
  },
- "rev": 1795939188972
+ "rev": 1795939322030
 }
