@@ -735,7 +735,7 @@ $("#manage").addEventListener("click", e => {
 
 function siteLoad() {
   const S = data.site, A = S.about || {}, G = S.giscus || {};
-  $("#tcap").checked = S.tcap !== false; $("#agetags").value = Object.entries(S.ageTags && typeof S.ageTags === "object" ? S.ageTags : { "Ecchi": 16, "Gore": 16, "Mature": 18, "Adult": 18, "Smut": 18, "Người lớn": 18, "18+": 18 }).map(([k, v]) => k + ": " + v).join("\n"); fnRender(); const K = S.kiku || {}; $("#kk_on").checked = K.on !== false; $("#kk_name").value = K.name || ""; $("#kk_ai").checked = !!K.ai; kkoRender();
+  $("#tcap").checked = S.tcap !== false; $("#vid_on").checked = !!S.vid; $("#agetags").value = Object.entries(S.ageTags && typeof S.ageTags === "object" ? S.ageTags : { "Ecchi": 16, "Gore": 16, "Mature": 18, "Adult": 18, "Smut": 18, "Người lớn": 18, "18+": 18 }).map(([k, v]) => k + ": " + v).join("\n"); fnRender(); const K = S.kiku || {}; $("#kk_on").checked = K.on !== false; $("#kk_name").value = K.name || ""; $("#kk_ai").checked = !!K.ai; kkoRender();
   $("#a_text").value = S.announce?.text || ""; $("#a_url").value = S.announce?.url || ""; $("#b_name").value = A.name || ""; $("#b_intro").value = A.intro || ""; $("#b_dc").value = A.discord || "";
   $("#b_ct").value = (A.contacts || []).map(c => c.label + " | " + c.url).join("\n");
   $("#g_repo").value = G.repo || ""; $("#g_rid").value = G.repoId || ""; $("#g_cat").value = G.category || ""; $("#g_cid").value = G.categoryId || ""; $("#w_url").value = S.url || ""; $("#b_rep").value = S.report || ""; $("#gc_code").value = S.gc || ""; $("#sb_url").value = (S.sb || {}).url || ""; $("#sb_key").value = (S.sb || {}).key || ""; $("#st_rules").value = S.rules || ""; $("#cm_mode").value = S.cmt || "anon"; $("#gp_key").value = S.giphy || ""; $("#st_on").checked = S.st === true; try { $("#cm_pw").value = localStorage.getItem("cmtMod") || "" } catch (e) {} stkRender();
@@ -784,7 +784,7 @@ $("#p-site").onsubmit = e => { e.preventDefault(); run(async () => {
   if (/service_role|sb_secret_/.test(t("sb_key")) || (t("sb_key").split(".").length === 3 && /service_role/.test((() => { try { return atob((t("sb_key").split(".")[1] || "").replace(/-/g, "+").replace(/_/g, "/")) } catch (e) { return "" } })()))) throw new Error("Đây là key bí mật (secret/service_role). Hãy dùng publishable key hoặc anon key.");
   if (t("sb_url") && !/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)\/?$/i.test(t("sb_url"))) throw new Error("Project URL Supabase có dạng https://xxxx.supabase.co");
   if (!ok(t("b_dc")) || !ok(t("a_url")) || !ok(t("w_url")) || !ok(t("b_rep"))) throw new Error("Link phải bắt đầu bằng https://");
-  data.site = { announce: { text: t("a_text"), url: t("a_url") }, about: { name: t("b_name"), intro: t("b_intro"), discord: t("b_dc"), contacts: $("#b_ct").value.split("\n").map(l => { const [x, ...y] = l.split("|"); return { label: (x || "").trim(), url: y.join("|").trim() } }).filter(c => c.label) }, giscus: { repo: t("g_repo"), repoId: t("g_rid"), category: t("g_cat"), categoryId: t("g_cid") }, url: t("w_url"), report: t("b_rep"), sb: { url: t("sb_url").replace(/\/+$/, ""), key: t("sb_key") }, rules: $("#st_rules").value.trim(), cmt: $("#cm_mode").value, giphy: t("gp_key"), st: $("#st_on").checked, tcap: $("#tcap").checked, ageTags: Object.fromEntries($("#agetags").value.split("\n").map(l => l.split(/[:=]/)).filter(p => p.length > 1 && p[0].trim() && [13, 16, 18].includes(parseInt(p[1]))).map(p => [p[0].trim().slice(0, 40), parseInt(p[1])])), fonts: (data.site && data.site.fonts) || [], game: !!(data.site && data.site.game), genres: (data.site && data.site.genres) || undefined, stickers: data.site.stickers || [], kiku: { ...((data.site && data.site.kiku) || {}), on: $("#kk_on").checked, name: t("kk_name").slice(0, 20), ai: $("#kk_ai").checked }, gc: t("gc_code").replace(/^https?:\/\//, "").replace(/\.goatcounter\.com.*$/, "") };
+  data.site = { ...data.site, announce: { text: t("a_text"), url: t("a_url") }, about: { name: t("b_name"), intro: t("b_intro"), discord: t("b_dc"), contacts: $("#b_ct").value.split("\n").map(l => { const [x, ...y] = l.split("|"); return { label: (x || "").trim(), url: y.join("|").trim() } }).filter(c => c.label) }, giscus: { repo: t("g_repo"), repoId: t("g_rid"), category: t("g_cat"), categoryId: t("g_cid") }, url: t("w_url"), report: t("b_rep"), sb: { url: t("sb_url").replace(/\/+$/, ""), key: t("sb_key") }, rules: $("#st_rules").value.trim(), cmt: $("#cm_mode").value, giphy: t("gp_key"), st: $("#st_on").checked, tcap: $("#tcap").checked, ageTags: Object.fromEntries($("#agetags").value.split("\n").map(l => l.split(/[:=]/)).filter(p => p.length > 1 && p[0].trim() && [13, 16, 18].includes(parseInt(p[1]))).map(p => [p[0].trim().slice(0, 40), parseInt(p[1])])), fonts: (data.site && data.site.fonts) || [], game: !!(data.site && data.site.game), genres: (data.site && data.site.genres) || undefined, stickers: data.site.stickers || [], kiku: { ...((data.site && data.site.kiku) || {}), on: $("#kk_on").checked, name: t("kk_name").slice(0, 20), ai: $("#kk_ai").checked }, gc: t("gc_code").replace(/^https?:\/\//, "").replace(/\.goatcounter\.com.*$/, ""), vid: $("#vid_on").checked };
   await save("Cập nhật cài đặt trang web"); done("✅ Đã lưu cài đặt. Web cập nhật sau 1–2 phút.");
 }) };
 /* ===== Cập nhật web bằng gói .zip (đọc zip ngay trong trình duyệt, không cần thư viện) ===== */
@@ -2370,3 +2370,42 @@ function r2Move() {
   });
   const sb = $("#mv_stop"); if (sb) sb.disabled = false;
 }
+
+/* ===== Công cụ xử lý chữ ngay trong khung đăng và sửa chương ===== */
+const TTF = {
+  nfc: { t: "Sửa lỗi tách dấu", h: "Gộp dấu bị tách rời (chữ chép từ PDF, Word), xóa ký tự vô hình", fn: x => x.normalize("NFC").replace(/[​-‍⁠﻿­]/g, "").replace(/ /g, " ") },
+  clean: { t: "Dọn văn bản", h: "Xóa khoảng trắng thừa, gộp các dòng trống liền nhau", fn: x => x.replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim() },
+  join: { t: "Nối dòng bị ngắt", h: "Nối dòng bị ngắt giữa câu (chép từ PDF, ảnh chụp). Dòng kết thúc bằng dấu câu và dòng ảnh [img:...] được giữ nguyên", fn: x => { const L = x.replace(/\r/g, "").split("\n"), o = []; for (const l of L) { const p = o.length ? o[o.length - 1] : null, t = l.trim(); if (p != null && p.trim() && t && !/^\[img:/i.test(t) && !/^\[img:/i.test(p.trim()) && !/[.!?…:;"”’»」』）)\]~\-—–]$/.test(p.trim()) && /^[\p{Ll}\d,(“"'‘«]/u.test(t)) o[o.length - 1] = p.replace(/\s+$/, "") + " " + t; else o.push(l) } return o.join("\n") } }
+};
+const ttSlug = id => { try { if (id === "e_text") return ed ? data[ed.k][ed.i].slug : ""; const [k, i] = $("#c_ser").value.split("|"); return (data[KEYS[k] || (k === "novel" ? "novels" : k)] || [])[+i]?.slug || "" } catch (e) { return "" } };
+const ttUndo = {};
+function ttMsg(id, m, undo) { const b = $(`#tt_${id}`); b.querySelector(".ttm").textContent = m; b.querySelector(".ttu").hidden = !undo }
+function ttApply(id, f) {
+  const ta = $("#" + id), before = ta.value; if (!before.trim()) return ttMsg(id, "Chưa có nội dung để xử lý.");
+  const after = f(before); if (after === before) return ttMsg(id, "Không có gì cần sửa.");
+  ttUndo[id] = before; ta.value = after; ta.dispatchEvent(new Event("input", { bubbles: true }));
+  const dl = Math.abs(before.split("\n").length - after.split("\n").length);
+  ttMsg(id, `Đã xử lý${dl ? `, bớt ${dl} dòng` : ""}.`, true);
+}
+function ttBar(id) {
+  const ta = $("#" + id); if (!ta || $(`#tt_${id}`)) return;
+  const w = document.createElement("div"); w.className = "ttb"; w.id = "tt_" + id;
+  w.innerHTML = `${Object.entries(TTF).map(([k, v]) => `<button type="button" class="sec sm" data-tt="${k}" title="${esc(v.h)}">${esc(v.t)}</button>`).join("")}<button type="button" class="sec sm" data-tt="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="sm lnk ttu" hidden>Hoàn tác</button><small class="mu ttm" aria-live="polite"></small>
+<div class="ttrp" hidden><label for="ttp_${id}">Mỗi dòng một cặp <code>từ cũ = từ mới</code>, ví dụ đổi tên nhân vật. Bảng này được nhớ riêng cho từng bộ trên máy này.</label><textarea id="ttp_${id}" rows="4" placeholder="Kazuto = Kirito&#10;Asuna-san = chị Asuna"></textarea><div class="acts"><button type="button" class="sm" data-tt="rpgo">Thay trong chương này</button></div></div>`;
+  ta.before(w);
+  w.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.classList.contains("ttu")) { if (ttUndo[id] != null) { ta.value = ttUndo[id]; ttUndo[id] = null; ta.dispatchEvent(new Event("input", { bubbles: true })); ttMsg(id, "Đã hoàn tác.") } return }
+    const k = b.dataset.tt;
+    if (TTF[k]) return ttApply(id, TTF[k].fn);
+    if (k === "rp") { const p = w.querySelector(".ttrp"), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", open); if (open) { const sl = ttSlug(id); $(`#ttp_${id}`).value = (sl && ls.get("tt:" + sl)) || ""; $(`#ttp_${id}`).focus() } return }
+    if (k === "rpgo") {
+      const raw = $(`#ttp_${id}`).value, P = raw.split("\n").map(l => l.split("=")).filter(x => x.length >= 2 && x[0].trim()).map(([a, ...b]) => [a.trim(), b.join("=").trim()]);
+      if (!P.length) return ttMsg(id, "Hãy nhập ít nhất một cặp từ cũ = từ mới.");
+      const sl = ttSlug(id); if (sl) ls.set("tt:" + sl, raw);
+      let n = 0; ttApply(id, x => P.reduce((s, [a, c]) => { const parts = s.split(a); n += parts.length - 1; return parts.join(c) }, x));
+      if (n) ttMsg(id, `Đã thay ${n} chỗ.`, true);
+    }
+  };
+}
+["c_text", "e_text"].forEach(ttBar);
