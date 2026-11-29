@@ -496,9 +496,11 @@ const CK = [
 const CHN = new RegExp(`(?:^|[\\s:\\-–—(\\[,])(?:chương|chapter|chap|ch\\.?|hồi|phần|tiết|episode|ep\\.?|part|act|第)\\s*${NUM}`, "iu"), LEAD = new RegExp(`^${NUM}\\s*[.:\\-–—)]`, "iu");
 function chKey(c) {
   const t = (c.t || "").normalize("NFC").trim(), num = (m => m ? numOf(m[1]) : null)(CHN.exec(t) || LEAD.exec(t));
-  // "320 - Ngoại truyện ...": bỏ số thứ tự ở đầu rồi mới xét loại chương, để ngoại truyện không bị xếp lẫn vào chương chính theo số 320
-  const ld = LEAD.exec(t), t2 = ld ? t.slice(ld[0].length).trim() : t;
-  for (const [r, re] of CK) if (re.test(t2)) { const m = /(\d+(?:[.,]\d+)?)/.exec(t2.replace(re, "")) || (ld && [0, ld[1]]); return [r, m ? numOf(m[1]) : 0] }
+  // "320 - Ngoại truyện ...": số ở đầu là số thứ tự chung với chương chính (320 đứng sau 319), nên xếp cùng chương chính theo số đó.
+  // Ngoại truyện không có số ở đầu thì giữ nguyên chỗ đang đứng (xem chSort).
+  const ld = LEAD.exec(t);
+  if (ld && !CHN.test(t) && CK.some(([r, re]) => r === 4 && re.test(t.slice(ld[0].length).trim()))) return [2, numOf(ld[1])];
+  for (const [r, re] of CK) if (re.test(t)) { const m = /(\d+(?:[.,]\d+)?)/.exec(t.replace(re, "")); return [r, m ? numOf(m[1]) : 0] }
   if (num != null && !isNaN(num)) return [2, num];
   return null;
 }
