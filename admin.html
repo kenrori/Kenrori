@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261129i">
+<link rel="stylesheet" href="css/admin.css?v=20261129j">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -271,6 +271,28 @@
 
 <div class="panel" id="p-hist"><h3>Dung lượng và lịch sử</h3>
 <section class="szs"><div class="szt"><h4>Dung lượng trang web</h4><button type="button" class="sec sm" id="sz_re">Tính lại</button></div><div id="sz"></div></section>
+<section class="r2s" id="r2s"><div class="szt"><h4>Kho ảnh Cloudflare R2</h4><span id="r2_st" class="r2st"></span></div>
+<p class="mu">Đưa ảnh chương manga và chương ảnh minh họa sang Cloudflare R2: miễn phí 10 GB và không tính tiền lượt tải. Chữ, ảnh bìa và mọi thứ khác vẫn ở GitHub như cũ.</p>
+<details id="r2_how" class="r2how"><summary>Cách cài (làm một lần, khoảng 10 phút)</summary>
+<ol>
+<li>Vào <b>dash.cloudflare.com</b>, mở <b>R2 Object Storage</b>, bấm <b>Create bucket</b>. Đặt tên kho, ví dụ <code>kenrori-anh</code>, để vị trí Automatic, rồi bấm Create.</li>
+<li>Trong kho vừa tạo, vào thẻ <b>Settings</b>, tìm mục <b>Public Development URL</b> (có nơi ghi <b>R2.dev subdomain</b>), bấm <b>Enable</b> và gõ <code>allow</code> để xác nhận. Chép địa chỉ dạng <code>https://pub-….r2.dev</code> vào ô <b>Địa chỉ công khai</b> bên dưới.</li>
+<li>Vẫn trong <b>Settings</b>, tìm mục <b>CORS Policy</b>, bấm <b>Add</b> (hoặc Edit), xóa nội dung có sẵn, dán đoạn dưới đây rồi Save. Đoạn này cho phép trang quản trị ở <code id="r2_org"></code> ghi ảnh vào kho.
+<pre class="r2c" id="r2_cors"></pre><button type="button" class="sec sm" id="r2_copy">Sao chép</button></li>
+<li>Quay lại trang <b>R2 Object Storage</b>, bấm <b>Manage API tokens</b>, rồi <b>Create Account API token</b>. Chọn quyền <b>Object Read &amp; Write</b>, phạm vi <b>Apply to specific buckets only</b> và chọn đúng kho vừa tạo, rồi bấm Create. Cloudflare hiện <b>Access Key ID</b>, <b>Secret Access Key</b> và đường dẫn <b>S3 endpoint</b> (dạng <code>https://….r2.cloudflarestorage.com</code>). Chép cả ba vào các ô bên dưới. Secret chỉ hiện một lần, nên chép ngay.</li>
+<li>Bấm <b>Lưu và kiểm tra</b>. Web thử ghi một ảnh nhỏ vào kho, mở ảnh đó qua địa chỉ công khai, rồi xóa ảnh thử.</li>
+</ol>
+<p class="mu">Khóa R2 chỉ lưu trên máy này và được khóa bằng PIN, giống mã GitHub. Đăng từ máy khác thì phải dán lại khóa. Địa chỉ r2.dev hợp với lượng người đọc nhỏ như web của bạn. Khi đông người đọc hơn thì nên nối tên miền riêng vào kho.</p></details>
+<div class="g2">
+<div class="full"><label for="r2_ep">Đường dẫn S3 (S3 endpoint) <small>dạng https://….r2.cloudflarestorage.com, hoặc chỉ Account ID</small></label><input id="r2_ep" autocomplete="off" spellcheck="false"></div>
+<div><label for="r2_bk">Tên kho ảnh (bucket)</label><input id="r2_bk" autocomplete="off" spellcheck="false" placeholder="kenrori-anh"></div>
+<div><label for="r2_pub">Địa chỉ công khai</label><input id="r2_pub" autocomplete="off" spellcheck="false" placeholder="https://pub-….r2.dev"></div>
+<div><label for="r2_kid">Access Key ID</label><input id="r2_kid" autocomplete="off" spellcheck="false"></div>
+<div><label for="r2_sec">Secret Access Key</label><input id="r2_sec" type="password" autocomplete="new-password" spellcheck="false"></div>
+</div>
+<label class="ck"><input type="checkbox" id="r2_on" checked> Ảnh chương mới đăng lên R2</label>
+<div class="acts"><button type="button" id="r2_save">Lưu và kiểm tra</button><button type="button" class="sec" id="r2_del" hidden>Xóa khóa khỏi máy này</button></div>
+<div id="r2_mv"></div></section>
 <section class="hss"><h4>Lịch sử thay đổi</h4><p class="mu">Mỗi lần lưu trong trang quản trị là một mục ở đây. Bấm Xem thay đổi để biết lần đó đổi gì. Khôi phục về lúc này đưa danh sách truyện và cài đặt trang web về đúng lúc đó, và lấy lại file chương, ảnh đã bị dọn. Khôi phục cũng là một lần lưu mới, nên luôn quay lại được.</p>
 <div id="hs" class="hsl"></div><div class="acts"><button type="button" class="sec" id="hs_more" hidden>Xem thêm</button></div></section></div>
 <div class="panel" id="p-man"><h3>Quản lý</h3><p class="mu">Gỡ một mục chỉ ẩn nó khỏi web, file ảnh và chương vẫn còn trong repo.</p>
@@ -281,8 +303,8 @@
 <div id="log" class="fade"></div>
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/admin.js?v=20261129i"></script>
-<script src="js/game.js?v=20261129i"></script>
-<script src="js/admin-game.js?v=20261129i"></script>
+<script src="js/admin.js?v=20261129j"></script>
+<script src="js/game.js?v=20261129j"></script>
+<script src="js/admin-game.js?v=20261129j"></script>
 </body>
 </html>

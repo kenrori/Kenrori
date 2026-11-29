@@ -28,6 +28,8 @@ const tcap = t => typeof t === "string" ? t.split(/(\s+)/).map(w => w.replace(/^
 const applyTcap = () => { if (DATA.site.tcap === false) return; for (const k of Object.values(KEY)) for (const s of DATA[k] || []) { const t = tcap(s.title); if (t !== s.title) { TC0.set(t, s.title); s._t0 = s.title; s.title = t } for (const c of s.chapters || []) c.t = tcap(c.t) } };
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) {} }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} }, del: k => { try { localStorage.removeItem(k) } catch (e) {} } };
 const ADM = !!ls.get("cfg2");
+// Ảnh trang của chương: chương có r2 thì ảnh nằm ở kho Cloudflare R2 (địa chỉ trong cài đặt trang web), cùng đường dẫn như trên GitHub
+const pgList = c => { const L = c.pages || Array.from({ length: c.n || 0 }, (_, k) => c.dir + String(k + 1).padStart(c.pad || 2, "0") + "." + (c.ext || "jpg")); const b = c.r2 && DATA.site && DATA.site.r2; return b ? L.map(p => b.replace(/\/?$/, "/") + p) : L };
 const imgTag = s => s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="this.remove()">` : "";
 const ic = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I = {
@@ -566,18 +568,18 @@ async function read(kind, s, i) {
 <header class="rh"><a class="rs" href="${base}">${esc(s.title)}</a>${c.vol ? `<div class="rv">${esc(c.vol)}</div>` : ""}<h1>${esc(c.t)}</h1><p id="meta">${fmtD(c.date)}</p></header>${nav}<article id="rd" class="rd ${isImgCh(c) ? "gal" : kind} ${kind === "novel" && !isImgCh(c) ? RS.ff + " " + RS.bg : ""}"></article>${endc}
 ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-expanded="false" onclick="rsToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
-  if (kind === "manga" && !isImgCh(c)) { const pg = c.pages || Array.from({ length: c.n }, (_, k) => c.dir + String(k + 1).padStart(c.pad || 2, "0") + "." + (c.ext || "jpg")); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
+  if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
   const rd = $("#rd");
   if (isImgCh(c)) {
-    rd.innerHTML = c.pages.map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy"></button>`).join("");
-    LBL = c.pages; $("#meta").textContent += " · " + c.pages.length + " ảnh";
+    rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy"></button>`).join("");
+    LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
   } else if (kind === "novel") {
     let t = c.text; if (t == null) { rd.textContent = "Đang tải chương..."; try { const r = await fetch(c.file); if (!r.ok) throw 0; t = await r.text() } catch (e) { rd.innerHTML = "<p>Không tải được chương. Hãy mở web qua GitHub Pages (không mở file trực tiếp từ máy).</p>"; return } }
     const IL = [], IMR = /^\[img:\s*((?:novels|images)\/[\w./%-]+\.(?:webp|jpe?g|png|gif|avif)|https:\/\/[^\s|\]"'<>]+\.(?:webp|jpe?g|png|gif|avif)(?:\?[^\s|\]"'<>]*)?)\s*(?:\|\s*([^\]]*))?\]$/i;
     rd.innerHTML = t.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const m = IMR.exec(l); if (!m) return `<p>${esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
     $("#meta").textContent += " · " + fmtN(c.words || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "")));
   } else {
-    const pg = c.pages || Array.from({ length: c.n }, (_, k) => c.dir + String(k + 1).padStart(c.pad || 2, "0") + "." + (c.ext || "jpg"));
+    const pg = pgList(c);
     if (ls.get("mm") === "page") {
       let pi = 0; { const b = BM.get(`${kind}/${s.slug}`); if (b && String(b.c) === String(i) && b.p > 0 && b.p < pg.length) { pi = b.p; toast(`Đã mở lại trang ${pi + 1}/${pg.length} bạn đọc dở`) } } rd.innerHTML = `<div class="pgv"><img id="pgimg" alt=""><div class="pgn"></div></div>`;
       const show = () => { BM.page(`${kind}/${s.slug}`, i, pi, pg.length); $("#pgimg").src = pg[pi]; $(".pgn").textContent = `Trang ${pi + 1} / ${pg.length}`; if (pg[pi + 1]) new Image().src = pg[pi + 1]; scrollTo({ top: Math.max(0, rd.offsetTop - 120) }) };

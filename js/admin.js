@@ -192,7 +192,7 @@ async function connect(c, after) {
     for (const k of ["tips", "links", "novels", "manga", "videos", "projects"]) data[k] ??= []; data.site ??= {};
     if (after) await after();
     $("#login").hidden = $("#setup").hidden = true; $("#bye").hidden = false; $("#app").hidden = false; $("#gate").hidden = true; $("#c_date").value = $("#j_date").value = $("#t_date").value = new Date().toISOString().slice(0, 10);
-    fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcLoad(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
+    fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcLoad(); r2Load(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
   });
 }
 let sealed = null; try { sealed = JSON.parse(ls.get("cfg2") || "null") } catch (e) {}
@@ -444,13 +444,13 @@ $("#p-chap").onsubmit = e => { e.preventDefault(); run(async () => {
     const p = `novels/${s.slug}/${id}.txt`; log("Đang tải chương..."); await put(p, b64t(text), "Chương: " + t); ch.file = p; ch.words = trWords(text);
   } else {
     const fs = [...$("#c_imgs").files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); if (!fs.length) throw new Error(img ? "Hãy chọn ảnh minh họa" : "Hãy chọn ảnh các trang");
-    ch.pages = []; if (img) ch.type = "img";
+    ch.pages = []; if (img) ch.type = "img"; const toR = r2On(); if (toR) ch.r2 = 1;
     const cz = $("#c_cz").checked; let szA = 0, szB = 0;
     for (let j = 0; j < fs.length; j++) {
       const f = fs[j]; let ext = (f.name.split(".").pop() || "jpg").toLowerCase(), b64 = null; szA += f.size;
-      if (cz) { log(`Đang nén trang ${j + 1}/${fs.length}...`); const r = await squeezeParts(f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `${img ? "novels" : "manga"}/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}-${q + 1}.${r[q].ext}`; await put(p, r[q].b64, `${s.title} ${t} tr.${j + 1}`); ch.pages.push(p); szB += r[q].size } continue } if (r) { b64 = r[0].b64; ext = r[0].ext; szB += r[0].size } }
+      if (cz) { log(`Đang nén trang ${j + 1}/${fs.length}...`); const r = await squeezeParts(f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `${img ? "novels" : "manga"}/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}-${q + 1}.${r[q].ext}`; await pagePut(p, r[q].b64, `${s.title} ${t} tr.${j + 1}`, toR); ch.pages.push(p); szB += r[q].size } continue } if (r) { b64 = r[0].b64; ext = r[0].ext; szB += r[0].size } }
       if (!b64) { b64 = await fileB64(f); szB += f.size }
-      const p = `${img ? "novels" : "manga"}/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; log(`Đang tải trang ${j + 1}/${fs.length}...`); await put(p, b64, `${s.title} ${t} tr.${j + 1}`); ch.pages.push(p);
+      const p = `${img ? "novels" : "manga"}/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; log(`Đang tải trang ${j + 1}/${fs.length}...`); await pagePut(p, b64, `${s.title} ${t} tr.${j + 1}`, toR); ch.pages.push(p);
     }
     const fz = b => b < 1048576 ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(1) + " MB"; window.lastSz = `${fz(szA)} → ${fz(szB)}`;
   }
@@ -551,7 +551,7 @@ $("#manage").addEventListener("click", e => {
     const [k, i, j] = be.dataset.e.split("|"), s = data[k][+i], c = s.chapters[+j]; ed = { k, i: +i, j: +j };
     run(async () => {
       $("#e_info").textContent = s.title; $("#e_title").value = c.t; $("#e_date").value = c.date || ""; $("#e_vol").value = c.vol || ""; const isImg = c.type === "img" || !!c.pages; $("#e_novel").hidden = k !== "novels" || isImg; $("#e_mn").hidden = !(k !== "novels" || isImg);
-      const imgCh = k === "manga" || c.type === "img"; $("#e_imgw").hidden = !imgCh; if (imgCh) { EI = pagesOf(c).map(p => ({ p })); eiRender() }
+      const imgCh = k === "manga" || c.type === "img"; $("#e_imgw").hidden = !imgCh; if (imgCh) { EI = pagesOf(c).map(p => ({ p, u: pgSrc(c, p) })); eiRender() }
       if (k === "novels" && !isImg) { log("Đang tải nội dung chương..."); $("#e_text").value = c.text ?? await getText(c.file) }
       tab("edit"); log("Đang sửa: " + c.t);
     });
@@ -566,13 +566,13 @@ $("#p-edit").onsubmit = e => { e.preventDefault(); run(async () => {
     if (c.text !== undefined) c.text = text; else { log("Đang lưu nội dung..."); await put(c.file, b64t(text), "Sửa chương: " + t) }
   } else if (ed.k === "manga" || c.type === "img") {
     if (!EI.length) throw new Error("Chương phải có ít nhất một ảnh");
-    const dir = (pagesOf(c)[0] || `${ed.k === "manga" ? "manga" : "novels"}/${s.slug}/c${ed.j + 1}_${rid()}/x`).replace(/[^/]+$/, ""), out = [], nw = EI.filter(x => x.f).length; let up = 0;
+    const dir = (pagesOf(c)[0] || `${ed.k === "manga" ? "manga" : "novels"}/${s.slug}/c${ed.j + 1}_${rid()}/x`).replace(/[^/]+$/, ""), out = [], nw = EI.filter(x => x.f).length, toR = !!c.r2; let up = 0;
     for (let j = 0; j < EI.length; j++) {
       const x = EI[j]; if (x.p) { out.push(x.p); continue }
       up++; let ext = (x.f.name.split(".").pop() || "jpg").toLowerCase(), b64 = null;
-      if ($("#e_cz").checked) { log(`Đang nén ảnh mới ${up}/${nw}...`); const r = await squeezeParts(x.f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `${dir}${String(j + 1).padStart(3, "0")}-${rid()}-${q + 1}.${r[q].ext}`; await put(p, r[q].b64, `${s.title} ${t} ảnh ${j + 1}`); out.push(p) } x.p = out[out.length - 1]; x.f = null; continue } if (r) { b64 = r[0].b64; ext = r[0].ext } }
+      if ($("#e_cz").checked) { log(`Đang nén ảnh mới ${up}/${nw}...`); const r = await squeezeParts(x.f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `${dir}${String(j + 1).padStart(3, "0")}-${rid()}-${q + 1}.${r[q].ext}`; await pagePut(p, r[q].b64, `${s.title} ${t} ảnh ${j + 1}`, toR); out.push(p) } x.p = out[out.length - 1]; x.f = null; continue } if (r) { b64 = r[0].b64; ext = r[0].ext } }
       if (!b64) b64 = await fileB64(x.f);
-      const p = `${dir}${String(j + 1).padStart(3, "0")}-${rid()}.${ext}`; log(`Đang tải ảnh mới ${up}/${nw}...`); await put(p, b64, `${s.title} ${t} ảnh ${j + 1}`); out.push(p); x.p = p; x.f = null;
+      const p = `${dir}${String(j + 1).padStart(3, "0")}-${rid()}.${ext}`; log(`Đang tải ảnh mới ${up}/${nw}...`); await pagePut(p, b64, `${s.title} ${t} ảnh ${j + 1}`, toR); out.push(p); x.p = p; x.f = null;
     }
     c.pages = out; delete c.dir; delete c.n; delete c.pad; delete c.ext;
   }
@@ -1924,13 +1924,13 @@ $("#mb_go").onclick = () => run(async () => {
   try {
     for (const c of L) {
       if (MBSTOP) break;
-      const id = `c${s.chapters.length + 1}_${rid()}${nOk}`, ch = { t: c.t.trim(), date, pages: [] }; if (c.vol.trim()) ch.vol = c.vol.trim();
+      const id = `c${s.chapters.length + 1}_${rid()}${nOk}`, ch = { t: c.t.trim(), date, pages: [] }; if (c.vol.trim()) ch.vol = c.vol.trim(); const toR = r2On(); if (toR) ch.r2 = 1;
       for (let j = 0; j < c.pages.length; j++) {
         const f = c.pages[j].blob; let ext = (c.pages[j].path.split(".").pop() || "jpg").toLowerCase(), b64 = null; szA += f.size;
         log(`Chương ${nOk + 1}/${L.length} (${ch.t}): ${cz ? "nén và " : ""}tải trang ${j + 1}/${c.pages.length}...`);
-        if (cz) { const r = await squeezeParts(f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `manga/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}-${q + 1}.${r[q].ext}`; await put(p, r[q].b64, `${s.title} ${ch.t} tr.${j + 1}`); ch.pages.push(p); szB += r[q].size } continue } if (r) { b64 = r[0].b64; ext = r[0].ext; szB += r[0].size } }
+        if (cz) { const r = await squeezeParts(f); if (r && r.length > 1) { for (let q = 0; q < r.length; q++) { const p = `manga/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}-${q + 1}.${r[q].ext}`; await pagePut(p, r[q].b64, `${s.title} ${ch.t} tr.${j + 1}`, toR); ch.pages.push(p); szB += r[q].size } continue } if (r) { b64 = r[0].b64; ext = r[0].ext; szB += r[0].size } }
         if (!b64) { b64 = await fileB64(f); szB += f.size }
-        const p = `manga/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; await put(p, b64, `${s.title} ${ch.t} tr.${j + 1}`); ch.pages.push(p);
+        const p = `manga/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; await pagePut(p, b64, `${s.title} ${ch.t} tr.${j + 1}`, toR); ch.pages.push(p);
       }
       const vols = s.chapters.map(x => (x.vol || "").trim()), at = ch.vol ? vols.lastIndexOf(ch.vol) : -1;
       if (at >= 0) s.chapters.splice(at + 1, 0, ch); else s.chapters.push(ch);
@@ -2068,7 +2068,7 @@ function hdiff(A, B) { // những gì khác nhau từ A sang B, bằng lời d�
   return out;
 }
 const hdHtml = L => L.length ? `<ul class="hdl">${L.map(([t, x]) => `<li class="${t}">${esc(x)}</li>`).join("")}</ul>` : `<p class="mu">Danh sách truyện không đổi.</p>`;
-function histOpen() { if (!cfg.t) return; if (!SZ) { $("#sz").innerHTML = `<p class="mu">Đang tính dung lượng...</p>`; szGet().then(szRender).catch(e => $("#sz").innerHTML = `<p class="mu">❌ Chưa tính được dung lượng: ${esc(e.message)}</p>`) } else szRender(); if (!HS) histLoad() }
+function histOpen() { if (!cfg.t) return; r2UI(); if (!SZ) { $("#sz").innerHTML = `<p class="mu">Đang tính dung lượng...</p>`; szGet().then(szRender).catch(e => $("#sz").innerHTML = `<p class="mu">❌ Chưa tính được dung lượng: ${esc(e.message)}</p>`) } else szRender(); if (!HS) histLoad() }
 async function histLoad(more) {
   const el = $("#hs"); if (!el) return;
   if (!more) { HS = []; HSPAGE = 1; el.innerHTML = `<p class="mu">Đang tải lịch sử...</p>` }
@@ -2105,10 +2105,11 @@ function histRestore(c) {
     log("Đang đọc bản lúc " + whenVN(c.at) + "...");
     const old = await dataAt(c.sha); if (!old) throw new Error("Lần lưu này chưa có danh sách truyện (data.json)");
     const D = hdiff(data, old);
-    if (!confirm(`Đưa danh sách truyện và cài đặt trang web về lúc ${whenVN(c.at)} ("${c.msg}")?\n\n${D.length ? D.slice(0, 12).map(x => "• " + x[1]).join("\n") + (D.length > 12 ? `\n• và ${D.length - 12} thay đổi khác` : "") : "Danh sách truyện không đổi."}\n\nCác file chương và ảnh của lúc đó mà nay đã bị dọn sẽ được lấy lại. Bản hiện tại không mất: lần khôi phục này cũng nằm trong lịch sử, nên có thể quay lại.`)) { log("Đã hủy khôi phục."); return }
-    log("Đang khôi phục...");
     const oc = await ghx(`git/commits/${c.sha}`), ot = await ghx(`git/trees/${oc.tree.sha}?recursive=1`), cur = await repoTree(true), have = new Set(cur.files.map(f => f.path));
-    const back = ot.tree.filter(x => x.type === "blob" && /^(novels|manga|images)\//.test(x.path) && !have.has(x.path));
+    const onR2 = new Set(); for (const k of ["novels", "manga"]) for (const x of old[k] || []) for (const ch of x.chapters || []) if (ch.r2) pagesOf(ch).forEach(p => onR2.add(p));
+    const back = ot.tree.filter(x => x.type === "blob" && /^(novels|manga|images)\//.test(x.path) && !have.has(x.path) && !onR2.has(x.path)), bb = back.reduce((a, x) => a + (x.size || 0), 0);
+    if (!confirm(`Đưa danh sách truyện và cài đặt trang web về lúc ${whenVN(c.at)} ("${c.msg}")?\n\n${D.length ? D.slice(0, 12).map(x => "• " + x[1]).join("\n") + (D.length > 12 ? `\n• và ${D.length - 12} thay đổi khác` : "") : "Danh sách truyện không đổi."}\n\n${back.length ? `Sẽ lấy lại ${back.length} file chương và ảnh (${fmtB(bb)}) về GitHub.${SZ && SZ.total + bb > SZLIM ? " Cảnh báo: như vậy trang web sẽ vượt 1 GB." : ""}` : "Không cần lấy lại file nào."} Bản hiện tại không mất: lần khôi phục này cũng nằm trong lịch sử, nên có thể quay lại.`)) { log("Đã hủy khôi phục."); return }
+    log("Đang khôi phục...");
     back.forEach(x => STAGE.push({ path: x.path, sha: x.sha }));
     data = old; await save(`Khôi phục về lúc ${whenVN(c.at)}${back.length ? `, lấy lại ${back.length} file` : ""}`);
     TREE = null; SZ = null; fillSel(); manage(); siteLoad(); relUI(); try { glLoad() } catch (e) {}
@@ -2123,7 +2124,7 @@ function rzList(sel) {
   const sz = new Map((TREE ? TREE.files : []).map(f => [f.path, f])), L = [];
   for (const key of ["manga", "novels"]) data[key].forEach((s, i) => {
     if (sel && sel !== key + "|" + i) return;
-    s.chapters.forEach(c => { if (key === "novels" && c.type !== "img") return; const big = pagesOf(c).filter(p => sz.has(p) && sz.get(p).size > RZMIN && !/\.gif$/i.test(p)); if (big.length) L.push({ key, s, c, big, bytes: big.reduce((a, p) => a + sz.get(p).size, 0) }) });
+    s.chapters.forEach(c => { if ((key === "novels" && c.type !== "img") || c.r2) return; const big = pagesOf(c).filter(p => sz.has(p) && sz.get(p).size > RZMIN && !/\.gif$/i.test(p)); if (big.length) L.push({ key, s, c, big, bytes: big.reduce((a, p) => a + sz.get(p).size, 0) }) });
   });
   return { L, sz };
 }
@@ -2209,4 +2210,134 @@ function rzRun() {
     }
   });
   $("#rz_stop").disabled = false; // run() khóa mọi nút, riêng nút Dừng phải bấm được
+}
+
+/* ===== Kho ảnh Cloudflare R2: ảnh chương manga và chương ảnh minh họa ===== */
+// Khóa R2 chỉ nằm trên máy này, khóa lại bằng PIN như mã GitHub. Trang web chỉ biết địa chỉ công khai (data.site.r2).
+let R2 = null, MV = { run: false, stop: false, msg: "", pct: 0 };
+const r2Pub = () => (data.site.r2 || "").trim().replace(/\/?$/, "/");
+const r2On = () => !!(R2 && data.site.r2 && data.site.r2on !== false);
+const pgSrc = (c, p) => c && c.r2 && data.site.r2 ? r2Pub() + p : p;
+const zz = ms => new Promise(r => setTimeout(r, ms));
+const MIME = p => /\.webp$/i.test(p) ? "image/webp" : /\.png$/i.test(p) ? "image/png" : /\.gif$/i.test(p) ? "image/gif" : /\.avif$/i.test(p) ? "image/avif" : "image/jpeg";
+const b64bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+const r2hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""), r2enc = new TextEncoder();
+const r2sha = async d => r2hex(await crypto.subtle.digest("SHA-256", typeof d === "string" ? r2enc.encode(d) : d));
+const r2mac = async (k, m) => new Uint8Array(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", typeof k === "string" ? r2enc.encode(k) : k, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), r2enc.encode(m)));
+const r2uri = x => encodeURIComponent(x).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+async function r2Sign({ method, host, path, headers, payloadHash, kid, sec, amz }) { // chữ ký AWS SigV4, vùng "auto", dịch vụ "s3"
+  const H = { ...headers, host }, names = Object.keys(H).map(k => k.toLowerCase()).sort(), low = Object.fromEntries(Object.entries(H).map(([k, v]) => [k.toLowerCase(), String(v).trim().replace(/\s+/g, " ")]));
+  const signed = names.join(";"), canon = [method, path, "", names.map(n => n + ":" + low[n] + "\n").join(""), signed, payloadHash].join("\n");
+  const d = amz.slice(0, 8), scope = `${d}/auto/s3/aws4_request`, sts = ["AWS4-HMAC-SHA256", amz, scope, await r2sha(canon)].join("\n");
+  let k = await r2mac("AWS4" + sec, d); k = await r2mac(k, "auto"); k = await r2mac(k, "s3"); k = await r2mac(k, "aws4_request");
+  return `AWS4-HMAC-SHA256 Credential=${kid}/${scope}, SignedHeaders=${signed}, Signature=${r2hex(await r2mac(k, sts))}`;
+}
+async function r2Req(method, key, body, C = R2) {
+  if (!C) throw new Error("Chưa cài kho ảnh R2 trên máy này");
+  const host = `${C.acc}.r2.cloudflarestorage.com`, path = "/" + r2uri(C.bucket) + "/" + key.split("/").map(r2uri).join("/");
+  for (let t = 0; ; t++) {
+    const amz = new Date().toISOString().replace(/[:-]|\.\d{3}/g, ""), ph = await r2sha(body || ""), h = { "x-amz-date": amz, "x-amz-content-sha256": ph };
+    if (body) { h["content-type"] = MIME(key); h["cache-control"] = "public, max-age=31536000, immutable" }
+    const auth = await r2Sign({ method, host, path, headers: h, payloadHash: ph, kid: C.kid, sec: C.sec, amz });
+    let r; try { r = await fetch(`https://${host}${path}`, { method, headers: { ...h, Authorization: auth }, body: body || undefined }) }
+    catch (e) { if (t < 2) { await zz(2000 * (t + 1)); continue } const x = new Error("Trình duyệt không kết nối được tới R2. Thường là do chưa dán Chính sách CORS cho kho ảnh (bước 3 trong Cách cài), hoặc sai Account ID."); x.cors = true; throw x }
+    if (r.ok || (method === "DELETE" && r.status === 404)) return r;
+    if ((r.status >= 500 || r.status === 429) && t < 3) { await zz(3000 * (t + 1)); continue }
+    const tx = await r.text().catch(() => ""), code = (/<Code>([^<]+)/.exec(tx) || [])[1] || "";
+    throw new Error({ SignatureDoesNotMatch: "Sai Secret Access Key", InvalidAccessKeyId: "Sai Access Key ID", NoSuchBucket: "Không có kho ảnh tên này, kiểm tra lại tên kho", AccessDenied: "Khóa này không có quyền ghi vào kho ảnh này (cần quyền Object Read & Write cho đúng kho)", InvalidArgument: "Access Key ID hoặc Secret Access Key không đúng dạng" }[code] || `R2 báo lỗi ${r.status}${code ? " (" + code + ")" : ""}`);
+  }
+}
+const pagePut = (p, b64, msg, toR2) => toR2 ? r2Req("PUT", p, b64bytes(b64)) : put(p, b64, msg);
+function r2Probe(url) { // ảnh có xem được qua địa chỉ công khai không
+  return new Promise((ok, no) => { const i = new Image(), t = setTimeout(() => no(new Error("Không mở được ảnh qua địa chỉ công khai (quá lâu)")), 20000); i.onload = () => { clearTimeout(t); ok() }; i.onerror = () => { clearTimeout(t); no(new Error("Chưa xem được ảnh qua địa chỉ công khai. Kiểm tra bước 2 (bật R2.dev subdomain) và ô Địa chỉ công khai.")) }; i.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now() });
+}
+async function r2Load() { R2 = null; try { const o = JSON.parse(ls.get("r2k") || "null"); if (o && sessionPin) R2 = JSON.parse(await unseal(sessionPin, o)) } catch (e) {} r2UI() }
+const r2Cors = () => JSON.stringify([{ AllowedOrigins: [location.origin], AllowedMethods: ["GET", "PUT", "DELETE", "HEAD"], AllowedHeaders: ["*"], MaxAgeSeconds: 3600 }], null, 2);
+function r2Count() {
+  let on = 0, off = 0; for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (k === "novels" && c.type !== "img") continue; if (!pagesOf(c).length) continue; c.r2 ? on++ : off++ }
+  return { on, off };
+}
+function r2UI() {
+  const el = $("#r2s"); if (!el) return;
+  $("#r2_cors").textContent = r2Cors(); $("#r2_org").textContent = location.origin;
+  if (!$("#r2_pub").value) $("#r2_pub").value = data.site.r2 || "";
+  if (R2) { if (!$("#r2_ep").value) $("#r2_ep").value = R2.acc; if (!$("#r2_bk").value) $("#r2_bk").value = R2.bucket; if (!$("#r2_kid").value) $("#r2_kid").value = R2.kid; $("#r2_sec").placeholder = "Đã lưu, để trống nếu không đổi" }
+  $("#r2_on").checked = data.site.r2on !== false;
+  const st = $("#r2_st"); st.className = "r2st " + (r2On() ? "ok" : R2 || data.site.r2 ? "warn" : "");
+  st.textContent = r2On() ? "Đang dùng" : data.site.r2 && !R2 ? "Chưa có khóa trên máy này" : R2 && data.site.r2on === false ? "Đã tắt cho chương mới" : "Chưa cài";
+  $("#r2_del").hidden = !R2; $("#r2_how").open = !R2 && !data.site.r2;
+  r2MvRender();
+}
+function r2MvRender() {
+  const box = $("#r2_mv"); if (!box) return;
+  if (!R2 || !data.site.r2) { box.innerHTML = ""; return }
+  const { on, off } = r2Count(), sz = TREE ? new Map(TREE.files.map(f => [f.path, f.size])) : null;
+  let by = 0; if (sz) for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (c.r2 || (k === "novels" && c.type !== "img")) continue; for (const p of pagesOf(c)) by += sz.get(p) || 0 }
+  box.innerHTML = `<div class="rzbox"><h4>Chuyển ảnh cũ sang R2</h4><p class="mu">${on ? `${on} chương đã ở R2. ` : ""}${off ? `Còn <b>${off} chương</b>${by ? ` (${fmtB(by)})` : ""} có ảnh đang nằm trên GitHub. Web chép từng ảnh sang R2, chép đủ cả chương rồi mới xóa bản trên GitHub, nên người đọc không bị mất ảnh lúc nào. Bạn dừng được bất cứ lúc nào, lần sau bấm lại thì làm tiếp.` : "Mọi ảnh chương đã nằm trên R2."}</p>
+${off ? `<div class="acts"><button type="button" id="mv_go"${MV.run ? " hidden" : ""}>Chuyển ${off} chương sang R2</button><button type="button" class="sec" id="mv_stop"${MV.run ? "" : " hidden"}>Dừng</button></div>` : ""}
+<div class="rzp" id="mv_pw"${MV.run ? "" : " hidden"}><i id="mv_pb" style="width:${MV.pct}%"></i></div><p class="mu rzst" id="mv_st" aria-live="polite">${esc(MV.msg)}</p></div>`;
+  const g = $("#mv_go"); if (g) g.onclick = r2Move; const sb = $("#mv_stop"); if (sb) { sb.onclick = () => { MV.stop = true; mvSt("Đang dừng sau chương hiện tại...") }; sb.disabled = false }
+}
+const mvSt = (m, pct) => { MV.msg = m; if (pct != null) MV.pct = pct; const e = $("#mv_st"); if (e) e.textContent = m; const b = $("#mv_pb"); if (b && pct != null) b.style.width = pct.toFixed(1) + "%"; const w = $("#mv_pw"); if (w) w.hidden = !MV.run };
+$("#r2_copy").onclick = () => run(async () => { await navigator.clipboard.writeText(r2Cors()); done("✅ Đã sao chép Chính sách CORS.") });
+$("#r2_save").onclick = () => run(async () => {
+  const ep = $("#r2_ep").value.trim(), acc = (/([0-9a-f]{32})/i.exec(ep) || [])[1], bucket = $("#r2_bk").value.trim(), pub = $("#r2_pub").value.trim().replace(/\/+$/, ""), kid = $("#r2_kid").value.trim(), sec = $("#r2_sec").value.trim() || (R2 && R2.sec) || "";
+  if (!acc) throw new Error("Ô Đường dẫn S3 cần có Account ID (32 ký tự chữ và số), ví dụ https://abc123….r2.cloudflarestorage.com");
+  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket)) throw new Error("Tên kho ảnh chỉ gồm chữ thường, số và dấu gạch ngang, đúng như tên bạn đặt trên Cloudflare");
+  if (!/^https:\/\/[^\s/]+(\/[^\s]*)?$/.test(pub)) throw new Error("Địa chỉ công khai phải bắt đầu bằng https://, ví dụ https://pub-xxxx.r2.dev");
+  if (!kid || !sec) throw new Error("Hãy dán Access Key ID và Secret Access Key");
+  if (!sessionPin) throw new Error("Hãy đăng nhập lại bằng PIN rồi lưu");
+  const C = { acc, bucket, kid, sec }, key = "_kiemtra/kenrori-" + rid() + ".png";
+  log("Đang thử ghi một ảnh nhỏ vào kho...");
+  await r2Req("PUT", key, b64bytes("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="), C);
+  log("Đang thử mở ảnh đó qua địa chỉ công khai...");
+  try { await r2Probe(pub + "/" + key) } finally { r2Req("DELETE", key, null, C).catch(() => {}) }
+  R2 = C; ls.set("r2k", JSON.stringify(await seal(sessionPin, JSON.stringify(C)))); $("#r2_sec").value = "";
+  const was = [data.site.r2, data.site.r2on]; data.site.r2 = pub; data.site.r2on = $("#r2_on").checked;
+  if (was[0] !== data.site.r2 || was[1] !== data.site.r2on) await save("Cài kho ảnh R2");
+  r2UI(); done("✅ Kho ảnh R2 hoạt động. " + (data.site.r2on ? "Từ giờ ảnh chương mới sẽ lên R2." : "Ảnh chương mới vẫn lên GitHub cho tới khi bạn bật lại."));
+});
+$("#r2_on").onchange = () => { if (!data.site.r2) return; run(async () => { data.site.r2on = $("#r2_on").checked; await save(data.site.r2on ? "Bật đăng ảnh lên R2" : "Tắt đăng ảnh lên R2"); r2UI(); done(data.site.r2on ? "✅ Ảnh chương mới sẽ lên R2." : "✅ Ảnh chương mới sẽ lên GitHub.") }) };
+$("#r2_del").onclick = () => { if (!confirm("Xóa khóa R2 khỏi máy này? Ảnh đã ở R2 vẫn hiện bình thường. Muốn đăng ảnh lên R2 từ máy này thì phải dán lại khóa.")) return; ls.del("r2k"); R2 = null; ["r2_ep", "r2_bk", "r2_kid", "r2_sec"].forEach(id => $("#" + id).value = ""); r2UI(); log("Đã xóa khóa R2 khỏi máy này.") };
+function r2Move() {
+  if (MV.run) return; if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác ở trang Bộ truyện trước");
+  if (!confirm("Chuyển ảnh chương sang R2? Trong lúc chuyển, đừng đóng trang này. Bấm Dừng thì phần đã chuyển vẫn được lưu.")) return;
+  const warn = e => { e.preventDefault(); e.returnValue = "" };
+  MV = { run: true, stop: false, msg: "", pct: 0 }; addEventListener("beforeunload", warn); r2MvRender();
+  run(async () => {
+    let n = 0, imgs = 0, bytes = 0, skip = 0;
+    try {
+      await repoTree(true); const sz = new Map(TREE.files.map(f => [f.path, f])), L = [];
+      for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (c.r2 || (k === "novels" && c.type !== "img")) continue; const P = pagesOf(c); if (P.length) L.push({ s, c, P }) }
+      let pend = [], probed = false;
+      const commit = async () => {
+        if (!pend.length) return; for (const x of pend) x.c.r2 = 1;
+        try { await save(`Chuyển ảnh ${pend.length} chương sang R2`) } catch (e) { for (const x of pend) delete x.c.r2; STAGE.length = 0; throw e }
+        n += pend.length; pend = [];
+      };
+      for (let ci = 0; ci < L.length; ci++) {
+        if (MV.stop) break;
+        const x = L[ci]; let ok = true;
+        for (let k = 0; k < x.P.length; k++) {
+          const p = x.P[k]; mvSt(`Chương ${ci + 1}/${L.length}: ${x.s.title}, ${x.c.t}, ảnh ${k + 1}/${x.P.length}. Đã chuyển ${fmtB(bytes)}.`, ci / L.length * 100);
+          let b; try { b = await rzFetch(p, sz) } catch (e) { ok = false; break }
+          await r2Req("PUT", p, new Uint8Array(await b.arrayBuffer())); imgs++; bytes += b.size;
+        }
+        if (!ok) { skip++; continue } // thiếu ảnh trên GitHub: để nguyên chương này
+        if (!probed) { mvSt("Đang kiểm tra ảnh đã xem được qua địa chỉ công khai chưa..."); await r2Probe(r2Pub() + x.P[0]); probed = true }
+        x.P.forEach(p => { if (sz.has(p)) STAGE.push({ path: p, sha: null }) }); pend.push(x);
+        if (pend.length >= 10) { mvSt(`Đang lưu lên GitHub... Đã chuyển ${fmtB(bytes)}.`); await commit() }
+      }
+      mvSt("Đang lưu phần cuối lên GitHub..."); await commit();
+      MV.run = false; TREE = null; SZ = null;
+      mvSt(`${MV.stop ? "Đã dừng" : "Xong"}: chuyển ${imgs.toLocaleString("vi-VN")} ảnh của ${n} chương (${fmtB(bytes)}) sang R2.${skip ? ` ${skip} chương bị thiếu ảnh trên GitHub nên giữ nguyên.` : ""}${MV.stop ? " Bấm Chuyển để làm tiếp phần còn lại." : ""}`, 100);
+      done(`✅ Đã chuyển ${n} chương sang R2, trang web nhẹ đi ${fmtB(bytes)}. Web cập nhật sau 1–2 phút.`);
+    } catch (e) {
+      MV.run = false; mvSt(`Dừng vì lỗi: ${e.message}. Phần đã chuyển (${n} chương) đã được lưu. Bấm Chuyển để làm tiếp.`); throw e;
+    } finally {
+      MV.run = false; removeEventListener("beforeunload", warn); TREE = null; SZ = null;
+      try { await szGet(true); szRender(); dash() } catch (e) {} r2MvRender(); HS = null; histLoad();
+    }
+  });
+  const sb = $("#mv_stop"); if (sb) sb.disabled = false;
 }
