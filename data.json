@@ -8790,7 +8790,10 @@
     "novel:youkoso-jitsuryoku-shijou-shugi",
     "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen"
    ],
-   "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-bia-mx1b68wy.jpg"
+   "cover": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-bia-mx1b68wy.jpg",
+   "vc": {
+    "Tập 1": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-tap-1-mx22ffi3.jpg"
+   }
   },
   {
    "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen",
@@ -13534,5 +13537,5 @@
   },
   "vid": false
  },
- "rev": 1795968270201
+ "rev": 1795970438748
 }
