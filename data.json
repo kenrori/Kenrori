@@ -4190,6 +4190,7 @@
      "type": "img",
      "pages": [
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/001.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/002.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/003.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/004.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/005.webp",
@@ -4208,8 +4209,7 @@
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/018.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/019.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/020.webp"
-     ],
-     "ck": "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/001.webp"
+     ]
     },
     {
      "t": "Twintalk! ② Người Hai Chị Em Thích...?",
@@ -4352,33 +4352,6 @@
      "words": 532
     },
     {
-     "t": "Minh Họa",
-     "date": "2026-11-29",
-     "vol": "Tập 2",
-     "type": "img",
-     "pages": [
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/001.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/003.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/004.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/005.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/006.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/007.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/008.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/009.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/010.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/011.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/012.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/013.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/014.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/015.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/016.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/017.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/018.webp",
-      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/019.webp"
-     ],
-     "ck": "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/001.webp"
-    },
-    {
      "t": "Mở Đầu",
      "date": "2026-11-29",
      "vol": "Tập 2",
@@ -4510,6 +4483,58 @@
      "vol": "Tập 2",
      "file": "novels/futago-matomete-kanojo-ni-shinai/c58_mx1hzx6o.txt",
      "words": 851
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 2",
+     "type": "img",
+     "pages": [
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/001.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/002.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/003.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/004.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/005.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/006.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/007.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/008.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/009.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/010.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/011.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/012.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/013.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/014.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/015.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/016.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/017.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/018.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/019.webp"
+     ]
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "type": "img",
+     "pages": [
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/001.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/002.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/003.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/004.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/005.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/006.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/007.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/008.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/009.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/010.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/011.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/012.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/013.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/014.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/015.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/016.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c101_mx1jl4it/017.webp"
+     ],
+     "vol": "Tập 2"
     },
     {
      "t": "Mở Đầu",
@@ -4818,6 +4843,32 @@
      ]
     },
     {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 4",
+     "type": "img",
+     "pages": [
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/001.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/002.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/003.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/004.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/005.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/006.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/007.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/008.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/009.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/010.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/011.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/012.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/013.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/014.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/015.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/016.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/017.webp",
+      "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/018.webp"
+     ]
+    },
+    {
      "t": "Mở Đầu",
      "date": "2026-11-29",
      "vol": "Tập 5",
@@ -4961,16 +5012,7 @@
    "country": "jp",
    "age": "",
    "status": "Đang dịch",
-   "genres": [
-    "Harem",
-    "Ecchi",
-    "Lãng mạn",
-    "Slice of Life",
-    "Drama",
-    "Romance",
-    "Comedy",
-    "Hài hước"
-   ],
+   "genres": [],
    "desc": "Mỹ nhân gương mẫu và mỹ nhân phóng khoáng. Câu chuyện hài lãng mạn nơi cặp chị em sinh đôi cùng lúc tấn công!\n\nUsami — cô bạn cùng lớp xinh đẹp, hạnh kiểm đoan chính và luôn đứng đầu bảng thành tích.\nỞ trường cô ấy luôn coi tôi là đối thủ mà gây sự, nhưng sau giờ tan học lại mang một bộ mặt hoàn toàn khác.\nCứ tan trường là cô ấy lại ra khu trò chơi điện tử giải trí và nở nụ cười hồn nhiên đến mức khó mà tưởng tượng nổi khi ở trường.\n\nĐể thân thiết hơn với Usami, ở trường tôi luôn kề cạnh quan tâm, còn sau giờ học thì cùng cô ấy đi chơi.\nTình cảm dần sâu đậm ở cả hai nơi, và cuối cùng…… tôi đã nhận được lời tỏ tình từ Usami trên đường tan học về!?\n\nTôi cũng đón nhận tình cảm ấy và đáp lại lời yêu với cô ấy trên đường từ tiệm game về nhà.\n\nCứ ngỡ từ đây cả hai đã chính thức tâm đầu ý hợp…… nào ngờ ngay lúc đó, một \"cô ấy \"khác lại xuất hiện!?\n\n“Ơ kìa, người tỏ tình là tớ cơ mà!?”\n“Nhưng mà… người vừa được tỏ tình lúc nãy lại là mình đấy chứ.”\n\nTên của hai cô ấy là Usami Chikage và Hikari.\nHóa ra họ là chị em sinh đôi!?\n\nKết quả của màn tỏ tình thành công cùng lúc ấy là……\nTheo lời đề nghị từ hai chị em, tôi lại rơi vào cảnh hẹn hò với cả hai người!?\nLúc thì luân phiên từng ngày, lúc thì cả ba cùng sánh bước.\n\nCâu chuyện hài lãng mạn về màn tấn công đồng thời của cặp chị em sinh đôi, được chắp bút và minh họa bởi bộ đôi tác giả Shirai Muku và họa sĩ Chigusa Minori của bộ rom-com đình đám Jitsu wa Imouto Deshita.!!",
    "src": "",
    "team": [
@@ -8005,5 +8047,5 @@
   },
   "vid": false
  },
- "rev": 1795939336165
+ "rev": 1795939403179
 }
