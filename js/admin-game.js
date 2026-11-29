@@ -5,6 +5,7 @@
   const Q = s => document.querySelector(s), QA = (s, r = document) => [...r.querySelectorAll(s)];
   const sbc = () => (data && data.site && data.site.sb) || {}, pw = () => localStorage.getItem("cmtMod") || "";
   async function GA(act, a = {}) {
+    if (window.KGA_RPC) return await window.KGA_RPC(act, a); // chạy trên web bằng tài khoản Quản trị viên
     const c = sbc(); if (!/^https:\/\//.test(c.url || "") || !c.key) throw new Error("Chưa kết nối Supabase. Điền Project URL và key trong Cài đặt trang web.");
     if (!pw()) throw new Error("Chưa nhập mật khẩu kiểm duyệt. Vào Cài đặt trang web › Bình luận để nhập.");
     const r = await fetch(c.url.replace(/\/+$/, "") + "/rest/v1/rpc/game_admin", { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify({ p: pw(), act, a }) });
@@ -21,10 +22,10 @@
   let G = { tab: "cfg", items: null, achs: null, cfg: null, edit: null };
   function gmOpen() {
     const el = Q("#gm"); if (!el || el.dataset.ready) return; el.dataset.ready = 1;
-    el.innerHTML = `<p class="mu">Hệ thống cấp độ, ${esc("Linh Thạch")}, danh hiệu và cửa hàng cho người đọc có tài khoản. Cần chạy <b>tu-luyen.sql</b> trong Supabase và nhập mật khẩu kiểm duyệt ở Cài đặt trang web.</p>
-<label class="ck"><input type="checkbox" id="gm_on"${data.site && data.site.game ? " checked" : ""}> Hiện hệ thống Tu luyện trên web (menu, cấp độ trong bình luận, cửa hàng)</label>
+    el.innerHTML = `<p class="mu">Hệ thống cấp độ, ${esc("Linh Thạch")}, danh hiệu và cửa hàng cho người đọc có tài khoản. ${window.KGA_SITE ? "Thay đổi ở đây có hiệu lực ngay cho mọi người đọc, không cần đăng lại web." : "Cần chạy <b>tu-luyen.sql</b> trong Supabase và nhập mật khẩu kiểm duyệt ở Cài đặt trang web."}</p>
+${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${data.site && data.site.game ? " checked" : ""}> Hiện hệ thống Tu luyện trên web (menu, cấp độ trong bình luận, cửa hàng)</label>`}
 <div class="gtabs" role="tablist">${[["cfg", "Cấu hình"], ["items", "Danh hiệu và vật phẩm"], ["ach", "Thành tựu"], ["buff", "Buff và sự kiện"], ["give", "Phát thưởng"], ["log", "Nhật ký"]].map(([k, l]) => `<button type="button" data-g="${k}" class="chip${k === G.tab ? " on" : ""}">${l}</button>`).join("")}</div><div id="gmb"></div>`;
-    Q("#gm_on").onchange = e => run(async () => { data.site.game = e.target.checked; await save(e.target.checked ? "Bật hệ thống Tu luyện" : "Tắt hệ thống Tu luyện"); log("✅ Đã lưu. Web cập nhật sau ít phút.") });
+    if (Q("#gm_on")) Q("#gm_on").onchange = e => run(async () => { data.site.game = e.target.checked; await save(e.target.checked ? "Bật hệ thống Tu luyện" : "Tắt hệ thống Tu luyện"); log("✅ Đã lưu. Web cập nhật sau ít phút.") });
     el.querySelector(".gtabs").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; G.tab = b.dataset.g; QA(".gtabs .chip").forEach(x => x.classList.toggle("on", x === b)); draw() };
     draw();
   }
@@ -191,9 +192,9 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
       let blob = f, ext = "gif";
       if (f.type !== "image/gif") { const bm = await createImageBitmap(f), k = Math.min(1, max / Math.max(bm.width, bm.height)), c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); blob = await new Promise(r => c.toBlob(r, "image/webp", .9)); ext = "webp"; if (!blob || blob.size > 300 * 1024) throw new Error("Ảnh sau khi nén vẫn lớn hơn 300 KB") }
       const path = `images/fx/${slug(v("#ge_id") || "fx")}-${rid()}.${ext}`, b64 = await new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result.split(",")[1]); x.readAsDataURL(blob) });
-      await put(path, b64, "Ảnh hiệu ứng: " + v("#ge_name")); return path;
+      const u = await put(path, b64, "Ảnh hiệu ứng: " + v("#ge_name")); return typeof u === "string" && /^https:\/\//.test(u) ? u : path;
     };
-    Q("#ge_img").onchange = e => run(async () => { const f = e.target.files[0]; if (!f) return; st.img = await upload(f, 160); Q("#ge_imgv").textContent = st.img; if (+v("#ge_isz") < 1.7) Q("#ge_isz").value = 1.7; pv(); log("✅ Đã tải ảnh lên. Ảnh hiện trên web sau 1–2 phút.") });
+    Q("#ge_img").onchange = e => run(async () => { const f = e.target.files[0]; if (!f) return; st.img = await upload(f, 160); Q("#ge_imgv").textContent = st.img; if (+v("#ge_isz") < 1.7) Q("#ge_isz").value = 1.7; pv(); log(window.KGA_SITE ? "✅ Đã tải ảnh lên." : "✅ Đã tải ảnh lên. Ảnh hiện trên web sau 1–2 phút.") });
     Q("#ge_imgx").onclick = () => { st.img = ""; Q("#ge_imgv").textContent = "Chưa có"; pv() };
     if (Q("#ge_artf")) Q("#ge_artf").onchange = e => run(async () => { const f = e.target.files[0]; if (!f) return; const p = await upload(f, 480); Q("#ge_art").insertAdjacentHTML("beforeend", `<option value="${esc(p)}" selected>Ảnh đã tải</option>`); Q("#ge_art").value = p; pv(); log("✅ Đã tải ảnh nhân vật lên.") });
     const saveIt = status => run(async () => {
@@ -238,7 +239,7 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
   const BK = { exp: "EXP", stones: "Lượng Linh Thạch", drop: "Tỷ lệ rơi", encounter: "Tỷ lệ kỳ ngộ" }, SK = { add: "Cộng phần tăng", mult: "Nhân với nhau", max: "Lấy mức cao nhất" };
   async function dBuff(b) {
     let L; try { L = await GA("buffs") } catch (e) { return fail(b, e) }
-    b.innerHTML = `<p class="mu">Buff cho cả web dùng làm sự kiện (ví dụ nhân đôi EXP cuối tuần). Buff cho từng người cấp trong Kiểm duyệt › Tài khoản › Tu luyện.</p>
+    b.innerHTML = `<p class="mu">Buff cho cả web dùng làm sự kiện (ví dụ nhân đôi EXP cuối tuần). Buff cho từng người cấp trong Kiểm duyệt › Thành viên › Tu luyện.</p>
 <div class="g4"><div><label>Loại</label><select id="gb_k">${opt(BK)}</select></div><div><label>Hệ số</label><input id="gb_m" type="number" step="0.1" min="0.1" max="100" value="2"></div><div><label>Cộng dồn</label><select id="gb_s">${opt(SK)}</select></div><div><label>Ghi chú (tên sự kiện)</label><input id="gb_n" maxlength="100" placeholder="Nhân đôi EXP cuối tuần"></div>
 <div><label>Bắt đầu</label><input id="gb_a" type="datetime-local"></div><div><label>Kết thúc (trống = vĩnh viễn)</label><input id="gb_b" type="datetime-local"></div></div><div class="acts"><button type="button" id="gb_go">Bật Buff cho cả web</button></div>
 <h4>Buff đang có và gần đây</h4><div class="lst">${L.length ? L.map(x => `<div class="li"><span class="lt">${x.user_id ? esc(x.who || "Một người") : "<b>Cả web</b>"}: ${BK[x.kind]} x${x.mult} <em>${esc(x.note || "")}</em></span><small>${x.live ? "Đang chạy" : "Chưa tới hoặc đã hết"}, ${x.ends_at ? "tới " + new Date(x.ends_at).toLocaleString("vi-VN") : "vĩnh viễn"}</small><button type="button" class="sec sm" data-bx="${x.id}">Gỡ</button></div>`).join("") : '<p class="mu">Chưa có Buff nào.</p>'}</div>`;
@@ -250,7 +251,7 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
   /* ---------- Phát thưởng cho toàn bộ thành viên ---------- */
   async function dGive(b) {
     try { G.items = G.items || await GA("items") } catch (e) { return fail(b, e) }
-    b.innerHTML = `<p class="mu">Phát cho mọi tài khoản đang hoạt động. Muốn phát cho vài người, vào Kiểm duyệt › Tài khoản, tick chọn rồi bấm Thao tác hàng loạt. Mọi lần phát đều ghi nhật ký.</p>
+    b.innerHTML = `<p class="mu">Phát cho mọi tài khoản đang hoạt động. Muốn phát cho vài người, vào Kiểm duyệt › Thành viên, tick chọn rồi bấm Thao tác hàng loạt. Mọi lần phát đều ghi nhật ký.</p>
 <div class="g4"><div><label>Phát gì</label><select id="gv_a"><option value="stones">${esc((G.cfg && G.cfg.currency) || "Linh Thạch")}</option><option value="exp">EXP</option><option value="grant">Vật phẩm hoặc danh hiệu</option></select></div><div><label>Số lượng</label><input id="gv_v" type="number" value="100"></div><div><label>Số ngày sở hữu (vật phẩm)</label><input id="gv_d" type="number" min="1" placeholder="trống = vĩnh viễn"></div></div>
 <label>Vật phẩm (khi phát vật phẩm hoặc danh hiệu)</label><div class="kgp-pick"><span id="gv_cs">${KG.chosen(null)}</span><button type="button" class="sec sm" id="gv_pk">Chọn vật phẩm</button></div><input type="hidden" id="gv_i">
 <label>Lý do (bắt buộc)</label><input id="gv_r" maxlength="300" placeholder="Quà sự kiện Tết"><div class="acts"><button type="button" id="gv_go">Phát cho toàn bộ thành viên</button></div>`;
@@ -337,7 +338,9 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
 
   /* ---------- Gắn vào trang quản trị ---------- */
   const css = document.createElement("style");
-  css.textContent = `.gtabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.gtabs .chip{margin:0}
+  // Trên web, mọi quy tắc được gói trong .kga để không đè lên giao diện của trang
+  const scope = t => window.KGA_SITE ? t.replace(/(^|[{}])([^{}@]+)\{/g, (m, a, sel) => a + sel.split(",").map(x => ".kga " + x.trim()).join(",") + "{") : t;
+  css.textContent = scope(`.gtabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.gtabs .chip{margin:0}
 .gfl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.gfl input,.gfl select{width:auto;flex:1 1 150px}.gfl button{margin:0}
 .gil{display:flex;flex-direction:column;gap:6px}.gii{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;background:var(--s1)}.gii button{margin:0}
 .gpv{width:240px;flex:none;display:grid;place-items:center;min-height:44px;border-radius:8px;background:#15131f;overflow:hidden}.gpv .kg-pv{min-height:60px;width:100%;padding:6px}
@@ -360,8 +363,9 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
 .gtw{overflow-x:auto}.gtb{width:100%;border-collapse:collapse;margin:8px 0;font-size:.88rem}.gtb th{text-align:left;font-weight:500;color:var(--mu);padding:4px 6px}.gtb td{padding:3px 4px;vertical-align:middle}.gtb input,.gtb select{padding:5px 8px;min-width:60px}
 .gtb.gn td:nth-child(2){white-space:nowrap}.gtb.gn button{margin:0 2px}.gtb tr.kid td:nth-child(3){padding-left:22px}.gtb tr.hid{opacity:.55}.gtb input[type=checkbox]{width:auto;min-width:0}
 .gchs{display:flex;flex-wrap:wrap;gap:6px}.gtb .kgp-pick input{min-width:150px}
-.gtb.gn td:nth-child(3) input{min-width:140px}.gtb.gn td:nth-child(5) input{min-width:160px}`;
+.gtb.gn td:nth-child(3) input{min-width:140px}.gtb.gn td:nth-child(5) input{min-width:160px}`);
   document.head.appendChild(css);
   const watch = (id, fn) => { const el = Q(id); if (el) new MutationObserver(() => { if (el.classList.contains("on")) fn() }).observe(el, { attributes: true, attributeFilter: ["class"] }) };
   watch("#p-game", gmOpen); watch("#p-genre", () => gnOpen(true));
+  window.KGAME = { open: gmOpen };
 })();
