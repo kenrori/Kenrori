@@ -689,8 +689,23 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 .tiown{background:color-mix(in srgb,#ffd84d 22%,transparent);color:#7a5a00}
 :root[data-theme=dark] .tiown{color:#ffd84d}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tiown{color:#ffd84d}}
 .tipl{display:flex;flex-wrap:wrap;gap:5px;margin:0}.tipl span{font-size:.76rem;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);color:var(--mu)}
-.tid{margin:0;line-height:1.6}
+.tid{margin:0;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.tid.open{display:block;-webkit-line-clamp:unset}.timore{align-self:flex-start;margin-top:-6px;font-size:.88rem}
 .tiw{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ac) 7%,transparent);border-left:3px solid var(--ac);font-size:.92rem;line-height:1.55}
 .tiv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;color:var(--mu);font-size:.82rem}
 .ti .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
 .ti details summary{cursor:pointer;font-weight:600}
+
+/* Chữ định dạng (tóm tắt, hướng dẫn) */
+.md>*{margin:0}.md>*+*{margin-top:.6em}.md ol,.md ul{padding-left:1.4em}.md li+li{margin-top:.35em}.md li::marker{color:var(--ac);font-weight:700}
+.md h4{font-size:1rem;margin-top:1em}.md a{color:var(--ac);word-break:break-word}.md code{padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--tx) 10%,transparent);font-size:.9em}
+.tiw.md p{display:inline}.tiw.md p+p{display:block}
+.tihow{display:inline-flex;align-items:center;gap:6px}.tihow .i{width:16px;height:16px}
+.tidlg{width:min(680px,calc(100vw - 32px));max-height:min(80vh,760px);padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);box-shadow:0 20px 60px #0008}
+.tidlg[open]{display:flex;flex-direction:column}.tidlg::backdrop{background:#0009}
+.tidh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--bd)}.tidh h3{margin:0;font-size:1.1rem}
+.tidx{border:0;background:var(--s1);color:var(--tx);width:34px;height:34px;border-radius:50%;cursor:pointer;flex:none}
+.tidb{padding:18px 22px 24px;overflow:auto;line-height:1.7}
+.md ol.steps{list-style:none;padding:0;counter-reset:none;display:flex;flex-direction:column;gap:14px}
+.md ol.steps>li{position:relative;padding-left:40px;margin:0}
+.md ol.steps>li::before{content:attr(value);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--aci);font-weight:800;font-size:.9rem}
+.md ol.steps .sh4{font-weight:700;margin-bottom:4px}.md ol.steps li>*+*{margin-top:.5em}
