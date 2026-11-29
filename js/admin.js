@@ -1892,7 +1892,7 @@ function impRender() {
   const sel = IMP.filter(x => x.on), lost = IMP.filter(x => x.type === "text" && x.imgs.length).reduce((a, x) => a + x.imgs.length, 0);
   $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
   $("#i_note").textContent = [IMPINFO, lost ? `Có ${lost} ảnh nằm giữa các chương chữ, sẽ được đăng kèm ngay tại vị trí đó trong chương. Ảnh nằm riêng trong phần "Minh họa" được đăng thành chương minh họa.` : ""].filter(Boolean).join(" ");
-  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}</small><button type="button" class="sec sm" data-ipv="${i}">Xem</button><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
+  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button></span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
 }
 $("#i_go").onclick = () => run(async () => {
   if (!data.novels[+$("#i_ser").value]) throw new Error("Hãy tạo bộ truyện (novel) trước ở mục Bộ truyện");
@@ -1927,7 +1927,7 @@ $("#i_go").onclick = () => run(async () => {
 });
 $("#i_list").addEventListener("input", e => { const t = e.target; if (t.dataset.it != null) IMP[+t.dataset.it].t = t.value; if (t.dataset.ivol != null) IMP[+t.dataset.ivol].vol = t.value });
 $("#i_list").addEventListener("change", e => { const t = e.target; if (t.dataset.ion != null) { IMP[+t.dataset.ion].on = t.checked; t.closest(".irow").classList.toggle("off", !t.checked); $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${IMP.filter(x => x.on).length} để đăng` } });
-$("#i_list").addEventListener("click", e => { const b = e.target.closest("button[data-ipv]"); if (!b) return; const x = IMP[+b.dataset.ipv]; x.type === "img" ? preview({ title: x.t, vol: x.vol, imgs: x.imgs }) : preview({ title: x.t, vol: x.vol, text: x.body.map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) });
+$("#i_list").addEventListener("click", e => { const be = e.target.closest("button[data-ied]"); if (be) return ieOpen(+be.dataset.ied); const b = e.target.closest("button[data-ipv]"); if (!b) return; const x = IMP[+b.dataset.ipv]; x.type === "img" ? preview({ title: x.t, vol: x.vol, imgs: x.imgs }) : preview({ title: x.t, vol: x.vol, text: x.body.map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) });
 $("#i_sort").onclick = () => { const ts = (() => { try { const [k, i] = $("#i_ser").value.split("|"); return data[KEYS[k] || k][+i].side } catch (e) { return "num" } })(), L = chSort(IMP.map(x => ({ ...x, c0: x })), ts).map(x => x.c0); const same = L.every((x, j) => x === IMP[j]); IMP = L; impRender(); log(same ? "✅ Danh sách đã đúng thứ tự." : "✅ Đã sắp xếp lại danh sách. Kiểm tra rồi bấm Đăng.") };
 $("#i_bulkgo").onclick = () => { const v = $("#i_bulk").value.trim(), L = IMP.filter(x => x.on); if (!L.length) return log("❌ Chưa chọn mục nào"); L.forEach(x => x.vol = v); impRender(); log(v ? `✅ Đã gán ${v} cho ${L.length} mục.` : `✅ Đã bỏ tập của ${L.length} mục.`) };
 $("#i_all").onclick = () => { IMP.forEach(x => x.on = true); impRender() }; $("#i_none").onclick = () => { IMP.forEach(x => x.on = false); impRender() };
@@ -2467,7 +2467,7 @@ const TTF = {
   clean: { t: "Dọn văn bản", h: "Xóa khoảng trắng thừa, gộp các dòng trống liền nhau", fn: x => x.replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim() },
   join: { t: "Nối dòng bị ngắt", h: "Nối dòng bị ngắt giữa câu (chép từ PDF, ảnh chụp). Dòng kết thúc bằng dấu câu và dòng ảnh [img:...] được giữ nguyên", fn: x => { const L = x.replace(/\r/g, "").split("\n"), o = []; for (const l of L) { const p = o.length ? o[o.length - 1] : null, t = l.trim(); if (p != null && p.trim() && t && !/^\[img:/i.test(t) && !/^\[img:/i.test(p.trim()) && !/[.!?…:;"”’»」』）)\]~\-—–]$/.test(p.trim()) && /^[\p{Ll}\d,(“"'‘«]/u.test(t)) o[o.length - 1] = p.replace(/\s+$/, "") + " " + t; else o.push(l) } return o.join("\n") } }
 };
-const ttSlug = id => { try { if (id === "e_text") return ed ? data[ed.k][ed.i].slug : ""; const [k, i] = $("#c_ser").value.split("|"); return (data[KEYS[k] || (k === "novel" ? "novels" : k)] || [])[+i]?.slug || "" } catch (e) { return "" } };
+const ttSlug = id => { try { if (id === "ie_text") return (data.novels[+$("#i_ser").value] || {}).slug || ""; if (id === "e_text") return ed ? data[ed.k][ed.i].slug : ""; const [k, i] = $("#c_ser").value.split("|"); return (data[KEYS[k] || (k === "novel" ? "novels" : k)] || [])[+i]?.slug || "" } catch (e) { return "" } };
 const ttUndo = {};
 function ttMsg(id, m, undo) { const b = $(`#tt_${id}`); b.querySelector(".ttm").textContent = m; b.querySelector(".ttu").hidden = !undo }
 function ttApply(id, f) {
@@ -2558,6 +2558,46 @@ $("#ws_side").onchange = () => { const s = wsS(); if (!s) return; const v = $("#
   pop.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) pick(b.dataset.v) });
   addEventListener("resize", close); document.addEventListener("scroll", e => { if (!pop.contains(e.target)) close() }, true);
 })();
+
+/* ===== Sửa một chương trong danh sách nhập file, trước khi đăng ===== */
+let IE = null; // { i, imgs: [chỉ số ảnh gốc] }
+const ieBody = x => x.body.map(l => l[0] === "\u0000" ? `[img:${l.slice(4)}]` : l).join("\n\n");
+function ieImgs() { const x = IMP[IE.i]; $("#ie_imgs").innerHTML = IE.imgs.map((k, j) => `<figure><img src="${esc(x.imgs[k])}" alt="Ảnh ${j + 1}"><figcaption><span>${j + 1}</span><button type="button" class="sec sm" data-iem="${j}|-1" aria-label="Lên trước"${j ? "" : " disabled"}>←</button><button type="button" class="sec sm" data-iem="${j}|1" aria-label="Xuống sau"${j < IE.imgs.length - 1 ? "" : " disabled"}>→</button><button type="button" class="dng sm" data-iex="${j}" aria-label="Bỏ ảnh ${j + 1}">✕</button></figcaption></figure>`).join("") || '<p class="mu">Đã bỏ hết ảnh. Bấm Lưu thì chương này sẽ không được chọn để đăng.</p>' }
+function ieOpen(i) {
+  if (impTrOn) return log("Đang dịch, đợi dịch xong hoặc bấm Dừng rồi hãy sửa.");
+  const x = IMP[i]; if (!x) return; const img = x.type === "img";
+  IE = { i, imgs: img ? x.body.filter(l => l[0] === "\u0000").map(l => +l.slice(4)) : [] };
+  if (img && !IE.imgs.length) IE.imgs = x.imgs.map((_, k) => k);
+  $("#ie_vol").value = x.vol || ""; $("#ie_t").value = x.t; $("#ie_txw").hidden = img; $("#ie_imw").hidden = !img;
+  if (img) ieImgs(); else { $("#ie_text").value = ieBody(x); $("#ie_hint").hidden = !x.imgs.length; $("#ie_text").dataset.v0 = $("#ie_text").value }
+  $("#iew").hidden = false; (img ? $("#ie_t") : $("#ie_text")).focus(); $("#ie_text").scrollTop = 0;
+}
+const ieDirty = () => IE && (IE.dirty || (!$("#ie_txw").hidden && $("#ie_text").value !== $("#ie_text").dataset.v0) || $("#ie_t").value !== IMP[IE.i].t || $("#ie_vol").value !== (IMP[IE.i].vol || ""));
+function ieClose(ask) { if (ask && ieDirty() && !confirm("Bỏ các thay đổi chưa lưu?")) return; $("#iew").hidden = true; IE = null }
+function ieParse(x, raw) {
+  const out = [], seen = new Set();
+  for (let l of raw.replace(/\r/g, "").normalize("NFC").split("\n")) { l = l.trim(); if (!l) continue; const m = /^\[img:\s*(\d+)\s*\]$/i.exec(l); if (m) { const k = +m[1]; if (x.imgs[k] != null && !seen.has(k)) { seen.add(k); out.push("\u0000IMG" + k) } continue } out.push(l) }
+  return out;
+}
+$("#ie_imgs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !IE) return;
+  if (b.dataset.iex != null) IE.imgs.splice(+b.dataset.iex, 1);
+  else if (b.dataset.iem) { const [j, d] = b.dataset.iem.split("|").map(Number), L = IE.imgs;[L[j], L[j + d]] = [L[j + d], L[j]] }
+  IE.dirty = true; ieImgs();
+});
+$("#ie_pv").onclick = () => { if (!IE) return; const x = IMP[IE.i], t = $("#ie_t").value.trim(), vol = $("#ie_vol").value.trim(); if (x.type === "img") preview({ title: t, vol, imgs: IE.imgs.map(k => x.imgs[k]) }); else preview({ title: t, vol, text: ieParse(x, $("#ie_text").value).map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) };
+$("#ie_x").onclick = () => ieClose(true);
+$("#iew").addEventListener("mousedown", e => { if (e.target.id === "iew") ieClose(true) });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("#iew").hidden && $("#pvw").hidden) ieClose(true); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("#iew").hidden) { e.preventDefault(); $("#ie_ok").click() } });
+$("#ie_ok").onclick = () => {
+  if (!IE) return; const x = IMP[IE.i], t = $("#ie_t").value.trim();
+  if (!t) return $("#ie_t").focus();
+  if (x.type === "img") { const ch0 = ieDirty(); x.imgs = IE.imgs.map(k => x.imgs[k]); x.body = x.imgs.map((_, k) => "\u0000IMG" + k); IE.dirty = ch0; if (!x.imgs.length) x.on = false; x.w = 0 }
+  else { const B = ieParse(x, $("#ie_text").value); x.body = B; x.w = B.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length; if (!B.length) x.on = false }
+  const ch = ieDirty(); x.t = t.slice(0, 200); x.vol = $("#ie_vol").value.trim(); if (ch) x.ed = 1;
+  ieClose(false); impRender(); log(ch ? `✅ Đã lưu thay đổi cho "${x.t}". Chương sẽ được đăng theo bản đã sửa.` : "Không có gì thay đổi.");
+};
+ttBar("ie_text");
 
 /* ===== Nhập cả thư mục: Vol1, Vol2... mỗi thư mục con là một tập ===== */
 let IDIR = []; // [{ f, path }]
