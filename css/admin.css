@@ -430,3 +430,6 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .vlpop button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 12px;border-radius:7px;cursor:pointer;color:var(--tx);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vlpop button:hover,.vlpop button.on{background:var(--s2)}.vlpop button[aria-selected=true]{font-weight:700;color:var(--ac)}
 .vlnew{padding:8px 12px;font-size:.85rem;color:var(--mu);border-top:1px solid var(--bd);margin-top:2px}
+
+.idir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px;padding:12px 14px;border:1.5px dashed var(--bd);border-radius:10px;font-size:.86rem}
+.idir.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,transparent)}.idir button{margin:0}
