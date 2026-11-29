@@ -41,7 +41,7 @@ DATA.projects ??= [];
 DATA.site ??= {};
 const KEY = { novel: "novels", manga: "manga" }, app = $("#app"), EMPTY = '<p class="empty">Chưa có nội dung.</p>';
 const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"],
-  ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
+  ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"], ["blog", "edit", "Blog"],
   ["—", "", "Tu luyện"], ["tu-luyen", "crown", "Tu luyện của tôi"], ["cua-hang", "gem", "Cửa hàng"], ["kho-do", "box2", "Kho đồ"], ["bang-xep-hang", "rank", "Bảng xếp hạng"],
   ["—", "", "Game"], ["tips", "bulb", "Mẹo game"],
   ["—", "", "Kenrori"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"], ["links", "link", "Liên kết"], ["about", "info", "Giới thiệu"]];
@@ -70,7 +70,7 @@ function setTitle(a, b, c, s) {
 function renderSide() {
   const cnt = { novels: DATA.novels.filter(x => !isWN(x)).length, webnovel: DATA.novels.filter(isWN).length, manga: DATA.manga.length }, cur = (document.querySelector("#nv a.on") || {}).dataset?.k;
   const gOn = !!(window.KGP && KGP.on()), GK = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang"];
-  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "videos" || DATA.site.vid) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
+  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
   navBadge();
   const dc = (DATA.site.about || {}).discord;
   $("#sfoot").innerHTML = (/^https?:\/\//.test(dc || "") ? `<a class="dcb" href="${esc(dc)}" target="_blank" rel="noopener">Tham gia Discord</a>` : "") + (installEv ? `<a class="dcb ins" href="javascript:void 0" onclick="doInstall()">${ic(I.dl)}Cài ứng dụng</a>` : "") + `<a href="admin.html">Quản trị</a><span>© Kenrori</span>`;
@@ -772,7 +772,7 @@ function route() {
     KGP.route(a, b).then(() => { setClear(); gcCount() });
     return;
   }
-  if (!window.ST && ["sang-tac", "viet", "st", "tg", "noi-quy", "kiem-duyet"].includes(a)) { app.innerHTML = `<section class="sec"><p class="empty">${sbOn() ? "Chưa tải được file js/sangtac.js. Hãy tải thư mục js lên GitHub rồi tải lại trang." : "Khu Sáng tác và tài khoản chưa được bật. Quản trị viên cần kết nối Supabase trong trang quản trị."}</p></section>`; return }
+  if (!window.ST && ["sang-tac", "viet", "st", "tg", "noi-quy", "kiem-duyet", "blog"].includes(a)) { app.innerHTML = `<section class="sec"><p class="empty">${sbOn() ? "Chưa tải được file js/sangtac.js. Hãy tải thư mục js lên GitHub rồi tải lại trang." : "Khu Sáng tác và tài khoản chưa được bật. Quản trị viên cần kết nối Supabase trong trang quản trị."}</p></section>`; return }
   if (window.ST && ST.handles(a)) {
     reading_ = a === "st" && !!c; sideMode(); document.body.classList.toggle("rdg", reading_);
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")));
