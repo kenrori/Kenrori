@@ -3494,6 +3494,20 @@
      "words": 1049
     },
     {
+     "t": "Giao Ma Vương VS Phong Thiên: Chương 1",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c170_mx1o3ekp.txt",
+     "words": 1375
+    },
+    {
+     "t": "Giao Ma Vương VS Phong Thiên: Chương 2",
+     "date": "2026-11-29",
+     "vol": "Ngoại Truyện",
+     "file": "novels/mondaiji/c171_mx1o3ekq.txt",
+     "words": 960
+    },
+    {
      "t": "Hầu Gái Ma Cà Rồng Và Nhà Thơ: Chương 01",
      "date": "2026-11-29",
      "vol": "Ngoại truyện",
@@ -3531,20 +3545,6 @@
      "vol": "Ngoại truyện",
      "file": "novels/mondaiji/c173_mx1o4ieo.txt",
      "words": 9033
-    },
-    {
-     "t": "Giao Ma Vương VS Phong Thiên: Chương 1",
-     "date": "2026-11-29",
-     "vol": "Truyện ngắn",
-     "file": "novels/mondaiji/c170_mx1o3ekp.txt",
-     "words": 1375
-    },
-    {
-     "t": "Giao Ma Vương VS Phong Thiên: Chương 2",
-     "date": "2026-11-29",
-     "vol": "Truyện ngắn",
-     "file": "novels/mondaiji/c171_mx1o3ekq.txt",
-     "words": 960
     }
    ],
    "title": "Mondaiji-tachi Ga Isekai Kara Kuru Sou Desu Yo?",
@@ -9892,5 +9892,5 @@
   },
   "vid": false
  },
- "rev": 1795946495991
+ "rev": 1795946551807
 }
