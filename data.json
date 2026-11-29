@@ -4182,7 +4182,148 @@
   },
   {
    "slug": "futago-matomete-kanojo-ni-shinai",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Minh Họa",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c1_mx1ggri1.txt",
+     "words": 0
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c2_mx1ggri1.txt",
+     "words": 2372
+    },
+    {
+     "t": "Chương 1: Usami Chikage Là Học Sinh Gương Mẫu...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c3_mx1ggrjd.txt",
+     "words": 3684
+    },
+    {
+     "t": "Chương 2: Bộ Mặt Khác Của Usami Chikage...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c4_mx1ggrje.txt",
+     "words": 4718
+    },
+    {
+     "t": "Twintalk! ① Người Mình Thích Là...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c5_mx1ggrkf.txt",
+     "words": 1289
+    },
+    {
+     "t": "Chương 3: Cọc Nhô Quá Cao Thì Không Bị Đóng Xuống...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c6_mx1ggrkf.txt",
+     "words": 4418
+    },
+    {
+     "t": "Chương 4: Thử Giải Mã Xem Sao...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c7_mx1ggrlf.txt",
+     "words": 3876
+    },
+    {
+     "t": "Twintalk! ② Người Hai Chị Em Thích...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c8_mx1ggrlg.txt",
+     "words": 1288
+    },
+    {
+     "t": "Chương 5: Lời Rủ Rê Bất Ngờ...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c9_mx1ggrlg.txt",
+     "words": 3861
+    },
+    {
+     "t": "Chương 6: Điều Được Sáng Tỏ Là...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c10_mx1ggrlh.txt",
+     "words": 3836
+    },
+    {
+     "t": "Chương 7: Cả Hai Chị Em Song Sinh Luôn...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c11_mx1ggrmq.txt",
+     "words": 5588
+    },
+    {
+     "t": "Twintalk! ③ Hai Chị Em Trước Buổi Hẹn Hò...",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c12_mx1ggrnu.txt",
+     "words": 1251
+    },
+    {
+     "t": "Chương 8: Buổi Hẹn Hò Đầu Tiên Với Chikage...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c13_mx1ggrov.txt",
+     "words": 5890
+    },
+    {
+     "t": "Chương 9: Usami Hikari Là Thiên Tài...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c14_mx1ggrow.txt",
+     "words": 4917
+    },
+    {
+     "t": "Twintalk! ④ Chuyện Từ Ngày Mai...",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c15_mx1ggrqx.txt",
+     "words": 852
+    },
+    {
+     "t": "Chương 10: Đây Gọi Là Định Mệnh Sao...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c16_mx1ggrqx.txt",
+     "words": 3882
+    },
+    {
+     "t": "Chương 11: Ngày Xưa Và Bây Giờ...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c17_mx1ggrrx.txt",
+     "words": 5833
+    },
+    {
+     "t": "Chương 12: Nếu Lật Ngược Chiếc Cọc Lại...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c18_mx1ggrry.txt",
+     "words": 6595
+    },
+    {
+     "t": "Chương Cuối: Cậu Sẽ Yêu Chúng Tớ Chứ...?",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c19_mx1ggrsw.txt",
+     "words": 1743
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-29",
+     "vol": "Tập 1",
+     "file": "novels/futago-matomete-kanojo-ni-shinai/c20_mx1ggrsx.txt",
+     "words": 532
+    }
+   ],
    "title": "Futago Matomete \"Kanojo\" Ni Shinai?",
    "orig": "双子まとめて『カノジョ』にしない？",
    "alts": [
@@ -7221,5 +7362,5 @@
   },
   "vid": false
  },
- "rev": 1795933493301
+ "rev": 1795933549762
 }
