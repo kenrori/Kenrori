@@ -640,8 +640,13 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
   } else if (kind === "novel") {
     let t = c.text; if (t == null) { rd.textContent = "Đang tải chương..."; try { const r = await fetch(c.file); if (!r.ok) throw 0; t = await r.text() } catch (e) { rd.innerHTML = "<p>Không tải được chương. Hãy mở web qua GitHub Pages (không mở file trực tiếp từ máy).</p>"; return } }
     const IL = [], IMR = /^\[img:\s*((?:novels|images)\/[\w./%-]+\.(?:webp|jpe?g|png|gif|avif)|https:\/\/[^\s|\]"'<>]+\.(?:webp|jpe?g|png|gif|avif)(?:\?[^\s|\]"'<>]*)?)\s*(?:\|\s*([^\]]*))?\]$/i;
-    rd.innerHTML = t.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const m = IMR.exec(l); if (!m) return `<p>${esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
-    $("#meta").textContent += " · " + fmtN(c.words || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "")));
+    const FN = new Map(), ORD = new Map(), LN = [];
+    for (const l of t.split(/\n+/).map(l => l.trim()).filter(Boolean)) { const m = FNDEF.exec(l); if (m) FN.set(m[1], (FN.has(m[1]) ? FN.get(m[1]) + " " : "") + m[2].trim()); else LN.push(l) }
+    const fnBtn = k => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1); const n = ORD.get(k); return `<button type="button" class="fn" data-fn="${esc(k)}" aria-label="Chú thích ${n}" aria-expanded="false">${n}</button>` };
+    const fnLine = l => { let h = "", last = 0; for (const m of l.matchAll(/(\S*?)((?:\[\^[\w-]{1,20}\])+)/g)) { const ks = [...m[2].matchAll(/\[\^([\w-]{1,20})\]/g)].map(x => x[1]); if (!ks.some(k => FN.has(k))) continue; h += esc(l.slice(last, m.index)) + `<span class="fnw">${esc(m[1])}${ks.map(k => FN.has(k) ? fnBtn(k) : esc(`[^${k}]`)).join("")}</span>`; last = m.index + m[0].length } return h + esc(l.slice(last)) };
+    rd.innerHTML = LN.map(l => { const m = IMR.exec(l); if (!m) return `<p>${FN.size ? fnLine(l) : esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
+    if (FN.size) { FN.forEach((v, k) => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1) }); window.FNS = FN; const sec = document.createElement("section"); sec.className = "fns"; sec.id = "fns"; sec.setAttribute("aria-labelledby", "fnh"); sec.innerHTML = `<h2 id="fnh">Chú thích</h2><ol>${[...ORD].map(([k, n]) => `<li><button type="button" class="fnn" data-fnb="${esc(k)}" aria-label="Về chỗ có chú thích ${n}" title="Về chỗ có chú thích này">${n}</button><span>${fnText(FN.get(k))}</span></li>`).join("")}</ol>`; rd.after(sec) }
+    $("#meta").textContent += " · " + fmtN(c.words || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "").replace(/^\[\^[\w-]{1,20}\]:.*$/gm, "").replace(/\[\^[\w-]{1,20}\]/g, "")));
   } else {
     const pg = pgList(c);
     if (ls.get("mm") === "page") {
@@ -663,6 +668,31 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
     sc.async = true; box.appendChild(sc);
   }
 }
+/* ---------- Chú thích trong chương (kiểu Hako): [^1] trong đoạn văn, dòng "[^1]: lời giải thích" ở cuối chương ---------- */
+const FNDEF = /^\[\^([\w-]{1,20})\]:\s*(.+)$/;
+const fnText = v => esc(v).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"”])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+const FNP = (() => {
+  let pop = null, cur = null;
+  function hide() { if (!pop || pop.hidden) return; pop.hidden = true; if (cur) { cur.setAttribute("aria-expanded", "false"); cur.classList.remove("on") } cur = null }
+  function place() { if (!cur || !pop) return; const r = cur.getBoundingClientRect(), w = Math.min(380, innerWidth - 24); pop.style.width = w + "px"; let x = r.left + r.width / 2 - w / 2; x = Math.max(12, Math.min(x, innerWidth - w - 12)); const h = pop.offsetHeight, below = r.bottom + 10 + h < innerHeight || r.top < h + 20; pop.style.left = x + scrollX + "px"; pop.style.top = (below ? r.bottom + 8 : r.top - h - 8) + scrollY + "px"; pop.classList.toggle("up", !below); pop.style.setProperty("--ax", Math.max(14, Math.min(w - 14, r.left + r.width / 2 - x)) + "px") }
+  function show(b) {
+    if (cur === b && !pop.hidden) return hide(); hide();
+    if (!pop) { pop = document.createElement("div"); pop.id = "fnpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Chú thích"); document.body.appendChild(pop) }
+    const k = b.dataset.fn, v = (window.FNS && FNS.get(k)) || "";
+    pop.innerHTML = `<div class="fph"><b>Chú thích ${esc(b.textContent)}</b><button type="button" class="fpx" aria-label="Đóng chú thích">×</button></div><p>${fnText(v)}</p>`;
+    pop.hidden = false; cur = b; b.setAttribute("aria-expanded", "true"); b.classList.add("on"); place(); pop.querySelector(".fpx").focus({ preventScroll: true });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".fn"); if (b) { e.preventDefault(); return show(b) }
+    if (e.target.closest(".fpx")) { const c = cur; hide(); c?.focus({ preventScroll: true }); return }
+    const n = e.target.closest(".fnn"); if (n) { const m = document.querySelector(`#rd .fn[data-fn="${CSS.escape(n.dataset.fnb)}"]`); if (m) { m.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); m.classList.add("hl"); setTimeout(() => m.classList.remove("hl"), 1600); m.focus({ preventScroll: true }) } return }
+    if (pop && !pop.hidden && !e.target.closest("#fnpop")) hide();
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && pop && !pop.hidden) { const c = cur; hide(); c?.focus({ preventScroll: true }) } });
+  addEventListener("resize", () => place()); addEventListener("hashchange", hide);
+  return { hide };
+})();
+
 /* ---------- Sidebar mode & top bar ---------- */
 let reading_ = false;
 function sideMode() { const ov = innerWidth < 1100 || reading_ || ls.get("sc") === "1"; document.body.classList.toggle("ov", ov); if (!ov) document.body.classList.remove("so") }
