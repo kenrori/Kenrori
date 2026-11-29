@@ -22,6 +22,7 @@ const pgList = c => { const L = c.pages || Array.from({ length: c.n || 0 }, (_, 
 const imgTag = s => s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="this.remove()">` : "";
 const ic = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I = {
+  shield: '<path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', bmark: '<path d="M6 3h12v18l-6-4.5L6 21z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>', box: '<path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
@@ -44,7 +45,8 @@ const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truy�
   ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
   ["—", "", "Tu luyện"], ["tu-luyen", "crown", "Tu luyện của tôi"], ["cua-hang", "gem", "Cửa hàng"], ["kho-do", "box2", "Kho đồ"], ["bang-xep-hang", "rank", "Bảng xếp hạng"],
   ["—", "", "Cộng đồng"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"],
-  ["—", "", "Kenrori"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"], ["links", "link", "Liên kết"], ["about", "info", "Giới thiệu"]];
+  ["—", "", "Kenrori"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"], ["links", "link", "Liên kết"], ["about", "info", "Giới thiệu"],
+  ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"]];
 function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t) } t.textContent = m; t.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500) }
 async function shareS(k, slug) {
   const s = (DATA[KEY[k]] || []).find(x => x.slug === slug); if (!s) return;
@@ -70,7 +72,7 @@ function setTitle(a, b, c, s) {
 function renderSide() {
   const cnt = { novels: DATA.novels.filter(x => !isWN(x)).length, webnovel: DATA.novels.filter(isWN).length, manga: DATA.manga.length }, cur = (document.querySelector("#nv a.on") || {}).dataset?.k;
   const gOn = !!(window.KGP && KGP.on()), GK = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang"];
-  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—")).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
+  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—")).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
   navBadge();
   const dc = (DATA.site.about || {}).discord;
   $("#sfoot").innerHTML = (/^https?:\/\//.test(dc || "") ? `<a class="dcb" href="${esc(dc)}" target="_blank" rel="noopener">Tham gia Discord</a>` : "") + (installEv ? `<a class="dcb ins" href="javascript:void 0" onclick="doInstall()">${ic(I.dl)}Cài ứng dụng</a>` : "") + `<a href="admin.html">Quản trị</a><span>© Kenrori</span>`;
@@ -775,7 +777,7 @@ function route() {
   if (!window.ST && ["sang-tac", "viet", "st", "tg", "noi-quy", "kiem-duyet", "blog"].includes(a)) { app.innerHTML = `<section class="sec"><p class="empty">${sbOn() ? "Chưa tải được file js/sangtac.js. Hãy tải thư mục js lên GitHub rồi tải lại trang." : "Khu Sáng tác và tài khoản chưa được bật. Quản trị viên cần kết nối Supabase trong trang quản trị."}</p></section>`; return }
   if (window.ST && ST.handles(a)) {
     reading_ = a === "st" && !!c; sideMode(); document.body.classList.toggle("rdg", reading_);
-    document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")));
+    document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", (x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")) || (x.dataset.k === "blog" && a === "blog") || (a === "kiem-duyet" && x.dataset.k === (b === "tai-khoan" ? "kiem-duyet/tai-khoan" : "kiem-duyet"))));
     scrollTo(0, 0); setClear();
     ST.route().then(() => { scrollTo(0, 0); setClear(); shArrows(); gcCount() });
     return;
