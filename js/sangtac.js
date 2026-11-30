@@ -1314,18 +1314,18 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
 
   /* ---------- Khung lớn đầu trang, chỉ ở tab Sáng tác (trang chủ không trộn truyện Sáng tác) ---------- */
   async function heroAdd(ws) {
-    ws = (ws || []).filter(w => !w.mature).slice(0, 8); if (!ws.length) return;
+    ws = (ws || []).filter(w => !w.mature).slice(0, 10); if (!ws.length) return;
     const { data: cs } = await sb.from("chapters").select("id,work_id,title,vol,ord").in("work_id", ws.map(w => w.id)).eq("published", true);
-    const H0 = ws.map(w => { const L = (cs || []).filter(c => c.work_id === w.id).sort((a, b) => (a.ord || 0) - (b.ord || 0)); return L.length ? { w, L } : null }).filter(Boolean);
+    const H0 = ws.map(w => ({ w, L: (cs || []).filter(c => c.work_id === w.id).sort((a, b) => (a.ord || 0) - (b.ord || 0)) })); // truyện mới chưa có chương vẫn hiện, ghi "Sắp ra mắt"
     if (!H0.length || location.hash !== "#sang-tac" || $("#hero")) return;
     let hero = $("#hero"), fresh = false;
     if (!hero) { app.insertAdjacentHTML("afterbegin", '<section class="hero" id="hero" aria-label="Truyện mới cập nhật"></section>'); hero = $("#hero"); fresh = true }
     let hn = hero.querySelector(".hn"); if (!hn) { hero.insertAdjacentHTML("beforeend", '<div class="hn" role="tablist" aria-label="Chọn truyện nổi bật"></div>'); hn = hero.querySelector(".hn") }
     const S0 = [...hero.querySelectorAll(".hs")], D0 = [...hn.querySelectorAll(".hdot")], dm = new Map(); S0.forEach((x, i) => { if (D0[i]) dm.set(x, D0[i]) });
     for (const { w, L } of H0) {
-      const id = esc(w.id), t = esc(w.title), cov = isCover(w.cover_url) ? w.cover_url : "", lc = L[L.length - 1], cont = ls.get("st:" + w.id), goId = cont && L.some(c => c.id === cont) ? cont : L[0].id, u = day(w.updated_at);
+      const id = esc(w.id), t = esc(w.title), cov = isCover(w.cover_url) ? w.cover_url : "", lc = L[L.length - 1], cont = ls.get("st:" + w.id), goId = cont && L.some(c => c.id === cont) ? cont : L.length ? L[0].id : "", u = String(w.updated_at || w.created_at || "");
       const sl = document.createElement("div"); sl.className = "hs"; sl.dataset.u = u;
-      sl.innerHTML = `<div class="hb" style="--h:${hue(w.title)}${cov ? `;background-image:url(&quot;${esc(cov)}&quot;)` : ""}"></div><div class="hw"><a class="book" href="#st/${id}" aria-label="${t}"><span class="cover" style="--h:${hue(w.title)}">${cov ? imgTag(cov) : ""}<b>${t}</b></span><span class="obi"><small>Mới nhất</small><b>${esc(((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title)}</b></span></a><div class="hi"><a href="#st/${id}"><h2>${t}</h2></a><div class="hau"><span>Tác giả</span><b>${esc(aName(w))}</b></div><div class="htg"><span class="hst">Sáng tác</span>${(w.genres || []).slice(0, 5).map(g => `<span>${esc(g)}</span>`).join("")}</div><p>${esc(w.summary)}</p><div class="hcta"><a class="btn pri" href="#st/${id}/${esc(goId)}">${ic(I.play)}${cont ? "Đọc tiếp" : "Đọc ngay"}</a><a class="btn hsec" href="#st/${id}">Xem chi tiết</a></div></div></div>`;
+      sl.innerHTML = `<div class="hb" style="--h:${hue(w.title)}${cov ? `;background-image:url(&quot;${esc(cov)}&quot;)` : ""}"></div><div class="hw"><a class="book" href="#st/${id}" aria-label="${t}"><span class="cover" style="--h:${hue(w.title)}">${cov ? imgTag(cov) : ""}<b>${t}</b></span>${lc ? `<span class="obi"><small>Mới nhất</small><b>${esc(((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title)}</b></span>` : '<span class="obi soon"><b>Sắp ra mắt</b></span>'}</a><div class="hi"><a href="#st/${id}" title="${t}"><h2${hLen(w.title)}>${t}</h2></a><div class="hau"><span>Tác giả</span><b>${esc(aName(w))}</b></div><div class="htg"><span class="hst">Sáng tác</span>${(w.genres || []).slice(0, 5).map(g => `<span>${esc(g)}</span>`).join("")}</div><p>${esc(w.summary)}</p><div class="hcta">${goId ? `<a class="btn pri" href="#st/${id}/${esc(goId)}">${ic(I.play)}${cont ? "Đọc tiếp" : "Đọc ngay"}</a>` : ""}<a class="btn hsec" href="#st/${id}">Xem chi tiết</a></div></div></div>`;
       const dt = document.createElement("button"); dt.className = "hdot"; dt.setAttribute("role", "tab"); dt.setAttribute("aria-selected", "false"); dt.title = w.title; dt.setAttribute("aria-label", w.title); dt.style.setProperty("--h", hue(w.title)); dt.setAttribute("onclick", "heroTo([...this.parentNode.children].indexOf(this))"); dt.innerHTML = cov ? imgTag(cov) : "";
       const at = [...hero.querySelectorAll(".hs")].find(x => (x.dataset.u || "") < u); hero.insertBefore(sl, at || hn); dm.set(sl, dt);
     }

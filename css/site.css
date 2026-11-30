@@ -869,3 +869,8 @@ h1,h2,.sh h2{letter-spacing:-.005em}
 @keyframes shbf{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#shbx{animation:none}}
 .rm #shbx{animation:none}
+/* Băng truyện nổi bật: hiện đủ tên truyện, tên dài thì chữ nhỏ lại */
+.hi h2{-webkit-line-clamp:4}
+.hi h2.hl2{font-size:clamp(1.45rem,2.7vw,2.35rem)}
+.hi h2.hl3{font-size:clamp(1.25rem,2.1vw,1.85rem);line-height:1.18}
+@media(max-width:700px){.hero .hi h2{-webkit-line-clamp:5}.hero .hi h2.hl2{font-size:1.25rem}.hero .hi h2.hl3{font-size:1.06rem;line-height:1.25;-webkit-line-clamp:6}}
