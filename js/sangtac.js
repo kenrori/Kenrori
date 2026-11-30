@@ -518,6 +518,74 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
     };
   }
 
+  /* ---------- Công cụ xử lý chữ cho khung soạn có định dạng (giống trang quản trị): tách dấu, dọn, nối dòng, tìm và thay, soát chính tả ----------
+     Làm việc trên từng đoạn của khung soạn, giữ nguyên chữ đậm, màu chữ, ảnh. Mỗi lần dùng đều Hoàn tác được. */
+  const KTB = "p,h1,h2,h3,h4,li,blockquote,figcaption,td,th";
+  const KTPUNC = /[.!?…:;"”’»」』）)\]~\-—–]$/;
+  function kTools(E, host) {
+    const ed = E.el; let undo = null;
+    host.innerHTML = `<div class="ktl" role="toolbar" aria-label="Công cụ xử lý chữ"><button type="button" class="btn sm" data-t="nfc" title="Gộp dấu bị tách rời (chữ chép từ PDF, Word), xóa ký tự vô hình">Sửa lỗi tách dấu</button><button type="button" class="btn sm" data-t="clean" title="Xóa khoảng trắng thừa, gộp các dòng trống liền nhau">Dọn văn bản</button><button type="button" class="btn sm" data-t="join" title="Nối đoạn bị ngắt giữa câu (chép từ PDF, ảnh chụp). Đoạn kết thúc bằng dấu câu được giữ nguyên">Nối dòng bị ngắt</button><button type="button" class="btn sm" data-t="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="btn sm" data-t="vc" aria-expanded="false" title="Tìm từ viết sai, đặt dấu sai chỗ, lỗi dấu câu. Chạy ngay trên máy, không cần mạng">Soát chính tả</button><span class="ktm" role="status" aria-live="polite"></span><button type="button" class="lnk ktu" data-t="undo" hidden>Hoàn tác</button></div>
+<div class="ktp ktrp" hidden><div class="ktrg"><input id="kt_f" placeholder="Tìm chữ..." aria-label="Chữ cần tìm"><input id="kt_r" placeholder="Thay bằng..." aria-label="Thay bằng"></div><div class="ktro"><label class="ck"><input type="checkbox" id="kt_c"> Phân biệt hoa thường</label><label class="ck"><input type="checkbox" id="kt_w"> Chỉ cả từ</label><small class="mu" id="kt_n"></small></div><div class="ktra"><button type="button" class="btn sm" data-t="fnext">Tìm tiếp</button><button type="button" class="btn sm" data-t="rone">Thay chỗ này</button><button type="button" class="btn sm pri" data-t="rall">Thay tất cả</button></div></div>
+<div class="ktp ktvc" hidden></div>`;
+    const $h = s => host.querySelector(s), msg = m => { $h(".ktm").textContent = m || "" };
+    const snap = () => { undo = E.get(); $h(".ktu").hidden = false };
+    const fire = () => { ed.querySelectorAll("b,i,u,s,em,strong,span,a,sub,sup").forEach(x => { if (!x.textContent && !x.querySelector("img,br")) x.remove() }); ed.normalize(); ed.dispatchEvent(new Event("input", { bubbles: true })) };
+    // các đoạn lá (không chứa đoạn khác) và chữ bên trong, kèm vị trí để đổi ngược ra vùng chọn
+    const blocks = () => [...ed.querySelectorAll(KTB)].filter(b => !b.querySelector(KTB) && !b.closest(".kemb")).map(b => { const N = []; let t = ""; const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.parentElement.closest(".kemb")) continue; N.push({ n, s: t.length }); t += n.data } return { b, N, t } });
+    const pos = (B, i, end) => { for (let k = B.N.length - 1; k >= 0; k--) if (end && i > 0 ? B.N[k].s < i : B.N[k].s <= i) return [B.N[k].n, Math.min(i - B.N[k].s, B.N[k].n.data.length)]; return [B.b, 0] };
+    const rng = (B, s, e) => { const r = document.createRange(), a = pos(B, s), z = e > s ? pos(B, e, true) : a; r.setStart(a[0], a[1]); r.setEnd(z[0], z[1]); return r };
+    const put = (B, s, e, txt) => { const r = rng(B, s, e); r.deleteContents(); if (txt) r.insertNode(document.createTextNode(txt)) }; // sửa từ cuối lên đầu nên vị trí phía trước không lệch
+    const show = r => { ed.focus({ preventScroll: true }); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement; el && el.scrollIntoView({ block: "center", behavior: "smooth" }) };
+    const texts = () => { const L = []; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (!n.parentElement.closest(".kemb")) L.push(n); return L };
+    const TF = {
+      nfc: () => { let c = 0; texts().forEach(n => { const v = n.data.normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, ""); if (v !== n.data) { n.data = v; c++ } }); return c },
+      clean: () => { let c = 0; texts().forEach(n => { const v = n.data.replace(/[ \t\u00A0]{2,}/g, " "); if (v !== n.data) { n.data = v; c++ } });
+        blocks().forEach(B => { const f = B.N[0], l = B.N[B.N.length - 1]; if (f && /^\s+/.test(f.n.data)) { f.n.data = f.n.data.replace(/^\s+/, ""); c++ } if (l && /\s+$/.test(l.n.data) && l.n.data.trim()) { l.n.data = l.n.data.replace(/\s+$/, ""); c++ } });
+        const empty = el => el.tagName === "P" && !el.textContent.trim() && !el.querySelector("img,.kemb,figure,hr");
+        [...ed.children].forEach(el => { if (empty(el) && (!el.previousElementSibling || empty(el.previousElementSibling))) { el.remove(); c++ } });
+        while (ed.lastElementChild && empty(ed.lastElementChild) && ed.children.length > 1) { ed.lastElementChild.remove(); c++ }
+        return c },
+      join: () => { let c = 0; for (let a = ed.firstElementChild; a; ) { const b = a.nextElementSibling; if (!b) break; const ta = a.textContent.trim(), tb = b.textContent.trim();
+          if (a.tagName === "P" && b.tagName === "P" && ta && tb && !a.querySelector("img,.kemb") && !b.querySelector("img,.kemb") && !KTPUNC.test(ta) && /^[\p{Ll}\d,(“"'‘«]/u.test(tb)) { a.append(" ", ...b.childNodes); b.remove(); a.normalize(); c++ } else a = b }
+        return c }
+    };
+    const run = k => { if (!ed.textContent.trim()) return msg("Chưa có nội dung để xử lý."); const before = E.get(); const c = TF[k](); if (!c || E.get() === before) return msg("Không có gì cần sửa."); undo = before; $h(".ktu").hidden = false; fire(); msg(k === "join" ? `Đã nối ${c} chỗ bị ngắt.` : "Đã xử lý xong.") };
+    // Tìm và thay
+    const esc2 = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = () => { const f = $h("#kt_f").value; if (!f) return null; const w = $h("#kt_w").checked; return new RegExp(w ? `(?<![\\p{L}\\p{N}_])${esc2(f)}(?![\\p{L}\\p{N}_])` : esc2(f), "gu" + ($h("#kt_c").checked ? "" : "i")) };
+    const hits = () => { const R = re(); if (!R) return []; const H = []; blocks().forEach(B => { for (const m of B.t.matchAll(R)) H.push({ B, s: m.index, e: m.index + m[0].length }) }); return H };
+    const cnt = () => { const n = hits().length; $h("#kt_n").textContent = $h("#kt_f").value ? (n ? `${n} kết quả` : "Không tìm thấy") : "" };
+    let cur = -1;
+    const fnext = () => { const H = hits(); if (!H.length) { cnt(); return null } cur = (cur + 1) % H.length; show(rng(H[cur].B, H[cur].s, H[cur].e)); $h("#kt_n").textContent = `${cur + 1}/${H.length} kết quả`; return H[cur] };
+    $h("#kt_f").addEventListener("input", () => { cur = -1; cnt() }); ["kt_c", "kt_w"].forEach(i => $h("#" + i).addEventListener("change", () => { cur = -1; cnt() }));
+    $h("#kt_f").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fnext() } });
+    // Soát chính tả
+    const vcIgn = new Set(), dictK = "vcd:st", dict = () => { const S = new Set(vcIgn); try { JSON.parse(ls.get(dictK) || "[]").forEach(w => S.add("w:" + w)) } catch (e) {} return S };
+    let VL = [], VB = [];
+    const vcRun = async () => { const p = $h(".ktvc"); if (!window.VNC) { p.innerHTML = '<p class="mu">Đang tải bộ soát chính tả...</p>'; try { await loadJs("js/vncheck.js") } catch (e) { p.innerHTML = '<p class="aerr">Không tải được bộ soát chính tả. Kiểm tra mạng rồi thử lại.</p>'; return } }
+      VB = blocks(); const all = VB.map(B => B.t).join("\n"), F = VNC.freqOf(all); let at = 0; const offs = VB.map(B => { const o = at; at += B.t.length + 1; return o });
+      VL = VNC.check(all, { ignore: dict(), freq: F }).map(x => { if (x.id === "nfc") return x; let k = offs.length - 1; while (k > 0 && offs[k] > x.s) k--; return { ...x, bi: k, bs: x.s - offs[k], be: Math.min(x.e - offs[k], VB[k].t.length) } }); vcDraw() };
+    const ctx = x => { const t = VB[x.bi].t, a = Math.max(0, x.bs - 40), b = Math.min(t.length, x.be + 40), w = t.slice(x.bs, x.be); return (a ? "…" : "") + esc(t.slice(a, x.bs)) + `<mark>${w.trim() ? esc(w) : "␣"}</mark>` + esc(t.slice(x.be, b)) + (b < t.length ? "…" : "") };
+    const vcDraw = () => { const p = $h(".ktvc"); if (VL.length === 1 && VL[0].id === "nfc") { p.innerHTML = `<div class="ktvh"><b>Có chữ bị tách dấu hoặc ký tự vô hình</b><button type="button" class="btn sm pri" data-t="nfc">Sửa lỗi tách dấu</button></div><p class="mu">Thường do chép từ PDF, Word. Sửa xong web sẽ soát tiếp.</p>`; return }
+      const sure = VL.filter(x => x.sure && x.f.length);
+      p.innerHTML = `<div class="ktvh"><b>${VL.length ? `Tìm thấy ${VL.length} chỗ cần xem` : "Không thấy lỗi nào"}</b>${sure.length ? `<button type="button" class="btn sm pri" data-t="vsure" title="Chỉ sửa các lỗi chắc chắn: lỗi hay gặp, c/k, g/gh, ng/ngh, dấu đặt sai chỗ, khoảng trắng">Sửa nhanh ${sure.length} lỗi chắc chắn</button>` : ""}<button type="button" class="btn sm" data-t="vre">Soát lại</button></div>
+<div class="ktvl">${VL.slice(0, 150).map((x, i) => `<div class="ktvi"><button type="button" class="ktvc2" data-vg="${i}" title="Tới chỗ này">${ctx(x)}</button><div class="ktvb"><small>${esc(x.m)}</small><span>${x.f.slice(0, 3).map((f, j) => `<button type="button" class="btn sm" data-vf="${i}:${j}">${f === "" ? "Xóa" : esc(f.trim() ? f : "␣")}</button>`).join("")}${/^w:/.test(x.id) ? `<button type="button" class="lnk" data-vd="${i}" title="Từ này đúng (tên riêng, từ địa phương). Không báo nữa trên máy này">Từ đúng</button>` : ""}<button type="button" class="lnk" data-vi="${i}">Bỏ qua</button></span></div></div>`).join("")}${VL.length > 150 ? `<p class="mu">Còn ${VL.length - 150} chỗ nữa. Sửa bớt rồi bấm Soát lại.</p>` : ""}</div>` };
+    const vcFix = (L) => { snap(); [...L].sort((a, b) => b.bi - a.bi || b.bs - a.bs).forEach(x => { if (x.f.length) put(VB[x.bi], x.bs, x.be, x.f[0]) }); fire(); vcRun() };
+    host.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const t = b.dataset.t;
+      if (t === "nfc" || t === "clean" || t === "join") { run(t); if (!$h(".ktvc").hidden) vcRun(); return }
+      if (t === "undo") { if (undo != null) { E.set(isK(undo) ? kClean(undo.slice(KHTML.length)) : ""); undo = null; b.hidden = true; fire(); msg("Đã hoàn tác."); if (!$h(".ktvc").hidden) vcRun() } return }
+      if (t === "rp" || t === "vc") { const p = $h(t === "rp" ? ".ktrp" : ".ktvc"), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", open); if (open) { if (t === "rp") { const s = String(getSelection()).trim(); if (s && s.length < 60 && ed.contains(getSelection().anchorNode)) $h("#kt_f").value = s; $h("#kt_f").focus(); cnt() } else vcRun() } return }
+      if (t === "fnext") return fnext();
+      if (t === "rone") { const H = hits(); if (!H.length) return cnt(); const h = H[Math.max(0, cur)] || H[0]; snap(); put(h.B, h.s, h.e, $h("#kt_r").value); fire(); cur--; fnext() || cnt(); return }
+      if (t === "rall") { const H = hits(); if (!H.length) return cnt(); snap(); [...H].reverse().forEach(h => put(h.B, h.s, h.e, $h("#kt_r").value)); fire(); cur = -1; cnt(); msg(`Đã thay ${H.length} chỗ.`); return }
+      if (t === "vsure") return vcFix(VL.filter(x => x.sure && x.f.length));
+      if (t === "vre") return vcRun();
+      if (b.dataset.vg != null) { const x = VL[+b.dataset.vg]; return show(rng(VB[x.bi], x.bs, x.be)) }
+      if (b.dataset.vf) { const [i, j] = b.dataset.vf.split(":").map(Number), x = VL[i]; snap(); put(VB[x.bi], x.bs, x.be, x.f[j]); fire(); return vcRun() }
+      if (b.dataset.vi != null) { vcIgn.add(VL[+b.dataset.vi].id); return vcRun() }
+      if (b.dataset.vd != null) { const w = VL[+b.dataset.vd].w.toLowerCase().normalize("NFC"); let L = []; try { L = JSON.parse(ls.get(dictK) || "[]") } catch (e) {} if (!L.includes(w)) L.push(w); ls.set(dictK, JSON.stringify(L.slice(-2000))); toast(`Đã thêm "${w}" vào từ điển trên máy này`); return vcRun() } });
+  }
+
   /* ---------- Soạn chương có định dạng (màu chữ, cỡ chữ, căn lề, ảnh...) bằng khung soạn giống Blog ---------- */
   const MAXK = 200000;
   const kBody = t => { const R = kRender(t); window.RIMG = R.imgs; return { gal: false, k: true, n: R.imgs.length, html: R.html } };
@@ -536,13 +604,14 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
 <div class="blembw" id="c_gw" hidden><input id="c_gu" type="url" placeholder="Dán link Google Docs, ví dụ https://docs.google.com/document/d/..." aria-label="Link Google Docs"><button type="button" class="btn sm pri" id="c_ggo">Lấy nội dung</button><span class="mu">hoặc</span><button type="button" class="btn sm" id="c_gfb">Chọn file Word (.docx)</button><input type="file" id="c_gf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button type="button" class="btn sm" id="c_gx">Đóng</button>
 <small id="c_gk" class="mu">Tài liệu cần bật chia sẻ "Bất kỳ ai có đường liên kết". Giữ được chữ đậm, nghiêng, màu chữ, màu tô, cỡ chữ, căn lề, danh sách và ảnh. Nội dung lấy về được chèn vào chỗ con trỏ, sửa tiếp thoải mái.</small></div>
 <div class="stgb" id="c_gb" hidden><div class="stgbt"><span id="c_gt"></span><span id="c_gs"></span></div><div class="stgbb"><i id="c_gi"></i></div></div>
-<div id="c_ed"></div>
+<div id="c_kt"></div><div id="c_ed"></div>
 ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung soạn mới, đã được chuyển sang để bạn tô màu, đổi cỡ chữ. Nội dung không đổi cho đến khi bạn bấm Lưu.</p>' : ""}
 <label class="ck"><input type="checkbox" id="c_p" ${c.published ? "checked" : ""}> Đăng công khai <small>(bỏ chọn để lưu nháp, chỉ bạn thấy)</small></label>
 <p class="aerr" id="c_err" role="alert"></p><div class="acts"><button class="btn pri" id="c_save" title="Ctrl+S">Lưu chương</button><button class="btn" id="c_pv">Xem trước</button>${isNew ? "" : `<a class="btn" href="#st/${esc(wid)}/${esc(cid)}">Xem trên web</a>`}<small class="stas" id="c_as" aria-live="polite">Bản nháp tự lưu trên máy này khi bạn gõ. Ctrl+S để lưu nhanh.</small></div></section>
 <section class="sec" id="c_pvw" hidden><div class="sh"><h2>Xem trước</h2><button class="btn sm" id="c_pvx">Đóng xem trước</button></div><header class="rh"><h1 id="c_pvt"></h1></header><article class="rd novel ${RS.ff} ${RS.bg} kdx" id="c_pvc"></article></section>`;
     let tmr = null; const keep = () => { gUpd(); clearTimeout(tmr); tmr = setTimeout(() => { if (!$("#c_t")) return; ls.set(dk, JSON.stringify({ t: $("#c_t").value, c: E.get(), v: $("#c_v").value, at: Date.now() })); const a = $("#c_as"); if (a) a.textContent = "Bản nháp tự lưu trên máy này lúc " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }, 900) };
     const E = kEditor($("#c_ed"), toK(c.content), { label: "Nội dung chương", ph: "Bắt đầu viết chương ở đây...", folder: "ill", docs: () => gdToggle(), onChange: keep, onUpload: u => fresh.add(u) });
+    kTools(E, $("#c_kt"));
     const w0s = isNew ? 0 : (c.words ?? 0); let gHit = false;
     function gUpd() { if (!$("#c_goal")) return; const g = +($("#c_goal").value || 0), wn = E.words(), d = wn - w0s, bx = $("#c_gb"); bx.hidden = !g && !d; if (bx.hidden) return; const pc = g ? Math.min(100, wn / g * 100) : 0;
       $("#c_gt").textContent = g ? (wn >= g ? `Đạt mục tiêu ${g.toLocaleString("vi-VN")} chữ` : `${wn.toLocaleString("vi-VN")} / ${g.toLocaleString("vi-VN")} chữ, còn ${(g - wn).toLocaleString("vi-VN")}`) : "";
@@ -1747,6 +1816,14 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .kcrz{display:flex;align-items:center;gap:10px}.kcrz input{flex:1;accent-color:var(--ac)}.kcrz button{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-size:1.15rem;cursor:pointer;flex:none}
 .kcrq{display:flex;flex-wrap:wrap;gap:8px}.kcrq .btn{margin:0;background:var(--s1)}.kcra{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kcra .btn{margin:0;justify-content:center}
 .wedcvb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wed .wedcvt .wedcvb .btn{margin:0!important}
+.ktl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}.ktl .btn{margin:0;background:var(--s1)}.ktl .btn[aria-expanded=true]{border-color:var(--ac);color:var(--ac)}.ktm{font-size:.84rem;color:var(--mu)}.ktu{font-size:.84rem}
+.ktp{background:var(--s1);border-radius:12px;padding:12px 14px;margin:0 0 10px}.ktrg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stf .ktp input:not([type=checkbox]){margin:0;background:var(--bg)}
+.ktro{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:8px 0}.stf .ktro label.ck{margin:0;font-size:.86rem}.ktra{display:flex;flex-wrap:wrap;gap:6px}.ktra .btn{margin:0}.ktra .btn:not(.pri){background:var(--bg)}
+.ktvh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.ktvh b{margin-right:auto;font-size:.95rem}.ktvh .btn{margin:0}.ktvh .btn:not(.pri){background:var(--bg)}
+.ktvl{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto;padding-right:4px}.ktvi{background:var(--bg);border-radius:10px;padding:8px 10px}
+.ktvc2{all:unset;display:block;cursor:pointer;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}.ktvc2 mark{background:color-mix(in srgb,#e5484d 22%,transparent);color:inherit;border-radius:3px;padding:0 2px;text-decoration:underline wavy #e5484d 1px;text-underline-offset:3px}.ktvc2:focus-visible{outline:2px solid var(--ac);border-radius:4px}
+.ktvb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:4px}.ktvb small{color:var(--mu);font-size:.8rem}.ktvb span{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ktvb .btn{margin:0;padding:3px 10px;font-weight:700;background:var(--s1)}.ktvb .lnk{font-size:.8rem}
+@media(max-width:600px){.ktrg{grid-template-columns:1fr}}
 .blgdn{display:flex;align-items:flex-start;gap:8px;margin:0 0 18px;padding:9px 12px;border-radius:10px;background:var(--s1);color:var(--mu);font-size:.85rem;line-height:1.5}.blgdn svg{width:17px;height:17px;flex:none;margin-top:1px;color:#1a73e8}.blgdn .lnk{font-size:.85rem;margin-left:4px}
 #b_gdlw{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}.stf label.gdsw{margin-bottom:6px}.gdnote{font-size:.8rem!important;margin:0!important}
 /* Blog: trang viết */
