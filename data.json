@@ -11453,7 +11453,8 @@
    "format": "Light Novel",
    "cover": "images/magika-no-kenshi-to-shoukan-maou-bia-mx3elbp9.jpg",
    "vc": {
-    "Tập 1": "images/magika-no-kenshi-to-shoukan-maou-tap-1-mx3kjpe4.jpg"
+    "Tập 1": "images/magika-no-kenshi-to-shoukan-maou-tap-1-mx3kjpe4.jpg",
+    "Tập 2": "images/magika-no-kenshi-to-shoukan-maou-tap-2-mx3nj9ao.jpg"
    }
   }
  ],
@@ -14587,5 +14588,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796065830691
+ "rev": 1796066356228
 }
