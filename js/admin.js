@@ -19,7 +19,8 @@ async function ghFetch(path, o = {}) {
 }
 async function acctCall(body) {
   const { data: { session } } = await cfg.sb.auth.getSession(); if (!session) throw new Error("Phiên đăng nhập tài khoản web đã hết. Hãy đăng nhập lại trên web rồi tải lại trang này.");
-  return fetch(cfg.fn, { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  try { return await fetch(cfg.fn, { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body) }) }
+  catch (e) { throw new Error("Mất kết nối tới hàm gh trên Supabase. Kiểm tra mạng, hoặc xem Supabase › Edge Functions › gh › Logs.") }
 }
 const api = (p, o = {}) => ghFetch(`contents/${p}` + (o.q ? o.q + "&_=" + Date.now() : ""), { m: o.m, body: o.body });
 /* ===== Gom nhiều file vào một lần lưu (một commit), web cập nhật nhanh hơn ===== */
@@ -176,20 +177,25 @@ function chdRestore() {
   box.innerHTML = `Đã mở lại bản nháp chưa đăng${d.t ? ` "${esc(d.t)}"` : ""}${w ? `, ${w}` : ""}, lưu lúc ${new Date(d.at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}. <button type="button" class="lnk" id="c_drx">Bỏ nháp này</button>`; box.hidden = false;
   $("#c_drx").onclick = () => { ls.del(chdKey()); $("#c_title").value = $("#c_text").value = ""; box.hidden = true };
 }
-let SITE0 = "{}", REV0 = 0;
+let SITE0 = "{}", REV0 = 0, D0 = "{}";
+const canEd = s => !cfg.only || cfg.only.has(s && s.slug); // người được giao bộ chỉ thấy bộ của mình
 const lsk = k => cfg.acct ? k + ":" + cfg.uid : k; // khóa AI của Quản trị viên lưu riêng, không đè lên của chủ web
 async function save(msg) {
   if (data.site && data.site.tcap !== false) tcapAll();
   // Nhiều người cùng sửa: nếu ai đó vừa lưu sau lúc mình tải trang thì dừng lại, tránh ghi đè mất chương của họ
   try { const g = await api("data.json", { q: "?ref=" + cfg.b }); if (g.ok) { const cur = JSON.parse(await ghText(g, "data.json")); if ((cur.rev || 0) !== REV0) throw Object.assign(new Error("Có người khác vừa lưu thay đổi sau lúc bạn mở trang này. Hãy tải lại trang (F5) để lấy bản mới rồi làm lại, để không ghi đè mất thay đổi của họ."), { conflict: 1 }) } } catch (e) { if (e.conflict) throw e }
   if (cfg.acct) data.site = JSON.parse(SITE0); // Quản trị viên không đổi cài đặt trang web
+  if (cfg.only) { // người được giao bộ: chỉ gửi thay đổi của các bộ được giao, phần còn lại giữ nguyên như lúc tải
+    const o = JSON.parse(D0); for (const k of Object.keys(o)) if (!["novels", "manga", "rev"].includes(k)) data[k] = o[k];
+    for (const k of ["novels", "manga"]) { const mine = (data[k] || []).filter(x => cfg.only.has(x.slug)), out = (o[k] || []).map(x => cfg.only.has(x.slug) ? mine.find(y => y.slug === x.slug) || x : x); mine.forEach(x => { if (!out.includes(x)) out.push(x) }); data[k] = out }
+  }
   data.rev = Date.now(); const own = !STAGE; if (own) STAGE = [];
   try {
     await put("data.json", b64t(JSON.stringify(data, null, 1)), msg);
     try { await put("feed.xml", b64t(feedXml()), "Cập nhật RSS") } catch (e) { log("Đã lưu, nhưng chưa cập nhật được RSS: " + e.message) }
     await flush(msg);
   } finally { if (own) STAGE = null }
-  REV0 = data.rev; watchLive(data.rev); dcNotify();
+  REV0 = data.rev; D0 = JSON.stringify(data); watchLive(data.rev); dcNotify();
 }
 async function run(fn) {
   const bs = [...document.querySelectorAll("button")].filter(b => !b.disabled); bs.forEach(b => b.disabled = true); if (!RUND++) STAGE = []; // nút đang tắt sẵn thì sau đó vẫn tắt
@@ -210,10 +216,12 @@ async function connect(c, after) {
     if (!cfg.acct) { const rp = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}`, { headers: { Authorization: "Bearer " + cfg.t } });
       if (!rp.ok) throw new Error("Không vào được repo (" + rp.status + "). Kiểm tra tên người dùng, tên repo và token.") }
     const r = await api("data.json", { q: "?ref=" + cfg.b });
+    if (r.status === 404 && cfg.acct) throw new Error("Không đọc được danh sách truyện (data.json) qua máy chủ. Kiểm tra secret GITHUB_REPO và GITHUB_BRANCH trên Supabase.");
     if (r.status === 404) data = {}; else if (r.ok) data = JSON.parse(await ghText(r, "data.json")); else throw new Error("Không đọc được data.json (" + r.status + ")");
-    SITE0 = JSON.stringify(data.site || {}); REV0 = data.rev || 0;
+    SITE0 = JSON.stringify(data.site || {}); REV0 = data.rev || 0; D0 = JSON.stringify(data);
     for (const k of ["tips", "links", "novels", "manga", "videos", "projects"]) data[k] ??= []; data.site ??= {};
-    document.body.classList.toggle("acct", !!cfg.acct); if (cfg.acct) { document.querySelectorAll('#tabs [data-k="site"],#tabs [data-k="hist"],#tabs [data-k="game"],#tabs [data-k="genre"]').forEach(b => b.hidden = true); $("#who").textContent = "Quản trị viên: " + cfg.who }
+    document.body.classList.toggle("acct", !!cfg.acct); if (cfg.acct) { document.querySelectorAll('#tabs [data-k="site"],#tabs [data-k="hist"],#tabs [data-k="game"],#tabs [data-k="genre"]').forEach(b => b.hidden = true); $("#who").textContent = (cfg.only ? "Biên tập " + cfg.only.size + " bộ: " : "Quản trị viên: ") + cfg.who }
+    if (cfg.only) { document.querySelectorAll("#tabs button[data-k]").forEach(b => { if (!["dash", "ws"].includes(b.dataset.k)) b.hidden = true }); document.querySelectorAll("#tabs .tg").forEach(g => g.hidden = true); $("#ws_new").hidden = true; document.body.classList.add("only") }
     if (after) await after();
     $("#login").hidden = $("#setup").hidden = true; $("#bye").hidden = false; $("#app").hidden = false; $("#gate").hidden = true; $("#c_date").value = $("#j_date").value = $("#t_date").value = new Date().toISOString().slice(0, 10);
     fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcLoad(); r2Load(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
@@ -247,12 +255,13 @@ $("#a_go").onclick = async () => {
     const sb = window.supabase.createClient(S.url, S.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { say('Bạn chưa đăng nhập tài khoản web trên trình duyệt này. <a href="index.html#viet/dang-nhap">Đăng nhập trên web</a> rồi quay lại trang này.'); B.disabled = false; return }
-    const { data: pf } = await sb.from("profiles").select("role,display_name").eq("id", session.user.id).maybeSingle();
-    if (!pf || pf.role !== "admin") { say("Tài khoản này chưa có vai trò Quản trị viên. Chủ web cần đặt vai trò trong trang Thành viên của web."); B.disabled = false; return }
+    const { data: pf0 } = await sb.from("profiles").select("role,display_name").eq("id", session.user.id).maybeSingle(); const pf = pf0 || {};
     const fn = S.url.replace(/\/+$/, "") + "/functions/v1/gh";
-    const r = await fetch(fn, { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: S.key, "Content-Type": "application/json" }, body: JSON.stringify({ a: "info" }) });
+    let r; try { r = await fetch(fn, { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: S.key, "Content-Type": "application/json" }, body: JSON.stringify({ a: "info" }) }) }
+    catch (e) { throw new Error("Không gọi được hàm gh trên Supabase. Thường do: chưa tạo hàm hoặc chưa bấm Deploy; đặt tên khác gh; hoặc hàm bị lỗi khi chạy (xem Supabase › Edge Functions › gh › Logs). Làm xong thì đợi 1 phút rồi thử lại.") }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.u) throw new Error(j.error === "setup" || r.status === 404 ? "Chủ web chưa cài hàm gh trên Supabase (xem file quan-tri-chung.md)." : j.error === "role" ? "Tài khoản này chưa có vai trò Quản trị viên." : (j.message || "Máy chủ báo lỗi " + r.status));
+    if (r.status === 401 && j.error !== "login") throw new Error("Supabase không nhận phiên đăng nhập (lỗi 401). Vào Supabase › Edge Functions › gh › Details, tắt \"Verify JWT with legacy secret\" (hàm tự kiểm tra đăng nhập rồi), bấm Save rồi thử lại.");
+    if (!r.ok || !j.u) throw new Error(j.error === "setup" ? "Hàm gh đã chạy nhưng thiếu cài đặt: " + (j.detail || "") + ". Thêm trong Supabase › Edge Functions › Secrets." : r.status === 404 ? "Chưa có hàm gh trên Supabase, hoặc tên hàm khác gh (xem file quan-tri-chung.md)." : j.error === "role" ? "Tài khoản này chưa có quyền: chưa là Quản trị viên và chưa được giao bộ truyện nào. Chủ web giao quyền trong trang Thành viên của web." : (j.message || "Máy chủ báo lỗi " + r.status));
     // PIN riêng trên máy này: chỉ để khóa các khóa AI của bạn, không liên quan tới GitHub
     const mk = "acct2:" + session.user.id; let M = null; try { M = JSON.parse(ls.get(mk) || "null") } catch (e) {}
     $("#a_pinw").hidden = false; B.hidden = true; say(`Đã nhận tài khoản <b>${esc(pf.display_name || session.user.email)}</b>.`);
@@ -260,7 +269,7 @@ $("#a_go").onclick = async () => {
     $("#a_ok").onclick = async () => {
       try { const pin = $("#a_pin").value; if (pin.length < 6) throw new Error("PIN cần ít nhất 6 ký tự");
         if (M) { try { await unseal(pin, M) } catch (e) { throw new Error("Sai mã PIN") } } else ls.set(mk, JSON.stringify(await seal(pin, "ok")));
-        sessionPin = pin; await connect({ acct: true, uid: session.user.id, u: j.u, r: j.r, b: j.b, sb, fn, key: S.key, who: j.who || pf.display_name || "" });
+        sessionPin = pin; await connect({ acct: true, uid: session.user.id, u: j.u, r: j.r, b: j.b, sb, fn, key: S.key, who: j.who || pf.display_name || "", only: Array.isArray(j.only) ? new Set(j.only) : null });
       } catch (e) { say("❌ " + esc(e.message)) } };
     $("#a_pin").onkeydown = e => { if (e.key === "Enter") $("#a_ok").click() };
   } catch (e) { say("❌ " + esc(e.message)); B.disabled = false }
@@ -288,7 +297,7 @@ let RET = null; const WS = { k: null, i: -1, W: null, dirty: false, f: "all", op
 $("#tabs").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; if (WS.dirty && !confirm("Bỏ các thay đổi chưa lưu ở trang Bộ truyện?")) return; WS.dirty = false; RET = null; tab(b.dataset.k); if (b.dataset.k === "ws") wsHome(); if (b.dataset.k === "hist") histOpen() }; tab("dash");
 
 function fillSel() {
-  const o = []; for (const k of ["novel", "manga"]) data[KEYS[k]].forEach((s, i) => o.push(`<option value="${k}|${i}">${k === "novel" ? "📖" : "🖼️"} ${esc(s.title)}</option>`));
+  const o = []; for (const k of ["novel", "manga"]) data[KEYS[k]].forEach((s, i) => canEd(s) && o.push(`<option value="${k}|${i}">${k === "novel" ? "📖" : "🖼️"} ${esc(s.title)}</option>`));
   const cur = $("#c_ser").value; $("#c_ser").innerHTML = o.join("") || "<option value=''>(chưa có bộ nào)</option>"; if (cur && o.some(x => x.includes(`value="${cur}"`))) $("#c_ser").value = cur; chapUI(); gChips(); trFill(); impFill();
 }
 const cType = () => (document.querySelector('input[name="c_type"]:checked') || {}).value || "text";
@@ -666,7 +675,7 @@ const wsLat = s => s.chapters.reduce((m, c) => (c.date || "") > m ? c.date : m, 
 function wsHome(pick) { WS.pick = pick || null; const pk = $("#ws_pk"); pk.hidden = !WS.pick; pk.textContent = WS.pick === "tr" ? "Chọn bộ truyện chữ muốn dịch chương mới." : WS.pick === "chap" ? "Chọn bộ muốn đăng chương. Mỗi chương chỉ đăng được vào bộ của nó." : ""; WS.k = null; WS.W = null; WS.dirty = false; wsPark(); $("#ws_one").hidden = true; $("#ws_home").hidden = false; $("#ptitle").textContent = "Bộ truyện"; wsGrid() }
 function wsGrid() {
   const q = $("#ws_q").value.trim().toLowerCase(), L = [];
-  for (const k of ["novels", "manga"]) data[k].forEach((s, i) => { const t = wsType(k, s); if (WS.f !== "all" && WS.f !== t) return; if (q && ![s.title, s.orig, ...(s.alts || [])].join(" ").toLowerCase().includes(q)) return; L.push({ k, i, s, t }) });
+  for (const k of ["novels", "manga"]) data[k].forEach((s, i) => { if (!canEd(s)) return; const t = wsType(k, s); if (WS.f !== "all" && WS.f !== t) return; if (q && ![s.title, s.orig, ...(s.alts || [])].join(" ").toLowerCase().includes(q)) return; L.push({ k, i, s, t }) });
   L.sort((a, b) => wsLat(b.s).localeCompare(wsLat(a.s)));
   $("#ws_grid").innerHTML = L.map(({ k, i, s, t }) => `<button type="button" class="wsc" data-ws="${k}|${i}"><span class="wsct" style="--h:${hueOf(s.title)}">${s.cover ? `<img src="${esc(imgSrc(s.cover))}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span><b>${esc(s.title)}</b><small>${t === "manga" ? "Manga" : t === "wn" ? "Web Novel" : "Light Novel"}, ${s.chapters.length} chương</small></button>`).join("") || `<p class="mu">${q || WS.f !== "all" ? "Không có bộ nào khớp." : "Chưa có bộ nào. Bấm Thêm bộ mới để bắt đầu."}</p>`;
 }
@@ -674,7 +683,7 @@ $("#ws_q").oninput = wsGrid;
 $("#ws_f").onclick = e => { const b = e.target.closest("[data-wf]"); if (!b) return; WS.f = b.dataset.wf; document.querySelectorAll("#ws_f .chip").forEach(x => x.classList.toggle("on", x === b)); wsGrid() };
 $("#ws_grid").onclick = e => { const b = e.target.closest("[data-ws]"); if (b) { const [k, i] = b.dataset.ws.split("|"); wsOpen(k, +i) } };
 $("#ws_new").onclick = () => { RET = "ws"; WS.k = null; tab("series"); $("#s_new").click() };
-function wsOpen(k, i) { if (WS.k !== k || WS.i !== +i) { $("#ws_vcbox").hidden = true; $("#ws_fnbox").hidden = true; FNB.R = null; $("#fnb_res").innerHTML = ""; VCB.R = null; VCF = null; $("#vc_res").innerHTML = ""; $("#vc_prog").textContent = "" } const pick = WS.pick; WS.pick = null; $("#ws_pk").hidden = true; WS.k = k; WS.i = +i; WS.W = null; WS.dirty = false; WS.open = null; WS.last = null; RET = null; tab("ws"); $("#ws_home").hidden = true; $("#ws_one").hidden = false; wsDraw(); scrollTo(0, 0); if (pick === "chap") $("#ws_addb").click(); else if (pick === "tr") { if (k === "manga") log("Manga không dùng mục Dịch chương, hãy bấm + Thêm chương để đăng ảnh."); else $("#ws_tr").click() } }
+function wsOpen(k, i) { if (!canEd((data[k] || [])[+i])) return log("❌ Bạn chỉ sửa được các bộ được giao."); if (WS.k !== k || WS.i !== +i) { $("#ws_vcbox").hidden = true; $("#ws_fnbox").hidden = true; FNB.R = null; $("#fnb_res").innerHTML = ""; VCB.R = null; VCF = null; $("#vc_res").innerHTML = ""; $("#vc_prog").textContent = "" } const pick = WS.pick; WS.pick = null; $("#ws_pk").hidden = true; WS.k = k; WS.i = +i; WS.W = null; WS.dirty = false; WS.open = null; WS.last = null; RET = null; tab("ws"); $("#ws_home").hidden = true; $("#ws_one").hidden = false; wsDraw(); scrollTo(0, 0); if (pick === "chap") $("#ws_addb").click(); else if (pick === "tr") { if (k === "manga") log("Manga không dùng mục Dịch chương, hãy bấm + Thêm chương để đăng ảnh."); else $("#ws_tr").click() } }
 $("#ws_back").onclick = () => { if (WS.dirty && !confirm("Bỏ các thay đổi chưa lưu?")) return; wsHome() };
 const wsVol = c => (c.vol || "").trim();
 function wsDraw() {
@@ -1159,7 +1168,7 @@ const trBusy = on => document.querySelectorAll(".trb").forEach(b => b.disabled =
 const trDraft = () => { if (trSlug) ls.set("dr:" + trSlug, JSON.stringify({ t: $("#t_title").value, v: $("#t_vol").value, i: $("#t_in").value, o: $("#t_out").value, b: $("#t_brief").value, p: TRP })) };
 function trFill() {
   const cur = $("#t_ser").value;
-  $("#t_ser").innerHTML = data.novels.map((s, i) => `<option value="${i}">${esc(s.title)}</option>`).join("") || "<option value=''>(chưa có novel, hãy tạo ở tab Bộ truyện)</option>";
+  $("#t_ser").innerHTML = data.novels.map((s, i) => canEd(s) ? `<option value="${i}">${esc(s.title)}</option>` : "").join("") || "<option value=''>(chưa có novel, hãy tạo ở tab Bộ truyện)</option>";
   if (cur && data.novels[+cur]) $("#t_ser").value = cur; trSer();
 }
 function trSer() {
@@ -1758,7 +1767,7 @@ $("#bk_in").onchange = async e => {
 
 /* ===== Nhập cả bộ từ file ===== */
 let IMP = [], IMPINFO = "";
-function impFill() { const cur = $("#i_ser").value; $("#i_ser").innerHTML = data.novels.map((s, i) => `<option value="${i}">${esc(s.title)}</option>`).join("") || "<option value=''>(chưa có novel, hãy tạo ở mục Bộ truyện)</option>"; if (cur && data.novels[+cur]) $("#i_ser").value = cur; if (!$("#i_date").value) $("#i_date").value = new Date().toISOString().slice(0, 10) }
+function impFill() { const cur = $("#i_ser").value; $("#i_ser").innerHTML = data.novels.map((s, i) => canEd(s) ? `<option value="${i}">${esc(s.title)}</option>` : "").join("") || "<option value=''>(chưa có novel, hãy tạo ở mục Bộ truyện)</option>"; if (cur && data.novels[+cur]) $("#i_ser").value = cur; if (!$("#i_date").value) $("#i_date").value = new Date().toISOString().slice(0, 10) }
 const rxq = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const NUMKW = /^(chương|chapter|chap|ch|hồi|phần|episode|tập|volume|vol|quyển)$/i;
 function loadMammoth() { return window.mammoth ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"; sc.onload = res; sc.onerror = () => rej(new Error("Không tải được thư viện đọc file Word. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) }) }

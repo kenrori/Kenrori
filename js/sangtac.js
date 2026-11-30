@@ -148,7 +148,9 @@
     })().catch(e => { initP = null; throw e });
     return initP;
   }
-  async function loadProf() { if (!me) { prof = null; return } const { data } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle(); prof = data || null }
+  let TREN = 0; // số bộ truyện dịch được giao (để hiện link Quản trị)
+  async function loadProf() { if (!me) { prof = null; TREN = 0; return } const { data } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle(); prof = data || null
+    try { const { count } = await sb.from("tr_edit").select("slug", { count: "exact", head: true }).eq("user_id", me.id); const n = count || 0; if (n !== TREN) { TREN = n; if (typeof renderSide === "function") renderSide() } } catch (e) {} }
   function authBtn() {
     const el = $("#stu"); if (!el) return; el.hidden = !acct();
     el.title = prof ? (enabled() ? "Góc tác giả: " : "Tài khoản: ") + prof.display_name : "Đăng nhập";
@@ -1334,6 +1336,26 @@ ${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): s�
     const g = $("#gm"); if (!g) return; g.innerHTML = ""; KGAME.open();
   }
   const relT = ts => { if (!ts) return "chưa đăng nhập lần nào"; const d = (Date.now() - new Date(ts)) / 864e5; return d < 1 ? "hoạt động hôm nay" : d < 2 ? "hoạt động hôm qua" : d < 30 ? `hoạt động ${Math.floor(d)} ngày trước` : `hoạt động ${new Date(ts).toLocaleDateString("vi-VN")}` };
+  // Hộp chọn bộ truyện dịch giao cho một thành viên
+  function trGive(u, TRE, done) {
+    const L = [...(DATA.novels || []).map(x => ["novel", x]), ...(DATA.manga || []).map(x => ["manga", x])].filter(([, x]) => x && x.slug), cur = new Set(TRE.get(u.id) || []);
+    const d = document.createElement("div"); d.id = "shbx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "trg_h");
+    d.innerHTML = `<div class="shbp trg"><div class="shbh"><b id="trg_h">Giao truyện dịch cho ${esc(u.display_name)}</b><button type="button" class="shbc" data-a="x" aria-label="Đóng">×</button></div>
+<p class="mu trgn">Người này đăng nhập trang quản trị bằng tài khoản web, chỉ thấy và chỉ sửa được các bộ bạn chọn: thêm, sửa chương, dịch chương, đổi bìa. Họ không xóa được bộ và không sửa được bộ khác.</p>
+<input type="search" class="trgq" placeholder="Tìm bộ truyện" aria-label="Tìm bộ truyện"><div class="trgl">${L.map(([k, x]) => `<label class="trgi" data-t="${esc((x.title + " " + (x.orig || "")).toLowerCase())}"><input type="checkbox" value="${esc(x.slug)}"${cur.has(x.slug) ? " checked" : ""}><span><b>${esc(x.title)}</b><small>${k === "manga" ? "Manga" : x.format === "wn" || /web/i.test(x.format || "") ? "Web Novel" : "Light Novel"}, ${(x.chapters || []).length} chương</small></span></label>`).join("") || '<p class="mu">Chưa có bộ truyện dịch nào.</p>'}</div>
+<div class="trga"><span class="mu trgc"></span><button type="button" class="btn" data-a="x">Hủy</button><button type="button" class="btn pri" data-a="ok">Lưu</button></div></div>`;
+    document.body.appendChild(d);
+    const cnt = () => { d.querySelector(".trgc").textContent = `Đã chọn ${d.querySelectorAll(".trgl input:checked").length} bộ` }; cnt();
+    const close = () => { d.remove(); removeEventListener("keydown", key) }, key = e => { if (e.key === "Escape") close() }; addEventListener("keydown", key);
+    d.querySelector(".trgq").oninput = e => { const q = e.target.value.trim().toLowerCase(); d.querySelectorAll(".trgi").forEach(x => x.hidden = q && !x.dataset.t.includes(q)) };
+    d.addEventListener("change", cnt);
+    d.addEventListener("click", async e => { if (e.target === d) return close(); const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "x") return close();
+      const S = [...d.querySelectorAll(".trgl input:checked")].map(x => x.value); b.disabled = true;
+      const { error } = await sb.rpc("tr_edit_set", { p_user: u.id, p_slugs: S }); b.disabled = false;
+      if (error) return toast(/tr_edit|schema cache|Could not find/i.test(error.message || "") ? "Máy chủ chưa có phần này: chạy file quyen-sua-truyen.sql trong Supabase." : viMsg(error));
+      if (S.length) TRE.set(u.id, S); else TRE.delete(u.id); toast(S.length ? `Đã giao ${S.length} bộ cho ${u.display_name}` : `Đã bỏ quyền sửa truyện dịch của ${u.display_name}`); close(); done && done() });
+    setTimeout(() => d.querySelector(".trgq").focus(), 30);
+  }
   async function pAccounts() {
     document.title = "Quản lý tài khoản | Kenrori";
     await loadProf(); if (!isMod() && !modPw()) { app.innerHTML = noMod(); return }
@@ -1345,8 +1367,11 @@ ${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): s�
 <p class="mu" id="ac_n"></p>${adm && window.KGP && KGP.on() ? `<div class="acbulk"><span id="ac_sc">Chưa chọn tài khoản nào</span><button class="btn sm" id="ac_bk" disabled>Thao tác hàng loạt</button><button class="btn sm" id="ac_ball">Phát cho toàn bộ thành viên</button></div>` : ""}<div id="ac_l" class="acl"><p class="mu">Đang tải...</p></div><div class="acts" style="justify-content:center;margin-top:14px"><button class="btn" id="ac_more" hidden>Xem thêm</button></div>
 <p class="mu acnote">${who.data.owner ? "Bạn đang quản lý bằng mật khẩu kiểm duyệt của chủ web: có toàn quyền, đổi được vai trò và thấy email. " : adm ? "Bạn là quản trị viên: đổi được vai trò và thấy email. " : "Kiểm duyệt viên khóa được tài khoản và ẩn truyện; chỉ quản trị viên đổi được vai trò. "}Muốn xóa hẳn một tài khoản, vào Supabase › Authentication › Users${ref ? ` (<a class="al" href="https://supabase.com/dashboard/project/${esc(ref)}/auth/users" target="_blank" rel="noopener">mở trang đó</a>)` : ""}.</p></section>`;
     const G = adm && window.KGP && KGP.on(), SEL = new Set();
+    // Giao bộ truyện dịch cho thành viên (cần file quyen-sua-truyen.sql). Chỉ Quản trị viên đang đăng nhập mới giao được.
+    const TRA = !!(prof && !prof.banned && prof.role === "admin"), TRE = new Map(); let treOk = false;
+    if (TRA) { const { data: te, error: tee } = await sb.from("tr_edit").select("user_id,slug"); if (!tee) { treOk = true; (te || []).forEach(x => { if (!TRE.has(x.user_id)) TRE.set(x.user_id, []); TRE.get(x.user_id).push(x.slug) }) } }
     const row = u => { const self = !!me && u.id === me.id, isAdm = u.role === "admin"; return `<div class="acr${u.banned ? " ban" : ""}" data-u="${esc(u.id)}">${G ? `<input type="checkbox" class="acsel" data-asel aria-label="Chọn ${esc(u.display_name)}"${SEL.has(u.id) ? " checked" : ""}>` : ""}${avHtml(u, "acav")}<div class="acb"><div class="act"><a href="#tg/${esc(u.id)}"><b>${esc(u.display_name)}</b></a>${u.role !== "user" ? `<em class="okb">${RL[u.role]}</em>` : ""}${u.banned ? '<em class="bad">Bị khóa</em>' : ""}${self ? '<em class="drf">Bạn</em>' : ""}</div><small>${u.email ? esc(u.email) + ", " : ""}tham gia ${new Date(u.created_at).toLocaleDateString("vi-VN")}, ${relT(u.last_sign_in_at)}</small><small>${u.works} truyện (${u.published} công khai), ${u.chapters} chương</small></div>
-<div class="aca">${adm && !self ? `<select data-arole aria-label="Vai trò của ${esc(u.display_name)}">${Object.entries(RL).map(([k, l]) => `<option value="${k}" ${k === u.role ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}${!self && (adm || !isAdm) ? `<button class="btn sm${u.banned ? "" : " dngb"}" data-aban="${u.banned ? 0 : 1}">${u.banned ? "Mở khóa" : "Khóa"}</button>` : ""}${!self && u.published ? `<button class="btn sm" data-ahide>Ẩn hết truyện</button>` : ""}${G ? `<button class="btn sm" data-agame>Tu luyện</button>` : ""}</div></div>` };
+<div class="aca">${TRA && treOk && u.role !== "admin" ? `<button class="btn sm${(TRE.get(u.id) || []).length ? " on" : ""}" data-atr title="Chọn các bộ truyện dịch người này được sửa trong trang quản trị">${(TRE.get(u.id) || []).length ? `Truyện dịch (${TRE.get(u.id).length})` : "Giao truyện dịch"}</button>` : ""}${adm && !self ? `<select data-arole aria-label="Vai trò của ${esc(u.display_name)}">${Object.entries(RL).map(([k, l]) => `<option value="${k}" ${k === u.role ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}${!self && (adm || !isAdm) ? `<button class="btn sm${u.banned ? "" : " dngb"}" data-aban="${u.banned ? 0 : 1}">${u.banned ? "Mở khóa" : "Khóa"}</button>` : ""}${!self && u.published ? `<button class="btn sm" data-ahide>Ẩn hết truyện</button>` : ""}${G ? `<button class="btn sm" data-agame>Tu luyện</button>` : ""}</div></div>` };
     const load = async more => {
       page = more ? page + 1 : 0; const { data, error } = await A("users", { q, f, lim: 30, off: page * 30 });
       if (error) { $("#ac_l").innerHTML = errBox(error); return }
@@ -1363,6 +1388,7 @@ ${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): s�
     if ($("#ac_bk")) { $("#ac_bk").onclick = () => KGP.bulk([...SEL]); $("#ac_ball").onclick = () => KGP.bulk("all") }
     $("#ac_l").addEventListener("change", e => { const c = e.target.closest("[data-asel]"); if (!c) return; const id = c.closest(".acr").dataset.u; c.checked ? SEL.add(id) : SEL.delete(id); selUpd() });
     $("#ac_l").addEventListener("click", async e => {
+      const tb = e.target.closest("[data-atr]"); if (tb) { const id = tb.closest(".acr").dataset.u, u = rows.find(x => x.id === id); return trGive(u, TRE, () => { const r = $(`.acr[data-u="${CSS.escape(id)}"]`); if (r) r.outerHTML = row(u) }) }
       const gb = e.target.closest("[data-agame]"); if (gb) { const id = gb.closest(".acr").dataset.u, u = rows.find(x => x.id === id); return KGP.member(id, u ? u.display_name : "") }
       const b = e.target.closest("[data-aban],[data-ahide]"); if (!b) return; const id = b.closest(".acr").dataset.u, u = rows.find(x => x.id === id);
       if (b.dataset.aban != null) { const on = b.dataset.aban === "1"; if (on && !confirm(`Khóa tài khoản ${u.display_name}? Họ không đăng, sửa truyện hay bình luận được, và truyện của họ bị ẩn khỏi web.`)) return; const { error } = await A("set_ban", { id, on }); if (error) return toast(viMsg(error)); u.banned = on; toast(on ? "Đã khóa tài khoản" : "Đã mở khóa tài khoản") }
@@ -1466,7 +1492,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
 
   /* ---------- Hành động gọi từ nút ---------- */
   window.ST = {
-    enabled, acct, kAdapt: el => kAdapt(el), client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
+    enabled, acct, kAdapt: el => kAdapt(el), trEdit: () => TREN, client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
     handles: a => ST_ROUTES.includes(a) || /^(access_token|error|type)=/.test(a || ""), route,
     async homeShelf() {
       const el = $("#st_home"); if (!el) return; if (!enabled()) return el.remove();
@@ -1824,6 +1850,12 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .ktvc2{all:unset;display:block;cursor:pointer;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}.ktvc2 mark{background:color-mix(in srgb,#e5484d 22%,transparent);color:inherit;border-radius:3px;padding:0 2px;text-decoration:underline wavy #e5484d 1px;text-underline-offset:3px}.ktvc2:focus-visible{outline:2px solid var(--ac);border-radius:4px}
 .ktvb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:4px}.ktvb small{color:var(--mu);font-size:.8rem}.ktvb span{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ktvb .btn{margin:0;padding:3px 10px;font-weight:700;background:var(--s1)}.ktvb .lnk{font-size:.8rem}
 @media(max-width:600px){.ktrg{grid-template-columns:1fr}}
+.shbp.trg{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column}.trgq{background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:0 12px;height:40px;font:inherit;box-sizing:border-box}.trgn{font-size:.86rem;line-height:1.55;margin:8px 0 10px}.trgq{width:100%;margin:0 0 8px}
+.trgl{flex:1 1 auto;min-height:120px;max-height:min(52dvh,420px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px}
+.trgi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--s1);cursor:pointer}.trgi:hover{background:var(--s2)}.trgi[hidden]{display:none}.trgi input{flex:none;width:18px;height:18px;accent-color:var(--ac)}
+.trgi span{display:flex;flex-direction:column;min-width:0}.trgi b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trgi small{color:var(--mu);font-size:.78rem}
+.trga{display:flex;align-items:center;gap:8px;margin-top:12px}.trga .trgc{margin-right:auto;font-size:.85rem}.trga .btn{margin:0}
+.aca [data-atr].on{border-color:var(--ac);color:var(--ac)}
 .blgdn{display:flex;align-items:flex-start;gap:8px;margin:0 0 18px;padding:9px 12px;border-radius:10px;background:var(--s1);color:var(--mu);font-size:.85rem;line-height:1.5}.blgdn svg{width:17px;height:17px;flex:none;margin-top:1px;color:#1a73e8}.blgdn .lnk{font-size:.85rem;margin-left:4px}
 #b_gdlw{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}.stf label.gdsw{margin-bottom:6px}.gdnote{font-size:.8rem!important;margin:0!important}
 /* Blog: trang viết */
