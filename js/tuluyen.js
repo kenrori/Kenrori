@@ -234,25 +234,32 @@ ${L.length > LN ? `<button class="tl-more wide" id="tlmore">Xem thêm ${n0(Math.
     const kinds = Object.entries(KG.KINDS).filter(([k]) => L.some(x => x.kind === k));
     app.innerHTML = nav("cua-hang") + `<section class="sec">${head("Cửa hàng " + esc(cur()), S ? `<span class="kbal sm">${STONE}<b id="kbl">${n0(S.stones)}</b></span>` : `<a class="btn sm" href="#viet/dang-nhap">Đăng nhập để mua</a>`)}
 <p class="lead">Mọi vật phẩm chỉ để trang trí, không ảnh hưởng tới việc đọc truyện hay quyền kiểm duyệt.</p>
-<div class="kflt"><input id="kq" type="search" placeholder="Tìm vật phẩm" value="${esc(F.q)}"><div class="utabs kkinds" role="tablist">${kinds.map(([k, l]) => `<button data-k="${k}" class="${k === F.kind ? "on" : ""}">${l}</button>`).join("")}</div>
-<div class="frow"><span>Chủ đề</span><div>${Object.entries(KG.THEMES).map(([k, l]) => `<button class="fc${F.th.includes(k) ? " on" : ""}" data-th="${k}">${l}</button>`).join("")}</div></div>
-<div class="frow"><span>Phẩm chất</span><div>${KG.QN.map((l, i) => `<button class="fc kfq${F.ql.includes(i + 1) ? " on" : ""}" data-ql="${i + 1}" style="--q:${KG.QC[i]}">${l}</button>`).join("")}</div></div>
-<div class="frow"><span>Giá</span><div><input id="kmin" type="number" min="0" placeholder="Từ" value="${esc(F.min)}"><input id="kmax" type="number" min="0" placeholder="Đến" value="${esc(F.max)}"><select id="kown"><option value="all">Tất cả</option><option value="no">Chưa sở hữu</option><option value="yes">Đã sở hữu</option><option value="buy">Mua được ngay</option></select><select id="ksort"><option value="rare">Hiếm nhất trước</option><option value="cheap">Giá thấp trước</option><option value="exp">Giá cao trước</option><option value="new">Mới phát hành</option></select></div></div></div>
-<div id="kgrid" class="kgrid"></div></section>`;
-    $("#kown").value = F.own; $("#ksort").value = F.sort;
+<div class="utabs kkinds" role="tablist" aria-label="Loại vật phẩm">${kinds.map(([k, l]) => `<button role="tab" data-k="${k}" class="${k === F.kind ? "on" : ""}">${l}<small>${L.filter(x => x.kind === k).length}</small></button>`).join("")}</div>
+<div class="kflt"><label class="kfq2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="kq" type="search" placeholder="Tìm theo tên" value="${esc(F.q)}" aria-label="Tìm vật phẩm"></label>
+<select id="kth" aria-label="Chủ đề"><option value="">Mọi chủ đề</option>${Object.entries(KG.THEMES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
+<select id="kql" aria-label="Phẩm chất"><option value="">Mọi phẩm chất</option>${KG.QN.map((l, i) => `<option value="${i + 1}">${l}</option>`).join("")}</select>
+<select id="kown" aria-label="Tình trạng"><option value="all">Mọi tình trạng</option><option value="no">Chưa sở hữu</option><option value="yes">Đã sở hữu</option><option value="buy">Mua được ngay</option></select>
+<select id="ksort" aria-label="Sắp xếp"><option value="rare">Hiếm nhất trước</option><option value="cheap">Giá thấp trước</option><option value="exp">Giá cao trước</option><option value="new">Mới phát hành</option></select>
+<details class="kpr2"${F.min !== "" || F.max !== "" ? " open" : ""}><summary>Khoảng giá</summary><div><input id="kmin" type="number" min="0" placeholder="Từ" value="${esc(F.min)}" aria-label="Giá từ"><span>đến</span><input id="kmax" type="number" min="0" placeholder="Đến" value="${esc(F.max)}" aria-label="Giá đến"></div></details></div>
+<p class="kcnt" id="kcnt" aria-live="polite"></p><div id="kgrid" class="kgrid"></div><div class="kmore2"><button class="btn" id="kmore" hidden>Xem thêm</button></div></section>`;
+    $("#kown").value = F.own; $("#ksort").value = F.sort; $("#kth").value = F.th[0] || ""; $("#kql").value = F.ql[0] || "";
+    let shown = 24;
     const draw = () => {
       let R = L.filter(x => x.kind === F.kind && (!F.th.length || F.th.includes(x.theme)) && (!F.ql.length || F.ql.includes(x.q)) && (!F.q || (x.name + " " + x.description).toLowerCase().includes(F.q.toLowerCase())));
       if (F.min !== "") R = R.filter(x => priceOf(x) >= +F.min); if (F.max !== "") R = R.filter(x => priceOf(x) <= +F.max);
       if (F.own === "yes") R = R.filter(x => x.mine); if (F.own === "no") R = R.filter(x => !x.mine); if (F.own === "buy") R = R.filter(x => !x.mine && buyable(x) && S && S.stones >= priceOf(x) && S.level >= x.level_req);
       R.sort({ rare: (a, b) => b.q - a.q || priceOf(b) - priceOf(a), cheap: (a, b) => priceOf(a) - priceOf(b), exp: (a, b) => priceOf(b) - priceOf(a), new: (a, b) => new Date(b.created_at) - new Date(a.created_at) }[F.sort]);
+      const all = R.length; R = R.slice(0, shown); $("#kcnt").textContent = all ? `${n0(all)} vật phẩm${all > R.length ? `, đang hiện ${n0(R.length)}` : ""}` : ""; $("#kmore").hidden = all <= R.length; $("#kmore").textContent = `Xem thêm ${n0(Math.min(24, all - R.length))} món`;
       $("#kgrid").innerHTML = R.length ? R.map(x => `<button class="kit${x.mine ? " own" : ""}" data-id="${esc(x.id)}" style="--q:${KG.QC[x.q - 1]}">${KG.preview({ ...x, ex: x.ex }, (ST.prof() || {}).display_name || "Đạo hữu")}<span class="kin"><b>${esc(x.name)}</b>${QB(x)}<small>${esc(KG.THEMES[x.theme] || "")}</small></span><span class="kpr">${x.mine ? '<em class="kow">Đã sở hữu</em>' : buyable(x) ? `${x.sale != null ? `<s>${n0(x.price)}</s>` : ""}${STONE}<b>${n0(priceOf(x))}</b>` : `<em>${esc(cond(x)[0] || "Không bán")}</em>`}</span></button>`).join("") : '<p class="empty">Không có vật phẩm nào khớp bộ lọc.</p>';
     };
     draw();
-    $("#kq").oninput = e => { F.q = e.target.value.trim(); draw() };
-    app.querySelector(".kkinds").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; F.kind = b.dataset.k; app.querySelectorAll(".kkinds button").forEach(x => x.classList.toggle("on", x === b)); draw() };
-    app.querySelector(".kflt").addEventListener("click", e => { const b = e.target.closest("[data-th],[data-ql]"); if (!b) return; const k = b.dataset.th ? "th" : "ql", v = b.dataset.th || +b.dataset.ql; F[k] = F[k].includes(v) ? F[k].filter(x => x !== v) : [...F[k], v]; b.classList.toggle("on"); draw() });
-    $("#kmin").oninput = e => { F.min = e.target.value; draw() }; $("#kmax").oninput = e => { F.max = e.target.value; draw() };
-    $("#kown").onchange = e => { F.own = e.target.value; draw() }; $("#ksort").onchange = e => { F.sort = e.target.value; draw() };
+    const re = () => { shown = 24; draw() };
+    $("#kq").oninput = e => { F.q = e.target.value.trim(); re() };
+    app.querySelector(".kkinds").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; F.kind = b.dataset.k; app.querySelectorAll(".kkinds button").forEach(x => x.classList.toggle("on", x === b)); re() };
+    $("#kth").onchange = e => { F.th = e.target.value ? [e.target.value] : []; re() }; $("#kql").onchange = e => { F.ql = e.target.value ? [+e.target.value] : []; re() };
+    $("#kmore").onclick = () => { shown += 24; draw() };
+    $("#kmin").oninput = e => { F.min = e.target.value; re() }; $("#kmax").oninput = e => { F.max = e.target.value; re() };
+    $("#kown").onchange = e => { F.own = e.target.value; re() }; $("#ksort").onchange = e => { F.sort = e.target.value; re() };
     $("#kgrid").onclick = e => { const b = e.target.closest(".kit"); if (b) detail(L.find(x => x.id === b.dataset.id), draw) };
   }
   // Hộp chi tiết (người dùng tự mở nên không làm phiền việc đọc)
@@ -261,6 +268,13 @@ ${L.length > LN ? `<button class="tl-more wide" id="tlmore">Xem thêm ${n0(Math.
     const close = () => { m.remove(); removeEventListener("keydown", esc_) }, esc_ = e => { if (e.key === "Escape") close() };
     m.addEventListener("click", e => { if (e.target === m || e.target.closest(".kmx")) close() }); addEventListener("keydown", esc_); document.body.appendChild(m); m.querySelector(".kmb").focus?.(); return { m, close };
   }
+  // Diện thử: món đang xem đặt lên diện mạo hiện tại của người dùng
+  function tryOn(it) {
+    if (!me() || !S || it.secret || !(SLOTK.includes(it.kind) || it.kind === "badge")) return "";
+    const L = ITEMS || [], byId = Object.fromEntries(L.map(x => [x.id, x])), E = S.equipped || {}, o = {}; for (const k of SLOTK) if (E[k] && byId[E[k]]) o[k] = byId[E[k]];
+    let bd = E.badges || []; if (it.kind === "badge") bd = [...bd.filter(x => x !== it.id), it.id].slice(-3); else o[it.kind] = it;
+    return `<div class="ktry"><span class="kdk">Diện thử trên hồ sơ của bạn</span>${lookHtml(o, bd, { ...byId, [it.id]: it }, (ST.prof() || {}).display_name || "Bạn", S.level)}</div>`;
+  }
   function detail(it, redraw) {
     if (!it) return; const who = (ST.prof() || {}).display_name || "Đạo hữu", pr = priceOf(it), can = buyable(it) && !it.mine, art = it.kind === "title" && it.style && it.style.art && !it.secret ? KG.art(it.style.art, 150) : "";
     const C = cond(it), bundle = it.kind === "bundle" ? (ITEMS || []).filter(x => (it.bundle || []).includes(x.id)) : [];
@@ -268,7 +282,7 @@ ${L.length > LN ? `<button class="tl-more wide" id="tlmore">Xem thêm ${n0(Math.
 <div class="kdp"><div class="kdpd">${KG.preview(it, who)}</div><div class="kdpl">${it.kind === "title" ? `<div class="kg-pv kg-pvl">${KG.title(it, { size: "md" })}</div>` : ""}</div></div>
 ${it.description ? `<p>${esc(it.description)}</p>` : ""}${it.quote ? `<blockquote>${esc(it.quote)}</blockquote>` : ""}
 ${bundle.length ? `<div class="kbdl">${bundle.map(x => `<span>${esc(x.name)}<small>${esc(KG.KINDS[x.kind])}</small></span>`).join("")}</div>` : ""}
-${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="mu">${n0(it.owners)} người đang sở hữu</p>
+${tryOn(it)}${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="mu">${n0(it.owners)} người đang sở hữu</p>
 <div class="kdb">${it.mine ? `<em class="kow">Bạn đã sở hữu${it.mine.exp ? ` tới ${new Date(it.mine.exp).toLocaleDateString("vi-VN")}` : ""}</em>${it.kind !== "bundle" ? `<button class="btn pri" id="keq">Trang bị ngay</button>` : ""}<a class="btn" href="#kho-do">Mở kho đồ</a>` : can ? (me() ? `<span class="kdpp">${it.sale != null ? `<s>${n0(it.price)}</s>` : ""}${STONE}<b>${n0(pr)}</b> ${esc(cur())}</span><button class="btn pri" id="kbuy">Mua</button>` : '<a class="btn pri" href="#viet/dang-nhap">Đăng nhập để mua</a>') : ""}</div><p class="aerr" id="kerr" role="alert"></p></div></div>`, "wide");
     const eq = m.querySelector("#keq"); if (eq) eq.onclick = async () => { try { set(it.kind === "badge" ? await rpc("equip_badges", { ids: [...new Set([...((S.equipped || {}).badges || []), it.id])].slice(-3) }) : await rpc("equip", { slot: it.kind, iid: it.id })); toast("Đã trang bị " + it.name); close() } catch (e) { m.querySelector("#kerr").textContent = msg(e) } };
     const b = m.querySelector("#kbuy"); if (b) b.onclick = () => {
@@ -280,6 +294,12 @@ ${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).join("")}</ul
     };
   }
 
+  /* Thẻ "diện mạo": thẻ thành viên và một bình luận mẫu, dùng ở Kho đồ và khi diện thử trong Cửa hàng */
+  function lookHtml(o, badges, byId, who, lvl) { const cf = KG.cframe(o), av = (ST.prof() || {}).avatar_url, A = s2 => KG.avatar(`<span class="kav" style="--s:${s2}px">${av ? `<img src="${esc(av)}" alt="">` : esc([...who][0])}</span>`, o, s2), cd = o.card_fx && KG.resolve(o.card_fx.style, "card_fx");
+    return `<div class="klook ${o.profile_bg ? KG.bgStyle(o.profile_bg) : ""}"><div class="kcd${cd ? " kcd-" + cd.th : ""}" style="${cd ? `--a:${cd.a};--b:${cd.b}` : ""}">${A(64)}<div><b class="klk">${KG.name(who, o)}</b><div>${o.title ? KG.title(o.title, { size: "md" }) : '<span class="mu">Chưa trang bị danh hiệu</span>'}</div><div class="kbdg">${(badges || []).map(b => byId[b] ? KG.badge(byId[b], 30) : "").join("")}</div></div><span class="klv">Lv.${n0(lvl)}</span></div>
+<div class="kcmt${cf.cls}" style="${cf.style}"><div class="kcmh">${A(34)}<b>${KG.name(who, o)}</b>${o.title ? KG.title(o.title) : ""}</div><p>Chương này hay quá, mong chương mới sớm ra!</p></div></div>` }
+  const SLOTK = ["title", "frame", "avatar_fx", "name_color", "name_fx", "profile_bg", "banner", "comment_frame", "card_fx"];
+
   /* ---------- Kho đồ ---------- */
   const SLOTS = [["title", "Danh hiệu chính"], ["frame", "Khung ảnh đại diện"], ["avatar_fx", "Hiệu ứng ảnh đại diện"], ["name_color", "Màu tên"], ["name_fx", "Hiệu ứng tên"], ["profile_bg", "Nền hồ sơ"], ["banner", "Biểu ngữ hồ sơ"], ["comment_frame", "Khung bình luận"], ["card_fx", "Hiệu ứng thẻ thành viên"]];
   async function pInv() {
@@ -288,19 +308,17 @@ ${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).join("")}</ul
     loading(); let L; try { L = await items(true); S = { ...S, ...(await rpc("my_state")) } } catch (e) { app.innerHTML = nav("kho-do") + errbox(e); return }
     const own = L.filter(x => x.mine), byId = Object.fromEntries(L.map(x => [x.id, x])), E = S.equipped || {}, who = (ST.prof() || {}).display_name || "Bạn";
     const eqObj = () => { const o = {}; for (const [k] of SLOTS) if (E[k] && byId[E[k]]) o[k] = byId[E[k]]; return o };
-    const look = () => { const o = eqObj(), cf = KG.cframe(o), av = (ST.prof() || {}).avatar_url;
-      return `<div class="klook ${o.profile_bg ? KG.bgStyle(o.profile_bg) : ""}"><div class="kcd${o.card_fx ? " kcd-" + KG.resolve(o.card_fx.style, "card_fx").th : ""}" style="${o.card_fx ? `--a:${KG.resolve(o.card_fx.style, "card_fx").a};--b:${KG.resolve(o.card_fx.style, "card_fx").b}` : ""}">${KG.avatar(`<span class="kav" style="--s:64px">${av ? `<img src="${esc(av)}" alt="">` : esc([...who][0])}</span>`, o, 64)}<div><b class="klk">${KG.name(who, o)}</b><div>${o.title ? KG.title(o.title, { size: "md" }) : '<span class="mu">Chưa trang bị danh hiệu</span>'}</div><div class="kbdg">${(E.badges || []).map(b => KG.badge(byId[b], 30)).join("")}</div></div><span class="klv">Lv.${n0(S.level)}</span></div>
-<div class="kcmt${cf.cls}" style="${cf.style}"><div class="kcmh">${KG.avatar(`<span class="kav" style="--s:34px">${av ? `<img src="${esc(av)}" alt="">` : esc([...who][0])}</span>`, o, 34)}<b>${KG.name(who, o)}</b>${o.title ? KG.title(o.title) : ""}</div><p>Chương này hay quá, mong chương mới sớm ra!</p></div></div>` };
+    const look = () => lookHtml(eqObj(), E.badges, byId, who, S.level);
     const tabs = Object.entries(KG.KINDS).filter(([k]) => k !== "bundle");
-    let tk = "title", showLocked = true;
+    let tk = (tabs.find(([k]) => own.some(x => x.kind === k)) || tabs[0] || ["title"])[0], showLocked = false;
     app.innerHTML = nav("kho-do") + `<section class="sec">${head("Kho đồ", `<span class="shn">${own.length} vật phẩm</span>`)}<div class="kinv"><div class="kinl"><h3>Diện mạo hiện tại</h3><div id="klook">${look()}</div>
 <h3>Bộ trang trí đã lưu</h3><div id="kout"></div><div class="acts"><input id="koutn" maxlength="30" placeholder="Tên bộ, ví dụ Ma đạo đêm khuya"><button class="btn" id="kouts">Lưu bộ hiện tại</button></div></div>
-<div class="kinr"><div class="utabs" role="tablist" id="kitab">${tabs.map(([k, l]) => `<button data-k="${k}" class="${k === tk ? "on" : ""}">${l}</button>`).join("")}</div><label class="ck"><input type="checkbox" id="klock" checked> Hiện cả vật phẩm chưa sở hữu và điều kiện mở khóa</label><div id="kil" class="kil"></div></div></div></section>`;
+<div class="kinr"><div class="utabs kkinds" role="tablist" id="kitab">${tabs.map(([k, l]) => `<button role="tab" data-k="${k}" class="${k === tk ? "on" : ""}">${l}<small>${own.filter(x => x.kind === k).length}</small></button>`).join("")}</div><label class="ck kshl"><input type="checkbox" id="klock"> Hiện cả món chưa có và cách mở khóa</label><div id="kil" class="kil"></div></div></div></section>`;
     const drawO = () => { $("#kout").innerHTML = (S.outfits || []).length ? S.outfits.map((o, i) => `<div class="kot"><b>${esc(o.n)}</b><span>${Object.keys(o.e || {}).length} món</span><button class="btn sm" data-oa="${i}">Mặc bộ này</button><button class="btn sm dngb" data-od="${i}">Xóa</button></div>`).join("") : '<p class="mu">Chưa lưu bộ nào.</p>' };
     const drawI = () => {
       const R = L.filter(x => x.kind === tk && (x.mine || (showLocked && x.status !== "hidden"))).sort((a, b) => (!!b.mine - !!a.mine) || b.q - a.q);
       const isEq = x => tk === "badge" ? (E.badges || []).includes(x.id) : E[tk] === x.id;
-      $("#kil").innerHTML = R.length ? R.map(x => `<div class="kii${x.mine ? "" : " lock"}${isEq(x) ? " eq" : ""}" style="--q:${KG.QC[x.q - 1]}">${tk === "title" ? `<div class="kiip">${KG.title(x, { size: "md" })}</div>` : KG.preview(x, who)}<div class="kiim"><b>${esc(x.name)}</b>${QB(x)}${x.mine ? (x.mine.exp ? `<small>Hết hạn ${new Date(x.mine.exp).toLocaleDateString("vi-VN")}</small>` : "") : `<small>${esc(cond(x).join(". ") || (buyable(x) ? `Mua với ${n0(priceOf(x))} ${cur()}` : "Chưa sở hữu"))}</small>`}</div>${x.mine ? `<button class="btn sm${isEq(x) ? "" : " pri"}" data-eq="${esc(x.id)}">${isEq(x) ? "Tháo" : tk === "badge" ? "Trưng bày" : "Trang bị"}</button>` : buyable(x) ? `<a class="btn sm" href="#cua-hang" data-go="${esc(x.id)}">Xem trong cửa hàng</a>` : ""}</div>`).join("") : '<p class="empty">Chưa có vật phẩm loại này. Ghé Cửa hàng hoặc đọc truyện để mở khóa.</p>';
+      $("#kil").innerHTML = R.length ? R.map(x => `<div class="kii${x.mine ? "" : " lock"}${isEq(x) ? " eq" : ""}" style="--q:${KG.QC[x.q - 1]}">${tk === "title" ? `<div class="kiip">${KG.title(x, { size: "md" })}</div>` : KG.preview(x, who)}<div class="kiim"><b>${esc(x.name)}</b>${QB(x)}${x.mine ? (x.mine.exp ? `<small>Hết hạn ${new Date(x.mine.exp).toLocaleDateString("vi-VN")}</small>` : "") : `<small>${esc(cond(x).join(". ") || (buyable(x) ? `Mua với ${n0(priceOf(x))} ${cur()}` : "Chưa sở hữu"))}</small>`}</div>${x.mine ? `<button class="btn sm${isEq(x) ? "" : " pri"}" data-eq="${esc(x.id)}">${isEq(x) ? "Tháo" : tk === "badge" ? "Trưng bày" : "Trang bị"}</button>` : buyable(x) ? `<a class="btn sm" href="#cua-hang" data-go="${esc(x.id)}">Xem trong cửa hàng</a>` : ""}</div>`).join("") : `<p class="empty">Bạn chưa có món nào loại này. <a class="al" href="#cua-hang">Ghé Cửa hàng</a>, hoặc bật "Hiện cả món chưa có" để xem cách mở khóa.</p>`;
     };
     drawO(); drawI();
     $("#kitab").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; tk = b.dataset.k; $("#kitab").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawI() };
@@ -446,8 +464,15 @@ body.clear #kchip{background:#ffffff26;color:#fff}
 .kled.sm .kle{grid-template-columns:130px minmax(0,1fr) auto;padding:6px 10px;font-size:.88rem}
 @media(max-width:700px){.kle{grid-template-columns:84px minmax(0,1fr)}.kle time{grid-column:2}}
 .kset{display:flex;flex-direction:column;gap:10px;max-width:640px}.kset label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}.kset label.ck{flex-direction:row;align-items:center;gap:8px}.kset select{max-width:260px}
-.kflt input,.kflt select,.kset select,.kmf input,.kmf select,#koutn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font:inherit;width:auto}.kflt #kq{width:100%}.kmf input,.kmf select{width:100%;min-width:0}
-.kflt{display:flex;flex-direction:column;gap:10px;background:var(--s1);border-radius:12px;padding:14px;margin-bottom:16px}.kflt input[type=number]{width:96px}.kflt .frow>div{gap:8px}
+.kflt input,.kflt select,.kset select,.kmf input,.kmf select,#koutn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font:inherit;width:auto}.kmf input,.kmf select{width:100%;min-width:0}
+.kflt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--s1);border-radius:12px;padding:10px;margin-bottom:10px}.kflt>select{flex:0 1 auto;min-width:0}
+.kfq2{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:0 10px;margin:0}.kfq2:focus-within{border-color:var(--ac)}.kfq2 svg{width:17px;height:17px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;flex:none}.kflt .kfq2 #kq{border:0;background:none;padding:8px 0;outline:none;flex:1;min-width:0}
+.kpr2{position:relative}.kpr2 summary{cursor:pointer;list-style:none;padding:7px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);font-size:.92rem}.kpr2 summary::-webkit-details-marker{display:none}.kpr2[open] summary{border-color:var(--ac)}.kpr2>div{display:flex;align-items:center;gap:6px;margin-top:8px}.kpr2>div span{color:var(--mu);font-size:.85rem}
+.kkinds{margin-bottom:10px}.kkinds button small{margin-left:6px;font-size:.74rem;opacity:.65;font-weight:600}.kcnt{margin:0 0 10px;font-size:.84rem;color:var(--mu)}.kmore2{display:flex;justify-content:center;margin-top:16px}
+.ktry{margin:4px 0 12px;display:flex;flex-direction:column;gap:6px}.ktry .klook{border:1px dashed var(--bd)}
+.kshl{margin:8px 0 12px!important;font-size:.88rem;color:var(--mu)}
+.kii .btn:not(.pri),.kot .btn:not(.pri):not(.dngb){background:var(--bg)}.kii .btn:not(.pri):hover{background:var(--s2)}
+.kflt input[type=number]{width:96px}.kflt .frow>div{gap:8px}
 .kfq.on{background:var(--q)!important;color:#fff}.kfq{box-shadow:inset 0 -2px 0 var(--q)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .kit{display:flex;flex-direction:column;gap:8px;text-align:left;border:0;padding:8px;border-radius:12px;background:var(--s1);color:var(--tx);box-shadow:inset 0 2px 0 var(--q);cursor:pointer}.kit:hover{background:var(--s2)}.kit:focus-visible{outline:2px solid var(--ac)}

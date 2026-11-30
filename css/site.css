@@ -791,3 +791,15 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 
 /* Ô ngày giờ, thanh cuộn... theo nền tối */
 :root[data-theme=dark]{color-scheme:dark}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
+/* Trang chủ: kệ truyện có thẻ, thư viện gộp, Sắp ra mắt và Trọn bộ cạnh nhau, dải Blog nhỏ */
+.fsh-h .fstabs{margin-left:4px}.fstabs button{display:inline-flex;align-items:center;gap:7px}.fstabs button i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.fsh-h .more.all{margin-left:auto}.fsh-one{color:var(--mu);font-weight:600}
+.fsh{transition:border-color .3s}.fsh-p[hidden]{display:none}
+.libs .sh{align-items:center}.libtabs button{font-size:.98rem;padding:7px 14px}.libn{font-style:normal;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--ac);color:var(--aci,#fff);margin-left:4px;vertical-align:1px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.duo>.sec{min-width:0}.duo .ssg,.duo .sfg{grid-template-columns:minmax(0,1fr)}.duo [data-more][hidden]{display:none}.duom{margin-top:12px;font-size:.92rem}
+.blhm .sh h2{font-size:1.15rem}.blhml{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.blhi{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:var(--s1);color:var(--tx);min-width:0;transition:background .15s}.blhi:hover{background:var(--s2)}.blhi:hover b{color:var(--ac)}
+.blhv{flex:none;width:72px;height:48px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,hsl(var(--h) 55% 46%),hsl(calc(var(--h) + 55) 60% 28%))}.blhv img{width:100%;height:100%;object-fit:cover;display:block}
+.blht{min-width:0;display:flex;flex-direction:column;gap:2px}.blht b{font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.blht small{font-size:.78rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}.blhml{grid-template-columns:minmax(0,1fr);gap:6px}.blhv{width:60px;height:40px}}
+@media(max-width:600px){.fsh-h{flex-wrap:wrap}.fsh-h .fstabs{order:3;flex-basis:100%;margin:0}.libs .sh{flex-wrap:wrap;gap:8px}}
+.rcs{min-width:0}.rcs .sc small,.rcs .sc small span{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
