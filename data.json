@@ -11424,6 +11424,62 @@
      "vol": "Tập 4",
      "file": "novels/magika-no-kenshi-to-shoukan-maou/c30_mx3n7ztd.txt",
      "words": 879
+    },
+    {
+     "t": "Chương 1 – Giờ Phút Ra Tay Sức Mạnh, Thời Điểm Nên Thể Hiện",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c31_mx3u8o7u.txt",
+     "words": 25568
+    },
+    {
+     "t": "Chương 6 – Chiến Dịch Tập Kích ― Cuộc Chiến Ma Thuật·Okehazama",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c32_mx3u8obj.txt",
+     "words": 8010
+    },
+    {
+     "t": "Khoảng Lặng – Đến Với Cuộc Hành Hương",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c33_mx3u8oco.txt",
+     "words": 5692
+    },
+    {
+     "t": "Chương 2 – Nhật Ký Của Con Hồ Bị Vứt Bỏ",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c34_mx3u8odq.txt",
+     "words": 11292
+    },
+    {
+     "t": "Chương 3 – Kiểm Phiếu",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c35_mx3u8of9.txt",
+     "words": 9486
+    },
+    {
+     "t": "Chương 4 – Mô Phỏng Tình Yêu",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c36_mx3u8oga.txt",
+     "words": 13396
+    },
+    {
+     "t": "Chương 5 – Bùng Nổ Chiến Tranh",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c37_mx3u8ohd.txt",
+     "words": 24943
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-30",
+     "vol": "Tập 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c38_mx3u8ojj.txt",
+     "words": 910
     }
    ],
    "title": "Magika No Kenshi To Shoukan Maou",
@@ -14590,5 +14646,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796066376362
+ "rev": 1796077619845
 }
