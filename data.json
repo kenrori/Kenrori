@@ -11214,7 +11214,57 @@
   },
   {
    "slug": "magika-no-kenshi-to-shoukan-maou",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-30",
+     "vol": "Tập 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c1_mx3jdw4n.txt",
+     "words": 14655
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-30",
+     "vol": "Tập 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c2_mx3jdw71.txt",
+     "words": 12416
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-30",
+     "vol": "Tập 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c3_mx3jdw8y.txt",
+     "words": 15989
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-30",
+     "vol": "Tập 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c4_mx3jdwby.txt",
+     "words": 14968
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-30",
+     "vol": "Tập 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c5_mx3jdwcx.txt",
+     "words": 16589
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-30",
+     "vol": "Tập 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c6_mx3jdwew.txt",
+     "words": 4232
+    },
+    {
+     "t": "Mở Đầu",
+     "date": "2026-11-30",
+     "vol": "Tập 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c7_mx3jdwex.txt",
+     "words": 740
+    }
+   ],
    "title": "Magika No Kenshi To Shoukan Maou",
    "orig": "魔技科の剣士と召喚魔王",
    "alts": [],
@@ -14373,5 +14423,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796057793929
+ "rev": 1796059387525
 }
