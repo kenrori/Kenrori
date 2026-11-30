@@ -11368,6 +11368,62 @@
      "vol": "Tập 3",
      "file": "novels/magika-no-kenshi-to-shoukan-maou/c22_mx3lx2cc.txt",
      "words": 756
+    },
+    {
+     "t": "Chương 1 – Đến Tận Cùng Của Ngày Bình Yên",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c23_mx3n7zhe.txt",
+     "words": 9695
+    },
+    {
+     "t": "Chương 2 – Mở Đầu Cho Giải Đấu Bầu Cử",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c24_mx3n7zir.txt",
+     "words": 23065
+    },
+    {
+     "t": "Chương 3 – Huấn Luyện Đặc Biệt Bí Mật, Tập Kích Bí Mật, Và Đêm Ngọt Ngào Bí Mật",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c25_mx3n7zl3.txt",
+     "words": 8675
+    },
+    {
+     "t": "Khoảng Lặng – Làm Mới Quyết Tâm",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c26_mx3n7zmc.txt",
+     "words": 3062
+    },
+    {
+     "t": "Chương 4 – Đòn Tấn Công Phối Hợp",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c27_mx3n7zmc.txt",
+     "words": 34011
+    },
+    {
+     "t": "Chương 5 – Giả Lập Tình Yêu",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c28_mx3n7zr0.txt",
+     "words": 13544
+    },
+    {
+     "t": "Chương 6 – Thử Thách Ánh Trăng",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c29_mx3n7ztb.txt",
+     "words": 12581
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-30",
+     "vol": "Tập 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c30_mx3n7ztd.txt",
+     "words": 879
     }
    ],
    "title": "Magika No Kenshi To Shoukan Maou",
@@ -14531,5 +14587,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796063640867
+ "rev": 1796065830691
 }
