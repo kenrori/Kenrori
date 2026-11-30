@@ -3871,7 +3871,8 @@
       "novels/cubexcursedxcurious/c1_mwxgay8l/018.webp",
       "novels/cubexcursedxcurious/c1_mwxgay8l/019.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -3932,7 +3933,8 @@
       "novels/zero-no-tsukaima/c1_mwxgfzf2/016.webp",
       "novels/zero-no-tsukaima/c1_mwxgfzf2/017.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Chương 1: Tôi Là Sử Ma",
@@ -4054,7 +4056,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1l1iw7/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -4146,7 +4149,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c1_mwxiw66q/014.webp"
      ],
      "type": "img",
-     "vol": "Tập 1"
+     "vol": "Tập 1",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Cơ Cấu Xã Hội Nhật Bản",
@@ -4294,7 +4298,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c199_mx1l2ne4/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c199_mx1l2ne4/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Sakura Airi",
@@ -4400,7 +4405,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c200_mx1l6o7i/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c200_mx1l6o7i/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Chabashira Sae",
@@ -4498,7 +4504,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c201_mx1l73og/012.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c201_mx1l73og/013.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Karuizawa Kei",
@@ -4575,7 +4582,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/012.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c197_mx1n1eth/013.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Và Rồi Kỳ Nghỉ Hè Cũng Dần Đi Đến Hồi Kết",
@@ -4681,7 +4689,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1n1ufg/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c198_mx1n1ufg/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Sudou Ken",
@@ -13741,7 +13750,8 @@
       "manga/buddy-monetize/c3_mwzrixjz2/017.webp",
       "manga/buddy-monetize/c3_mwzrixjz2/018.webp",
       "manga/buddy-monetize/c3_mwzrixjz2/019.webp"
-     ]
+     ],
+     "r2": 1
     }
    ],
    "title": "Buddy Monetize",
@@ -14327,5 +14337,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796057431568
+ "rev": 1796057523675
 }
