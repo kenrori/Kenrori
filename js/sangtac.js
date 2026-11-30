@@ -197,21 +197,35 @@
     if (c.published && (DATA.site.cmt || "anon") === "anon") { const bx = document.createElement("section"); $("#rsb").before(bx); CMT.mount(bx, "st/" + cid) }
   }
 
-  /* ---------- Trang tác giả ---------- */
+  /* ---------- Trang hồ sơ (tác giả và thành viên) ----------
+     Bố cục: phần đầu (ảnh bìa, ảnh đại diện, tên, danh hiệu) rồi hai cột: bên trái số liệu, giới thiệu, truyện;
+     bên phải thẻ Tu luyện (js/tuluyen.js điền vào #tg_game). Trên điện thoại xếp thành một cột. */
+  const tgDate = (...xs) => { for (const x of xs) { const d = x && new Date(x); if (d && !isNaN(d)) return d } return null };
+  const tgN = n => (n || 0).toLocaleString("vi-VN");
   async function pWriter(uid) {
-    const [{ data: p }, { data: ws, error }] = await Promise.all([sb.from("profiles").select("*").eq("id", uid).maybeSingle(), sb.from("works").select(WSEL).eq("author_id", uid).eq("visibility", "published").eq("hidden", false).order("updated_at", { ascending: false })]);
+    const [{ data: p }, { data: ws, error }] = await Promise.all([sb.from("profiles").select("*").eq("id", uid).maybeSingle(), sb.from("works").select(WSEL + ",wc:chapters(words,published)").eq("author_id", uid).eq("visibility", "published").eq("hidden", false).order("updated_at", { ascending: false })]);
     if (error) { app.innerHTML = errBox(error); return } if (!p) { app.innerHTML = notice("Không tìm thấy tác giả."); return }
     document.title = `${p.display_name} | Kenrori`;
-    const W = ws || [], nch = W.reduce((a, w) => a + ((w.chapters && w.chapters[0] && w.chapters[0].count) || 0), 0), joined = new Date(p.created_at), L = linksOf(p), mine = me && me.id === p.id;
-    app.innerHTML = `<section class="tgp"><div class="tgb" style="--h:${hue(p.display_name)}">${isCover(p.banner_url) ? `<img src="${esc(p.banner_url)}" alt="">` : ""}</div>
-<div class="tgh">${avHtml(p, "tga")}<div class="tgi"><h1>${esc(p.display_name)}</h1><p class="tgm">${W.length ? "Tác giả Sáng tác" : "Thành viên"}, tham gia từ tháng ${joined.getMonth() + 1}/${joined.getFullYear()}${p.banned ? ". Tài khoản đang bị khóa" : ""}</p></div>${mine ? `<a class="btn" href="#viet/ho-so">${ic(I.edit)}Sửa hồ sơ</a>` : ""}</div>
-<div class="tgs"><span><b>${W.length}</b> truyện</span><span><b>${nch.toLocaleString("vi-VN")}</b> chương</span>${W.some(w => w.status === "completed") ? `<span><b>${W.filter(w => w.status === "completed").length}</b> đã hoàn thành</span>` : ""}</div>
-<div id="tg_game"></div>${p.bio ? `<p class="tgbio">${esc(p.bio)}</p>` : mine ? '<p class="tgbio mu">Bạn chưa viết giới thiệu. Bấm Sửa hồ sơ để thêm vài dòng về mình.</p>' : ""}
-${L.length ? `<div class="tgl">${L.map(l => `<a class="btn sm" href="${esc(l.u)}" target="_blank" rel="noopener nofollow ugc">${ic('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>')}${esc(linkLabel(l))}</a>`).join("")}</div>` : ""}</section>` + (!enabled() && !W.length ? "" : sec("Truyện đã đăng", null, W.length ? `<div class="series">${W.map(wCard).join("")}</div>` : `<p class="empty">${mine ? 'Bạn chưa đăng truyện công khai nào. <a class="al" href="#viet/moi">Viết truyện mới</a>' : "Tác giả chưa đăng truyện công khai nào."}</p>`));
+    const W = ws || [], nch = W.reduce((a, w) => a + cnt(w), 0), words = W.reduce((a, w) => a + (w.wc || []).filter(c => c.published !== false).reduce((x, c) => x + (c.words || 0), 0), 0),
+      done = W.filter(w => w.status === "completed").length, joined = tgDate(p.created_at), last = W.length ? tgDate(W[0].updated_at) : null, L = linksOf(p), mine = me && me.id === p.id,
+      gm = new Map(); W.forEach(w => (w.genres || []).forEach(g => gm.set(g, (gm.get(g) || 0) + 1))); const topG = [...gm].sort((x, y) => y[1] - x[1]).slice(0, 5).map(x => x[0]);
+    const role = { admin: "Quản trị viên", mod: "Kiểm duyệt viên" }[p.role], kind = W.length ? "Tác giả Sáng tác" : "Thành viên";
+    const meta = [`<span class="tgk">${kind}</span>`, role ? `<span class="tgk tgr">${role}</span>` : "", joined ? `<span>Tham gia tháng ${joined.getMonth() + 1}/${joined.getFullYear()}</span>` : '<span class="tgj"></span>', last ? `<span>Cập nhật truyện ${ago(day(W[0].updated_at)).toLowerCase()}</span>` : "", p.banned ? '<span class="bad">Tài khoản đang bị khóa</span>' : ""].filter(Boolean).join("");
+    const stats = W.length ? `<div class="tgst">${[["Truyện", W.length], ["Chương", nch], ["Chữ", words], ["Hoàn thành", done]].map(([l, v]) => `<div><b>${tgN(v)}</b><span>${l}</span></div>`).join("")}</div>` : "";
+    const about = `<div class="tgcard tgab"><h2>Giới thiệu</h2>${p.bio ? `<p class="tgbio">${esc(p.bio)}</p>` : `<p class="tgbio mu">${mine ? 'Bạn chưa viết giới thiệu. <a class="al" href="#viet/ho-so">Thêm vài dòng về mình</a>.' : "Người này chưa viết giới thiệu."}</p>`}
+${topG.length ? `<div class="tggn"><span>Hay viết</span>${topG.map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>` : ""}
+${L.length ? `<div class="tgl">${L.map(l => `<a class="btn sm" href="${esc(l.u)}" target="_blank" rel="noopener nofollow ugc">${ic('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>')}${esc(linkLabel(l))}</a>`).join("")}</div>` : ""}</div>`;
+    const works = !W.length && (!mine || !enabled()) ? "" : `<div class="tgcard tgws"><h2>Truyện đã đăng${W.length ? ` <small>${W.length}</small>` : ""}</h2>${W.length ? `<div class="series">${W.map(wCard).join("")}</div>` : `<p class="empty">${mine ? 'Bạn chưa đăng truyện công khai nào. <a class="al" href="#viet/moi">Viết truyện mới</a>' : "Chưa đăng truyện công khai nào."}</p>`}</div>`;
+    const acts = `${mine ? `<a class="btn" href="#viet/ho-so">${ic(I.edit)}Sửa hồ sơ</a>` : ""}<button class="btn" id="tg_share" title="Sao chép liên kết trang này">${ic(I.link)}<span>Chia sẻ</span></button>`;
+    app.innerHTML = `<section class="tgp${W.length ? "" : " tgnw"}"><div class="tgb" style="--h:${hue(p.display_name)}">${isCover(p.banner_url) ? `<img src="${esc(p.banner_url)}" alt="">` : ""}</div>
+<div class="tgh"><div class="tgav">${avHtml(p, "tga")}</div><div class="tgi"><h1>${esc(p.display_name)}</h1><div class="tgtt" id="tg_tt"></div><p class="tgm">${meta}</p></div><div class="tgact">${acts}</div></div>
+<div class="tgbody">${stats}${about}<aside class="tgside" id="tg_game"></aside>${works}</div></section>`;
+    $("#tg_share").onclick = async () => { const u = location.href; try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({ title: p.display_name, url: u }); else { await navigator.clipboard.writeText(u); toast("Đã sao chép liên kết trang hồ sơ") } } catch { } };
   }
 
   /* ---------- Góc tác giả: đăng nhập, đăng ký ---------- */
-  const afterWriter = uid => { if (window.KGP && KGP.on()) KGP.profile(uid, $("#tg_game"), $(".tgp")); else { const x = $("#tg_game"); if (x) x.remove() } };
+  const afterWriter = async uid => { const pg = $(".tgp"); if (!pg) return; try { if (window.KGP && KGP.on()) await KGP.profile(uid, $("#tg_game"), pg); else { const x = $("#tg_game"); if (x) x.remove() } } catch { }
+    if (!$("#tg_game")) pg.classList.add("tgng"); const j = pg.querySelector(".tgj"); if (j) j.remove() };
   function pAuth(mode) {
     document.title = "Góc tác giả | Kenrori";
     const T = { login: "Đăng nhập", reg: "Tạo tài khoản", forgot: "Quên mật khẩu" }[mode] || "Đăng nhập", em = mode === "forgot";
@@ -252,18 +266,42 @@ ${mode === "reg" ? `<label class="ck"><input type="checkbox" id="a_ok"> Tôi đ�
     $("#n_go").onclick = async e => { const pw = $("#n_pw").value; if (pw.length < 8) { $("#a_err").textContent = "Mật khẩu cần ít nhất 8 ký tự."; return } busy(e.currentTarget, true); const { error } = await sb.auth.updateUser({ password: pw }); if (error) { $("#a_err").textContent = viMsg(error); busy(e.currentTarget, false); return } toast("Đã đổi mật khẩu"); go("#viet") };
   }
 
-  /* ---------- Góc tác giả: truyện của tôi ---------- */
+  /* ---------- Góc tác giả: truyện của tôi ----------
+     Bố cục: lời chào và lối tắt ở trên; cột trái là số liệu, "Viết tiếp" và danh sách truyện có bộ lọc;
+     cột phải là chuỗi ngày viết (lịch 4 tuần) và mốc chữ tiếp theo. */
   async function pMine() {
     document.title = "Góc tác giả | Kenrori"; await loadProf(); authBtn();
-    const { data: ws, error } = await sb.from("works").select("id,title,cover_url,visibility,hidden,status,mature,updated_at,chapters(count),chs:chapters(words,published,created_at,updated_at)").eq("author_id", me.id).order("updated_at", { ascending: false });
-    const W = ws || [], allC = W.flatMap(w => w.chs || []), S = error ? new Set() : await stDays(allC), st = streakOf(S), twords = allC.reduce((a, c) => a + (c.words || 0), 0), pubC = allC.filter(c => c.published).length;
-    const wk = (() => { const D = []; for (let k = 13; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); D.push({ on: S.has(dkey(d)), t: d.toLocaleDateString("vi-VN", { weekday: "short", day: "numeric", month: "numeric" }), today: k === 0 }) } return D })();
-    app.innerHTML = `<section class="sec"><div class="sh"><h2>Góc tác giả</h2><div class="acts" style="margin:0">${prof && !prof.banned ? `<a class="btn pri" href="#viet/moi">${ic(I.plus)}Viết truyện mới</a>` : ""}<a class="btn" href="#viet/ho-so">Hồ sơ</a>${blogOn() ? `<a class="btn" href="#blog/cua-toi">Bài blog</a>` : ""}${isMod() ? `<a class="btn" href="#kiem-duyet">Kiểm duyệt</a>` : ""}<button class="btn" onclick="ST.logout()">Đăng xuất</button></div></div>
-<p class="lead">Xin chào <b>${esc(prof ? prof.display_name : "")}</b>. Truyện ở chế độ nháp chỉ bạn thấy được; chuyển sang "Đăng công khai" để mọi người đọc.</p>
+    const { data: ws, error } = await sb.from("works").select("id,title,cover_url,visibility,hidden,status,mature,updated_at,chapters(count),chs:chapters(id,title,words,published,created_at,updated_at)").eq("author_id", me.id).order("updated_at", { ascending: false });
+    const W = ws || [], allC = W.flatMap(w => (w.chs || []).map(c => Object.assign({ w }, c))), S = error ? new Set() : await stDays(allC), st = streakOf(S), twords = allC.reduce((a, c) => a + (c.words || 0), 0), pubC = allC.filter(c => c.published).length,
+      pubW = W.filter(w => w.visibility === "published" && !w.hidden).length, can = prof && !prof.banned, N = n => (n || 0).toLocaleString("vi-VN");
+    const nxM = MILES.find(m => m > twords), pvM = [...MILES].reverse().find(m => m <= twords) || 0, mp = nxM ? Math.round((twords - pvM) / (nxM - pvM) * 100) : 100;
+    const days = (() => { const D = [], t = new Date(); t.setHours(0, 0, 0, 0); for (let k = 27; k >= 0; k--) { const d = new Date(t); d.setDate(d.getDate() - k); D.push({ on: S.has(dkey(d)), t: d.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric" }), today: k === 0 }) } return D })();
+    const n28 = days.filter(x => x.on).length, lastC = [...allC].sort((x, y) => new Date(y.updated_at) - new Date(x.updated_at))[0];
+    const wkd = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"], off = (new Date().getDay() + 6) % 7; // cột cuối là hôm nay
+    const wkHead = Array.from({ length: 7 }, (_, i) => wkd[(off + 1 + i) % 7]);
+    const pName = esc(prof ? prof.display_name : ""), tabs = [["all", "Tất cả", W.length], ["pub", "Đang đăng", pubW], ["drf", "Nháp", W.filter(w => w.visibility !== "published").length], ...(W.some(w => w.hidden) ? [["hid", "Bị ẩn", W.filter(w => w.hidden).length]] : [])];
+    const row = w => { const ch = w.chs || [], pc = ch.filter(c => c.published).length, dc = ch.length - pc, wd = ch.reduce((a, c) => a + (c.words || 0), 0), k = w.hidden ? "hid" : w.visibility === "published" ? "pub" : "drf", ss = STS[w.status];
+      return `<div class="adw" data-k="${k}"><a class="adcv th" href="#viet/w/${esc(w.id)}" style="--h:${hue(w.title)}" aria-label="Sửa ${esc(w.title)}">${isCover(w.cover_url) ? imgTag(w.cover_url) : `<span>${esc([...w.title][0] || "?")}</span>`}</a>
+<div class="adwb"><a class="adwt" href="#viet/w/${esc(w.id)}">${esc(w.title)}</a><div class="adwc">${k === "hid" ? '<em class="bad">Bị ẩn bởi kiểm duyệt</em>' : k === "pub" ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'}${ss ? `<em class="adst ${ss[1]}">${ss[0]}</em>` : ""}${w.mature ? '<em class="adm">18+</em>' : ""}</div>
+<p class="adwm"><span><b>${N(pc)}</b> chương đã đăng${dc ? `, ${N(dc)} nháp` : ""}</span><span><b>${N(wd)}</b> chữ</span><span>Cập nhật ${ago(day(w.updated_at)).toLowerCase()}</span></p></div>
+<div class="adwa">${can ? `<a class="btn sm pri" href="#viet/c/${esc(w.id)}/moi" title="Thêm chương mới cho truyện này">${ic(I.plus)}Chương mới</a>` : ""}<a class="btn sm" href="#viet/w/${esc(w.id)}">${ic(I.edit)}Sửa</a><a class="btn sm" href="#st/${esc(w.id)}" title="Xem như người đọc">${ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}Xem</a></div></div>` };
+    const links = [[`#tg/${esc(me.id)}`, "Trang hồ sơ công khai", '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'], ["#viet/ho-so", "Sửa hồ sơ", null, I.edit], ...(blogOn() ? [["#blog/cua-toi", "Bài blog của tôi", '<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>']] : []), ...(isMod() ? [["#kiem-duyet", "Kiểm duyệt", null, I.shield || '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>']] : []), ["#noi-quy", "Nội quy Sáng tác", '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>']];
+    app.innerHTML = `<section class="sec adp">
+<header class="adh"><div class="adhi">${avHtml(prof, "adav")}<div><h1>Xin chào, ${pName}</h1><p>${W.length ? `${N(W.length)} truyện, ${N(pubC)} chương đã đăng${st.n ? `, chuỗi ${N(st.n)} ngày viết` : ""}` : "Đây là nơi bạn viết và quản lý truyện của mình."}</p></div></div>
+<div class="adha">${can ? `<a class="btn pri" href="#viet/moi">${ic(I.plus)}Viết truyện mới</a>` : ""}<button class="btn" onclick="ST.logout()">Đăng xuất</button></div></header>
+<nav class="adnav" aria-label="Lối tắt">${links.map(([h, l, path, raw]) => `<a href="${h}">${ic(raw || path)}${l}</a>`).join("")}</nav>
 ${prof && prof.banned ? '<p class="stwarn">Tài khoản của bạn đang bị khóa nên không thể đăng hoặc sửa truyện. Liên hệ ban quản trị nếu bạn nghĩ đây là nhầm lẫn.</p>' : ""}
-${!error && W.length ? `<div class="stdash"><div class="sdst"><div><span>Truyện</span><b>${W.length}</b><small>${W.filter(w => w.visibility === "published" && !w.hidden).length} đang đăng công khai</small></div><div><span>Chương đã đăng</span><b>${pubC.toLocaleString("vi-VN")}</b><small>${allC.length - pubC ? (allC.length - pubC) + " chương nháp" : "không có nháp"}</small></div><div><span>Tổng số chữ</span><b>${twords.toLocaleString("vi-VN")}</b><small>${(MILES.find(m => m > twords) || 0) ? "còn " + ((MILES.find(m => m > twords)) - twords).toLocaleString("vi-VN") + " chữ tới mốc " + MILES.find(m => m > twords).toLocaleString("vi-VN") : "quá mọi cột mốc"}</small></div><div class="sdfire${st.n >= 2 ? " hot" : ""}"><span>Chuỗi ngày viết</span><b>${st.n}</b><small>${st.today ? "hôm nay đã viết" : st.n ? "viết hôm nay để giữ chuỗi" : "bắt đầu chuỗi mới hôm nay"}</small></div></div>
-<div class="stwk" role="img" aria-label="Các ngày có viết trong 14 ngày qua: ${wk.filter(x => x.on).length} ngày"><span class="stwkl">14 ngày qua</span>${wk.map(x => `<i class="${x.on ? "on" : ""}${x.today ? " td" : ""}" title="${esc(x.t)}${x.on ? ": có viết" : ""}"></i>`).join("")}</div></div>` : ""}
-${error ? errBox(error) : (ws || []).length ? `<div class="stl">${ws.map(w => `<div class="stli"><span class="th" style="--h:${hue(w.title)}">${isCover(w.cover_url) ? imgTag(w.cover_url) : ""}</span><span class="stb"><b>${esc(w.title)}</b><small>${w.hidden ? '<em class="bad">Bị ẩn bởi kiểm duyệt</em>' : w.visibility === "published" ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'} ${cnt(w)} chương, ${(w.chs || []).reduce((a, c) => a + (c.words || 0), 0).toLocaleString("vi-VN")} chữ, cập nhật ${ago(day(w.updated_at)).toLowerCase()}</small></span>${prof && !prof.banned ? `<a class="btn" href="#viet/c/${esc(w.id)}/moi" title="Thêm chương mới cho truyện này">${ic(I.plus)}Chương mới</a>` : ""}<a class="btn" href="#viet/w/${esc(w.id)}">Sửa</a><a class="btn" href="#st/${esc(w.id)}">Xem</a></div>`).join("")}</div>` : '<p class="empty">Bạn chưa có truyện nào. Bấm "Viết truyện mới" để bắt đầu.</p>'}</section>`;
+${error ? errBox(error) : !W.length ? `<div class="adempty"><h2>Bắt đầu truyện đầu tiên</h2><ol><li><b>Tạo truyện</b><span>Đặt tên, viết tóm tắt, chọn thể loại và ảnh bìa.</span></li><li><b>Viết chương</b><span>Chương lưu dạng nháp, chỉ bạn thấy cho tới khi bấm Đăng.</span></li><li><b>Đăng công khai</b><span>Chuyển truyện sang "Đăng công khai" để mọi người đọc và bình luận.</span></li></ol>${can ? `<a class="btn pri" href="#viet/moi">${ic(I.plus)}Viết truyện mới</a>` : ""}</div>` : `<div class="adg"><div class="adm">
+<div class="adstat">${[["Truyện", W.length, `${N(pubW)} đang đăng công khai`], ["Chương đã đăng", pubC, allC.length - pubC ? `${N(allC.length - pubC)} chương nháp` : "không có nháp"], ["Tổng số chữ", twords, `trung bình ${N(pubC ? Math.round(allC.filter(c => c.published).reduce((a, c) => a + (c.words || 0), 0) / pubC) : 0)} chữ mỗi chương`]].map(([l, v, sm]) => `<div><span>${l}</span><b>${N(v)}</b><small>${sm}</small></div>`).join("")}</div>
+${lastC ? `<a class="adcont" href="#viet/c/${esc(lastC.w.id)}/${esc(lastC.id)}"><span class="adci">${ic(I.edit)}</span><span class="adct"><small>Viết tiếp chỗ bạn đang dở</small><b>${esc(lastC.title || "Chương chưa đặt tên")}</b><span>${esc(lastC.w.title)}, ${lastC.published ? "đã đăng" : "bản nháp"}, sửa ${ago(day(lastC.updated_at)).toLowerCase()}</span></span>${ic(I.next)}</a>` : ""}
+<div class="adlh"><h2>Truyện của bạn</h2>${W.length > 2 ? `<div class="adtabs" role="tablist">${tabs.map(([k, l, n], i) => `<button type="button" role="tab" data-f="${k}" aria-selected="${i ? "false" : "true"}"${n || !i ? "" : " disabled"}>${l} <small>${N(n)}</small></button>`).join("")}</div>` : ""}</div>
+<div class="adl">${W.map(row).join("")}</div><p class="adhint">Truyện nháp chỉ bạn thấy. Mở truyện, chọn "Đăng công khai" để mọi người đọc được.</p></div>
+<aside class="ads"><div class="adc adfire${st.n >= 2 ? " hot" : ""}"><div class="adfh"><span class="adfl">${ic('<path d="M12 22c4 0 7-2.8 7-7 0-3.5-2.2-6-4.2-8.2-.4 2-1.6 3.4-3.1 3.9C12.3 7.5 11 4.6 8.6 2.5 8.9 6 5 8.9 5 15c0 4.2 3 7 7 7z"/>')}</span><div><b>${N(st.n)}</b><span>ngày viết liên tiếp</span></div></div>
+<p class="adfs">${st.today ? "Hôm nay bạn đã viết. Giữ nhịp nhé." : st.n ? "Viết vài dòng hôm nay để giữ chuỗi." : "Viết hôm nay để bắt đầu chuỗi mới."}</p>
+<div class="adcal" role="img" aria-label="Có viết ${n28} trong 28 ngày qua">${wkHead.map(d => `<span class="adwd">${d}</span>`).join("")}${days.map(x => `<i class="${x.on ? "on" : ""}${x.today ? " td" : ""}" title="${esc(x.t)}${x.on ? ": có viết" : ""}"></i>`).join("")}</div>
+<p class="adfs mu">${N(n28)} trên 28 ngày gần đây có viết</p></div>
+<div class="adc admile"><h3>Mốc chữ tiếp theo</h3>${nxM ? `<div class="admb"><b>${N(twords)}</b><span>/ ${N(nxM)} chữ</span></div><div class="kxb"><i style="width:${mp}%"></i></div><p class="adfs mu">Còn ${N(nxM - twords)} chữ nữa</p>` : `<p class="adfs">Bạn đã vượt mọi cột mốc, ${N(twords)} chữ.</p>`}</div></aside></div>`}</section>`;
+    const tb = $(".adtabs"); if (tb) tb.onclick = e => { const b = e.target.closest("button[data-f]"); if (!b || b.disabled) return; tb.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false")); const f = b.dataset.f; app.querySelectorAll(".adw").forEach(r => { r.hidden = f !== "all" && r.dataset.k !== f }) };
   }
 
   /* ---------- Sửa truyện ---------- */
@@ -1375,6 +1413,37 @@ body.stfoc{overflow:hidden}
 .sdmile{display:flex;align-items:center;gap:10px;justify-content:center;margin:14px auto 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#ffd84d 22%,var(--bg));border:1px solid color-mix(in srgb,#ffd84d 60%,var(--bd));max-width:520px;font-size:.92rem}.sdmile .i{color:#c79200;flex:none}[data-theme=dark] .sdmile .i{color:#ffd84d}
 .sdac{justify-content:center;margin-top:22px;flex-wrap:wrap}
 .sdft{display:flex;gap:18px;justify-content:center;margin:16px 0 0;font-size:.9rem}.sdft a{color:var(--mu)}.sdft a:hover{color:var(--ac)}
+/* Góc tác giả */
+.adp{max-width:1200px}
+.adh{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap}.adhi{display:flex;align-items:center;gap:16px;min-width:0}.avs.adav{width:64px;height:64px;font-size:1.6rem}
+.adh h1{margin:0;font-family:var(--fd,inherit);font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800;line-height:1.2;overflow-wrap:anywhere}.adh p{margin:3px 0 0;color:var(--mu);font-size:.92rem}.adha{display:flex;gap:8px;flex-wrap:wrap}
+.adnav{display:flex;flex-wrap:wrap;gap:2px;margin:18px 0 22px;padding:5px;background:var(--s1);border-radius:12px}.adnav a{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:8px;font-size:.9rem;color:var(--tx);font-weight:500}.adnav a:hover{background:var(--bg);color:var(--ac)}.adnav svg{width:17px;height:17px;color:var(--mu)}.adnav a:hover svg{color:var(--ac)}
+.adg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}.adm{min-width:0}
+.adstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.adstat div{background:var(--s1);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}.adstat span{font-size:.82rem;color:var(--mu)}.adstat b{font-size:1.65rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.adstat small{font-size:.8rem;color:var(--mu)}
+.adcont{display:flex;align-items:center;gap:14px;margin-top:12px;padding:13px 16px;border-radius:14px;background:color-mix(in srgb,var(--ac) 10%,var(--s1));border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);color:var(--tx);transition:border-color .15s}.adcont:hover{border-color:var(--ac)}.adcont>svg{width:20px;height:20px;color:var(--ac);flex:none}
+.adci{width:40px;height:40px;border-radius:11px;background:var(--ac);color:var(--aci,#fff);display:grid;place-items:center;flex:none}.adci svg{width:19px;height:19px}
+.adct{flex:1;min-width:0;display:flex;flex-direction:column}.adct small{font-size:.78rem;color:var(--mu)}.adct b,.adct>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adct>span{font-size:.84rem;color:var(--mu)}
+.adlh{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin:26px 0 10px}.adlh h2{margin:0;font-size:1.15rem}
+.adtabs{display:flex;gap:2px;background:var(--s1);padding:4px;border-radius:10px;flex-wrap:wrap}.adtabs button{border:0;background:none;color:var(--mu);font:inherit;font-size:.86rem;font-weight:600;padding:6px 12px;border-radius:7px;cursor:pointer}.adtabs button[aria-selected=true]{background:var(--bg);color:var(--tx)}.adtabs button small{opacity:.7;margin-left:2px}.adtabs button:disabled{opacity:.4;cursor:default}
+.adl{display:flex;flex-direction:column;gap:8px}.adw{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:16px;padding:12px 14px;background:var(--s1);border-radius:14px}.adw[hidden]{display:none}
+a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,hsl(var(--h) 60% 48%),hsl(calc(var(--h) + 50) 55% 30%));color:#fff;font-weight:800;font-size:1.3rem}a.adcv img{width:100%;height:100%;object-fit:cover;display:block}
+.adwb{min-width:0}.adwt{font-weight:700;font-size:1rem;color:var(--tx);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adwt:hover{color:var(--ac)}
+.adwc{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.adwc em{font-style:normal;font-weight:700;font-size:.74rem;padding:1px 8px;border-radius:4px;margin:0;background:var(--s2);color:var(--mu)}.adwc em.okb{background:#04a74b22;color:#04a74b}.adwc em.bad{background:#e5484d22;color:#e5484d}
+.adwc em.adst.on{color:var(--on,#2fc46b)}.adwc em.adst.done{color:var(--done,#5b9cf0)}.adwc em.adst.pause{color:var(--pause,#f0a92a)}.adwc em.adm{background:#e5484d22;color:#e5484d}
+.adwm{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:.84rem;color:var(--mu)}.adwm b{color:var(--tx);font-weight:700;font-variant-numeric:tabular-nums}
+.adwa{display:flex;gap:6px}.adwa .btn{white-space:nowrap}.adw .btn.sm:not(.pri){background:var(--bg)}.adw .btn.sm:not(.pri):hover{background:var(--s2)}.adhint{font-size:.84rem;color:var(--mu);margin:12px 0 0}
+.ads{display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}.adc{background:var(--s1);border-radius:16px;padding:18px}
+.adfh{display:flex;align-items:center;gap:14px}.adfl{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:var(--bg);color:var(--mu);flex:none}.adfl svg{width:26px;height:26px}
+.adfire.hot .adfl{background:linear-gradient(160deg,#ffb347,#ff5e3a);color:#fff;box-shadow:0 8px 20px -8px #ff5e3acc}.adfh b{font-size:2.1rem;font-weight:800;line-height:1;display:block;font-variant-numeric:tabular-nums}.adfh div>span{font-size:.86rem;color:var(--mu)}
+.adfs{margin:12px 0 0;font-size:.88rem}.adfs.mu{color:var(--mu);font-size:.82rem;margin-top:10px}
+.adcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}.adwd{font-size:.7rem;color:var(--mu);text-align:center;padding-bottom:2px}.adcal i{aspect-ratio:1;border-radius:6px;background:var(--bg)}.adcal i.on{background:var(--ac)}.adcal i.td{outline:2px solid var(--tx);outline-offset:1px}
+.admile h3{margin:0 0 8px;font-size:.95rem}.admb{display:flex;align-items:baseline;gap:6px}.admb b{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums}.admb span{color:var(--mu);font-size:.88rem}
+.admile .kxb{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;margin-top:10px}.admile .kxb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--ac),#ffd84d)}
+.adempty{background:var(--s1);border-radius:16px;padding:24px 26px;max-width:720px}.adempty h2{margin:0;font-size:1.3rem}.adempty ol{list-style:none;counter-reset:s;padding:0;margin:18px 0 22px;display:grid;gap:14px}
+.adempty li{display:grid;grid-template-columns:34px 1fr;column-gap:12px;counter-increment:s}.adempty li::before{content:counter(s);grid-row:span 2;width:34px;height:34px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;font-weight:800}.adempty li span{color:var(--mu);font-size:.9rem}
+@media(max-width:980px){.adg{grid-template-columns:minmax(0,1fr)}.ads{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}}
+@media(max-width:600px){.adha{width:100%}.adha .btn.pri{flex:1;justify-content:center}.adnav{margin:14px 0 18px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.adnav::-webkit-scrollbar{display:none}.adnav a{padding:7px 10px;font-size:.86rem;white-space:nowrap;flex:none}.adcal{max-width:320px}.adwa .btn{padding:7px 8px;gap:5px}.adstat{gap:6px}.adstat div{padding:11px 12px}.adstat b{font-size:1.25rem}.adstat small{display:none}
+.adw{grid-template-columns:48px minmax(0,1fr);gap:8px 12px;padding:12px}a.adcv{width:48px;height:64px}.adwa{grid-column:1/-1}.adwa .btn{flex:1;justify-content:center}.avs.adav{width:52px;height:52px;font-size:1.3rem}}
 .stdash{margin:4px 0 18px}.stdash .sdst{margin:10px 0 10px}
 .stwk{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.stwkl{font-size:.82rem;color:var(--mu);margin-right:6px}
 .stwk i{width:16px;height:16px;border-radius:4px;background:var(--s2)}.stwk i.on{background:#8b6cff}.stwk i.td{outline:2px solid var(--tx);outline-offset:1px}
@@ -1523,18 +1592,54 @@ em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:
 .aca select{border:1px solid var(--bd)}
 @media(min-width:701px){.aca{display:grid;grid-template-columns:150px 92px 128px 96px;gap:6px}.aca>*{width:100%}.aca [data-arole]{grid-column:1}.aca [data-aban]{grid-column:2}.aca [data-ahide]{grid-column:3}.aca [data-agame]{grid-column:4}.aca>*{grid-row:1}}
 @media(max-width:700px){.acr{flex-wrap:wrap}.aca{width:100%;justify-content:flex-start;padding-left:56px}}.avs{overflow:hidden;flex:none}.avs img{width:100%;height:100%;object-fit:cover;display:block}.cav{overflow:hidden}.cav img{width:100%;height:100%;object-fit:cover;display:block}.cmh a:hover b{color:var(--ac)}
-.tgp{margin:0 0 10px}.tgb{position:relative;aspect-ratio:3/1;max-height:300px;width:100%;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,hsl(var(--h) 60% 42%),hsl(calc(var(--h) + 60) 60% 26%))}.tgb img{width:100%;height:100%;object-fit:cover;display:block}
-.tgh{display:flex;align-items:flex-start;gap:18px;padding:0 20px;margin-top:-52px;position:relative}.tgh .btn{margin-left:auto;margin-top:62px}
-.avs.tga{width:116px;height:116px;font-size:2.8rem;border:5px solid var(--bg);box-shadow:0 8px 24px -10px #0008}
-.tgi{min-width:0;padding-top:60px}.tgi h1{margin:0;font-family:var(--fd,inherit);font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;line-height:1.15;overflow-wrap:anywhere}.tgm{margin:4px 0 0;color:var(--mu);font-size:.9rem}
-.tgs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 20px 0}.tgs span{background:var(--s1);border-radius:999px;padding:5px 14px;font-size:.88rem;color:var(--mu)}.tgs b{color:var(--tx);margin-right:3px}
-.tgbio{margin:14px 20px 0;max-width:72ch;white-space:pre-line;line-height:1.7}.tgl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 20px 0}.tgl svg{width:16px;height:16px}
+/* Trang hồ sơ */
+.tgp{margin:0 0 10px;--tgo:64px}
+.tgb{position:relative;aspect-ratio:4/1;max-height:250px;min-height:130px;width:100%;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,hsl(var(--h) 60% 42%),hsl(calc(var(--h) + 60) 60% 26%))}.tgb img{width:100%;height:100%;object-fit:cover;display:block}
+.tgh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av inf act";align-items:end;gap:8px 22px;padding:0 26px;margin-top:calc(-1 * var(--tgo));position:relative;isolation:isolate}
+.tgav{grid-area:av;line-height:0}.tgav .kfr.dz{margin:0}.avs.tga{width:128px;height:128px;font-size:3rem;border:5px solid var(--bg);box-shadow:0 10px 28px -12px #000a}
+.tgi{grid-area:inf;min-width:0;padding-top:calc(var(--tgo) + 10px)}.tgi h1{margin:0;font-family:var(--fd,inherit);font-size:clamp(1.55rem,3vw,2.2rem);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.tgtt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.tgtt:empty{display:none}.tgtt .kbdg{display:inline-flex;gap:4px}
+.tgm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 0;color:var(--mu);font-size:.88rem}.tgm .tgk{color:var(--tx);font-weight:700}.tgm .tgr{color:var(--ac)}.tgm .bad{color:#e5484d;font-weight:600}
+.tgact{grid-area:act;display:flex;gap:8px;padding-bottom:6px}.tgact .btn{background:var(--s1)}.tgact .btn:hover{background:var(--s2)}
+.tgbody{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"st side" "ab side" "ws side";grid-template-rows:auto auto 1fr;gap:16px 20px;margin-top:24px;align-items:start}
+.tgnw .tgbody{grid-template-areas:"ab side" "ws side";grid-template-rows:auto 1fr}
+.tgng .tgbody{grid-template-columns:minmax(0,1fr);grid-template-areas:"st" "ab" "ws";grid-template-rows:none}.tgng.tgnw .tgbody{grid-template-areas:"ab" "ws"}
+.tgst{grid-area:st;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tgst div{background:var(--s1);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column-reverse;gap:2px}
+.tgst b{font-size:1.55rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tgst span{font-size:.82rem;color:var(--mu)}
+.tgab{grid-area:ab}.tgws{grid-area:ws}.tgside{grid-area:side;display:flex;flex-direction:column;gap:16px;min-width:0}.tgside:empty{display:none}
+.tgcard{background:var(--s1);border-radius:16px;padding:18px 20px;min-width:0}.tgcard>h2{font-size:1.05rem;font-weight:800;margin:0 0 12px;display:flex;align-items:baseline;gap:8px}.tgcard>h2 small{font-size:.85rem;color:var(--mu);font-weight:600}
+.tgbio{margin:0;max-width:72ch;white-space:pre-line;line-height:1.75}.tgbio.mu{color:var(--mu)}
+.tggn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}.tggn>span:first-child{font-size:.82rem;color:var(--mu);margin-right:4px}
+.tgl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tgl svg{width:16px;height:16px}.tgl .btn{background:var(--bg)}.tgl .btn:hover{background:var(--s2)}
+.tgws .series{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tgws .empty{margin:0;padding:6px 0}
+/* Vật phẩm "Nền hồ sơ": nền phủ cả trang, các khung hơi trong để vẫn thấy nền mà chữ vẫn dễ đọc */
+.tgp.kprof{padding:12px 12px 18px;border-radius:22px;margin-top:0}
+.tgp.kprof .tgcard,.tgp.kprof .tgst div{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tgp.kprof .tgh::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:var(--tgo);bottom:-12px;border-radius:0 0 16px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tgp.kprof .tgb{border-radius:14px}
+/* Thẻ Tu luyện trên hồ sơ */
+.kpro2{display:block}.klv2{display:flex;align-items:center;gap:16px}.kpro2.kcd{display:block;padding:18px 20px;border-radius:16px}.kpro2.kcd>.klv2{flex-direction:row;align-items:center;gap:16px}.kpro2.kcd::before{border-radius:17.5px}.kpro2.kcd::after{border-radius:15px}.kpro2.kcd .kst2 div{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.kring{--sz:88px;position:relative;width:var(--sz);height:var(--sz);flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.kring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--ac) 0,#ffd84d calc(var(--p) * 1%),var(--s2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
+.kring b{font-family:var(--fd,inherit);font-size:1.9rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.kring span{font-size:.72rem;color:var(--mu);margin-top:2px}
+.klx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.klx>b{font-size:.95rem;font-variant-numeric:tabular-nums}.klx small{color:var(--mu);font-size:.8rem}
+.kst2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0}.kst2 div{background:var(--bg);border-radius:10px;padding:9px 12px;min-width:0}.kst2 dt{font-size:.76rem;color:var(--mu)}.kst2 dd{margin:1px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tgp.kprof .kst2 div{background:color-mix(in srgb,var(--s1) 80%,transparent)}
+.ksm{margin:12px 0 0;font-size:.82rem;color:var(--mu)}
+.kach2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.kach2 li{display:flex;align-items:center;gap:12px;padding:6px 4px}.kach2 li[hidden]{display:none}
+.kach2 li>.kg-i,.kach2 li>svg{width:34px;height:34px;padding:7px;flex:none;border-radius:10px;color:#c98a00;background:color-mix(in srgb,#ffd84d 22%,transparent)}[data-theme=dark] .kach2 li>.kg-i,[data-theme=dark] .kach2 li>svg{color:#ffd84d}
+.kach2 li span{min-width:0;display:flex;flex-direction:column}.kach2 li b{font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kach2 li small{font-size:.76rem;color:var(--mu)}
+.kach2 .kmore{margin-top:8px;font-size:.88rem}
+@media(max-width:980px){.tgbody{grid-template-columns:minmax(0,1fr);grid-template-areas:"st" "ab" "side" "ws";grid-template-rows:none}.tgnw .tgbody{grid-template-areas:"ab" "side" "ws"}.tgside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}}
 .pfw{max-width:720px}.pfh{position:relative;margin:6px 0 64px}.pfb{position:relative;display:block;aspect-ratio:3/1;border-radius:12px;overflow:hidden;cursor:pointer;background:linear-gradient(120deg,hsl(var(--h) 60% 42%),hsl(calc(var(--h) + 60) 60% 26%));margin:0!important}.pfb img{width:100%;height:100%;object-fit:cover;display:block}
 .pfc{position:absolute;display:inline-flex;align-items:center;gap:6px;background:#000000a6;color:#fff;font-size:.82rem;font-weight:600;padding:6px 11px;border-radius:999px;pointer-events:none}.pfc svg{width:16px;height:16px}.pfb .pfc{right:12px;bottom:12px}
 .pfa{position:absolute;left:20px;bottom:-56px;cursor:pointer;margin:0!important;border-radius:50%}.pfa .pfc{right:2px;bottom:4px;padding:7px;border-radius:50%}.pfa:hover .avs,.pfb:hover img{filter:brightness(.88)}
 .pfx{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 4px 156px;min-height:24px}.pfx small{flex-basis:100%}.lnk{border:0;background:none;color:var(--ac);font-weight:600;padding:0;cursor:pointer}
 .pfl{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.pfl .btn{margin:0}
-@media(max-width:700px){.tgh{flex-direction:column;align-items:flex-start;padding:0 12px;margin-top:-44px;gap:10px}.avs.tga{width:88px;height:88px;font-size:2.1rem}.tgi{padding-top:0}.tgh .btn{margin:0}.tgs,.tgbio,.tgl{margin-left:12px;margin-right:12px}.pfx{margin-left:0;margin-top:8px}.pfl{grid-template-columns:110px minmax(0,1fr) auto}}
+@media(max-width:700px){.tgp{--tgo:44px}.tgb{aspect-ratio:2.6/1;min-height:0;border-radius:12px}.tgh{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av act" "inf inf";padding:0 12px;gap:10px}.tgact{justify-self:end;padding:0}.tgact .btn{padding:8px 12px}
+.avs.tga{width:92px;height:92px;font-size:2.2rem;border-width:4px}.tgav .kfr{--fs:92px!important}.tgi{padding-top:0}.tgst{grid-template-columns:1fr 1fr;gap:8px}.tgst div{padding:12px 14px}.tgst b{font-size:1.3rem}.tgcard{padding:16px}.tgbody{margin-top:16px;gap:12px}
+.tgav .kfr.dz{margin-bottom:12px}.tgp.kprof{padding:8px 8px 14px;border-radius:16px}.tgp.kprof .tgh::before{top:0;bottom:-10px;border-radius:14px}.tgp.kprof .tgh{padding-top:10px;margin-top:-34px}.tgws .series{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.pfx{margin-left:0;margin-top:8px}.pfl{grid-template-columns:110px minmax(0,1fr) auto}}
 .cmw{max-width:var(--rw,760px);margin:40px auto 10px}.cmw .sh h2 .cmn{color:var(--mu);font-weight:600;font-size:1rem}
 .cmf{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--s1);border-radius:12px;padding:12px}
 .cmf input,.cmf textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid transparent;border-radius:8px;padding:8px 11px;outline:none}.cmf input:focus,.cmf textarea:focus{border-color:var(--ac)}

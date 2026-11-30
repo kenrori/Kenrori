@@ -332,12 +332,15 @@ ${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).join("")}</ul
     if (page && P.bg) page.className += " kprof " + KG.bgStyle(P.bg).split('"')[0], page.setAttribute("style", KG.bgStyle(P.bg).split('style="')[1] || "");
     if (P.banner_item && page) { const b = page.querySelector(".tgb"); if (b) b.innerHTML = `<div class="kbnr ${KG.bgStyle(P.banner_item)}"></div>` }
     if (page) { const a = page.querySelector(".tga"); if (a && (eq.frame || eq.avatar_fx)) a.outerHTML = KG.avatar(a.outerHTML, eq, 120); const h = page.querySelector(".tgi h1"); if (h && (eq.name_color || eq.name_fx)) h.innerHTML = KG.name(P.name, eq) }
-    box.innerHTML = `<div class="kpro${eq.card_fx ? " kcd kcd-" + KG.resolve(eq.card_fx.style, "card_fx").th : ""}" style="${eq.card_fx ? `--a:${KG.resolve(eq.card_fx.style, "card_fx").a};--b:${KG.resolve(eq.card_fx.style, "card_fx").b}` : ""}">
-<div class="kprt">${eq.title ? KG.title(eq.title, { size: "lg" }) : ""}<div class="kbdg">${(P.badges || []).map(b => KG.badge(b, 34)).join("")}</div></div>
-<div class="klvl"><span class="klb">Cấp</span><b>${n0(P.level)}</b><div class="kxp"><div class="kxb"><i style="width:${p.toFixed(1)}%"></i></div><small>${n0(P.exp)} / ${n0(P.need)} EXP</small></div></div>
-<div class="kstats sm">${[["Danh hiệu", n0(P.titles)], ["Thành tựu", n0(P.achievements)], ["Tham gia", new Date(P.joined).toLocaleDateString("vi-VN")], ...(P.stats ? [["Thời gian đọc", hrs(P.stats.read_seconds)], ["Chương đã đọc", n0(P.stats.chapters)]] : []), ...(P.stones != null ? [[cur(), n0(P.stones)]] : [])].map(([l, v]) => `<div><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
-${P.private ? '<p class="mu">Người này giữ riêng thời gian đọc và số chương.</p>' : ""}
-${(P.ach || []).length ? `<div class="kpach">${P.ach.slice(0, 24).map(a => `<span title="${esc(a.name)}, ${new Date(a.at).toLocaleDateString("vi-VN")}">${achIc(a.id, a.icon)}<b>${esc(a.name)}</b></span>`).join("")}</div>` : ""}</div>`;
+    const tt = page && page.querySelector("#tg_tt"); if (tt) tt.innerHTML = (eq.title ? KG.title(eq.title, { size: "lg" }) : "") + ((P.badges || []).length ? `<span class="kbdg">${P.badges.map(b => KG.badge(b, 30)).join("")}</span>` : "");
+    const jn = page && page.querySelector(".tgj"); if (jn && P.joined) { const d = new Date(P.joined); if (!isNaN(d)) jn.outerHTML = `<span>Tham gia tháng ${d.getMonth() + 1}/${d.getFullYear()}</span>` }
+    const cf = eq.card_fx ? KG.resolve(eq.card_fx.style, "card_fx") : null, St = P.stats, A = P.ach || [], SH = 6, nx = Math.max(0, (P.need || 0) - (P.exp || 0));
+    const rows = [...(St ? [["Thời gian đọc", hrs(St.read_seconds)], ["Chương đã đọc", n0(St.chapters)], ["Bộ truyện đã đọc", n0(St.series)], ["Ngày hoạt động", n0(St.days)]] : []), ["Danh hiệu", n0(P.titles)], ["Thành tựu", n0(P.achievements)], ...(P.stones != null ? [[cur(), n0(P.stones)]] : [])];
+    box.innerHTML = `<div class="tgcard kpro2${cf ? " kcd kcd-" + cf.th : ""}" style="${cf ? `--a:${cf.a};--b:${cf.b}` : ""}"><h2>Tu luyện</h2>
+<div class="klv2"><div class="kring" style="--p:${p.toFixed(1)}" role="img" aria-label="Cấp ${n0(P.level)}, đã đi được ${p.toFixed(0)}% tới cấp sau"><b>${n0(P.level)}</b><span>Cấp</span></div><div class="klx"><b>${n0(P.exp)} / ${n0(P.need)} EXP</b><div class="kxb"><i style="width:${p.toFixed(1)}%"></i></div><small>Còn ${n0(nx)} EXP để lên cấp ${n0((P.level || 1) + 1)}</small></div></div>
+<dl class="kst2">${rows.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join("")}</dl>${P.private ? '<p class="ksm">Người này giữ riêng thời gian đọc và số chương đã đọc.</p>' : ""}</div>
+${A.length ? `<div class="tgcard kach2"><h2>Thành tựu <small>${n0(A.length)}</small></h2><ul>${A.map((a, i) => `<li${i >= SH ? " hidden" : ""}>${achIc(a.id, a.icon)}<span><b>${esc(a.name)}</b><small>Đạt ngày ${new Date(a.at).toLocaleDateString("vi-VN")}</small></span></li>`).join("")}</ul>${A.length > SH ? `<button class="lnk kmore" type="button">Xem tất cả ${n0(A.length)} thành tựu</button>` : ""}</div>` : ""}`;
+    const mb = box.querySelector(".kmore"); if (mb) mb.onclick = () => { box.querySelectorAll(".kach2 li[hidden]").forEach(x => x.hidden = false); mb.remove() };
   }
 
   /* ---------- Bảng điều chỉnh thành viên (Kiểm duyệt › Tài khoản) ---------- */
