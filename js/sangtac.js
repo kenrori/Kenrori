@@ -148,9 +148,9 @@
     })().catch(e => { initP = null; throw e });
     return initP;
   }
-  let TREN = 0; // số bộ truyện dịch được giao (để hiện link Quản trị)
-  async function loadProf() { if (!me) { prof = null; TREN = 0; return } const { data } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle(); prof = data || null
-    try { const { count } = await sb.from("tr_edit").select("slug", { count: "exact", head: true }).eq("user_id", me.id); const n = count || 0; if (n !== TREN) { TREN = n; if (typeof renderSide === "function") renderSide() } } catch (e) {} }
+  let TRS = []; // các bộ truyện dịch được giao: hiện link Quản trị và nút sửa ở đúng các bộ đó
+  async function loadProf() { if (!me) { prof = null; TRS = []; return } const { data } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle(); prof = data || null
+    try { const { data: te, error } = await sb.from("tr_edit").select("slug").eq("user_id", me.id); const L = error ? [] : (te || []).map(x => x.slug).sort(); if (L.join("|") !== TRS.join("|")) { TRS = L; if (typeof renderSide === "function") renderSide(); if (L.length && typeof window.route === "function") setTimeout(() => { if ((document.querySelector(".tpa2") && !document.querySelector(".admb")) || (document.querySelector(".rbar") && /^#(novel|manga)\//.test(location.hash) && !document.querySelector('.rbar a[href*="editchap"]'))) window.route() }, 0) } } catch (e) {} }
   function authBtn() {
     const el = $("#stu"); if (!el) return; el.hidden = !acct();
     el.title = prof ? (enabled() ? "Góc tác giả: " : "Tài khoản: ") + prof.display_name : "Đăng nhập";
@@ -1353,7 +1353,7 @@ ${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): s�
     d.addEventListener("change", cnt);
     d.addEventListener("click", async e => { if (e.target === d) return close(); const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "x") return close();
       const S = [...d.querySelectorAll(".trgl input:checked")].map(x => x.value); b.disabled = true;
-      const { error } = await sb.rpc("tr_edit_set", { p_user: u.id, p_slugs: S }); b.disabled = false;
+      const { error } = await sb.rpc("tr_edit_set", { p_user: u.id, p_slugs: S, p_pw: modPw() || null }); b.disabled = false;
       if (error) return toast(/tr_edit|schema cache|Could not find/i.test(error.message || "") ? "Máy chủ chưa có phần này: chạy file quyen-sua-truyen.sql trong Supabase." : viMsg(error));
       if (S.length) TRE.set(u.id, S); else TRE.delete(u.id); toast(S.length ? `Đã giao ${S.length} bộ cho ${u.display_name}` : `Đã bỏ quyền sửa truyện dịch của ${u.display_name}`); close(); done && done() });
     setTimeout(() => d.querySelector(".trgq").focus(), 30);
@@ -1370,10 +1370,10 @@ ${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): s�
 <p class="mu acnote">${who.data.owner ? "Bạn đang quản lý bằng mật khẩu kiểm duyệt của chủ web: có toàn quyền, đổi được vai trò và thấy email. " : adm ? "Bạn là quản trị viên: đổi được vai trò và thấy email. " : "Kiểm duyệt viên khóa được tài khoản và ẩn truyện; chỉ quản trị viên đổi được vai trò. "}Muốn xóa hẳn một tài khoản, vào Supabase › Authentication › Users${ref ? ` (<a class="al" href="https://supabase.com/dashboard/project/${esc(ref)}/auth/users" target="_blank" rel="noopener">mở trang đó</a>)` : ""}.</p></section>`;
     const G = adm && window.KGP && KGP.on(), SEL = new Set();
     // Giao bộ truyện dịch cho thành viên (cần file quyen-sua-truyen.sql). Chỉ Quản trị viên đang đăng nhập mới giao được.
-    const TRA = !!(prof && !prof.banned && prof.role === "admin"), TRE = new Map(); let treOk = false;
-    if (TRA) { const { data: te, error: tee } = await sb.from("tr_edit").select("user_id,slug"); if (!tee) { treOk = true; (te || []).forEach(x => { if (!TRE.has(x.user_id)) TRE.set(x.user_id, []); TRE.get(x.user_id).push(x.slug) }) } }
+    const TRA = adm, TRE = new Map(); let treErr = "";
+    if (TRA) { const { data: te, error: tee } = await sb.rpc("tr_edit_list", { p_pw: modPw() || null }); if (tee) treErr = /tr_edit|schema cache|Could not find|does not exist/i.test(tee.message || "") ? "Máy chủ chưa có phần giao truyện dịch: chạy file quyen-sua-truyen.sql (bản mới) trong Supabase › SQL Editor." : viMsg(tee); else (te || []).forEach(x => { if (!TRE.has(x.user_id)) TRE.set(x.user_id, []); TRE.get(x.user_id).push(x.slug) }) }
     const row = u => { const self = !!me && u.id === me.id, isAdm = u.role === "admin"; return `<div class="acr${u.banned ? " ban" : ""}" data-u="${esc(u.id)}">${G ? `<input type="checkbox" class="acsel" data-asel aria-label="Chọn ${esc(u.display_name)}"${SEL.has(u.id) ? " checked" : ""}>` : ""}${avHtml(u, "acav")}<div class="acb"><div class="act"><a href="#tg/${esc(u.id)}"><b>${esc(u.display_name)}</b></a>${u.role !== "user" ? `<em class="okb">${RL[u.role]}</em>` : ""}${u.banned ? '<em class="bad">Bị khóa</em>' : ""}${self ? '<em class="drf">Bạn</em>' : ""}</div><small>${u.email ? esc(u.email) + ", " : ""}tham gia ${new Date(u.created_at).toLocaleDateString("vi-VN")}, ${relT(u.last_sign_in_at)}</small><small>${u.works} truyện (${u.published} công khai), ${u.chapters} chương</small></div>
-<div class="aca">${TRA && treOk && u.role !== "admin" ? `<button class="btn sm${(TRE.get(u.id) || []).length ? " on" : ""}" data-atr title="Chọn các bộ truyện dịch người này được sửa trong trang quản trị">${(TRE.get(u.id) || []).length ? `Truyện dịch (${TRE.get(u.id).length})` : "Giao truyện dịch"}</button>` : ""}${adm && !self ? `<select data-arole aria-label="Vai trò của ${esc(u.display_name)}">${Object.entries(RL).map(([k, l]) => `<option value="${k}" ${k === u.role ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}${!self && (adm || !isAdm) ? `<button class="btn sm${u.banned ? "" : " dngb"}" data-aban="${u.banned ? 0 : 1}">${u.banned ? "Mở khóa" : "Khóa"}</button>` : ""}${!self && u.published ? `<button class="btn sm" data-ahide>Ẩn hết truyện</button>` : ""}${G ? `<button class="btn sm" data-agame>Tu luyện</button>` : ""}</div></div>` };
+<div class="aca">${TRA && u.role !== "admin" ? `<button class="btn sm${(TRE.get(u.id) || []).length ? " on" : ""}" data-atr title="Chọn các bộ truyện dịch người này được sửa trong trang quản trị">${(TRE.get(u.id) || []).length ? `Truyện dịch (${TRE.get(u.id).length})` : "Giao truyện dịch"}</button>` : ""}${adm && !self ? `<select data-arole aria-label="Vai trò của ${esc(u.display_name)}">${Object.entries(RL).map(([k, l]) => `<option value="${k}" ${k === u.role ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}${!self && (adm || !isAdm) ? `<button class="btn sm${u.banned ? "" : " dngb"}" data-aban="${u.banned ? 0 : 1}">${u.banned ? "Mở khóa" : "Khóa"}</button>` : ""}${!self && u.published ? `<button class="btn sm" data-ahide>Ẩn hết truyện</button>` : ""}${G ? `<button class="btn sm" data-agame>Tu luyện</button>` : ""}</div></div>` };
     const load = async more => {
       page = more ? page + 1 : 0; const { data, error } = await A("users", { q, f, lim: 30, off: page * 30 });
       if (error) { $("#ac_l").innerHTML = errBox(error); return }
@@ -1390,7 +1390,7 @@ ${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): s�
     if ($("#ac_bk")) { $("#ac_bk").onclick = () => KGP.bulk([...SEL]); $("#ac_ball").onclick = () => KGP.bulk("all") }
     $("#ac_l").addEventListener("change", e => { const c = e.target.closest("[data-asel]"); if (!c) return; const id = c.closest(".acr").dataset.u; c.checked ? SEL.add(id) : SEL.delete(id); selUpd() });
     $("#ac_l").addEventListener("click", async e => {
-      const tb = e.target.closest("[data-atr]"); if (tb) { const id = tb.closest(".acr").dataset.u, u = rows.find(x => x.id === id); return trGive(u, TRE, () => { const r = $(`.acr[data-u="${CSS.escape(id)}"]`); if (r) r.outerHTML = row(u) }) }
+      const tb = e.target.closest("[data-atr]"); if (tb && treErr) return toast(treErr); if (tb) { const id = tb.closest(".acr").dataset.u, u = rows.find(x => x.id === id); return trGive(u, TRE, () => { const r = $(`.acr[data-u="${CSS.escape(id)}"]`); if (r) r.outerHTML = row(u) }) }
       const gb = e.target.closest("[data-agame]"); if (gb) { const id = gb.closest(".acr").dataset.u, u = rows.find(x => x.id === id); return KGP.member(id, u ? u.display_name : "") }
       const b = e.target.closest("[data-aban],[data-ahide]"); if (!b) return; const id = b.closest(".acr").dataset.u, u = rows.find(x => x.id === id);
       if (b.dataset.aban != null) { const on = b.dataset.aban === "1"; if (on && !confirm(`Khóa tài khoản ${u.display_name}? Họ không đăng, sửa truyện hay bình luận được, và truyện của họ bị ẩn khỏi web.`)) return; const { error } = await A("set_ban", { id, on }); if (error) return toast(viMsg(error)); u.banned = on; toast(on ? "Đã khóa tài khoản" : "Đã mở khóa tài khoản") }
@@ -1494,7 +1494,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
 
   /* ---------- Hành động gọi từ nút ---------- */
   window.ST = {
-    enabled, acct, kAdapt: el => kAdapt(el), trEdit: () => TREN, client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
+    enabled, acct, kAdapt: el => kAdapt(el), trEdit: () => TRS.length, trSlugs: () => TRS, client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
     handles: a => ST_ROUTES.includes(a) || /^(access_token|error|type)=/.test(a || ""), route,
     async homeShelf() {
       const el = $("#st_home"); if (!el) return; if (!enabled()) return el.remove();
