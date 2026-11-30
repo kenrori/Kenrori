@@ -5942,7 +5942,8 @@
       "novels/mondaiji/c13_mx1nmui8/014.webp",
       "novels/mondaiji/c13_mx1nmui8/015.webp",
       "novels/mondaiji/c13_mx1nmui8/016.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6057,7 +6058,8 @@
       "novels/mondaiji/c27_mx1nmxre/014.webp",
       "novels/mondaiji/c27_mx1nmxre/015.webp",
       "novels/mondaiji/c27_mx1nmxre/016.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6169,7 +6171,8 @@
       "novels/mondaiji/c41_mx1nn18y/011.webp",
       "novels/mondaiji/c41_mx1nn18y/012.webp",
       "novels/mondaiji/c41_mx1nn18y/013.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6296,7 +6299,8 @@
       "novels/mondaiji/c57_mx1nn454/012.webp",
       "novels/mondaiji/c57_mx1nn454/013.webp",
       "novels/mondaiji/c57_mx1nn454/014.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6417,7 +6421,8 @@
       "novels/mondaiji/c72_mx1nn755/013.webp",
       "novels/mondaiji/c72_mx1nn755/014.webp",
       "novels/mondaiji/c72_mx1nn755/015.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6526,7 +6531,8 @@
       "novels/mondaiji/c86_mx1nnagc/008.webp",
       "novels/mondaiji/c86_mx1nnagc/009.webp",
       "novels/mondaiji/c86_mx1nnagc/010.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6635,7 +6641,8 @@
       "novels/mondaiji/c107_mx1nnf5i/008.webp",
       "novels/mondaiji/c107_mx1nnf5i/009.webp",
       "novels/mondaiji/c107_mx1nnf5i/010.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6649,7 +6656,8 @@
       "novels/mondaiji/c108_mx1nng30/004.webp",
       "novels/mondaiji/c108_mx1nng30/005.webp",
       "novels/mondaiji/c108_mx1nng30/006.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -6724,7 +6732,8 @@
       "novels/mondaiji/c100_mx1nncsn/009.webp",
       "novels/mondaiji/c100_mx1nncsn/010.webp",
       "novels/mondaiji/c100_mx1nncsn/011.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6739,7 +6748,8 @@
       "novels/mondaiji/c101_mx1nndxx/005.webp",
       "novels/mondaiji/c101_mx1nndxx/006.webp",
       "novels/mondaiji/c101_mx1nndxx/007.png"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 1",
@@ -14347,5 +14357,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796057599701
+ "rev": 1796057674386
 }
