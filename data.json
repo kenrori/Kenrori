@@ -13774,7 +13774,7 @@
   "cmt": "anon",
   "giphy": "",
   "st": true,
-  "game": true,
+  "game": false,
   "stickers": [
    {
     "p": "stickers/dc-pkoke-309782.png",
@@ -14181,5 +14181,5 @@
   "tips": false,
   "metaFn": "meta"
  },
- "rev": 1796045942920
+ "rev": 1796047219178
 }
