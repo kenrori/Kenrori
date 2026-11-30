@@ -439,7 +439,7 @@ const P = {
   },
 };
 let RS = { fs: 18, lh: 1.9, ff: "sans", bg: "", w: "m" }; try { Object.assign(RS, JSON.parse(ls.get("rs") || "{}")) } catch (e) {}
-function applyRS() { const st = document.documentElement.style; st.setProperty("--fs", RS.fs + "px"); st.setProperty("--lh", RS.lh); st.setProperty("--rw", { n: "640px", m: "760px", w: "960px" }[RS.w] || "760px"); const r = $("#rd.novel"); if (r) r.className = `rd novel ${RS.ff} ${RS.bg}`; ls.set("rs", JSON.stringify(RS)); rsPanel() }
+function applyRS() { const st = document.documentElement.style; st.setProperty("--fs", RS.fs + "px"); st.setProperty("--lh", RS.lh); st.setProperty("--rw", { n: "640px", m: "760px", w: "960px" }[RS.w] || "760px"); const r = $("#rd.novel"); if (r) r.className = `rd novel ${RS.ff} ${RS.bg}${r.classList.contains("kdx") ? " kdx kadp" : ""}`; if (r && r.classList.contains("kdx") && window.ST && ST.kAdapt) ST.kAdapt(r); ls.set("rs", JSON.stringify(RS)); rsPanel() }
 function rsetv(k, v) { RS[k] = v; applyRS() }
 function rsToggle(open) { const p = $("#rsp"), b = $("#rsb"); if (!p) return; const o = open ?? p.hidden; p.hidden = !o; b.setAttribute("aria-expanded", o); if (o) rsPanel() }
 function rsPanel() {

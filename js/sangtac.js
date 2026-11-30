@@ -185,14 +185,15 @@
     ls.set("st:" + wid, cid); const rs = readSet(wid); { const m = stMeta(wid), np = ch.filter(x => x.published).length; if (m && isFav("st", wid)) { m.n = Math.max(m.n || 0, np); m.s = m.n; ls.set("stm:" + wid, JSON.stringify(m)); navBadge() } } if (!rs.includes(cid)) { rs.push(cid); ls.set("str:" + wid, JSON.stringify(rs)) }
     const L = ch.filter(x => x.published || x.id === cid), i = L.findIndex(x => x.id === cid), base = `#st/${esc(wid)}`, prv = L[i - 1], nx = L[i + 1];
     RDKEY = d => { const t = L[i + d]; if (t) location.hash = `#st/${wid}/${t.id}` };
-    const B = rbody(c.content), op = x => `<option value="${esc(x.id)}" ${x.id === cid ? "selected" : ""}>${esc(x.title)}</option>`;
+    const B = isK(c.content) ? kBody(c.content) : rbody(c.content), op = x => `<option value="${esc(x.id)}" ${x.id === cid ? "selected" : ""}>${esc(x.title)}</option>`;
     const opts = L.some(x => (x.vol || "").trim()) ? (() => { const g = new Map(); L.forEach(x => { const v = (x.vol || "").trim() || "Chương lẻ"; if (!g.has(v)) g.set(v, []); g.get(v).push(x) }); return [...g].map(([v, a]) => `<optgroup label="${esc(v)}">${a.map(op).join("")}</optgroup>`).join("") })() : L.map(op).join("");
     const nav = `<div class="nv"><a class="btn" ${prv ? `href="${base}/${esc(prv.id)}"` : "disabled"}>${ic(I.prev)}Chương trước</a><a class="btn pri" ${nx ? `href="${base}/${esc(nx.id)}"` : "disabled"}>Chương sau${ic(I.next)}</a></div>`;
     app.innerHTML = `<div class="rbar"><a class="t" href="${base}" title="Về trang truyện">${esc(w.title)}</a><select aria-label="Chọn chương" onchange="location.hash='${base}/'+this.value">${opts}</select>${me && me.id === w.author_id ? `<a class="btn" href="#viet/c/${esc(wid)}/${esc(cid)}">${ic(I.edit)}Sửa</a>` : ""}</div>
 <header class="rh"><a class="rs" href="${base}">${esc(w.title)}</a>${(c.vol || "").trim() ? `<div class="rv">${esc(c.vol)}</div>` : ""}<h1>${esc(c.title)}</h1><p id="meta">${esc(aName(w))} · ${fmtD(day(c.updated_at))} · ${B.gal ? B.n + " ảnh" : (fmtN(c.words) || "0 chữ") + (B.n ? ", " + B.n + " ảnh" : "")}${c.published ? "" : " · Bản nháp"}</p></header>${nav}
-<article id="rd" class="${B.gal ? "rd gal" : `rd novel ${RS.ff} ${RS.bg}`}">${B.html || '<p class="mu">Chương chưa có nội dung.</p>'}</article>
+<article id="rd" class="${B.gal ? "rd gal" : `rd novel ${RS.ff} ${RS.bg}${B.k ? " kdx" : ""}`}">${B.html || '<p class="mu">Chương chưa có nội dung.</p>'}</article>
 <section class="endc"><div class="endr">${prv ? `<a class="btn" href="${base}/${esc(prv.id)}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${esc(nx.id)}"><span>Chương tiếp theo</span><b>${esc(nx.title)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Hãy quay lại sau để đọc chương mới</b></div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a><a href="#tg/${esc(w.author_id)}">Truyện khác của ${esc(aName(w))}</a>${me && me.id !== w.author_id ? `<a href="javascript:void 0" onclick="ST.report('${esc(wid)}','${esc(cid)}')">Báo cáo vi phạm</a>` : ""}</div></section>
 <button class="fab" id="rsb" title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-expanded="false" onclick="rsToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><div class="rsp" id="rsp" hidden data-kind="novel"></div>`;    if (window.KGP && c.published) KGP.read({ key: `st/${wid}/${cid}`, series: `st/${wid}`, genres: w.genres || [] });
+    if (B.k && $("#rd")) { kAdapt($("#rd")); $("#rd").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } }) }
     if (window.BM && $("#rd") && !B.gal) BM.init("st/" + wid, cid, $("#rd"));
     if (window.TTS && $("#rd") && !B.gal) TTS.attach({ root: $("#rd"), title: c.title, series: w.title, next: nx ? `#st/${wid}/${nx.id}` : "" });
     if (c.published && (DATA.site.cmt || "anon") === "anon") { const bx = document.createElement("section"); $("#rsb").before(bx); CMT.mount(bx, "st/" + cid) }
@@ -394,6 +395,7 @@ ${id ? `<section class="sec"><div class="sh"><h2>Chương (${ch.length})</h2><a 
     const chs = await getChapters(wid);
     if (!isNew) { const { data } = await sb.from("chapters").select("*").eq("id", cid).maybeSingle(); if (!data) { app.innerHTML = notice("Không tìm thấy chương."); return } c = data }
     else if (chs.length) c.vol = chs[chs.length - 1].vol || "";
+    if (isK(c.content) || !onlyImgs(c.content)) return pChapEditK(w, wid, cid, c, isNew, chs); // chương chỉ có ảnh minh họa vẫn dùng khung cũ để xếp ảnh
     const dk = `stdr:${wid}:${cid}`; let dr = null; try { dr = JSON.parse(ls.get(dk) || "null") } catch (e) {}
     const hasDr = dr && (dr.t !== c.title || dr.c !== c.content || (dr.v ?? c.vol ?? "") !== (c.vol || ""));
     document.title = (isNew ? "Thêm chương" : "Sửa chương") + " | Kenrori";
@@ -459,6 +461,80 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
         await pDone({ wid, wt: w.title, cid: r.data.id, title, pub: row.published, isNew, wasPub: !isNew && !!c.published, w0: isNew ? 0 : (c.words || 0), content });
       } catch (x) { err(viMsg(x)); busy(b, false) }
     };
+  }
+
+  /* ---------- Soạn chương có định dạng (màu chữ, cỡ chữ, căn lề, ảnh...) bằng khung soạn giống Blog ---------- */
+  const MAXK = 200000;
+  const kBody = t => { const R = kRender(t); window.RIMG = R.imgs; return { gal: false, k: true, n: R.imgs.length, html: R.html } };
+  const kWords = t => (kText(t).match(/\S+/g) || []).length;
+  const txtToK = t => lines(t).map(l => { const m = imgOf(l); if (m) return `<figure class="kimg"><img src="${esc(m.u)}" alt="">${m.c ? `<figcaption>${esc(m.c)}</figcaption>` : ""}</figure>`; return IMTOK.test(l) ? "" : `<p>${esc(l)}</p>` }).join("");
+  const toK = t => isK(t) ? kClean(String(t).slice(KHTML.length)) : txtToK(t);
+  async function pChapEditK(w, wid, cid, c, isNew, chs) {
+    const dk = `stdr:${wid}:${cid}`; let dr = null; try { dr = JSON.parse(ls.get(dk) || "null") } catch (e) {}
+    const hasDr = dr && (dr.t !== c.title || dr.c !== c.content || (dr.v ?? c.vol ?? "") !== (c.vol || ""));
+    const fresh = new Set(), wasTxt = !isNew && !!String(c.content || "").trim() && !isK(c.content);
+    document.title = (isNew ? "Thêm chương" : "Sửa chương") + " | Kenrori";
+    app.innerHTML = `<section class="sec stf stce"><div class="sh"><h2>${isNew ? "Thêm chương" : "Sửa chương"}</h2><a class="more all" href="#viet/w/${esc(wid)}">Về truyện</a></div><p class="lead">${esc(w.title)}</p>
+${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy này (${esc(new Date(dr.at).toLocaleString("vi-VN"))}). <button class="lnk" id="c_rs">Khôi phục</button> · <button class="lnk" id="c_rx">Bỏ qua</button></p>` : ""}
+<div class="stg2b"><div><label for="c_t">Tên chương</label><input id="c_t" maxlength="200" value="${esc(c.title)}" placeholder="Chương 1: ..."></div><div><label for="c_v">Tập <small>(không bắt buộc)</small></label><input id="c_v" list="c_vl" maxlength="100" value="${esc(c.vol || "")}" placeholder="Tập 1"><datalist id="c_vl">${volsOf(chs).map(v => `<option value="${esc(v)}">`).join("")}</datalist></div></div>
+<div class="sttb stceb"><b class="stcel">Nội dung</b><button type="button" class="btn sm" id="c_gdo" aria-expanded="false" aria-controls="c_gw">${ic(I.dl)}Nhập từ Google Docs hoặc Word</button><span class="stgl"><label for="c_goal">Mục tiêu</label><select id="c_goal">${[0, 500, 1000, 1500, 2000, 3000, 5000].map(n => `<option value="${n}">${n ? n.toLocaleString("vi-VN") + " chữ" : "Không đặt"}</option>`).join("")}</select></span></div>
+<div class="blembw" id="c_gw" hidden><input id="c_gu" type="url" placeholder="Dán link Google Docs, ví dụ https://docs.google.com/document/d/..." aria-label="Link Google Docs"><button type="button" class="btn sm pri" id="c_ggo">Lấy nội dung</button><span class="mu">hoặc</span><button type="button" class="btn sm" id="c_gfb">Chọn file Word (.docx)</button><input type="file" id="c_gf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button type="button" class="btn sm" id="c_gx">Đóng</button>
+<small id="c_gk" class="mu">Tài liệu cần bật chia sẻ "Bất kỳ ai có đường liên kết". Giữ được chữ đậm, nghiêng, màu chữ, màu tô, cỡ chữ, căn lề, danh sách và ảnh. Nội dung lấy về được chèn vào chỗ con trỏ, sửa tiếp thoải mái.</small></div>
+<div class="stgb" id="c_gb" hidden><div class="stgbt"><span id="c_gt"></span><span id="c_gs"></span></div><div class="stgbb"><i id="c_gi"></i></div></div>
+<div id="c_ed"></div>
+${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung soạn mới, đã được chuyển sang để bạn tô màu, đổi cỡ chữ. Nội dung không đổi cho đến khi bạn bấm Lưu.</p>' : ""}
+<label class="ck"><input type="checkbox" id="c_p" ${c.published ? "checked" : ""}> Đăng công khai <small>(bỏ chọn để lưu nháp, chỉ bạn thấy)</small></label>
+<p class="aerr" id="c_err" role="alert"></p><div class="acts"><button class="btn pri" id="c_save" title="Ctrl+S">Lưu chương</button><button class="btn" id="c_pv">Xem trước</button>${isNew ? "" : `<a class="btn" href="#st/${esc(wid)}/${esc(cid)}">Xem trên web</a>`}<small class="stas" id="c_as" aria-live="polite">Bản nháp tự lưu trên máy này khi bạn gõ. Ctrl+S để lưu nhanh.</small></div></section>
+<section class="sec" id="c_pvw" hidden><div class="sh"><h2>Xem trước</h2><button class="btn sm" id="c_pvx">Đóng xem trước</button></div><header class="rh"><h1 id="c_pvt"></h1></header><article class="rd novel ${RS.ff} ${RS.bg} kdx" id="c_pvc"></article></section>`;
+    let tmr = null; const keep = () => { gUpd(); clearTimeout(tmr); tmr = setTimeout(() => { if (!$("#c_t")) return; ls.set(dk, JSON.stringify({ t: $("#c_t").value, c: E.get(), v: $("#c_v").value, at: Date.now() })); const a = $("#c_as"); if (a) a.textContent = "Bản nháp tự lưu trên máy này lúc " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }, 900) };
+    const E = kEditor($("#c_ed"), toK(c.content), { label: "Nội dung chương", ph: "Bắt đầu viết chương ở đây...", folder: "ill", docs: () => gdToggle(), onChange: keep, onUpload: u => fresh.add(u) });
+    const w0s = isNew ? 0 : (c.words ?? 0); let gHit = false;
+    function gUpd() { if (!$("#c_goal")) return; const g = +($("#c_goal").value || 0), wn = E.words(), d = wn - w0s, bx = $("#c_gb"); bx.hidden = !g && !d; if (bx.hidden) return; const pc = g ? Math.min(100, wn / g * 100) : 0;
+      $("#c_gt").textContent = g ? (wn >= g ? `Đạt mục tiêu ${g.toLocaleString("vi-VN")} chữ` : `${wn.toLocaleString("vi-VN")} / ${g.toLocaleString("vi-VN")} chữ, còn ${(g - wn).toLocaleString("vi-VN")}`) : "";
+      $("#c_gs").textContent = d ? `${d > 0 ? "+" : ""}${d.toLocaleString("vi-VN")} chữ trong lần viết này` : ""; $("#c_gi").style.width = pc + "%"; bx.classList.toggle("ok", !!g && wn >= g); bx.querySelector(".stgbb").hidden = !g;
+      if (g && wn >= g && !gHit && d > 0) { gHit = true; toast(`Đạt mục tiêu ${g.toLocaleString("vi-VN")} chữ cho chương này`) } if (g && wn < g) gHit = false }
+    $("#c_goal").value = String(+ls.get("stgoal") || 0); gUpd();
+    $("#c_goal").onchange = e => { ls.set("stgoal", e.target.value); gHit = E.words() >= +e.target.value; gUpd() };
+    ["c_t", "c_v"].forEach(i => $("#" + i).addEventListener("input", keep));
+    if (hasDr) { $("#c_rs").onclick = () => { $("#c_t").value = dr.t; E.set(toK(dr.c)); if (dr.v != null) $("#c_v").value = dr.v; gUpd(); $("#c_dr").remove() }; $("#c_rx").onclick = () => { ls.del(dk); $("#c_dr").remove() } }
+    // Nhập từ Google Docs hoặc Word
+    const gdToggle = force => { const x = $("#c_gw"), open = force ?? x.hidden; x.hidden = !open; $("#c_gdo").setAttribute("aria-expanded", open); if (open) { E.save(); $("#c_gu").focus() } };
+    $("#c_gdo").onclick = () => gdToggle(); $("#c_gx").onclick = () => gdToggle(false);
+    const gdBusy = (on, m) => { ["c_ggo", "c_gfb", "c_gu"].forEach(i => $("#" + i).disabled = on); if (m != null) $("#c_gk").textContent = m };
+    const gdErr = e => { gdBusy(false); $("#c_gk").textContent = "❌ " + viMsg(e) };
+    const gdUse = async (html, src) => { const box = document.createElement("div"); box.innerHTML = kClean(html, { ext: true, data: true }); const L = [...box.querySelectorAll("img")];
+      for (let k = 0; k < L.length; k++) { if (k >= 40) { (L[k].closest("figure") || L[k]).remove(); continue } $("#c_gk").textContent = `Đang chép ảnh ${k + 1}/${Math.min(40, L.length)} sang kho của web...`; let u = null; try { u = await gdImg(L[k].getAttribute("src")) } catch (e) {} if (u) { if (u.includes("/storage/v1/object/public/covers/")) fresh.add(u); L[k].setAttribute("src", u) } else (L[k].closest("figure") || L[k]).remove() }
+      if (!box.textContent.trim() && !box.querySelector("img")) throw new Error("Tài liệu không có nội dung đọc được.");
+      E.insertClean(box.innerHTML); gdToggle(false); $("#c_gu").value = ""; gdBusy(false, ""); toast(`Đã lấy nội dung từ ${src}. Sửa thoải mái rồi bấm Lưu chương.`); keep() };
+    $("#c_ggo").onclick = async () => { const u = $("#c_gu").value.trim(), pid = (/\/document\/d\/([\w-]{20,})/.exec(u) || [])[1]; if (!pid || /\/d\/e\//.test(u)) { $("#c_gk").textContent = "Link Google Docs cần có dạng https://docs.google.com/document/d/.../edit"; return }
+      gdBusy(true, "Đang tải tài liệu từ Google..."); try { await gdUse(await gdFetch(pid), "Google Docs") } catch (e) { gdErr(e) } };
+    $("#c_gu").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#c_ggo").click() } };
+    $("#c_gfb").onclick = () => $("#c_gf").click();
+    $("#c_gf").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; gdBusy(true, "Đang đọc file Word...");
+      try { if (!window.mammoth) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được bộ đọc file Word. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) });
+        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }); await gdUse(r.value, "file Word") } catch (x) { gdErr(x) } };
+    // Xem trước đúng như trang đọc
+    $("#c_pv").onclick = () => { $("#c_pvw").hidden = false; $("#c_pvt").textContent = $("#c_t").value || "Chưa có tên chương"; const t = E.get(), B = t ? kBody(t) : { html: "" }, pv = $("#c_pvc"); pv.className = `rd novel ${RS.ff} ${RS.bg} kdx`; pv.innerHTML = B.html || '<p class="mu">Chưa có nội dung.</p>'; kAdapt(pv); $("#c_pvw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) };
+    $("#c_pvx").onclick = () => { $("#c_pvw").hidden = true; E.focus() };
+    $("#c_pvc").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } });
+    const ksave = e => { if (!$("#c_save")) return removeEventListener("keydown", ksave); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("#c_save").click() } }; addEventListener("keydown", ksave);
+    $("#c_save").onclick = async e => {
+      const b = e.currentTarget, err = m => { $("#c_err").textContent = m }, title = $("#c_t").value.trim(), content = E.get().normalize("NFC");
+      if (!title) { $("#c_t").focus(); return err("Hãy nhập tên chương.") } if (!content) { E.focus(); return err("Chương chưa có nội dung.") }
+      if (content.length > MAXK) return err(`Chương quá dài (${content.length.toLocaleString("vi-VN")} ký tự kể cả định dạng, tối đa ${MAXK.toLocaleString("vi-VN")}). Hãy tách thành hai chương.`);
+      busy(b, true); err("");
+      try {
+        const row = { title, content, vol: $("#c_v").value.trim(), published: $("#c_p").checked };
+        let r;
+        if (isNew) { const ch = await getChapters(wid); row.work_id = wid; row.ord = ch.reduce((a, x) => Math.max(a, x.ord || 0), 0) + 1; r = await sb.from("chapters").insert(row).select("id,words").single() }
+        else r = await sb.from("chapters").update(row).eq("id", cid).select("id,words").single();
+        if (r.error) throw r.error; ls.del(dk);
+        const keepU = new Set([...content.matchAll(/src="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&"))); [...fresh].filter(u => !keepU.has(u)).forEach(u => { fresh.delete(u); rmImg(u) });
+        clearTimeout(tmr); stDayLog(); removeEventListener("keydown", ksave); document.body.classList.remove("stfoc");
+        await pDone({ wid, wt: w.title, cid: r.data.id, title, pub: row.published, isNew, wasPub: !isNew && !!c.published, w0: isNew ? 0 : (c.words || 0), content });
+      } catch (x) { err(/content_check|check constraint/i.test(x.message || "") ? "Chương dài hơn giới hạn của máy chủ. Chủ web cần chạy file sang-tac-dinh-dang.sql trong Supabase một lần." : viMsg(x)); busy(b, false) }
+    };
+    if (isNew && !hasDr) $("#c_t").focus();
   }
 
   /* ---------- Blog: ai có tài khoản cũng đăng được bài (dịch linh tinh, chia sẻ, ghi chép) ---------- */
@@ -718,7 +794,7 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
       const ok = () => { const u = inp.value.trim(); if (!/^https?:\/\/\S+\.\S+/.test(u)) return; closePop(); insertBlock(`<div class="kemb" data-url="${esc(u)}"></div>`) };
       p.onclick = e => { if (e.target.closest('[data-l="ok"]')) ok() }; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok() } if (e.key === "Escape") { closePop(); restore() } } };
     const upImgs = async files => { files = [...files].filter(IMGOK); if (!files.length) return; if (files.length > 20) return toast("Mỗi lần chèn tối đa 20 ảnh"); const st = W.querySelector(".kedst"), old = st.textContent; let html = "";
-      try { for (let k = 0; k < files.length; k++) { st.textContent = `Đang tải ảnh ${k + 1}/${files.length}...`; const u = await upImg(await fitImg(files[k], 1600, 2400), "blog"); o.onUpload && o.onUpload(u); html += `<figure class="kimg"><img src="${esc(u)}" alt=""></figure>` } insertBlock(html) } catch (x) { toast(viMsg(x)) } st.textContent = old };
+      try { for (let k = 0; k < files.length; k++) { st.textContent = `Đang tải ảnh ${k + 1}/${files.length}...`; const u = await upImg(await fitImg(files[k], 1600, 2400), o.folder || "blog"); o.onUpload && o.onUpload(u); html += `<figure class="kimg"><img src="${esc(u)}" alt=""></figure>` } insertBlock(html) } catch (x) { toast(viMsg(x)) } st.textContent = old };
     const rehost = async () => { // ảnh dán từ ngoài: chép về kho của web
       const L = [...ed.querySelectorAll("img")].filter(im => !/\/storage\/v1\/object\/public\/covers\//.test(im.src)); if (!L.length) return; const st = W.querySelector(".kedst"), old = st.textContent; let k = 0;
       for (const im of L) { k++; st.textContent = `Đang chép ảnh ${k}/${L.length} về kho của web...`; let u = null; try { u = await gdImg(im.getAttribute("src")) } catch (e) {} if (u && /\/storage\/v1\/object\/public\/covers\//.test(u)) { o.onUpload && o.onUpload(u); im.src = u } else if (/^data:/.test(im.getAttribute("src"))) (im.closest("figure") || im).remove() }
@@ -1022,7 +1098,7 @@ ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy nà
   async function pDone(o) {
     let chs = [], S = new Set();
     try { [chs, S] = await Promise.all([getChapters(o.wid), stDays()]) } catch (e) {}
-    const c = chs.find(x => x.id === o.cid) || {}, cw = c.words ?? words(o.content), pub = chs.filter(x => x.published), tot = chs.reduce((a, x) => a + (x.words || 0), 0), before = tot - cw + o.w0;
+    const c = chs.find(x => x.id === o.cid) || {}, cw = c.words ?? (isK(o.content) ? kWords(o.content) : words(o.content)), pub = chs.filter(x => x.published), tot = chs.reduce((a, x) => a + (x.words || 0), 0), before = tot - cw + o.w0;
     const mile = MILES.filter(m => before < m && tot >= m).pop(), st = streakOf(S), no = pub.findIndex(x => x.id === o.cid) + 1;
     const head = !o.pub ? "Đã lưu bản nháp" : o.isNew || !o.wasPub ? "Chương mới đã lên trang" : "Đã lưu thay đổi";
     const sub = !o.pub ? "Chỉ bạn thấy chương này. Khi sẵn sàng, mở lại và tích Đăng công khai." : o.isNew || !o.wasPub ? `Đây là chương thứ ${no || pub.length} đã đăng của truyện. Bạn đọc có thể đọc ngay bây giờ.` : "Bạn đọc sẽ thấy bản mới khi mở lại chương.";
@@ -1262,7 +1338,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
 
   /* ---------- Hành động gọi từ nút ---------- */
   window.ST = {
-    enabled, acct, client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
+    enabled, acct, kAdapt: el => kAdapt(el), client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
     handles: a => ST_ROUTES.includes(a) || /^(access_token|error|type)=/.test(a || ""), route,
     async homeShelf() {
       const el = $("#st_home"); if (!el) return; if (!enabled()) return el.remove();
@@ -1582,6 +1658,8 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .blmg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--s1)}.blmg>span{font-size:.82rem;color:var(--mu);font-weight:600;margin-right:6px}.blmg .btn{background:var(--bg)}.blmg .btn:hover{background:var(--s2)}.blmg .btn.dngb{margin-left:auto}
 .blab{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--bd);color:var(--tx);transition:border-color .15s}.blab:hover{border-color:var(--ac)}.blab .avs{width:52px;height:52px;font-size:1.3rem}.blab .blabt{flex:1;min-width:0;display:flex;flex-direction:column}.blab .avs{flex:none}.blab small{color:var(--mu);font-size:.8rem}.blab b{font-size:1.05rem}.blab em{font-style:normal;display:inline-flex;align-items:center;gap:4px;color:var(--ac);font-size:.88rem;font-weight:600}.blab em svg{width:16px;height:16px}
 .blrel{margin-top:36px}.blrel h2{font-size:1.2rem;margin:0 0 14px}.blrel .blgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.blrel .bltx p{display:none}.blrel .blau .mu{width:100%}
+.rd.novel.kdx{font-size:var(--fs,18px);line-height:var(--lh,1.9)}.rd.novel.kdx p{margin:0 0 1em}.rd.kdx span:not(.hl){color:inherit}.rd.kdx h2,.rd.kdx h3,.rd.kdx h4{font-family:inherit}.rd.kdx blockquote{background:color-mix(in srgb,currentColor 6%,transparent)}
+.stceb{margin:14px 0 8px}.stcel{font-weight:600;margin-right:auto}.stce #c_gw{margin-bottom:10px}.stce .stgb{margin-bottom:10px}.stcen{font-size:.85rem;margin:8px 0 0}
 .blgdn{display:flex;align-items:flex-start;gap:8px;margin:0 0 18px;padding:9px 12px;border-radius:10px;background:var(--s1);color:var(--mu);font-size:.85rem;line-height:1.5}.blgdn svg{width:17px;height:17px;flex:none;margin-top:1px;color:#1a73e8}.blgdn .lnk{font-size:.85rem;margin-left:4px}
 #b_gdlw{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}.stf label.gdsw{margin-bottom:6px}.gdnote{font-size:.8rem!important;margin:0!important}
 /* Blog: trang viết */
