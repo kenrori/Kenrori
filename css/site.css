@@ -1,7 +1,7 @@
 /* Kenrori: giao diện web đọc */
 @font-face{font-family:"Beaufort";src:url(../fonts/beaufort-medium.woff) format("woff");font-weight:100 650;font-style:normal;font-display:swap}
 @font-face{font-family:"Beaufort";src:url(../fonts/beaufort-bold.woff) format("woff");font-weight:651 1000;font-style:normal;font-display:swap}
-:root{--fd:"Beaufort","M PLUS 1","Be Vietnam Pro",system-ui,sans-serif;--fb:"Beaufort","M PLUS 1","Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ink:#15131f;--obi:#ffd84d;--bg:#fbfaff;--s1:#f0eef8;--s2:#e4e1f0;--tx:#16141f;--mu:#6c6a7a;--ac:#b800b8;--ach:#9a009a;--acs:#ffe3ff;--aci:#fff;--soon:#0b7a70;--bd:#e3e0ee;--on:#047a38;--done:#1f63c2;--pause:#9a6200;--side:256px;--top:56px}
+:root{--fd:"Merriweather","M PLUS 1","Lora",Georgia,serif;--fb:"Lora","M PLUS 1","Be Vietnam Pro",Georgia,system-ui,serif;--ink:#15131f;--obi:#ffd84d;--bg:#fbfaff;--s1:#f0eef8;--s2:#e4e1f0;--tx:#16141f;--mu:#6c6a7a;--ac:#b800b8;--ach:#9a009a;--acs:#ffe3ff;--aci:#fff;--soon:#0b7a70;--bd:#e3e0ee;--on:#047a38;--done:#1f63c2;--pause:#9a6200;--side:256px;--top:56px}
 :root[data-theme=dark]{--bg:#15131f;--s1:#201d2d;--s2:#2d2940;--tx:#f3f2f8;--mu:#a7a3b8;--ac:#ff00ff;--ach:#ff4dff;--acs:#3d1440;--bd:#2c2939;--aci:#23002a;--on:#2fc46b;--done:#5b9cf0;--pause:#f0a92a;--soon:#2bb6a3}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15131f;--s1:#201d2d;--s2:#2d2940;--tx:#f3f2f8;--mu:#a7a3b8;--ac:#ff00ff;--ach:#ff4dff;--acs:#3d1440;--bd:#2c2939;--aci:#23002a;--on:#2fc46b;--done:#5b9cf0;--pause:#f0a92a;--soon:#2bb6a3}}
 *{box-sizing:border-box}
@@ -170,7 +170,7 @@ details.vol{margin-bottom:10px}
 .nv{display:flex;gap:8px;justify-content:space-between;max-width:var(--rw,760px);margin:26px auto 30px}
 .rd.novel{font-size:var(--fs);line-height:var(--lh);max-width:var(--rw,760px);margin:0 auto;padding:8px 2px}
 .rd.novel p{margin:0 0 1em}
-.rd.novel{font-weight:400}.rd.sans{font-family:"Be Vietnam Pro",system-ui,sans-serif}.rd.serif{font-family:"Noto Serif",Georgia,serif}.rd.bfort{font-family:var(--fb);font-weight:500}
+.rd.novel{font-weight:400}.rd.sans{font-family:"Be Vietnam Pro",system-ui,sans-serif}.rd.serif{font-family:"Noto Serif",Georgia,serif}.rd.bfort{font-family:"Beaufort","M PLUS 1","Be Vietnam Pro",sans-serif;font-weight:500}.rd.lora{font-family:"Lora",Georgia,serif}.rd.merri{font-family:"Merriweather",Georgia,serif;font-weight:400}
 .rd.sepia{background:#f4ecd8;color:#3b3226;padding:24px;border-radius:8px}.rd.night{background:#000;color:#c9cdd9;padding:24px;border-radius:8px}
 .rd.manga{max-width:var(--rw,860px);margin:0 auto}.rd.manga img{display:block;width:100%;min-height:200px}
 .pgv{position:relative;cursor:pointer;user-select:none}.pgv img{display:block;width:100%;max-height:calc(100vh - 140px);object-fit:contain;background:#000;border-radius:6px}
@@ -849,3 +849,11 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 .cdnote{margin:-4px 0 10px;font-size:.82rem;color:var(--mu)}
 .cdvo select optgroup{font-style:normal;color:var(--mu)}.cdvo select option{color:var(--tx)}
 @media(max-width:600px){.cdx:has(> .cdst){align-items:stretch;flex:1 1 100%}.cdx:has(> .cdst) .cdvo{justify-content:flex-start}.cdx:has(> .cdst) .cdvo select{flex:1 1 100%;max-width:none}.cdst{text-align:left;max-width:none}}
+
+/* Phông chính: Lora cho chữ thường, Merriweather cho tiêu đề. Logo giữ Beaufort làm dấu hiệu nhận diện. */
+.logo{font-family:"Beaufort","M PLUS 1",var(--fd)}
+h1,h2,.sh h2{letter-spacing:-.005em}
+@media(max-width:600px){.cdx .seg{flex-wrap:wrap;row-gap:4px}}
+.rsp .seg:has([data-v=lora]){display:grid;grid-template-columns:1fr 1fr}.rsp .seg:has([data-v=lora]) button{white-space:nowrap}
+.cdx .seg:has([data-v=lora]) button{white-space:nowrap}
+.seg [data-v=lora]{font-family:"Lora",Georgia,serif}.seg [data-v=merri]{font-family:"Merriweather",Georgia,serif}.seg [data-v=sans]{font-family:"Be Vietnam Pro",system-ui,sans-serif}.seg [data-v=serif]{font-family:"Noto Serif",Georgia,serif}.seg [data-v=bfort]{font-family:"Beaufort",sans-serif}

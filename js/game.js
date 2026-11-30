@@ -10,7 +10,7 @@
   const QN = ["Phàm Phẩm", "Linh Phẩm", "Huyền Phẩm", "Thiên Phẩm", "Tiên Phẩm", "Thần Phẩm", "Vô Thượng"];
   const QC = ["#9a9aa8", "#22b46a", "#3b8cff", "#a259ff", "#f5b400", "#ff5a2b", "#ff00ff"];
   const KINDS = { title: "Danh hiệu", frame: "Khung ảnh đại diện", avatar_fx: "Hiệu ứng ảnh đại diện", name_color: "Màu tên", name_fx: "Hiệu ứng tên", profile_bg: "Nền hồ sơ", banner: "Biểu ngữ hồ sơ", badge: "Huy hiệu", comment_frame: "Khung bình luận", card_fx: "Hiệu ứng thẻ thành viên", bundle: "Gói trang trí" };
-  const FONTS = { beaufort: ["Beaufort", '"Beaufort","Be Vietnam Pro",sans-serif'], serif: ["Noto Serif", '"Noto Serif",Georgia,serif'], sans: ["Be Vietnam Pro", '"Be Vietnam Pro",system-ui,sans-serif'], bold: ["Be Vietnam Pro nghiêng", '"Be Vietnam Pro",system-ui,sans-serif'] };
+  const FONTS = { lora: ["Lora", '"Lora",Georgia,serif'], merri: ["Merriweather", '"Merriweather",Georgia,serif'], beaufort: ["Beaufort", '"Beaufort","Be Vietnam Pro",sans-serif'], serif: ["Noto Serif", '"Noto Serif",Georgia,serif'], sans: ["Be Vietnam Pro", '"Be Vietnam Pro",system-ui,sans-serif'], bold: ["Be Vietnam Pro nghiêng", '"Be Vietnam Pro",system-ui,sans-serif'] };
   const PARTS = { qi: "Linh khí", petal: "Cánh hoa", spark: "Đốm sáng", ember: "Tàn lửa", smoke: "Ma khí", star: "Sao lấp lánh", dust: "Bụi sao", square: "Lấp lánh hoạt hình", rune: "Phù văn", bolt: "Tia sét nhỏ" };
   const DIRS = { up: "Bay lên", down: "Rơi xuống", left: "Sang trái", right: "Sang phải", float: "Lơ lửng", around: "Xoay quanh" };
   const LAYERS = { aura: "Hào quang phía sau", ring: "Vòng pháp trận", sweep: "Ánh sáng chạy dọc chữ", gmove: "Chữ chuyển sắc", breathe: "Ánh sáng thở", bolt: "Sấm sét thoáng qua", slash: "Vệt kiếm", aurora: "Cực quang", mist: "Sương khí", flame: "Lửa bùng" };
@@ -142,7 +142,7 @@
   const FCUS = new Set();
   const fontFam = f => String((f && f.family) || "").replace(/[^\p{L}\p{N} -]/gu, "").trim().slice(0, 60);
   // Độ đậm thật sự có trong phông (mức khác trình duyệt sẽ dùng mức gần nhất hoặc tự làm đậm)
-  const FWS = { beaufort: [500, 700], serif: [400, 500, 600, 700, 800, 900], sans: [300, 400, 500, 600, 700, 800, 900], bold: [300, 400, 500, 600, 700, 800, 900] };
+  const FWS = { lora: [400, 500, 600, 700], merri: [300, 400, 500, 600, 700, 800, 900], beaufort: [500, 700], serif: [400, 500, 600, 700, 800, 900], sans: [300, 400, 500, 600, 700, 800, 900], bold: [300, 400, 500, 600, 700, 800, 900] };
   const weights = k => FWS[k] || (FONTS[k] && FONTS[k][3]) || null;
   // Trang chỉ tải sẵn vài độ đậm. Danh hiệu chọn độ đậm hoặc kiểu nghiêng riêng thì tải thêm đủ bộ (chỉ một lần, chỉ khi cần)
   const FULL = { serif: "Noto+Serif", sans: "Be+Vietnam+Pro", bold: "Be+Vietnam+Pro" }, FDONE = new Set();
