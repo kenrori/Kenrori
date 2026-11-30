@@ -355,8 +355,28 @@ function fmtShelf(f, label, more, col, desc, L) {
 ${G.length ? `<div class="fsgn">${G.map(g => `<a class="pill" href="${gHref(g)}">${esc(g)}</a>`).join("")}</div>` : ""}${s.desc ? `<p class="fsd">${esc(s.desc)}</p>` : ""}
 ${lc ? `<a class="fsl" href="#${k}/${s.slug}/${s.chapters.indexOf(lc)}"><span>Chương mới nhất</span><b>${esc((lc.vol ? lc.vol + " · " : "") + lc.t)}</b></a>` : ""}
 <div class="fsa"><a class="btn pri" href="${rh}">${rl}</a><a class="btn" href="#${k}/${s.slug}">Xem chi tiết</a></div></div></article>`;
-  return `<section class="sec fsh" style="--fc:${col}" aria-labelledby="fs-${f}"><div class="fsh-h"><i class="fsh-t" aria-hidden="true"></i><h2 id="fs-${f}">${label}</h2><a class="more all" href="#${more}">Xem tất cả</a></div>
-<div class="fsh-b${rest.length ? "" : " solo"}">${feat}${rest.length ? `<div class="fsg">${rest.slice(0, 8).map(({ k, s }) => card(k, s)).join("")}</div>` : ""}</div></section>`;
+  return `<div class="fsh-b${rest.length ? "" : " solo"}">${feat}${rest.length ? `<div class="fsg">${rest.slice(0, 8).map(({ k, s }) => card(k, s)).join("")}</div>` : ""}</div>`;
+}
+/* Kệ truyện trên trang chủ: một khối duy nhất, đổi loại bằng thẻ (trước là 3 khối lớn nối nhau) */
+function fmtTabs(S) {
+  if (!S.length) return ""; const cur = S.find(x => x[0] === ls.get("kst")) || S[0];
+  return `<section class="sec fsh" id="fsh" style="--fc:${cur[3]}" aria-labelledby="fsh-h"><div class="fsh-h"><i class="fsh-t" aria-hidden="true"></i><h2 id="fsh-h">Kệ truyện</h2>${S.length > 1 ? `<div class="utabs fstabs" role="tablist" aria-label="Loại truyện">${S.map(([f, l, , c]) => `<button role="tab" aria-selected="${f === cur[0]}" class="${f === cur[0] ? "on" : ""}" style="--tc:${c}" onclick="fsTab('${f}')"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>` : `<span class="fsh-one">${cur[1]}</span>`}<a class="more all" id="fsh-more" href="#${cur[2]}">Xem tất cả</a></div>
+${S.map(([f, l, h, c, d, L]) => `<div class="fsh-p" data-f="${f}" data-c="${c}" data-h="${h}" role="tabpanel" aria-label="${l}"${f === cur[0] ? "" : " hidden"}>${fmtShelf(f, l, h, c, d, L)}</div>`).join("")}</section>`;
+}
+function fsTab(f) { ls.set("kst", f); const sc = $("#fsh"); if (!sc) return; let p0 = null; sc.querySelectorAll(".fsh-p").forEach(p => { p.hidden = p.dataset.f !== f; if (!p.hidden) p0 = p }); if (!p0) return; sc.style.setProperty("--fc", p0.dataset.c); $("#fsh-more").href = "#" + p0.dataset.h; sc.querySelectorAll(".fstabs button").forEach(b => { const on = b.getAttribute("onclick").includes(`'${f}'`); b.classList.toggle("on", on); b.setAttribute("aria-selected", on) }) }
+/* Đọc tiếp và Đang theo dõi gộp chung một khối có thẻ */
+function libSec(rd, fl) {
+  if (!rd.length && !fl.length) return ""; if (!fl.length) return shelfSec("Đọc tiếp", "library", rd.map(rdCard)); if (!rd.length) return shelfSec("Đang theo dõi", "library", fl.slice(0, 18).map(x => x.h));
+  const nn = fl.filter(x => x.n > 0).length, cur = ls.get("libt") === "fl" ? "fl" : "rd";
+  return `<section class="sec libs"><div class="sh"><div class="utabs libtabs" role="tablist" aria-label="Thư viện"><button role="tab" data-l="rd" class="${cur === "rd" ? "on" : ""}" aria-selected="${cur === "rd"}" onclick="libTab('rd')">Đọc tiếp</button><button role="tab" data-l="fl" class="${cur === "fl" ? "on" : ""}" aria-selected="${cur === "fl"}" onclick="libTab('fl')">Đang theo dõi${nn ? ` <em class="libn">${nn} mới</em>` : ""}</button></div><div class="sha"><button class="more arw" onclick="shScroll(this,-1)" title="Cuộn sang trái" aria-label="Cuộn sang trái">${ic(I.prev)}</button><button class="more arw" onclick="shScroll(this,1)" title="Cuộn sang phải" aria-label="Cuộn sang phải">${ic(I.next)}</button><a class="more all" href="#library">Thư viện</a></div></div>
+<div class="shelf" data-l="rd"${cur === "rd" ? "" : " hidden"}>${rd.map(rdCard).join("")}</div><div class="shelf" data-l="fl"${cur === "fl" ? "" : " hidden"}>${fl.slice(0, 18).map(x => x.h).join("")}</div></section>`;
+}
+function libTab(l) { ls.set("libt", l); const sc = $(".libs"); if (!sc) return; sc.querySelectorAll(".shelf").forEach(x => x.hidden = x.dataset.l !== l); sc.querySelectorAll(".libtabs button").forEach(b => { b.classList.toggle("on", b.dataset.l === l); b.setAttribute("aria-selected", b.dataset.l === l) }); shArrows() }
+/* Sắp ra mắt và Trọn bộ đặt cạnh nhau, mỗi bên hiện 4 bộ đầu */
+function duoSec(a, b) {
+  const cut = h => { let n = 0; return h.replace(/<article class="(sst|sft)"/g, m => ++n > 4 ? m.replace("<article ", "<article hidden data-more ") : m) };
+  const more = h => /data-more/.test(h) ? h.replace(/<\/section>$/, `<button type="button" class="lnk duom" onclick="this.closest('section').querySelectorAll('[data-more]').forEach(x=>x.hidden=false);this.remove()">Xem thêm</button></section>`) : h;
+  if (a && b) return `<div class="duo">${more(cut(a))}${more(cut(b))}</div>`; return a || b;
 }
 function soonSec(L) {
   if (!L.length) return "";
@@ -369,10 +389,10 @@ function finSec(L) {
 <div class="sfg">${L.map(({ k, s }) => { const nv = new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean)).size, w = k === "novel" ? sum(s) : 0, [rh, rl] = resumeHref(k, s); return `<article class="sft" style="--fc:${fmtColor(k, s)}"><a class="cover" href="#${k}/${s.slug}" style="--h:${hue(s.title)}" aria-label="${esc(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b></a><div class="sfi"><span class="ssf">${fmtOf(k, s)}</span><h3><a href="#${k}/${s.slug}">${esc(s.title)}</a></h3><p>${[s.chapters.length + " chương", nv ? nv + " tập" : "", w ? fmtN(w) : ""].filter(Boolean).join(", ")}</p><a class="lnk" href="${rh}">${rl}</a></div></article>` }).join("")}</div></section>`;
 }
 function shelfSec(t, more, items) { return `<section class="sec"><div class="sh"><h2>${t}</h2><div class="sha"><button class="more arw" onclick="shScroll(this,-1)" title="Cuộn sang trái" aria-label="Cuộn sang trái">${ic(I.prev)}</button><button class="more arw" onclick="shScroll(this,1)" title="Cuộn sang phải" aria-label="Cuộn sang phải">${ic(I.next)}</button>${more ? `<a class="more all" href="#${more}">Xem tất cả</a>` : ""}</div></div><div class="shelf">${items.join("")}</div></section>` }
-function shArrows() { document.querySelectorAll(".shelf").forEach(sh => sh.closest("section").querySelectorAll(".arw").forEach(a => a.hidden = sh.scrollWidth <= sh.clientWidth + 4)) }
+function shArrows() { document.querySelectorAll(".shelf:not([hidden])").forEach(sh => sh.closest("section").querySelectorAll(".arw").forEach(a => a.hidden = sh.scrollWidth <= sh.clientWidth + 4)) }
 addEventListener("resize", () => shArrows());
-function shScroll(b, d) { const sh = b.closest("section").querySelector(".shelf"); sh.scrollBy({ left: d * sh.clientWidth * .85, behavior: "smooth" }) }
-function luTab(f) { ls.set("lut", f); $("#lu").innerHTML = latestUpdates(f); document.querySelectorAll(".utabs button").forEach(b => b.classList.toggle("on", b.dataset.f === f)) }
+function shScroll(b, d) { const sh = b.closest("section").querySelector(".shelf:not([hidden])"); sh.scrollBy({ left: d * sh.clientWidth * .85, behavior: "smooth" }) }
+function luTab(f) { ls.set("lut", f); $("#lu").innerHTML = latestUpdates(f); document.querySelectorAll(".lutabs button").forEach(b => b.classList.toggle("on", b.dataset.f === f)) }
 function ytPlay(b, id) { const f = document.createElement("iframe"); f.className = "ytf"; f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1`; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; b.replaceWith(f) }
 const P = {
   home: () => {
@@ -381,13 +401,12 @@ const P = {
     const cat = f => allS().filter(({ k, s }) => fKey(k, s) === f && s.chapters.length).sort((x, y) => latest(y.s).localeCompare(latest(x.s))).slice(0, 18);
     const tabs = [["all", "Tất cả"], ["ln", "Light Novel"], ["wn", "Web Novel"], ["manga", "Manga"]].filter(([f]) => f === "all" || cat(f).length);
     return heroHtml()
-      + (rd.length ? shelfSec("Đọc tiếp", "library", rd.map(rdCard)) : "")
-      + (fl.length ? shelfSec("Đang theo dõi", "library", fl.slice(0, 18).map(x => x.h)) : "")
-      + `<section class="sec"><div class="sh"><h2>Mới cập nhật</h2>${tabs.length > 2 ? `<div class="utabs" role="tablist">${tabs.map(([f, l]) => `<button role="tab" data-f="${f}" class="${f === lt ? "on" : ""}" onclick="luTab('${f}')">${l}</button>`).join("")}</div>` : ""}</div><div id="lu">${latestUpdates(tabs.some(([f]) => f === lt) ? lt : "all")}</div></section>`
+      + libSec(rd, fl)
+      + `<section class="sec"><div class="sh"><h2>Mới cập nhật</h2>${tabs.length > 2 ? `<div class="utabs lutabs" role="tablist">${tabs.map(([f, l]) => `<button role="tab" data-f="${f}" class="${f === lt ? "on" : ""}" onclick="luTab('${f}')">${l}</button>`).join("")}</div>` : ""}</div><div id="lu">${latestUpdates(tabs.some(([f]) => f === lt) ? lt : "all")}</div></section>`
       + schedSec()
-      + FMTS.map(([f, l, h, c, d]) => fmtShelf(f, l, h, c, d, cat(f))).join("")
-      + soonSec(soon) + finSec(fin)
-      + (window.ST && ST.enabled() ? '<div id="st_home"></div>' : "")
+      + fmtTabs(FMTS.map(([f, l, h, c, d]) => [f, l, h, c, d, cat(f)]).filter(x => x[5].length))
+      + duoSec(soonSec(soon), finSec(fin))
+      + (window.ST && ST.enabled() ? '<div id="st_home"></div><div id="bl_home"></div>' : "")
       + discordCta();
   },
   "tim-kiem": () => { const ch = (f, opts) => opts.map(([v, l]) => `<button class="fc" data-f="${f}" data-v="${esc(v)}">${esc(l)}</button>`).join(""); return `<section class="sec"><div class="sh"><h2>Tìm truyện</h2></div><div class="flt"><input id="fq" type="search" placeholder="Tên truyện, tên khác, tác giả, họa sĩ"><div class="frow"><span>Loại</span><div>${ch("k", [["ln", "Light Novel"], ["wn", "Web Novel"], ["manga", "Manga"]])}</div></div><div class="frow"><span>Tình trạng</span><div>${ch("st", [["on", "Đang dịch"], ["done", "Hoàn thành"], ["pause", "Tạm ngưng"], ["soon", "Sắp ra mắt"]])}</div></div>${(() => { const C = CTRY.filter(([c]) => allS().some(({ k, s }) => ctryOf(k, s) === c)); return C.length ? `<div class="frow"><span>Quốc gia</span><div>${ch("c", C)}</div></div>` : "" })()}${allG().length ? `<div class="frow"><span>Thể loại</span><div>${ch("g", allG().map(([g]) => [g, g]))}</div></div>` : ""}<div class="frow"><span>Sắp xếp</span><div><select id="fsort"><option value="upd">Mới cập nhật</option><option value="new">Mới thêm</option><option value="az">Tên A đến Z</option><option value="ch">Nhiều chương nhất</option></select><button class="lnk" id="frs">Xóa bộ lọc</button></div></div></div><div id="fres"></div></section>` },
@@ -793,6 +812,7 @@ function route() {
   else app.innerHTML = (P[k] || P.home)();
   scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) tiInit();
   if ($("#st_home") && window.ST) ST.homeShelf();
+  if ($("#bl_home") && window.ST && ST.homeBlog) ST.homeBlog();
   if (k === "library" && window.ST && ST.libRefresh && stFavs().length) ST.libRefresh();
   navBadge();
   if (document.querySelectorAll(".hs").length > 1) HT = setInterval(() => heroGo(1), 8000);
