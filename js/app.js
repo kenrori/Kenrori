@@ -438,23 +438,23 @@ const P = {
     return sec(`Thể loại: ${esc(g)}`, "the-loai", items.length ? `<div class="series">${items.join("")}</div>` : EMPTY);
   },
 };
-let RS = { fs: 18, lh: 1.9, ff: "sans", bg: "", w: "m" }; try { Object.assign(RS, JSON.parse(ls.get("rs") || "{}")) } catch (e) {}
+let RS = { fs: 18, lh: 1.9, ff: "lora", bg: "", w: "m" }; try { Object.assign(RS, JSON.parse(ls.get("rs") || "{}")) } catch (e) {}
 function applyRS() { const st = document.documentElement.style; st.setProperty("--fs", RS.fs + "px"); st.setProperty("--lh", RS.lh); st.setProperty("--rw", { n: "640px", m: "760px", w: "960px" }[RS.w] || "760px"); const r = $("#rd.novel"); if (r) r.className = `rd novel ${RS.ff} ${RS.bg}${r.classList.contains("kdx") ? " kdx kadp" : ""}`; if (r && r.classList.contains("kdx") && window.ST && ST.kAdapt) ST.kAdapt(r); ls.set("rs", JSON.stringify(RS)); rsPanel() }
 function rsetv(k, v) { RS[k] = v; applyRS() }
 function rsToggle(open) { const p = $("#rsp"), b = $("#rsb"); if (!p) return; const o = open ?? p.hidden; p.hidden = !o; b.setAttribute("aria-expanded", o); if (o) rsPanel() }
 function rsPanel() {
   const p = $("#rsp"); if (!p || p.hidden) return;
-  const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${RS[k] === v ? "on" : ""}" onclick="rsetv('${k}','${v}')">${l}</button>`).join("")}</div>`;
+  const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${RS[k] === v ? "on" : ""}" data-v="${v}" onclick="rsetv('${k}','${v}')">${l}</button>`).join("")}</div>`;
   const step = (k, val, unit) => `<div class="stp"><button onclick="rset('${k}',-1)" aria-label="Giảm">−</button><b>${val}${unit}</b><button onclick="rset('${k}',1)" aria-label="Tăng">+</button></div>`;
   p.innerHTML = `<div class="rsh"><b>Tùy chỉnh đọc</b><button class="x" onclick="rsToggle(false)" aria-label="Đóng">✕</button></div>` + (p.dataset.kind === "novel"
-    ? `<label>Cỡ chữ</label>${step("fs", RS.fs, "px")}<label>Giãn dòng</label>${step("lh", RS.lh, "")}<label>Kiểu chữ</label>${seg("ff", [["sans", "Không chân"], ["serif", "Có chân"], ["bfort", "Beaufort"]])}<label>Màu nền</label>${seg("bg", [["", "Mặc định"], ["sepia", "Giấy cũ"], ["night", "Đen"]])}<label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`
+    ? `<label>Cỡ chữ</label>${step("fs", RS.fs, "px")}<label>Giãn dòng</label>${step("lh", RS.lh, "")}<label>Kiểu chữ</label>${seg("ff", [["lora", "Lora"], ["merri", "Merriweather"], ["sans", "Không chân"], ["serif", "Noto Serif"], ["bfort", "Beaufort"]])}<label>Màu nền</label>${seg("bg", [["", "Mặc định"], ["sepia", "Giấy cũ"], ["night", "Đen"]])}<label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`
     + `<a class="rsmore" href="#cai-dat/doc">${ic(I.gear)}Cài đặt khác: nghe truyện, giao diện</a>`
     : `<label>Cách đọc</label><div class="seg"><button class="${ls.get("mm") === "page" ? "" : "on"}" onclick="ls.set('mm','scroll');route()">Cuộn dọc</button><button class="${ls.get("mm") === "page" ? "on" : ""}" onclick="ls.set('mm','page');route()">Lật trang</button></div><label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`);
 }
 function rset(k, d) {
   if (k === "fs") RS.fs = Math.min(32, Math.max(14, RS.fs + d * 2));
   if (k === "lh") RS.lh = Math.min(2.4, Math.max(1.4, +(RS.lh + d * .1).toFixed(1)));
-  if (k === "ff") { const o = ["sans", "serif", "bfort"]; RS.ff = o[(o.indexOf(RS.ff) + 1) % 3] }
+  if (k === "ff") { const o = ["lora", "merri", "sans", "serif", "bfort"]; RS.ff = o[(o.indexOf(RS.ff) + 1) % o.length] }
   if (k === "bg") { const o = ["", "sepia", "night"]; RS.bg = o[(o.indexOf(RS.bg) + 1) % 3] }
   applyRS();
 }
@@ -480,7 +480,7 @@ function cdDraw() {
 <div class="cdthm" role="radiogroup" aria-label="Bộ màu">${THEMES.map(([id, name, , , c]) => `<button type="button" role="radio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("")}</div>
 ${cdSw("cd_rm", ls.get("rm") === "1", "Giảm hiệu ứng chuyển động", "Tắt các hiệu ứng động của khung, danh hiệu, ảnh chạy. Hợp với máy yếu hoặc người dễ chóng mặt.")}</section>
 <section class="cdc" id="cd-doc"><h2>Đọc truyện</h2><div class="cdpv"><p class="cdpvl">Xem trước</p><div class="rd novel ${RS.ff} ${RS.bg}" id="cdpr"><p>Gió đầu đông lùa qua khe cửa, mang theo mùi giấy cũ của thư viện. Cô gái khẽ lật trang, ánh đèn vàng hắt lên những dòng chữ đã phai màu.</p></div></div>
-${row("Cỡ chữ", "", stp("fs", RS.fs, "px"))}${row("Giãn dòng", "", stp("lh", RS.lh, ""))}${row("Kiểu chữ", "", cdSeg("ff", [["sans", "Không chân"], ["serif", "Có chân"], ["bfort", "Beaufort"]], RS.ff))}
+${row("Cỡ chữ", "", stp("fs", RS.fs, "px"))}${row("Giãn dòng", "", stp("lh", RS.lh, ""))}${row("Kiểu chữ", "", cdSeg("ff", [["lora", "Lora"], ["merri", "Merriweather"], ["sans", "Không chân"], ["serif", "Noto Serif"], ["bfort", "Beaufort"]], RS.ff))}
 ${row("Màu nền trang đọc", "Riêng cho khung đọc chương, không đổi màu cả web.", cdSeg("bg", [["", "Theo giao diện"], ["sepia", "Giấy cũ"], ["night", "Đen"]], RS.bg))}${row("Độ rộng khung đọc", "", cdSeg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]], RS.w))}
 ${row("Cách đọc manga", "", `<div class="seg" role="group"><button type="button" data-mm="scroll" class="${ls.get("mm") === "page" ? "" : "on"}">Cuộn dọc</button><button type="button" data-mm="page" class="${ls.get("mm") === "page" ? "on" : ""}">Lật trang</button></div>`)}</section>
 <section class="cdc" id="cd-nghe"><h2>Nghe truyện</h2>${!T || !T.ok ? '<p class="cdwarn">Trình duyệt này không hỗ trợ đọc to văn bản. Hãy thử Chrome, Edge hoặc Safari bản mới.</p>' : `
