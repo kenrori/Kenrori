@@ -842,3 +842,10 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 .rm *,.rm *::before,.rm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
 .kkoff .kk{display:none!important}
 .cdx .seg button{white-space:nowrap}@media(min-width:761px){.cdx{flex:0 0 auto}}
+.cdbr{margin:8px 0 4px!important;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#fb542b 14%,transparent);color:var(--tx)!important}
+/* Nghe truyện: ô chọn giọng có trạng thái tải */
+.cdx:has(> .cdst){flex-direction:column;align-items:flex-end;gap:6px}
+.cdst{margin:0;font-size:.8rem;color:var(--mu);text-align:right;max-width:340px}.cdst:empty{display:none}
+.cdnote{margin:-4px 0 10px;font-size:.82rem;color:var(--mu)}
+.cdvo select optgroup{font-style:normal;color:var(--mu)}.cdvo select option{color:var(--tx)}
+@media(max-width:600px){.cdx:has(> .cdst){align-items:stretch;flex:1 1 100%}.cdx:has(> .cdst) .cdvo{justify-content:flex-start}.cdx:has(> .cdst) .cdvo select{flex:1 1 100%;max-width:none}.cdst{text-align:left;max-width:none}}
