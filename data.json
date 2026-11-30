@@ -11166,6 +11166,36 @@
     "novel:mondaiji"
    ],
    "cover": "images/last-embryo-bia-mx1oetd4.jpg"
+  },
+  {
+   "slug": "magika-no-kenshi-to-shoukan-maou",
+   "chapters": [],
+   "title": "Magika No Kenshi To Shoukan Maou",
+   "orig": "魔技科の剣士と召喚魔王",
+   "alts": [],
+   "artist": "CHun",
+   "author": "Mihara Mitsuki",
+   "country": "",
+   "age": "",
+   "status": "Đang dịch",
+   "genres": [
+    "Hành động",
+    "Lãng mạn",
+    "Harem",
+    "Học đường",
+    "Sci-fi",
+    "Ecchi",
+    "Romance",
+    "Action",
+    "Fantasy"
+   ],
+   "desc": "",
+   "src": "",
+   "team": [],
+   "prog": "",
+   "sched": "",
+   "format": "Light Novel",
+   "cover": "images/magika-no-kenshi-to-shoukan-maou-bia-mx3elbp9.jpg"
   }
  ],
  "manga": [
@@ -14225,5 +14255,5 @@
   "tips": false,
   "metaFn": "meta"
  },
- "rev": 1796049647313
+ "rev": 1796051335315
 }
