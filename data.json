@@ -6813,7 +6813,8 @@
       "novels/mondaiji/c117_mx1nnh00/019.jpg",
       "novels/mondaiji/c117_mx1nnh00/020.jpg",
       "novels/mondaiji/c117_mx1nnh00/021.jpg"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6827,7 +6828,8 @@
       "novels/mondaiji/c118_mx1nnjvj/004.webp",
       "novels/mondaiji/c118_mx1nnjvj/005.webp",
       "novels/mondaiji/c118_mx1nnjvj/006.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Truyen Ngan",
@@ -6923,7 +6925,8 @@
       "novels/mondaiji/c130_mx1nnlyo/009.webp",
       "novels/mondaiji/c130_mx1nnlyo/010.webp",
       "novels/mondaiji/c130_mx1nnlyo/011.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -6935,7 +6938,8 @@
       "novels/mondaiji/c131_mx1nnn0e/002.webp",
       "novels/mondaiji/c131_mx1nnn0e/003.webp",
       "novels/mondaiji/c131_mx1nnn0e/004.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Ngoại Truyện 1",
@@ -7031,7 +7035,8 @@
       "novels/mondaiji/c143_mx1nno2b/009.webp",
       "novels/mondaiji/c143_mx1nno2b/010.webp",
       "novels/mondaiji/c143_mx1nno2b/011.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -7147,7 +7152,8 @@
       "novels/mondaiji/c159_mx1o115p/001.webp",
       "novels/mondaiji/c159_mx1o115p/002.webp",
       "novels/mondaiji/c159_mx1o115p/003.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Cuộc Mạo Hiểm Lớn Của Lily: 1+2",
@@ -7396,7 +7402,8 @@
       "novels/mondaiji/c172_mx1o4i6a/001.webp",
       "novels/mondaiji/c172_mx1o4i6a/002.webp",
       "novels/mondaiji/c172_mx1o4i6a/003.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Bạch Dạ Tống Biệt Hội: Chương 1",
@@ -8923,7 +8930,8 @@
      "type": "img",
      "pages": [
       "novels/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen/c162_mx1c22b7/001.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Những Âm Thanh Bất Hòa Đầu Tiên Của Năm Mới",
@@ -10094,7 +10102,8 @@
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/018.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/019.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c118_mx1jbd5l/020.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -10254,7 +10263,8 @@
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/017.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/018.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c100_mx1jka58/019.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -14357,5 +14367,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796057674386
+ "rev": 1796057737951
 }
