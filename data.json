@@ -11319,6 +11319,55 @@
      "vol": "Tập 2",
      "file": "novels/magika-no-kenshi-to-shoukan-maou/c15_mx3lbgoy.txt",
      "words": 689
+    },
+    {
+     "t": "Chương 1 - Đêm Nay Là Đêm Đó",
+     "date": "2026-11-30",
+     "vol": "Tập 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c16_mx3lx2bg.txt",
+     "words": 16698
+    },
+    {
+     "t": "Chương 2 - Truyền Thuyết Về Kiếm",
+     "date": "2026-11-30",
+     "vol": "Tập 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c17_mx3lx2bq.txt",
+     "words": 21431
+    },
+    {
+     "t": "Chương 3 - Thiếu Nữ Tóc Bạc Và Kế Hoạch Bóng Tối",
+     "date": "2026-11-30",
+     "vol": "Tập 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c18_mx3lx2bw.txt",
+     "words": 5403
+    },
+    {
+     "t": "Chương 4 - Trốn Chạy ~Mô Phỏng Tình Yêu~",
+     "date": "2026-11-30",
+     "vol": "Tập 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c19_mx3lx2bx.txt",
+     "words": 5625
+    },
+    {
+     "t": "Chương 5 - Vị Thần Không Mặt",
+     "date": "2026-11-30",
+     "vol": "Tập 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c20_mx3lx2c0.txt",
+     "words": 19128
+    },
+    {
+     "t": "Lời Kết - Bình Minh Ở Dinh Thự Phù Thủy",
+     "date": "2026-11-30",
+     "vol": "Tập 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c21_mx3lx2c6.txt",
+     "words": 19086
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-30",
+     "vol": "Tập 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c22_mx3lx2cc.txt",
+     "words": 756
     }
    ],
    "title": "Magika No Kenshi To Shoukan Maou",
@@ -14482,5 +14531,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796062633299
+ "rev": 1796063640867
 }
