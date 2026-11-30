@@ -14253,7 +14253,9 @@
   "vid": false,
   "blog": true,
   "tips": false,
-  "metaFn": "meta"
+  "metaFn": "meta",
+  "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
+  "r2on": true
  },
- "rev": 1796053560975
+ "rev": 1796055742119
 }
