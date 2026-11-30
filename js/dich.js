@@ -1,0 +1,200 @@
+/* Công cụ dịch truyện: dùng ở trang chính (#dich, ai cũng dùng được) và trong trang quản trị (mục Công cụ dịch).
+   Ở trang chính, mỗi người dùng khóa AI của chính mình (lưu trên máy họ) hoặc "Dịch nhanh trên máy" của Chrome/Edge (miễn phí, không cần khóa).
+   Trong trang quản trị, công cụ dùng các dịch vụ AI đã cài ở mục Dịch chương (truyền vào qua o.ai). */
+(() => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} } };
+  const PV = {
+  gemini: { n: "Gemini", m: "gemini-3.6-flash", h: "(lấy tại aistudio.google.com/apikey)" },
+  anthropic: { n: "Claude", m: "claude-sonnet-5-5", h: "(lấy tại console.anthropic.com)" },
+  openai: { n: "OpenAI", m: "gpt-6-luna", h: "(lấy tại platform.openai.com)" },
+  groq: { n: "Groq", m: "openai/gpt-oss-120b", h: "(lấy tại console.groq.com)", url: "https://api.groq.com/openai/v1" },
+  openrouter: { n: "OpenRouter", m: "openrouter/free", h: "(lấy tại openrouter.ai/keys)" },
+  custom: { n: "Tùy chỉnh", m: "", h: "(key của dịch vụ đó; Ollama chạy trên máy thì để trống)" }
+};
+const PVM = {
+  gemini: [["gemini-3.6-flash", "có trong gói miễn phí"], ["gemini-3.8-flash", "có trong gói miễn phí"], ["gemini-2.5-flash", "có trong gói miễn phí"], ["gemini-2.5-flash-lite", "miễn phí, nhẹ, nhanh"]],
+  groq: [["openai/gpt-oss-120b", "miễn phí, giới hạn token mỗi ngày"], ["qwen/qwen3.8-27b", "miễn phí"], ["openai/gpt-oss-20b", "miễn phí, nhẹ"]],
+  openrouter: [["openrouter/free", "miễn phí, tự chọn ngẫu nhiên một model miễn phí"], ["google/gemma-4-26b-a4b-it:free", "miễn phí"], ["nvidia/nemotron-3-ultra-550b-a55b:free", "miễn phí"]],
+  anthropic: [["claude-sonnet-5-5", "trả phí"], ["claude-haiku-5-5", "trả phí, rẻ và nhanh"], ["claude-opus-5-5", "trả phí, mạnh nhất"]],
+  openai: [["gpt-6-luna", "trả phí, rẻ"], ["gpt-6.2-sol", "trả phí"]], custom: []
+};
+const PVF = {
+  gemini: "Gói miễn phí không cần thẻ. Lưu ý: Google dùng nội dung gửi qua gói miễn phí để cải thiện sản phẩm (trừ EU, Anh, Thụy Sĩ).",
+  groq: "Gói miễn phí không cần thẻ, giới hạn khoảng 30 yêu cầu/phút và theo số token mỗi ngày. Model mã nguồn mở, nên dịch thử để xem tiếng Việt có ổn không.",
+  openrouter: "Model có đuôi :free là miễn phí, giới hạn khoảng 20 yêu cầu/phút và 50 yêu cầu/ngày (1.000/ngày nếu tài khoản từng nạp 10 USD). Danh sách model miễn phí thay đổi thường xuyên."
+};
+const TRG = {
+  auto: ["Tự nhận theo nội dung", "Tự nhận thể loại: bối cảnh cổ đại phương Đông dùng Hán Việt vừa phải; hiện đại hoặc phương Tây dùng thuần Việt."],
+  ln: ["Light novel học đường, romcom, đời thường", "Thuần Việt, giọng trẻ trung, câu ngắn, nhịp nhanh, đọc như truyện teen Việt viết hay. Giữ chất châm chọc (tsukkomi) của lời kể. Cảm thán tự nhiên (Hả?, Ơ…, Thôi xong, Trời ạ), không phiên âm kiểu \"Ehh\". Xưng hô gợi ý: bạn bè tớ/cậu hoặc tôi/cậu; bạn thân con trai tao/mày hoặc tôi/ông; người yêu anh/em; hậu bối với senpai em/anh(chị); thầy cô thầy(cô)/em; người kể ngôi thứ nhất thường xưng tôi."],
+  isekai: ["Isekai, fantasy", "Thuần Việt, pha Hán Việt cho tước vị và ma pháp khi nghe hay (Ma Vương, Dũng Giả, Thánh Nữ, Công tước). Tên phương Tây viết dạng Latin chuẩn (アリシア → Alicia). Bảng trạng thái, tên skill giữ định dạng. Xưng hô gợi ý: thường dân với quý tộc tôi/ngài; quý tộc kiêu ngạo, ma vương, rồng ta/ngươi; mạo hiểm giả ngang hàng tôi/cậu; hầu gái với chủ tôi(em)/chủ nhân, cậu chủ, tiểu thư; thần linh ta/ngươi."],
+  tienhiep: ["Tiên hiệp, huyền huyễn, kiếm hiệp, cổ đại", "Hán Việt cho tên người, địa danh, môn phái, công pháp, cảnh giới, pháp bảo (筑基 → Trúc Cơ, 青云门 → Thanh Vân Môn) và vài từ tạo khí chất (khí tức, linh lực, thần thức, uy áp, sát ý). Câu văn vẫn là tiếng Việt tự nhiên, gọn, dứt khoát khi đánh nhau; không biến cả câu thành Hán Việt. Xưng hô gợi ý: ta/ngươi, tại hạ/đạo hữu, sư huynh/sư đệ/sư tỷ/sư muội, vi sư/đồ nhi, lão phu/tiểu tử, vãn bối/tiền bối, trẫm/khanh. Ngôi ba trong lời kể: hắn (nam, trung tính), nàng (nữ), lão (người già); tránh anh ta, cô ta. Định ngữ đặt sau danh từ, không viết kiểu convert."],
+  dothi: ["Đô thị, ngôn tình hiện đại", "Thuần Việt, tên nhân vật Hán Việt. Xưng hô hiện đại anh/em, tôi/cô, tôi/cậu. Nam chính dịu dàng, kể từ góc nhìn nữ chính thì gọi là anh thay vì hắn."],
+  litrpg: ["Web novel tiếng Anh (litRPG, hệ thống)", "Thuần Việt; giữ thuật ngữ game người Việt quen dùng (level, HP, MP, buff, debuff, skill, dungeon có thể dịch hầm ngục). Thông báo hệ thống trong [ ] dịch và giữ định dạng."]
+};
+const TRL = {
+  "tiếng Nhật": "Đặc thù tiếng Nhật: chủ ngữ hay bị lược, hãy xác định ai làm gì qua kính ngữ và động từ cho/nhận (くれる: người khác làm cho mình; あげる: mình làm cho người khác; もらう: mình nhận). Đại từ ngôi một là manh mối giọng nhân vật (俺 suồng sã, 僕 hiền, 私 lịch sự, あたし nữ cá tính, わし ông già). Đuôi câu như わ, のよ, ぜ, ぞ, じゃ, っす thể hiện bằng trợ từ cuối câu tiếng Việt (nhé, nha, đấy, cơ, chứ, mà, ạ). Ruby dạng 漢字《よみ》: nếu là cách đọc thì dùng để lấy tên đúng; nếu là chữ khác nghĩa (本気《マジ》) thì dịch theo nghĩa hợp nhất; không để sót 《》. …… thành …, ―― thành — hoặc …, ！？ thành ?!. Tên Nhật viết Romaji Hepburn, không kéo dài nguyên âm (Sato Yuki), tên katakana của người phương Tây chuyển về dạng Latin.",
+  "tiếng Trung": "Đặc thù tiếng Trung: tên riêng, địa danh, môn phái chuyển Hán Việt, viết hoa từng âm tiết (林动 → Lâm Động), cẩn thận chữ đa âm và họ kép (欧阳 Âu Dương, 上官 Thượng Quan). Tên phương Tây phiên âm Trung chuyển về dạng Latin gốc. Định ngữ đặt sau danh từ (一个很漂亮的女子 → một cô gái rất đẹp). Không dịch 了/过/着 thành đã/rồi/đang ở mọi chỗ; 被 không phải lúc nào cũng là bị. Từ đệm lặp dày (不禁, 顿时, 微微, 淡淡) dịch đa dạng hoặc bỏ. Bỏ các dòng tác giả xin phiếu, cảm ơn ủng hộ.",
+  "tiếng Anh": "Đặc thù tiếng Anh: bỏ đã/đang/sẽ trừ khi cần rõ thời gian; he/she/it mỗi câu thì bỏ bớt hoặc thay bằng tên, ngôi ba hợp bối cảnh; bị động chuyển chủ động; danh từ hóa chuyển thành động từ (His realization… → Mãi sau hắn mới nhận ra…); It was cold → Trời lạnh; thành ngữ, slang dịch bằng cách nói Việt tương đương; câu dài nhiều mệnh đề thì tách. Nếu là bản Anh của truyện Trung: pinyin chuyển Hán Việt, thuật ngữ tu tiên (Foundation Establishment, Golden Core) chuyển Hán Việt (Trúc Cơ, Kim Đan).",
+  "tiếng Hàn": "Đặc thù tiếng Hàn: tên người giữ dạng Romanization (Kim Dokja); hyung, noona, sunbae chuyển anh, chị, tiền bối theo quan hệ; kính ngữ là dấu hiệu dùng cặp xưng hô lịch sự."
+};
+const TRH = { keep3: "giữ -senpai, -sama, -chan khi mang sắc thái; bỏ -san, -kun và thay bằng xưng hô Việt", keep: "giữ nguyên các hậu tố -san, -kun, -chan, -senpai, -sama", drop: "bỏ hết các hậu tố, thay bằng xưng hô Việt" };
+
+  /* ----- Gọi dịch vụ AI (giống trang quản trị) ----- */
+class PvErr extends Error { constructor(m, st) { super(m); this.st = st } }
+const NOX = new Set(); // dịch vụ không nhận tham số tăng tốc
+async function callOne(p, prompt, o = {}) {
+  const sys = o.sys || "", stream = !!o.onDelta, xk = p.type + "|" + p.model, extra = !NOX.has(xk); let url, headers = { "Content-Type": "application/json" }, body, pick, dpick, hasX = false;
+  if (p.type === "gemini") {
+    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`; headers["x-goog-api-key"] = p.key;
+    body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } }; if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+    if (extra && /2\.5-flash/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingBudget: 0 }; hasX = true } else if (extra && /gemini-3/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingLevel: "low" }; hasX = true }
+    pick = dpick = j => (j.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
+  } else if (p.type === "anthropic") {
+    url = "https://api.anthropic.com/v1/messages"; Object.assign(headers, { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" });
+    body = { model: p.model, max_tokens: 12000, messages: [{ role: "user", content: prompt }] }; if (sys) body.system = sys; if (stream) body.stream = true;
+    pick = j => (j.content || []).map(x => x.text || "").join(""); dpick = j => j.type === "content_block_delta" ? j.delta?.text || "" : "";
+  } else {
+    url = (p.type === "openai" ? "https://api.openai.com/v1" : p.type === "openrouter" ? "https://openrouter.ai/api/v1" : p.type === "groq" ? PV.groq.url : p.url) + "/chat/completions";
+    if (p.key) headers.Authorization = "Bearer " + p.key; if (p.type === "openrouter") headers["X-Title"] = "Kenrori";
+    body = { model: p.model, messages: [...(sys ? [{ role: "system", content: sys }] : []), { role: "user", content: prompt }] }; if (p.type !== "openai") body.temperature = 0.4; if (stream) body.stream = true;
+    if (extra && p.type === "openai" && /^(gpt-5|gpt-6|o\d)/.test(p.model)) { body.reasoning_effort = "low"; hasX = true }
+    pick = j => j.choices?.[0]?.message?.content || ""; dpick = j => j.choices?.[0]?.delta?.content || "";
+  }
+  let r;
+  try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) }) }
+  catch (e) { throw new PvErr("Không kết nối được (mạng, trình chặn quảng cáo, hoặc dịch vụ không cho gọi từ trình duyệt)", 0) }
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 400 && hasX) { NOX.add(xk); return callOne(p, prompt, o) }
+    throw new PvErr((r.status === 401 || r.status === 403 ? "Key sai hoặc không có quyền. " : r.status === 404 ? "Không tìm thấy model, kiểm tra tên model. " : r.status === 429 ? "Hết hạn mức tạm thời. " : "") + (j.error?.message || j.message || (Array.isArray(j) && j[0]?.error?.message) || "Lỗi " + r.status), r.status);
+  }
+  let t = "";
+  if (stream && r.body) {
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    try {
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let n;
+        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { continue } if (j.error) throw new PvErr(j.error.message || "Dịch vụ báo lỗi giữa chừng", -2); const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
+      }
+    } catch (e) { if (e instanceof PvErr) throw e; throw new PvErr("Mất kết nối giữa chừng", 0) }
+  } else t = pick(await r.json().catch(() => ({})));
+  t = String(t || "").trim(); if (!t) throw new PvErr("Không trả về nội dung (có thể bị bộ lọc nội dung chặn)", -1);
+  return t;
+}
+
+  /* ----- Lời dặn cho AI ----- */
+  const LANGS = [["auto", "Tự nhận"], ["tiếng Nhật", "Tiếng Nhật"], ["tiếng Trung", "Tiếng Trung"], ["tiếng Anh", "Tiếng Anh"], ["tiếng Hàn", "Tiếng Hàn"]];
+  const detect = t => /[぀-ヿ]/.test(t) ? "tiếng Nhật" : /[가-힯]/.test(t) ? "tiếng Hàn" : /[一-鿿]/.test(t) ? "tiếng Trung" : "tiếng Anh";
+  const LC = { "tiếng Nhật": "ja", "tiếng Trung": "zh", "tiếng Anh": "en", "tiếng Hàn": "ko" };
+  const glOf = t => String(t || "").split("\n").map(l => l.split(/\s*=\s*/)).filter(p => p.length > 1 && p[0].trim() && p.slice(1).join("=").trim()).map(p => [p[0].trim(), p.slice(1).join("=").trim()]);
+  function sysOf(o) {
+    const src = o.src, g = TRG[o.genre] || TRG.auto, gl = glOf(o.gl);
+    return `Bạn là dịch giả truyện chuyên nghiệp, dịch ${src} sang tiếng Việt. Bản dịch phải đọc như truyện viết bằng tiếng Việt: đúng nghĩa, đúng giọng nhân vật, nhất quán từ đầu đến cuối.
+
+NGUYÊN TẮC
+1. Dịch ý theo câu, không dịch từng chữ. Được đảo trật tự, tách câu dài, gộp câu vụn cho tự nhiên, nhưng không thêm, không bớt ý, không bỏ sót câu nào.
+2. Giữ đúng số đoạn: mỗi đoạn gốc thành đúng một đoạn dịch, các đoạn cách nhau một dòng trống.
+3. Xưng hô quan trọng nhất: chọn cặp xưng và gọi theo bối cảnh, tuổi, vai vế, mức thân thiết và thái độ trong cảnh; mỗi cặp nhân vật giữ nhất quán. Câu thoại không có chủ ngữ thì suy ra người nói từ ngữ cảnh.
+4. Bỏ đại từ thừa. Tránh văn dịch: "một cách + tính từ", "việc" đầu câu, nhiều "của" liên tiếp, "bị/được" thừa, "đã" ở mọi câu, lặp "anh ấy/cô ấy", lặp dẫn thoại.
+5. Từ tượng thanh, tượng hình chuyển thành từ Việt, không phiên âm. Chơi chữ: ưu tiên giữ được cái hay, cái buồn cười.
+6. Hội thoại: ${o.dash ? "mỗi lời thoại mở đầu bằng gạch ngang và dấu cách \"– \"" : "lời thoại đặt trong ngoặc kép \"…\"; chuyển 「」“” thành ngoặc kép"}.
+7. Câu quá mơ hồ: dịch theo cách hiểu hợp lý nhất và thêm [?] ở cuối câu đó.
+${TRL[src] ? "8. " + TRL[src] + "\n" : ""}${/Nhật/.test(src) ? "9. Hậu tố gọi tên tiếng Nhật: " + (TRH[o.hon] || TRH.keep3) + ".\n" : ""}
+THỂ LOẠI VÀ VĂN PHONG: ${g[1]}${o.style ? "\nYÊU CẦU THÊM VỀ VĂN PHONG: " + o.style : ""}
+${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}
+Chỉ trả về bản dịch. Không giải thích, không ghi chú, không lặp lại bản gốc, không bọc trong dấu \`\`\`.`;
+  }
+  // Chia văn bản dài thành nhiều phần theo đoạn (mỗi phần khoảng 2.500 ký tự)
+  const chunks = (t, max = 2500) => { const P = t.replace(/\r/g, "").split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean), out = []; let cur = ""; for (const p of P) { if (cur && (cur + "\n\n" + p).length > max) { out.push(cur); cur = "" } cur = cur ? cur + "\n\n" + p : p; if (cur.length > max * 1.6) { out.push(cur); cur = "" } } if (cur) out.push(cur); return out };
+
+  /* ----- Dịch nhanh trên máy (Translator API của Chrome/Edge bản mới) ----- */
+  const fastOk = () => typeof self.Translator === "function" || (self.Translator && typeof self.Translator.create === "function");
+  async function fastTr(text, src, onP) {
+    const from = LC[src] || "en", av = await Translator.availability({ sourceLanguage: from, targetLanguage: "vi" });
+    if (av === "unavailable") throw new Error("Trình duyệt này chưa dịch được từ " + src + " sang tiếng Việt bằng cách dịch nhanh. Hãy dùng AI.");
+    const tr = await Translator.create({ sourceLanguage: from, targetLanguage: "vi", monitor(m) { m.addEventListener("downloadprogress", e => onP && onP(`Đang tải gói ngôn ngữ ${Math.round((e.loaded || 0) * 100)}%...`)) } });
+    const P = text.replace(/\r/g, "").split(/\n/), out = [];
+    for (let i = 0; i < P.length; i++) { if (STOP) break; out.push(P[i].trim() ? await tr.translate(P[i]) : ""); onP && onP(`Đã dịch ${i + 1}/${P.length} dòng`, out.join("\n")) }
+    try { tr.destroy && tr.destroy() } catch (e) {}
+    return out.join("\n");
+  }
+
+  /* ----- Giao diện ----- */
+  let STOP = false;
+  const SVC = ["gemini", "groq", "openrouter", "openai", "anthropic"];
+  const myProv = () => { try { const p = JSON.parse(LS.get("kd_prov") || sessionStorage.getItem("kd_prov") || "null"); return p && p.key ? p : null } catch (e) { return null } };
+  function mount(el, o = {}) {
+    const admin = !!o.ai, st = (() => { try { return JSON.parse(LS.get("kd_set") || "{}") } catch (e) { return {} } })(), sv = () => LS.set("kd_set", JSON.stringify(st));
+    const P0 = myProv() || { type: "gemini", key: "", model: PV.gemini.m };
+    el.innerHTML = `<div class="tdx">
+<div class="tdxh">${o.title === "" ? "" : `<h2>${o.title || "Công cụ dịch truyện"}</h2>`}<p class="tdxl">${o.lead || "Dán chữ tiếng Nhật, Trung, Anh hoặc Hàn. AI dịch theo văn phong truyện, giữ đúng đoạn, xưng hô tự nhiên. Chữ bạn dán chỉ gửi tới dịch vụ AI bạn chọn, web không lưu lại."}</p></div>
+<div class="tdxo"><label>Ngôn ngữ gốc<select id="kd_src">${LANGS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
+<label>Thể loại<select id="kd_genre">${Object.entries(TRG).map(([k, [n]]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label>
+<label>Lời thoại<select id="kd_dlg"><option value="q">Trong ngoặc kép "…"</option><option value="dash">Gạch đầu dòng –</option></select></label>
+<label id="kd_honw">Hậu tố tiếng Nhật<select id="kd_hon"><option value="keep3">Giữ -senpai, -sama, -chan</option><option value="keep">Giữ tất cả</option><option value="drop">Bỏ hết</option></select></label>
+${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (khóa của bạn)</option>${fastOk() ? '<option value="fast">Dịch nhanh trên máy (miễn phí)</option>' : ""}</select></label>`}</div>
+<div class="tdxg"><div class="tdxc"><div class="tdxch"><b>Bản gốc</b><small id="kd_n"></small></div><textarea id="kd_in" placeholder="Dán chữ cần dịch vào đây..." spellcheck="false"></textarea>
+<div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button></div></div>
+<div class="tdxc"><div class="tdxch"><b>Bản dịch</b><small id="kd_p" role="status" aria-live="polite"></small></div><textarea id="kd_out" placeholder="Bản dịch hiện ở đây. Sửa thoải mái trước khi chép."></textarea>
+<div class="tdxa"><button type="button" class="btn" id="kd_cp">Sao chép</button><button type="button" class="btn" id="kd_dl">Tải file .txt</button></div></div></div>
+<details class="tdxd"${st.gl ? " open" : ""}><summary>Bảng tên riêng <small>giữ tên nhân vật nhất quán</small></summary><p class="tdxl">Mỗi dòng một tên: <code>tên gốc = tên dịch</code>. Bảng được nhớ trên máy này.</p>${o.glPick ? `<div class="tdxgp">${o.glPick}</div>` : ""}<textarea id="kd_gl" rows="4" placeholder="リムル = Rimuru&#10;林动 = Lâm Động"></textarea><label class="tdxst">Yêu cầu thêm về văn phong <input id="kd_style" placeholder="Ví dụ: giọng hài hước, nhân vật chính xưng tôi"></label></details>
+${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd" id="kd_set"${P0.key ? "" : " open"}><summary>Khóa AI của bạn <small id="kd_ks">${P0.key ? esc((PV[P0.type] || {}).n || P0.type) + ", đã lưu" : "chưa có"}</small></summary>
+<p class="tdxl">Lấy khóa <b>Gemini miễn phí</b> tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (đăng nhập Google, bấm Create API key, chép khóa). Khóa chỉ lưu trên trình duyệt của bạn và chỉ gửi thẳng tới dịch vụ AI, web không thấy khóa. ${esc(PVF.gemini)}</p>
+<div class="tdxk"><label>Dịch vụ<select id="kd_type">${SVC.map(k => `<option value="${k}"${P0.type === k ? " selected" : ""}>${PV[k].n}</option>`).join("")}</select></label><label>Model<input id="kd_model" list="kd_ml" value="${esc(P0.model)}"><datalist id="kd_ml"></datalist></label><label class="tdxkk">Khóa<input id="kd_key" type="password" autocomplete="off" value="${esc(P0.key)}" placeholder="Dán khóa vào đây"></label></div>
+<label class="tdxrem"><input type="checkbox" id="kd_rem"${LS.get("kd_prov") || !P0.key ? " checked" : ""}> Nhớ khóa trên máy này (bỏ chọn nếu đang dùng máy chung)</label>
+<div class="tdxa"><button type="button" class="btn" id="kd_save">Lưu và thử khóa</button><button type="button" class="btn" id="kd_del"${P0.key ? "" : " hidden"}>Xóa khóa</button><small id="kd_kmsg"></small></div></details>`}
+</div>`;
+    const $ = s => el.querySelector(s), inp = $("#kd_in"), out = $("#kd_out"), prog = m => { $("#kd_p").textContent = m || "" };
+    // nhớ lựa chọn
+    [["kd_src", "src"], ["kd_genre", "genre"], ["kd_dlg", "dlg"], ["kd_hon", "hon"], ["kd_eng", "eng"]].forEach(([id, k]) => { const x = $("#" + id); if (!x) return; if (st[k] && [...x.options].some(op => op.value === st[k])) x.value = st[k]; x.onchange = () => { st[k] = x.value; sv(); hon() } });
+    $("#kd_gl").value = LS.get("kd_gl") || ""; $("#kd_gl").oninput = () => { LS.set("kd_gl", $("#kd_gl").value); st.gl = !!$("#kd_gl").value.trim(); sv() };
+    $("#kd_style").value = st.style || ""; $("#kd_style").oninput = () => { st.style = $("#kd_style").value; sv() };
+    const hon = () => { const s = $("#kd_src").value; $("#kd_honw").hidden = !(s === "tiếng Nhật" || (s === "auto" && /[぀-ヿ]/.test(inp.value))) };
+    const cnt = () => { const n = inp.value.length; $("#kd_n").textContent = n ? `${n.toLocaleString("vi-VN")} ký tự` : ""; hon() };
+    inp.addEventListener("input", cnt); cnt();
+    if (o.setGl) o.setGl(t => { $("#kd_gl").value = t; LS.set("kd_gl", t) });
+    // khóa AI của người dùng (trang chính)
+    if (!admin) {
+      const ml = () => { $("#kd_ml").innerHTML = (PVM[$("#kd_type").value] || []).map(([m, d]) => `<option value="${esc(m)}">${esc(d)}</option>`).join("") }; ml();
+      $("#kd_type").onchange = () => { $("#kd_model").value = PV[$("#kd_type").value].m; ml() };
+      $("#kd_save").onclick = async () => { const p = { type: $("#kd_type").value, model: $("#kd_model").value.trim() || PV[$("#kd_type").value].m, key: $("#kd_key").value.trim() }, m = $("#kd_kmsg"); if (!p.key) { m.textContent = "Hãy dán khóa trước."; return }
+        m.textContent = "Đang thử khóa..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!"); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { m.textContent = "Chưa dùng được: " + e.message } };
+      $("#kd_del").onclick = () => { LS.set("kd_prov", null); try { sessionStorage.removeItem("kd_prov") } catch (e) {} $("#kd_key").value = ""; $("#kd_ks").textContent = "chưa có"; $("#kd_kmsg").textContent = "Đã xóa khóa khỏi máy này."; $("#kd_del").hidden = true };
+    }
+    const ai = o.ai || (async (prompt, q) => { const p = myProv(); if (!p) { const d = $("#kd_set"); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }) } throw new Error("Hãy dán khóa AI ở mục Khóa AI của bạn (Gemini có gói miễn phí), hoặc chọn Dịch nhanh trên máy.") } return callOne(p, prompt, q) });
+    const busy = on => { $("#kd_go").disabled = on; $("#kd_stop").hidden = !on; $("#kd_clr").disabled = on };
+    $("#kd_go").onclick = async () => {
+      const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return }
+      const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true); out.value = "";
+      try {
+        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return }
+        const sys = sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: $("#kd_dlg").value === "dash", hon: $("#kd_hon").value, style: $("#kd_style").value.trim() }), C = chunks(text), done = [];
+        for (let i = 0; i < C.length; i++) {
+          if (STOP) break; prog(C.length > 1 ? `Đang dịch phần ${i + 1}/${C.length}...` : "Đang dịch...");
+          let live = ""; const t = await ai(C[i], { sys, onDelta: d => { live += d; out.value = [...done, live].join("\n\n") } });
+          done.push(t.replace(/^```\w*\n?|\n?```$/g, "").trim()); out.value = done.join("\n\n");
+        }
+        prog(STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự.`);
+      } catch (e) { prog("Lỗi: " + e.message) } finally { busy(false) }
+    };
+    $("#kd_stop").onclick = () => { STOP = true; prog("Đang dừng sau phần hiện tại...") };
+    $("#kd_clr").onclick = () => { inp.value = ""; out.value = ""; prog(""); cnt(); inp.focus() };
+    $("#kd_cp").onclick = async () => { if (!out.value) return; try { await navigator.clipboard.writeText(out.value); prog("Đã sao chép bản dịch.") } catch (e) { out.select(); document.execCommand("copy"); prog("Đã sao chép bản dịch.") } };
+    $("#kd_dl").onclick = () => { if (!out.value) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.value], { type: "text/plain;charset=utf-8" })); a.download = "ban-dich.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) };
+  }
+  const css = document.createElement("style"); css.textContent = `
+.tdx{display:flex;flex-direction:column;gap:14px}.tdxh h2{margin:0 0 4px}.tdxl{margin:0;color:var(--mu);font-size:.88rem;line-height:1.6}.tdxl a{color:var(--ac);text-decoration:underline}.tdxl code{font-size:.85em;background:var(--s1);padding:1px 5px;border-radius:4px}
+.tdxo{display:flex;flex-wrap:wrap;gap:10px 14px}.tdxo label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;color:var(--mu);margin:0}.tdxo label[hidden]{display:none}.tdxo select{min-width:170px}
+.tdx select,.tdx input:not([type=checkbox]),.tdx textarea{background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font:inherit;font-size:.92rem;box-sizing:border-box}.tdx textarea:focus,.tdx input:focus,.tdx select:focus{outline:2px solid color-mix(in srgb,var(--ac) 45%,transparent);outline-offset:0}
+.tdxg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tdxc{display:flex;flex-direction:column;gap:8px;min-width:0}.tdxch{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.tdxch small{color:var(--mu);font-size:.8rem;text-align:right}
+.tdxc textarea{width:100%;min-height:clamp(260px,52vh,560px);resize:vertical;line-height:1.7;font-size:.98rem}
+.tdxa{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tdxa .btn{margin:0}.tdxa small{color:var(--mu);font-size:.84rem}
+.tdxd{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxd summary{cursor:pointer;font-weight:700}.tdxd summary small{font-weight:400;color:var(--mu);margin-left:6px}.tdxd[open] summary{margin-bottom:8px}.tdxd textarea,.tdxd input:not([type=checkbox]),.tdxd select{background:var(--bg)}
+.tdxd textarea{width:100%;margin-top:8px}.tdxst{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:.84rem;color:var(--mu)}
+.tdxk{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:10px;margin:10px 0 8px}.tdxk label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mu);margin:0}.tdxrem{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:0 0 10px}
+.tdxd .btn{background:var(--bg);border:1px solid var(--line,rgba(127,127,127,.3))}.tdxgp{margin-top:8px}.tdxai{background:var(--s1);border-radius:10px;padding:10px 12px}
+@media(max-width:760px){.tdxg{grid-template-columns:1fr}.tdxc textarea{min-height:200px}.tdxk{grid-template-columns:1fr}.tdxo label{flex:1 1 140px}.tdxo select{min-width:0;width:100%}}`;
+  document.head.appendChild(css);
+  window.KDICH = { mount, sysOf, callOne, PV };
+})();

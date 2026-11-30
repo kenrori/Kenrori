@@ -24,6 +24,7 @@ const ic = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I = {
   shield: '<path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', bmark: '<path d="M6 3h12v18l-6-4.5L6 21z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  trans: '<path d="M4 5h8M8 3v2M10 5c-1 4-3.5 7-6 8.5M6 9c1 2 3 3.5 5 4.5M13 21l4-9 4 9M14.5 18h5"/>',
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>', box: '<path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>', tool: '<path d="M14.5 6.5a4 4 0 0 1 5.3-3.8L17 5.5l1.5 1.5 2.8-2.8a4 4 0 0 1-5.3 5.3L7 18.5a2.1 2.1 0 0 1-3-3z"/>',
@@ -45,7 +46,7 @@ const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truy�
   ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
   ["—", "", "Tu luyện"], ["tu-luyen", "crown", "Tu luyện của tôi"], ["cua-hang", "gem", "Cửa hàng"], ["kho-do", "box2", "Kho đồ"], ["bang-xep-hang", "rank", "Bảng xếp hạng"],
   ["—", "", "Cộng đồng"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"],
-  ["—", "", "Kenrori"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"],
+  ["—", "", "Kenrori"], ["dich", "trans", "Công cụ dịch"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"],
   ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"], ["kiem-duyet/tu-luyen", "gem", "Cửa hàng và Tu luyện"]];
 function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t) } t.textContent = m; t.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500) }
 /* ---------- Chia sẻ: hộp có link, nút Sao chép, Facebook, X và chia sẻ qua ứng dụng (điện thoại) ---------- */
@@ -451,6 +452,7 @@ const P = {
   links: () => sec("Liên kết hữu ích", null, DATA.links.length ? `<div class="grid">${DATA.links.map(R.links).join("")}</div>` : EMPTY),
   videos: () => sec("Video nhạc Vietsub", null, DATA.videos.length ? `<div class="vgrid">${DATA.videos.map(R.videos).join("")}</div>` : EMPTY),
   "tien-ich": tiPage,
+  dich: () => `<section class="sec" id="kdw"><p class="empty">Đang tải công cụ dịch...</p></section>`,
   "cai-dat": () => `<section class="sec cdw" id="cdw"><header class="cdh"><h1>Cài đặt</h1><p>Chỉnh cách đọc, nghe và giao diện theo ý bạn. Cài đặt lưu trên máy và trình duyệt này.</p></header>
 <div class="cdg"><nav class="cdn" aria-label="Mục cài đặt">${[["giao-dien", "Giao diện"], ["doc", "Đọc truyện"], ["nghe", "Nghe truyện"], ...(DATA.site.kiku || {}).on !== false ? [["kiku", "Trợ lý Kiku"]] : [], ["du-lieu", "Dữ liệu trên máy"]].map(([k, l]) => `<a href="#cai-dat/${k}" data-cd="${k}">${l}</a>`).join("")}</nav><div class="cdm" id="cdm"></div></div></section>`,
   about: () => {
@@ -912,7 +914,7 @@ function route() {
   else if (a === "tac-gia") app.innerHTML = P.author(b || "");
   else if (s) { if (!ageOk(ageOf(s).a)) { app.innerHTML = ageGate(a, s); document.title = s.title + " | Kenrori" } else c !== undefined ? read(a, s, +c) : detail(a, s) }
   else app.innerHTML = (P[k] || P.home)();
-  scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) tiInit(); if ($("#cdw")) cdInit(b);
+  scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) tiInit(); if ($("#cdw")) cdInit(b); if ($("#kdw")) (window.KDICH ? Promise.resolve() : loadJs("js/dich.js")).then(() => { const w = $("#kdw"); if (w && window.KDICH) KDICH.mount(w) }).catch(() => { const w = $("#kdw"); if (w) w.innerHTML = '<p class="empty">Chưa tải được công cụ dịch. Kiểm tra mạng rồi tải lại trang.</p>' });
   if ($("#st_home") && window.ST) ST.homeShelf();
   if ($("#bl_home") && window.ST && ST.homeBlog) ST.homeBlog();
   if (k === "library" && window.ST && ST.libRefresh && stFavs().length) ST.libRefresh();

@@ -221,7 +221,7 @@ async function connect(c, after) {
     SITE0 = JSON.stringify(data.site || {}); REV0 = data.rev || 0; D0 = JSON.stringify(data);
     for (const k of ["tips", "links", "novels", "manga", "videos", "projects"]) data[k] ??= []; data.site ??= {};
     document.body.classList.toggle("acct", !!cfg.acct); if (cfg.acct) { document.querySelectorAll('#tabs [data-k="site"],#tabs [data-k="hist"],#tabs [data-k="game"],#tabs [data-k="genre"]').forEach(b => b.hidden = true); $("#who").textContent = (cfg.only ? "Biên tập " + cfg.only.size + " bộ: " : "Quản trị viên: ") + cfg.who }
-    if (cfg.only) { document.querySelectorAll("#tabs button[data-k]").forEach(b => { if (!["dash", "ws"].includes(b.dataset.k)) b.hidden = true }); document.querySelectorAll("#tabs .tg").forEach(g => g.hidden = true); $("#ws_new").hidden = true; document.body.classList.add("only") }
+    if (cfg.only) { document.querySelectorAll("#tabs button[data-k]").forEach(b => { if (!["dash", "ws", "dich"].includes(b.dataset.k)) b.hidden = true }); document.querySelectorAll("#tabs .tg").forEach(g => g.hidden = true); $("#ws_new").hidden = true; document.body.classList.add("only") }
     if (after) await after();
     $("#login").hidden = $("#setup").hidden = true; $("#bye").hidden = false; $("#app").hidden = false; $("#gate").hidden = true; $("#c_date").value = $("#j_date").value = $("#t_date").value = new Date().toISOString().slice(0, 10);
     fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcLoad(); r2Load(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
@@ -282,19 +282,30 @@ const NI = {
   series: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5zM20 19v3H6"/>', chap: '<path d="M12 5v14M5 12h14"/>',
   imp: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3"/>',
   tr: '<path d="M4 5h8M8 3v2M10 5c-1 4-3.5 7-6 8.5M6 9c1 2 3 3.5 5 4.5M13 21l4-9 4 9M14.5 18h5"/>', proj: '<path d="M10 3H5a2 2 0 0 0-2 2v5h3a2 2 0 1 1 0 4H3v5a2 2 0 0 0 2 2h5v-3a2 2 0 1 1 4 0v3h5a2 2 0 0 0 2-2v-5h-3a2 2 0 1 1 0-4h3V5a2 2 0 0 0-2-2h-5v3a2 2 0 1 1-4 0z"/>',
-  tip: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>', link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  tip: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>', dich: '<path d="M4 5h8M8 3v2M10 5c-1 4-3.5 7-6 8.5M6 9c1 2 3 3.5 5 4.5M13 21l4-9 4 9M14.5 18h5"/>', link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   vid: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', site: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   man: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'
 };
-const TABS = [["dash", "Tổng quan"], ["—", "Truyện"], ["ws", "Bộ truyện"], ["genre", "Thể loại"], ["—", "Game và công cụ"], ["proj", "Tiện ích"], ["tip", "Mẹo game"], ["—", "Khác"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý"]];
+const TABS = [["dash", "Tổng quan"], ["—", "Truyện"], ["ws", "Bộ truyện"], ["genre", "Thể loại"], ["—", "Game và công cụ"], ["proj", "Tiện ích"], ["dich", "Công cụ dịch"], ["—", "Khác"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý"]];
 const PT = { edit: "Sửa chương", vol: "Tập và bìa tập", series: "Bộ truyện", chap: "Thêm chương", tr: "Dịch chương", imp: "Nhập từ file" };
 /* Các trang chỉ mở được từ bên trong một bộ (không có trên menu) */
 const HID = ["series", "chap", "tr", "imp"];
 $("#tabs").innerHTML = TABS.map(([k, l]) => k === "—" ? `<div class="tg">${l}</div>` : `<button type="button" data-k="${k}"><svg class="i" viewBox="0 0 24 24">${NI[k]}</svg>${l}</button>`).join("");
-const tab = k => { if (k !== "ws") wsPark(); $("#retbar").hidden = !(RET === "ws" && k !== "ws" && WS.k); if (!$("#retbar").hidden) $("#ret_go span").textContent = data[WS.k]?.[WS.i]?.title || ""; document.querySelector("main").classList.toggle("wide", ["tr", "dash", "game", "genre"].includes(k)); $("#ptitle").textContent = PT[k] || (TABS.find(x => x[0] === k) || [])[1] || ""; scrollTo(0, 0); [...TABS.map(x => x[0]).filter(x => x !== "—"), "edit", "vol", ...HID].forEach(t => $("#p-" + t).classList.toggle("on", t === k)); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.k === (HID.includes(k) ? "ws" : k))); if ($("#p-chap").classList.contains("inws")) $("#p-chap").classList.add("on") };
+const tab = k => { if (k !== "ws") wsPark(); $("#retbar").hidden = !(RET === "ws" && k !== "ws" && WS.k); if (!$("#retbar").hidden) $("#ret_go span").textContent = data[WS.k]?.[WS.i]?.title || ""; document.querySelector("main").classList.toggle("wide", ["tr", "dash", "game", "genre", "dich"].includes(k)); $("#ptitle").textContent = PT[k] || (TABS.find(x => x[0] === k) || [])[1] || ""; scrollTo(0, 0); [...TABS.map(x => x[0]).filter(x => x !== "—"), "edit", "vol", ...HID].forEach(t => $("#p-" + t).classList.toggle("on", t === k)); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.k === (HID.includes(k) ? "ws" : k))); if ($("#p-chap").classList.contains("inws")) $("#p-chap").classList.add("on") };
 let RET = null; const WS = { k: null, i: -1, W: null, dirty: false, f: "all", open: null, last: null };
-$("#tabs").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; if (WS.dirty && !confirm("Bỏ các thay đổi chưa lưu ở trang Bộ truyện?")) return; WS.dirty = false; RET = null; tab(b.dataset.k); if (b.dataset.k === "ws") wsHome(); if (b.dataset.k === "hist") histOpen() }; tab("dash");
+$("#tabs").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; if (WS.dirty && !confirm("Bỏ các thay đổi chưa lưu ở trang Bộ truyện?")) return; WS.dirty = false; RET = null; tab(b.dataset.k); if (b.dataset.k === "ws") wsHome(); if (b.dataset.k === "hist") histOpen(); if (b.dataset.k === "dich") kdOpen() }; tab("dash");
+/* Công cụ dịch nhanh (dùng chung với trang chính, file js/dich.js): dùng các dịch vụ AI đã cài ở mục Dịch chương */
+function kdOpen() {
+  const el = $("#kdich"); if (!el || el.dataset.on || !window.KDICH) return; el.dataset.on = "1"; let setGl = null;
+  const on = PROV.filter(p => p.on).length;
+  KDICH.mount(el, { title: "", lead: "Dịch nhanh một đoạn bất kỳ (tin tức, lời tác giả, đoạn truyện chưa muốn đăng) mà không cần tạo chương. Muốn dịch và đăng thành chương thì dùng Dịch chương mới trong từng bộ.",
+    ai: (prompt, q) => gem(prompt, q), aiHint: on ? `Đang dùng ${on} dịch vụ AI đã cài ở mục Dịch chương (Cài đặt dịch tự động). Dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp.` : 'Chưa bật dịch vụ AI nào. Mở một bộ › Dịch chương mới › Cài đặt dịch tự động để thêm khóa (Gemini có gói miễn phí).',
+    glPick: `<label class="tdxst">Lấy bảng tên của một bộ<select id="kd_glser"><option value="">Chọn bộ truyện</option>${data.novels.map(s => canEd(s) ? `<option value="${esc(s.slug)}">${esc(s.title)}</option>` : "").join("")}</select></label>`,
+    setGl: f => { setGl = f } });
+  el.querySelectorAll("button.btn:not(.pri)").forEach(b => b.classList.add("sec")); const gd = el.querySelector(".tdxd"); if (gd) gd.open = true;
+  const sel = $("#kd_glser"); if (sel) sel.onchange = async () => { if (!sel.value) return; try { if (!Object.keys(GL).length) GL = await glFetch() } catch (e) {} const t = GL[sel.value] || ls.get("gl:" + sel.value) || ""; if (setGl) setGl(t); log(t ? "✅ Đã lấy bảng tên của bộ này." : "Bộ này chưa có bảng tên.") };
+}
 
 function fillSel() {
   const o = []; for (const k of ["novel", "manga"]) data[KEYS[k]].forEach((s, i) => canEd(s) && o.push(`<option value="${k}|${i}">${k === "novel" ? "📖" : "🖼️"} ${esc(s.title)}</option>`));
