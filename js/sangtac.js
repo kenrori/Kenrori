@@ -222,7 +222,7 @@ ${L.length ? `<div class="tgl">${L.map(l => `<a class="btn sm" href="${esc(l.u)}
     app.innerHTML = `<section class="tgp${W.length ? "" : " tgnw"}"><div class="tgb" style="--h:${hue(p.display_name)}">${isCover(p.banner_url) ? `<img src="${esc(p.banner_url)}" alt="">` : ""}</div>
 <div class="tgh"><div class="tgav">${avHtml(p, "tga")}</div><div class="tgi"><h1>${esc(p.display_name)}</h1><div class="tgtt" id="tg_tt"></div><p class="tgm">${meta}</p></div><div class="tgact">${acts}</div></div>
 <div class="tgbody">${stats}${about}<aside class="tgside" id="tg_game"></aside>${works}</div></section>`;
-    $("#tg_share").onclick = async () => { const u = location.href; try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({ title: p.display_name, url: u }); else { await navigator.clipboard.writeText(u); toast("Đã sao chép liên kết trang hồ sơ") } } catch { } };
+    $("#tg_share").onclick = () => { if (window.shareBox) shareBox(location.href, p.display_name) };
   }
 
   /* ---------- Góc tác giả: đăng nhập, đăng ký ---------- */
@@ -1114,7 +1114,7 @@ ${mile ? `<div class="sdmile">${ic(I.spark)}<span>Cột mốc mới: cả truy�
 <p class="sdft"><a href="#viet/w/${esc(o.wid)}">Về trang quản lý truyện</a><a href="#viet">Góc tác giả</a></p></section>`;
     app.querySelectorAll(".sdst b[data-n]").forEach((b, k) => setTimeout(() => countUp(b, +b.dataset.n), 350 + k * 120));
     $("#sd_ed").onclick = e => { e.preventDefault(); route() };
-    if ($("#sd_cp")) $("#sd_cp").onclick = async e => { try { await navigator.clipboard.writeText(link); toast("Đã sao chép link chương") } catch (x) { prompt("Sao chép link này:", link) } };
+    if ($("#sd_cp")) $("#sd_cp").onclick = () => { if (window.shareBox) shareBox(link, o.title) };
     scrollTo({ top: 0 }); $("#sd_h").focus?.();
   }
 
@@ -1366,7 +1366,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
     },
     initBtn() { authBtn(); if (acct()) { try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) init().catch(() => {}) } catch (e) {} } },
     ok18() { ss.set("st18", "1"); route() },
-    async share() { const url = location.href; if (navigator.share) { try { await navigator.share({ title: document.title, url }); return } catch (e) { if (e.name === "AbortError") return } } try { await navigator.clipboard.writeText(url); toast("Đã sao chép link") } catch (e) { prompt("Sao chép link này:", url) } },
+    share() { if (window.shareBox) shareBox(location.href, document.title.replace(/ \| .*$/, "")) },
     async report(wid, cid) {
       if (!me) return go("#viet"); const reason = prompt("Lý do báo cáo (ví dụ: đạo văn, nội dung 18+ không đánh dấu, spam):"); if (!reason || reason.trim().length < 3) return;
       const { error } = await sb.from("reports").insert({ work_id: wid, chapter_id: cid || null, reason: reason.trim().slice(0, 1000) }); toast(error ? viMsg(error) : "Đã gửi báo cáo. Cảm ơn bạn!");
