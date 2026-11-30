@@ -48,11 +48,34 @@ const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truy�
   ["—", "", "Kenrori"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"],
   ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"], ["kiem-duyet/tu-luyen", "gem", "Cửa hàng và Tu luyện"]];
 function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t) } t.textContent = m; t.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500) }
-async function shareS(k, slug) {
+/* ---------- Chia sẻ: hộp có link, nút Sao chép, Facebook, X và chia sẻ qua ứng dụng (điện thoại) ---------- */
+const SHOK = {}; // trang chia sẻ truyen/*.html có tồn tại không (có thì dán lên Facebook, Discord hiện ảnh bìa)
+const shLink = (k, slug) => new URL(`truyen/${k === "manga" ? "manga-" : ""}${slug}.html`, location.href).href;
+function shPrime(k, slug) { const u = shLink(k, slug); if (u in SHOK) return; SHOK[u] = null; const c = new AbortController(); setTimeout(() => c.abort(), 4000); fetch(u, { method: "HEAD", cache: "no-store", signal: c.signal }).then(r => { SHOK[u] = r.ok }, () => { SHOK[u] = false }) }
+async function copyText(t, inp) {
+  try { await navigator.clipboard.writeText(t); return true } catch (e) {}
+  try { if (inp) { inp.focus(); inp.select(); inp.setSelectionRange(0, t.length) } return document.execCommand("copy") } catch (e) { return false }
+}
+function shareBox(url, title) {
+  const old = $("#shbx"); if (old) old.remove(); const back = document.activeElement, enc = encodeURIComponent;
+  const d = document.createElement("div"); d.id = "shbx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "shbx_h");
+  d.innerHTML = `<div class="shbp"><div class="shbh"><b id="shbx_h">Chia sẻ</b><button type="button" class="shbc" data-a="x" aria-label="Đóng">×</button></div>${title ? `<p class="shbt">${esc(title)}</p>` : ""}
+<div class="shbl"><input type="text" readonly value="${esc(url)}" aria-label="Link chia sẻ"><button type="button" class="btn pri" data-a="cp">${ic(I.link)}<span>Sao chép</span></button></div>
+<div class="shba">${navigator.share ? `<button type="button" class="btn" data-a="app">${ic(I.share)}Ứng dụng khác</button>` : ""}<a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${enc(url)}">Facebook</a><a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?url=${enc(url)}${title ? "&text=" + enc(title) : ""}">X</a></div></div>`;
+  document.body.appendChild(d);
+  const inp = d.querySelector("input"), close = () => { d.remove(); removeEventListener("keydown", key); back && back.focus && back.focus() };
+  const key = e => { if (e.key === "Escape") close() }; addEventListener("keydown", key);
+  d.addEventListener("click", async e => { if (e.target === d) return close(); const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
+    if (a === "x") close();
+    else if (a === "cp") { const ok = await copyText(url, inp); if (ok) { b.querySelector("span").textContent = "Đã chép"; b.classList.add("ok"); toast("Đã sao chép link"); setTimeout(close, 900) } else { inp.focus(); inp.select(); toast("Trình duyệt chặn sao chép tự động. Hãy bấm Ctrl+C (hoặc giữ vào link rồi chọn Sao chép).") } }
+    else if (a === "app") { try { await navigator.share({ title: title || document.title, url }); close() } catch (x) { if (x && x.name !== "AbortError") toast("Không mở được bảng chia sẻ của máy. Hãy bấm Sao chép.") } } });
+  inp.addEventListener("focus", () => inp.select()); setTimeout(() => d.querySelector('[data-a="cp"]').focus(), 30);
+}
+window.shareBox = shareBox;
+function shareS(k, slug) {
   const s = (DATA[KEY[k]] || []).find(x => x.slug === slug); if (!s) return;
-  const url = new URL(`truyen/${k === "manga" ? "manga-" : ""}${slug}.html`, location.href).href;
-  if (navigator.share) { try { await navigator.share({ title: s.title, url }); return } catch (e) { if (e.name === "AbortError") return } }
-  try { await navigator.clipboard.writeText(url); toast("Đã sao chép link chia sẻ") } catch (e) { prompt("Sao chép link này:", url) }
+  const pre = shLink(k, slug), url = SHOK[pre] ? pre : new URL(`./#${k}/${slug}`, location.href).href; // trang chia sẻ chưa được tạo thì dùng link thẳng
+  shareBox(url, s.title);
 }
 let installEv = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; renderSide() });
@@ -537,6 +560,7 @@ function relHtml(kind, s) {
   return `<section class="vers" aria-labelledby="vers-h"><h2 id="vers-h">Phiên bản khác của bộ này</h2><div class="vrg">${L.map(({ k, s: x }) => { const f = fKey(k, x), n = x.chapters.length; return `<a class="vrt" href="#${k}/${x.slug}"><span class="cover" style="--h:${hue(x._t0 || x.title)}">${imgTag(x.cover)}<b>${esc(x.title)}</b></span><span class="vri"><span class="fpill fp-${f}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${FMI[f]}</svg></i>${fmtOf(k, x)}</span><b>${esc(x.title)}</b><small>${n ? n + " chương" : "Chưa có chương"}${x.status ? ", " + esc(x.status).toLowerCase() : ""}</small></span></a>` }).join("")}</div></section>`;
 }
 function detail(kind, s) {
+  shPrime(kind, s.slug);
   const last = ls.get(kind + ":" + s.slug), rs = rdSet(kind, s), n = s.chapters.length, nv = new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean)).size; let desc = ls.get("cdesc") === "1", allOpen = false;
   const tags = (s.genres || []).filter(g => !gHid(g)).map(g => `<a class="pill" href="${gHref(g)}"${(gMeta(g) || {}).color ? ` style="box-shadow:inset 3px 0 0 ${esc(gMeta(g).color)}"` : ""}>${esc(g)}</a>`).join("");
   const shownAlt = s.orig || (s.alts || [])[0], alt = [s.orig, ...(s.alts || [])].filter(x => x && x !== shownAlt);
@@ -959,3 +983,4 @@ if (ls.get("kx")) loadExtras();
   route();
   if ((DATA.site.kiku || {}).on !== false) setTimeout(() => loadJs("js/kiku.js").catch(() => {}), 500); // trợ lý Kiku ở góc web
 })();
+
