@@ -202,7 +202,7 @@
   async function pWork(id) {
     const { data: w, error } = await sb.from("works").select(WSEL.replace(",chapters(count)", "") + ",visibility,hidden").eq("id", id).maybeSingle();
     if (error) { app.innerHTML = errBox(error); return } if (!w) { app.innerHTML = notice("Không tìm thấy truyện. Có thể truyện đã bị xóa, đang ở chế độ nháp hoặc đã bị ẩn."); return }
-    document.title = `${w.title} | Kenrori`;
+    document.title = `${w.title} | Kenrori`; ST._w = w;
     if (gate(w)) { app.innerHTML = gate(w); return }
     const ch = await getChapters(id), own = me && me.id === w.author_id, pub = ch.filter(c => c.published), last = ls.get("st:" + id), rs = readSet(id);
     const IM = await illMap(ch);
@@ -234,7 +234,7 @@
     const [{ data: w }, ch, { data: c, error }] = await Promise.all([sb.from("works").select("id,title,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published").eq("id", cid).maybeSingle()]);
     if (error) { app.innerHTML = errBox(error); return } if (!w || !c) { app.innerHTML = notice("Không tìm thấy chương này."); return }
     if (gate(w)) { app.innerHTML = gate(w); return }
-    document.title = `${c.title}, ${w.title} | Kenrori`;
+    document.title = `${c.title}, ${w.title} | Kenrori`; ST._w = w;
     ls.set("st:" + wid, cid); const rs = readSet(wid); { const m = stMeta(wid), np = ch.filter(x => x.published).length; if (m && isFav("st", wid)) { m.n = Math.max(m.n || 0, np); m.s = m.n; ls.set("stm:" + wid, JSON.stringify(m)); navBadge() } } if (!rs.includes(cid)) { rs.push(cid); ls.set("str:" + wid, JSON.stringify(rs)) }
     const L = ch.filter(x => x.published || x.id === cid), i = L.findIndex(x => x.id === cid), base = `#st/${esc(wid)}`, prv = L[i - 1], nx = L[i + 1];
     RDKEY = d => { const t = L[i + d]; if (t) location.hash = `#st/${wid}/${t.id}` };
@@ -364,6 +364,8 @@ ${lastC ? `<a class="adcont" href="#viet/c/${esc(lastC.w.id)}/${esc(lastC.id)}">
     const bm = await createImageBitmap(f), k = Math.min(1, 700 / bm.width), c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
     let b = await new Promise(r => c.toBlob(r, "image/webp", .85)); if (!b || b.type !== "image/webp") b = await new Promise(r => c.toBlob(r, "image/jpeg", .85)); return b;
   }
+  // Tạo hoặc cập nhật trang chia sẻ (ảnh bìa, tên, tóm tắt khi dán link) qua hàm "gh" trên máy chủ. Lỗi thì bỏ qua.
+  async function stPage(id) { try { await init(); const { data, error } = await sb.functions.invoke("gh", { body: { a: "stpage", id } }); return !error && data && data.ok ? data.url || true : false } catch (e) { return false } }
   async function pWorkEdit(id) {
     let w = { title: "", summary: "", genres: [], status: "ongoing", visibility: "draft", mature: false, cover_url: null }, ch = [];
     if (id) { const { data, error } = await sb.from("works").select("*").eq("id", id).maybeSingle(); if (error || !data) { app.innerHTML = notice("Không tìm thấy truyện."); return } if (data.author_id !== me.id && !isMod()) { app.innerHTML = notice("Bạn không phải tác giả của truyện này."); return } w = data; ch = await getChapters(id) }
@@ -438,7 +440,7 @@ ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).
         if (cvFile) { const blob = await resizeCover(cvFile), ext = blob.type === "image/webp" ? "webp" : "jpg", path = `${me.id}/${Date.now()}.${ext}`; const up = await sb.storage.from("covers").upload(path, blob, { contentType: blob.type, upsert: false }); if (up.error) throw up.error; cover_url = sb.storage.from("covers").getPublicUrl(path).data.publicUrl }
         const row = { title, summary: $("#w_s").value.trim(), genres: [...gsel], status: $("#w_st").value, visibility: vis, mature: $("#w_m").checked, cover_url };
         const r = id ? await sb.from("works").update(row).eq("id", id).select("id").single() : await sb.from("works").insert(row).select("id").single();
-        if (r.error) throw r.error; toast(id ? "Đã lưu thay đổi" : "Đã tạo truyện. Giờ hãy thêm chương đầu tiên."); id ? route() : go("#viet/w/" + r.data.id);
+        if (r.error) throw r.error; stPage(r.data.id); toast(id ? "Đã lưu thay đổi" : "Đã tạo truyện. Giờ hãy thêm chương đầu tiên."); id ? route() : go("#viet/w/" + r.data.id);
       } catch (x) { err(viMsg(x)); busy(b, false) }
     };
     if (id) $("#w_del").onclick = async () => { if (!confirm(`Xóa truyện "${w.title}" cùng toàn bộ ${ch.length} chương? Không thể khôi phục.`)) return; const { error } = await sb.from("works").delete().eq("id", id); if (error) return toast(viMsg(error)); toast("Đã xóa truyện"); go("#viet") };
@@ -1519,7 +1521,17 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
     },
     initBtn() { authBtn(); if (acct()) { try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) init().catch(() => {}) } catch (e) {} } },
     ok18() { ss.set("st18", "1"); route() },
-    share() { if (window.shareBox) shareBox(location.href, document.title.replace(/ \| .*$/, "")) },
+    async share() {
+      const m = /^#st\/([0-9a-f-]{36})(?:\/([0-9a-f-]{36}))?/i.exec(location.hash), title = document.title.replace(/ \| .*$/, "");
+      if (!m || !window.shareBox) return window.shareBox && shareBox(location.href, title);
+      const pg = new URL(`truyen/st-${m[1]}.html`, location.href).href, url = pg + (m[2] ? "?c=" + m[2] : "");
+      let ok = false; try { ok = (await fetch(pg, { method: "HEAD", cache: "no-store" })).ok } catch (e) {}
+      if (ok) return shareBox(url, title);
+      // chưa có trang xem trước: tác giả hoặc ban kiểm duyệt bấm thì tạo luôn
+      const au = (ST._w && ST._w.id === m[1] && me && ST._w.author_id === me.id) || isMod();
+      if (au && await stPage(m[1])) { shareBox(url, title); toast("Đang tạo ảnh xem trước cho link. Khoảng 1 đến 2 phút sau dán link sẽ hiện ảnh bìa và tóm tắt."); return }
+      shareBox(location.href, title);
+    },
     async report(wid, cid) {
       if (!me) return go("#viet"); const reason = prompt("Lý do báo cáo (ví dụ: đạo văn, nội dung 18+ không đánh dấu, spam):"); if (!reason || reason.trim().length < 3) return;
       const { error } = await sb.from("reports").insert({ work_id: wid, chapter_id: cid || null, reason: reason.trim().slice(0, 1000) }); toast(error ? viMsg(error) : "Đã gửi báo cáo. Cảm ơn bạn!");
