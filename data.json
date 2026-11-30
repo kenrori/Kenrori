@@ -7385,7 +7385,7 @@
    ],
    "artist": "Amano Yuu",
    "author": "Tatsunoko Tarou",
-   "status": "Đang dịch",
+   "status": "Hoàn thành",
    "genres": [
     "Hành động",
     "Isekai",
@@ -7416,7 +7416,9 @@
    },
    "rel": [
     "novel:last-embryo"
-   ]
+   ],
+   "country": "",
+   "age": ""
   },
   {
    "slug": "jorge-joestar",
@@ -14176,5 +14178,5 @@
   },
   "vid": false
  },
- "rev": 1796026700785
+ "rev": 1796044573525
 }
