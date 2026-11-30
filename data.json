@@ -13688,29 +13688,6 @@
  ],
  "projects": [
   {
-   "title": "Tải truyện",
-   "cat": "Userscript",
-   "plat": [
-    "Windows",
-    "Web"
-   ],
-   "desc": "Tải light novel / web novel về EPUB, Word, TXT, PDF. Hỗ trợ Novest, Hako/DocLN, Baka-Tsuki, Syosetu, Kakuyomu và bật được cho trang bất kỳ (trang Trung Quốc…).",
-   "links": [
-    {
-     "label": "Tampermonkey",
-     "url": "https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=vi"
-    },
-    {
-     "label": "Tool",
-     "url": "https://greasyfork.org/vi/scripts/608314-t%E1%BA%A3i-truy%E1%BB%87n-epub-word-txt-pdf-novest-hako-baka-tsuki-syosetu-kakuyomu-trang-trung"
-    }
-   ],
-   "howto": "1. Tải Tampermonkey|https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=vi&pli=1\n2. Sau khi cài đặt hãy vào quản lý tiện ích của Tampermonkey\n3. Bật cho phép tập lệnh người dùng (Allow User Script)\n4.  Cài đặt|https://greasyfork.org/vi/scripts/608314-t%E1%BA%A3i-truy%E1%BB%87n-epub-word-txt-pdf-novest-hako-baka-tsuki-syosetu-kakuyomu-trang-trung\n5. Enjoy",
-   "own": true,
-   "status": "Đang phát triển",
-   "date": "2026-11-30"
-  },
-  {
    "title": "LightNovel Crawler",
    "cat": "Phần mềm",
    "plat": [
@@ -13767,7 +13744,9 @@
     }
    ],
    "howto": "1. Tải Tampermonkey|https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=vi&pli=1\n2. Sau khi cài đặt hãy vào quản lý tiện ích của Tampermonkey\n3. Bật cho phép tập lệnh người dùng (Allow User Script)\n4.  Cài đặt|https://greasyfork.org/vi/scripts/603925-battle-macros-vi%E1%BB%87t-h%C3%B3a-raid-sandbox-auto-farm\nEnjoy\n5. Enjoy",
-   "own": false
+   "own": true,
+   "status": "Đang phát triển",
+   "date": "2026-11-30"
   }
  ],
  "site": {
@@ -14204,5 +14183,5 @@
   "tips": false,
   "metaFn": "meta"
  },
- "rev": 1796049125034
+ "rev": 1796049130503
 }
