@@ -13688,6 +13688,29 @@
  ],
  "projects": [
   {
+   "title": "Copy Mọi Web – Bỏ chặn copy",
+   "cat": "Userscript",
+   "plat": [
+    "Windows",
+    "Web"
+   ],
+   "desc": "Bỏ chặn bôi đen, chuột phải, Ctrl+C trên mọi trang. Lọc chữ rác ẩn khi copy. Alt+C: copy phần bôi đen. Alt+Shift+C: copy cả chương.",
+   "links": [
+    {
+     "label": "Tampermonkey",
+     "url": "https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=vi"
+    },
+    {
+     "label": "Tool",
+     "url": "https://greasyfork.org/vi/scripts/608315-copy-m%E1%BB%8Di-web-b%E1%BB%8F-ch%E1%BA%B7n-copy"
+    }
+   ],
+   "howto": "1. Tải Tampermonkey|https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=vi&pli=1\n2. Sau khi cài đặt hãy vào quản lý tiện ích của Tampermonkey\n3. Bật cho phép tập lệnh người dùng (Allow User Script)\n4.  Cài đặt|https://greasyfork.org/vi/scripts/608315-copy-m%E1%BB%8Di-web-b%E1%BB%8F-ch%E1%BA%B7n-copy\nEnjoy\n5. Enjoy",
+   "own": true,
+   "status": "Đang phát triển",
+   "date": "2026-11-30"
+  },
+  {
    "title": "Tải truyện → EPUB/Word/TXT/PDF",
    "cat": "Userscript",
    "desc": "Tải light novel / web novel về EPUB, Word, TXT, PDF hoặc gửi thẳng lên web Kenrori. Hỗ trợ Novest, Hako/DocLN, Baka-Tsuki, Syosetu, Kakuyomu và bật được cho trang bất kỳ (trang Trung Quốc…).",
@@ -14202,5 +14225,5 @@
   "tips": false,
   "metaFn": "meta"
  },
- "rev": 1796049593854
+ "rev": 1796049647313
 }
