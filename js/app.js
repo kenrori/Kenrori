@@ -102,7 +102,7 @@ function renderSide() {
   const fa = $("#fadm"); if (fa) fa.hidden = !admLink();
 }
 // Link "Quản trị" chỉ hiện trên máy của chủ web (đã mở trang quản trị) hoặc khi đăng nhập tài khoản Quản trị viên
-const admLink = () => ADM || !!(window.ST && ST.isAdmin && ST.isAdmin());
+const admLink = () => ADM || !!(window.ST && ((ST.isAdmin && ST.isAdmin()) || (ST.trEdit && ST.trEdit() > 0)));
 const STC = t => /sắp/i.test(t || "") ? "soon" : /hoàn/i.test(t || "") ? "done" : /tạm|ngưng|dừng|drop/i.test(t || "") ? "pause" : "on";
 const stDot = s => s.status ? `<span class="st ${STC(s.status)}">${esc(s.status)}</span>` : "";
 const ago = d => { if (!d) return ""; const t = new Date(), n = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.parse(d)) / 864e5); return n <= 0 ? "Hôm nay" : n === 1 ? "Hôm qua" : n < 7 ? n + " ngày trước" : n < 30 ? Math.floor(n / 7) + " tuần trước" : fmtD(d) };
