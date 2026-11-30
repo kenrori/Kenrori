@@ -490,3 +490,8 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 .fnbs{margin:4px 0 10px;padding-left:1.4em;font-size:.9rem;display:flex;flex-direction:column;gap:4px}
 #pv_msel{width:100%}.pvmst{display:block;margin-top:6px;font-size:.84rem;color:var(--mu)}.pvmst.ok{color:var(--on,#1f9d55)}.pvmst.err{color:var(--err)}.pvmst .lnk{font-size:inherit}.pvs select{max-width:320px;padding:4px 8px;font-size:.85rem}
 .pvmsg{font-size:.88rem;align-self:center}.pvmsg.ok{color:var(--on,#1f9d55)}.pvmsg.err{color:var(--err)}.pvs input{width:200px;padding:4px 8px;font-size:.85rem;margin-right:4px}
+/* Đăng nhập Quản trị viên bằng tài khoản web */
+#gate .gatecard+.gatecard,#gate .gatecard+details.gatecard{margin-top:14px}
+#a_pinw{display:flex;flex-direction:column;gap:6px;margin-top:6px}#a_pinw[hidden]{display:none}#a_pinw small{margin-bottom:4px}
+#a_msg:empty{display:none}#a_msg{margin:10px 0 0}#a_msg a{color:var(--ac);text-decoration:underline}
+#who{font-size:.82rem;margin-right:10px;white-space:nowrap}#who:empty{display:none}

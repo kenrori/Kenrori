@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261201r">
+<link rel="stylesheet" href="css/admin.css?v=20261201s">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -17,12 +17,16 @@
 <div class="gatecard" id="login" hidden><h3>Đăng nhập</h3><p class="mu">Nhập mã PIN bạn đã đặt trên thiết bị này.</p>
 <label for="l_pin">Mã PIN</label><input id="l_pin" type="password" autocomplete="current-password" autofocus>
 <button id="l_go">Đăng nhập</button><button type="button" id="l_new" class="sec">Đổi tài khoản hoặc quên PIN</button></div>
-<details class="gatecard" id="setup" open><summary><h3>Thiết lập lần đầu</h3><p class="mu">Chỉ làm một lần trên mỗi thiết bị. Token được mã hóa bằng PIN rồi lưu trong trình duyệt này, lần sau chỉ cần nhập PIN.</p></summary>
+<details class="gatecard" id="setup" open><summary><h3>Chủ web: kết nối GitHub</h3><p class="mu">Chỉ làm một lần trên mỗi thiết bị. Token được mã hóa bằng PIN rồi lưu trong trình duyệt này, lần sau chỉ cần nhập PIN.</p></summary>
 <div class="g2"><div><label for="g_u">Tên người dùng GitHub</label><input id="g_u" placeholder="username"></div><div><label for="g_r">Tên repo</label><input id="g_r" placeholder="kho-game"></div></div>
 <label for="g_b">Nhánh</label><input id="g_b" value="main">
 <label for="g_t">Token <small>(github_pat_..., quyền Contents: Read and write cho đúng repo này)</small></label><input id="g_t" type="password" autocomplete="off">
 <label for="g_p">Đặt mã PIN <small>(ít nhất 6 ký tự, nên dài hơn)</small></label><input id="g_p" type="password" autocomplete="new-password">
 <button id="g_go">Lưu và đăng nhập</button></details>
+<div class="gatecard" id="acct"><h3>Quản trị viên</h3><p class="mu">Dùng tài khoản web có vai trò Quản trị viên để sửa truyện, chương và dịch truyện. Không cần mã GitHub.</p>
+<button type="button" id="a_go" class="sec">Đăng nhập bằng tài khoản web</button>
+<div id="a_pinw" hidden><label for="a_pin" id="a_pinl">Mã PIN trên máy này</label><input id="a_pin" type="password" autocomplete="off"><small class="mu" id="a_pinh"></small><button type="button" id="a_ok">Vào trang quản trị</button></div>
+<p class="mu" id="a_msg" role="status"></p></div>
 <a class="back" href="index.html">Quay lại trang chính</a>
 </div></div>
 
@@ -30,7 +34,7 @@
 <aside id="nav"><div class="brand"><i>K</i>Kenrori <small>Quản trị</small></div>
 <div id="tabs"></div>
 <div class="nfoot"><a href="index.html" target="_blank" rel="noopener" title="Mở trang chính"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Xem trang chính</span></a>
-<div id="bye" hidden><button id="l_out" type="button" title="Đăng xuất"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg><span>Đăng xuất</span></button></div></div>
+<div id="bye" hidden><span id="who" class="mu"></span><button id="l_out" type="button" title="Đăng xuất"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg><span>Đăng xuất</span></button></div></div>
 </aside>
 <main>
 <div class="ph"><h2 id="ptitle">Tổng quan</h2><span id="livechip" class="lc" hidden></span></div>
@@ -323,9 +327,9 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/vncheck.js?v=20261201r"></script>
-<script src="js/admin.js?v=20261201r"></script>
-<script src="js/game.js?v=20261201r"></script>
-<script src="js/admin-game.js?v=20261201r"></script>
+<script src="js/vncheck.js?v=20261201s"></script>
+<script src="js/admin.js?v=20261201s"></script>
+<script src="js/game.js?v=20261201s"></script>
+<script src="js/admin-game.js?v=20261201s"></script>
 </body>
 </html>

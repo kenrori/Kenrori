@@ -11,10 +11,20 @@ const rid = () => Date.now().toString(36);
 const NEWIMG = new Map(), imgSrc = p => NEWIMG.get(p) || p || ""; // ảnh vừa tải lên: hiện bản trên máy cho đến khi web cập nhật xong
 let cfg = {}, data = null;
 
-const api = (p, o = {}) => fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}/contents/${p}` + (o.q ? o.q + "&_=" + Date.now() : ""), { method: o.m || "GET", cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: "application/vnd.github+json" }, body: o.body && JSON.stringify(o.body) });
+/* Mọi lần gọi GitHub đi qua đây. Chủ web dùng mã GitHub của mình; Quản trị viên (cfg.acct) đi qua hàm "gh" trên Supabase */
+async function ghFetch(path, o = {}) {
+  if (!cfg.acct) return fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}${path ? "/" + path : ""}`, { method: o.m || "GET", cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: o.accept || "application/vnd.github+json" }, body: o.body && JSON.stringify(o.body) });
+  const m = o.m || "GET"; if (m !== "GET" && m !== "PUT") throw new Error("Quản trị viên không dùng được thao tác này.");
+  return acctCall(m === "GET" ? { a: "get", p: path, h: o.accept } : { a: "put", p: path.replace(/\?.*$/, ""), b: o.body });
+}
+async function acctCall(body) {
+  const { data: { session } } = await cfg.sb.auth.getSession(); if (!session) throw new Error("Phiên đăng nhập tài khoản web đã hết. Hãy đăng nhập lại trên web rồi tải lại trang này.");
+  return fetch(cfg.fn, { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+const api = (p, o = {}) => ghFetch(`contents/${p}` + (o.q ? o.q + "&_=" + Date.now() : ""), { m: o.m, body: o.body });
 /* ===== Gom nhiều file vào một lần lưu (một commit), web cập nhật nhanh hơn ===== */
 let STAGE = null, RUND = 0, NOJ = false, WATCH = null;
-const ghx = async (path, o = {}, tries = 0) => { const r = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}/${path}`, { method: o.m || "GET", cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: "application/vnd.github+json" }, body: o.body && JSON.stringify(o.body) }); const j = await r.json().catch(() => ({}));
+const ghx = async (path, o = {}, tries = 0) => { const r = await ghFetch(path, o); const j = await r.json().catch(() => ({}));
   if ((r.status === 403 || r.status === 429) && /rate limit|secondary/i.test(j.message || "") && tries < 6) { // GitHub yêu cầu chậm lại: chờ rồi thử tiếp
     const ra = +r.headers.get("retry-after") || 0, rs = +r.headers.get("x-ratelimit-reset") || 0, w = Math.min(15 * 60, Math.max(ra, rs && +r.headers.get("x-ratelimit-remaining") === 0 ? rs - Date.now() / 1000 : 0, 60 * (tries + 1)));
     log(`GitHub yêu cầu chậm lại, chờ ${w >= 120 ? Math.ceil(w / 60) + " phút" : Math.ceil(w) + " giây"} rồi làm tiếp...`); await new Promise(z => setTimeout(z, w * 1000)); return ghx(path, o, tries + 1);
@@ -23,6 +33,11 @@ const ghx = async (path, o = {}, tries = 0) => { const r = await fetch(`https://
 async function flush(msg) {
   if (!STAGE || !STAGE.length) return; const m = new Map(); STAGE.splice(0).forEach(f => m.set(f.path, f)); const L = [...m.values()];
   if (!NOJ) { try { const g = await api(".nojekyll", { q: "?ref=" + cfg.b }); NOJ = true; if (g.status === 404) L.push({ path: ".nojekyll", b64: "" }) } catch (e) {} }
+  if (cfg.acct) { // Quản trị viên: máy chủ tự gom thành commit; chia nhỏ để mỗi lần gửi không quá ~6 MB
+    const parts = []; let cur = [], sz = 0; for (const f of L) { const n = (f.b64 || "").length; if (cur.length && sz + n > 6e6) { parts.push(cur); cur = []; sz = 0 } cur.push(f); sz += n } if (cur.length) parts.push(cur);
+    for (let i = 0; i < parts.length; i++) { if (parts.length > 1) log(`Đang lưu phần ${i + 1}/${parts.length}...`); const r = await acctCall({ a: "batch", message: msg || parts[i][0].msg || "Cập nhật", files: parts[i].map(f => f.sha !== undefined && f.b64 == null ? { path: f.path, sha: f.sha } : { path: f.path, b64: f.b64 || "" }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || (j.error === "role" ? "Tài khoản này không còn là Quản trị viên." : "Máy chủ báo lỗi " + r.status)) }
+    return;
+  }
   let tree;
   try {
     tree = new Array(L.length); let k = 0, done = 0; const worker = async () => { while (k < L.length) { const i = k++; if (L[i].sha !== undefined) { tree[i] = { path: L[i].path, mode: "100644", type: "blob", sha: L[i].sha }; done++; continue } const b = await ghx("git/blobs", { m: "POST", body: { content: L[i].b64, encoding: "base64" } }); tree[i] = { path: L[i].path, mode: "100644", type: "blob", sha: b.sha }; done++; if (L.length > 3) log(`Đang lưu ${done}/${L.length} file lên GitHub...`) } };
@@ -74,8 +89,8 @@ function shareHtml(k, s) {
 <body>${img ? `<img src="${hx(img)}" alt="Bìa ${hx(s.title)}">` : ""}<h1>${hx(s.title)}</h1>${s.orig ? `<p>${hx(s.orig)}</p>` : ""}<p>${fmt}${s.author ? `, tác giả ${hx(s.author)}` : ""}</p><p>${hx(D)}</p><p><a href="${hx(target)}">Đọc trên Kenrori</a></p></body></html>`;
 }
 const sitemapXml = () => { const b = siteBase(), u = [b + "index.html", ...["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => b + shPath(k, s)))]; return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(x => `<url><loc>${hx(x)}</loc></url>`).join("")}</urlset>` };
-async function writeShare(k, s) { await put(shPath(k, s), b64t(shareHtml(k, s)), "Trang chia sẻ: " + s.title); await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap") }
-async function writeAllShare() { const L = ["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => [k, s])); for (let i = 0; i < L.length; i++) { log(`Đang tạo trang chia sẻ ${i + 1}/${L.length}...`); await put(shPath(...L[i]), b64t(shareHtml(...L[i])), "Trang chia sẻ: " + L[i][1].title) } await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap"); return L.length }
+async function writeShare(k, s) { if (cfg.acct) return; await put(shPath(k, s), b64t(shareHtml(k, s)), "Trang chia sẻ: " + s.title); await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap") }
+async function writeAllShare() { if (cfg.acct) throw new Error("Chỉ chủ web mới tạo lại trang chia sẻ được."); const L = ["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => [k, s])); for (let i = 0; i < L.length; i++) { log(`Đang tạo trang chia sẻ ${i + 1}/${L.length}...`); await put(shPath(...L[i]), b64t(shareHtml(...L[i])), "Trang chia sẻ: " + L[i][1].title) } await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap"); return L.length }
 const feedXml = () => {
   const S = data.site || {}; let base = (S.url || "").trim();
   if (!base) base = cfg.r.toLowerCase() === (cfg.u + ".github.io").toLowerCase() ? `https://${cfg.u}.github.io/` : `https://${cfg.u}.github.io/${cfg.r}/`;
@@ -161,15 +176,20 @@ function chdRestore() {
   box.innerHTML = `Đã mở lại bản nháp chưa đăng${d.t ? ` "${esc(d.t)}"` : ""}${w ? `, ${w}` : ""}, lưu lúc ${new Date(d.at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}. <button type="button" class="lnk" id="c_drx">Bỏ nháp này</button>`; box.hidden = false;
   $("#c_drx").onclick = () => { ls.del(chdKey()); $("#c_title").value = $("#c_text").value = ""; box.hidden = true };
 }
+let SITE0 = "{}", REV0 = 0;
+const lsk = k => cfg.acct ? k + ":" + cfg.uid : k; // khóa AI của Quản trị viên lưu riêng, không đè lên của chủ web
 async function save(msg) {
   if (data.site && data.site.tcap !== false) tcapAll();
+  // Nhiều người cùng sửa: nếu ai đó vừa lưu sau lúc mình tải trang thì dừng lại, tránh ghi đè mất chương của họ
+  try { const g = await api("data.json", { q: "?ref=" + cfg.b }); if (g.ok) { const cur = JSON.parse(await ghText(g, "data.json")); if ((cur.rev || 0) !== REV0) throw Object.assign(new Error("Có người khác vừa lưu thay đổi sau lúc bạn mở trang này. Hãy tải lại trang (F5) để lấy bản mới rồi làm lại, để không ghi đè mất thay đổi của họ."), { conflict: 1 }) } } catch (e) { if (e.conflict) throw e }
+  if (cfg.acct) data.site = JSON.parse(SITE0); // Quản trị viên không đổi cài đặt trang web
   data.rev = Date.now(); const own = !STAGE; if (own) STAGE = [];
   try {
     await put("data.json", b64t(JSON.stringify(data, null, 1)), msg);
     try { await put("feed.xml", b64t(feedXml()), "Cập nhật RSS") } catch (e) { log("Đã lưu, nhưng chưa cập nhật được RSS: " + e.message) }
     await flush(msg);
   } finally { if (own) STAGE = null }
-  watchLive(data.rev); dcNotify();
+  REV0 = data.rev; watchLive(data.rev); dcNotify();
 }
 async function run(fn) {
   const bs = [...document.querySelectorAll("button")].filter(b => !b.disabled); bs.forEach(b => b.disabled = true); if (!RUND++) STAGE = []; // nút đang tắt sẵn thì sau đó vẫn tắt
@@ -187,11 +207,13 @@ async function connect(c, after) {
   cfg = c;
   await run(async () => {
     log("Đang kết nối...");
-    const rp = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}`, { headers: { Authorization: "Bearer " + cfg.t } });
-    if (!rp.ok) throw new Error("Không vào được repo (" + rp.status + "). Kiểm tra tên người dùng, tên repo và token.");
+    if (!cfg.acct) { const rp = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}`, { headers: { Authorization: "Bearer " + cfg.t } });
+      if (!rp.ok) throw new Error("Không vào được repo (" + rp.status + "). Kiểm tra tên người dùng, tên repo và token.") }
     const r = await api("data.json", { q: "?ref=" + cfg.b });
     if (r.status === 404) data = {}; else if (r.ok) data = JSON.parse(await ghText(r, "data.json")); else throw new Error("Không đọc được data.json (" + r.status + ")");
+    SITE0 = JSON.stringify(data.site || {}); REV0 = data.rev || 0;
     for (const k of ["tips", "links", "novels", "manga", "videos", "projects"]) data[k] ??= []; data.site ??= {};
+    document.body.classList.toggle("acct", !!cfg.acct); if (cfg.acct) { document.querySelectorAll('#tabs [data-k="site"],#tabs [data-k="hist"],#tabs [data-k="game"],#tabs [data-k="genre"]').forEach(b => b.hidden = true); $("#who").textContent = "Quản trị viên: " + cfg.who }
     if (after) await after();
     $("#login").hidden = $("#setup").hidden = true; $("#bye").hidden = false; $("#app").hidden = false; $("#gate").hidden = true; $("#c_date").value = $("#j_date").value = $("#t_date").value = new Date().toISOString().slice(0, 10);
     fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcLoad(); r2Load(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
@@ -199,6 +221,7 @@ async function connect(c, after) {
 }
 let sealed = null; try { sealed = JSON.parse(ls.get("cfg2") || "null") } catch (e) {}
 const oldCfg = ls.get("cfg"); if (oldCfg) { try { const c = JSON.parse(oldCfg); $("#g_u").value = c.u; $("#g_r").value = c.r; $("#g_b").value = c.b; $("#g_t").value = c.t } catch (e) {} ls.del("cfg") }
+if (!sealed) { $("#setup").open = false; $("#setup").before($("#acct")) } // máy của Quản trị viên: đưa cách đăng nhập bằng tài khoản web lên đầu
 if (sealed) { $("#login").hidden = false; $("#setup").hidden = true; $("#g_u").value = sealed.u; $("#g_r").value = sealed.r; $("#g_b").value = sealed.b; log("Nhập mã PIN để đăng nhập.") }
 $("#l_go").onclick = async () => {
   try { needHttps(); let t; try { t = await unseal($("#l_pin").value, sealed) } catch (e) { throw new Error("Sai mã PIN") } sessionPin = $("#l_pin").value; await connect({ u: sealed.u, r: sealed.r, b: sealed.b, t }) } catch (e) { log("❌ " + e.message) }
@@ -213,6 +236,35 @@ $("#g_go").onclick = async () => {
   } catch (e) { log("❌ " + e.message) }
 };
 $("#l_out").onclick = () => location.reload();
+/* ----- Quản trị viên đăng nhập bằng tài khoản web: đi qua hàm "gh" trên Supabase, không cần mã GitHub ----- */
+$("#a_go").onclick = async () => {
+  const say = m => { $("#a_msg").innerHTML = m }, B = $("#a_go"); B.disabled = true; say("Đang kiểm tra tài khoản...");
+  try {
+    needHttps();
+    const d = await (await fetch("data.json?v=" + Date.now(), { cache: "no-store" })).json(), S = (d.site || {}).sb || {};
+    if (!/^https:\/\//.test(S.url || "") || !S.key) throw new Error("Web chưa kết nối Supabase nên chưa dùng được cách này.");
+    if (!(window.supabase && window.supabase.createClient)) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được thư viện Supabase. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) });
+    const sb = window.supabase.createClient(S.url, S.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { say('Bạn chưa đăng nhập tài khoản web trên trình duyệt này. <a href="index.html#viet/dang-nhap">Đăng nhập trên web</a> rồi quay lại trang này.'); B.disabled = false; return }
+    const { data: pf } = await sb.from("profiles").select("role,display_name").eq("id", session.user.id).maybeSingle();
+    if (!pf || pf.role !== "admin") { say("Tài khoản này chưa có vai trò Quản trị viên. Chủ web cần đặt vai trò trong trang Thành viên của web."); B.disabled = false; return }
+    const fn = S.url.replace(/\/+$/, "") + "/functions/v1/gh";
+    const r = await fetch(fn, { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: S.key, "Content-Type": "application/json" }, body: JSON.stringify({ a: "info" }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.u) throw new Error(j.error === "setup" || r.status === 404 ? "Chủ web chưa cài hàm gh trên Supabase (xem file quan-tri-chung.md)." : j.error === "role" ? "Tài khoản này chưa có vai trò Quản trị viên." : (j.message || "Máy chủ báo lỗi " + r.status));
+    // PIN riêng trên máy này: chỉ để khóa các khóa AI của bạn, không liên quan tới GitHub
+    const mk = "acct2:" + session.user.id; let M = null; try { M = JSON.parse(ls.get(mk) || "null") } catch (e) {}
+    $("#a_pinw").hidden = false; B.hidden = true; say(`Đã nhận tài khoản <b>${esc(pf.display_name || session.user.email)}</b>.`);
+    $("#a_pinl").textContent = M ? "Nhập mã PIN trên máy này" : "Đặt mã PIN cho máy này"; $("#a_pinh").textContent = M ? "" : "Ít nhất 6 ký tự. PIN dùng để khóa khóa AI (dịch truyện) bạn lưu trên máy này."; $("#a_pin").focus();
+    $("#a_ok").onclick = async () => {
+      try { const pin = $("#a_pin").value; if (pin.length < 6) throw new Error("PIN cần ít nhất 6 ký tự");
+        if (M) { try { await unseal(pin, M) } catch (e) { throw new Error("Sai mã PIN") } } else ls.set(mk, JSON.stringify(await seal(pin, "ok")));
+        sessionPin = pin; await connect({ acct: true, uid: session.user.id, u: j.u, r: j.r, b: j.b, sb, fn, key: S.key, who: j.who || pf.display_name || "" });
+      } catch (e) { say("❌ " + esc(e.message)) } };
+    $("#a_pin").onkeydown = e => { if (e.key === "Enter") $("#a_ok").click() };
+  } catch (e) { say("❌ " + esc(e.message)); B.disabled = false }
+};
 
 const NI = {
   game: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', genre: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
@@ -551,7 +603,7 @@ $("#manage").onclick = e => { const b = e.target.closest("button[data-d]"); if (
   run(async () => { if (j === undefined) { const x = data[k][+i], id = (k === "manga" ? "manga" : "novel") + ":" + x.slug; for (const kk of Object.values(KEYS)) for (const y of data[kk] || []) if (y.rel) y.rel = y.rel.filter(r => r !== id); data[k].splice(+i, 1) } else data[k][+i].chapters.splice(+j, 1); await save("Xóa mục"); done("✅ Đã gỡ.") }) };
 
 async function getText(p) {
-  const r = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}/contents/${p}?ref=${cfg.b}&_=${Date.now()}`, { cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: "application/vnd.github.raw+json" } });
+  const r = await ghFetch(`contents/${p}?ref=${cfg.b}&_=${Date.now()}`, { accept: "application/vnd.github.raw+json" });
   if (!r.ok) throw new Error("Không tải được " + p + " (" + r.status + ")"); return r.text();
 }
 let ed = null;
@@ -1150,9 +1202,9 @@ const PVF = {
   groq: "Gói miễn phí không cần thẻ, giới hạn khoảng 30 yêu cầu/phút và theo số token mỗi ngày. Model mã nguồn mở, nên dịch thử để xem tiếng Việt có ổn không.",
   openrouter: "Model có đuôi :free là miễn phí, giới hạn khoảng 20 yêu cầu/phút và 50 yêu cầu/ngày (1.000/ngày nếu tài khoản từng nạp 10 USD). Danh sách model miễn phí thay đổi thường xuyên."
 };
-async function pvSave() { if (!sessionPin) throw new Error("Hãy đăng nhập lại bằng PIN để lưu dịch vụ"); needHttps(); ls.set("llm2", JSON.stringify(await seal(sessionPin, JSON.stringify(PROV)))); pvCool = {}; pvRender() }
+async function pvSave() { if (!sessionPin) throw new Error("Hãy đăng nhập lại bằng PIN để lưu dịch vụ"); needHttps(); ls.set(lsk("llm2"), JSON.stringify(await seal(sessionPin, JSON.stringify(PROV)))); pvCool = {}; pvRender() }
 async function trLoadKey() {
-  try { const o = JSON.parse(ls.get("llm2") || "null"); if (o && sessionPin) PROV = JSON.parse(await unseal(sessionPin, o)) } catch (e) {}
+  try { const o = JSON.parse(ls.get(lsk("llm2")) || "null"); if (o && sessionPin) PROV = JSON.parse(await unseal(sessionPin, o)) } catch (e) {}
   if (!PROV.length) { try { const o = JSON.parse(ls.get("gem2") || "null"); if (o && sessionPin) { PROV = [{ type: "gemini", key: await unseal(sessionPin, o), model: ls.get("gmodel") || PV.gemini.m, url: "", on: true }]; await pvSave(); ls.del("gem2") } } catch (e) {} }
   pvRender();
 }
@@ -2211,7 +2263,7 @@ function szCalc(T, X) { // X: bản danh sách truyện mới nhất trên GitHu
 async function szGet(force) {
   if (SZ && !force) return SZ;
   if (force && SZBUSY) { try { await SZBUSY } catch (e) {} }
-  if (!SZBUSY) SZBUSY = (async () => { try { const T = await repoTree(force); SZ = szCalc(T); try { const r = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}`, { cache: "no-store", headers: { Authorization: "Bearer " + cfg.t } }); if (r.ok) SZ.repoKB = (await r.json()).size } catch (e) {} return SZ } finally { SZBUSY = null } })();
+  if (!SZBUSY) SZBUSY = (async () => { try { const T = await repoTree(force); SZ = szCalc(T); try { const r = await ghFetch(""); if (r.ok) SZ.repoKB = (await r.json()).size } catch (e) {} return SZ } finally { SZBUSY = null } })();
   return SZBUSY;
 }
 const szPct = n => Math.min(100, n / SZLIM * 100), szLv = n => n >= .9 * SZLIM ? "bad" : n >= .7 * SZLIM ? "warn" : "ok";
@@ -2250,7 +2302,7 @@ function szClean() {
 /* ===== Lịch sử thay đổi và khôi phục ===== */
 let HS = null, HSPAGE = 1;
 const RAWC = new Map();
-async function rawAt(p, sha) { const k = sha + ":" + p; if (RAWC.has(k)) return RAWC.get(k); const r = await fetch(`https://api.github.com/repos/${cfg.u}/${cfg.r}/contents/${p}?ref=${sha}`, { cache: "no-store", headers: { Authorization: "Bearer " + cfg.t, Accept: "application/vnd.github.raw+json" } }); if (r.status === 404) { RAWC.set(k, null); return null } if (!r.ok) throw new Error("Không đọc được " + p + " (" + r.status + ")"); const t = await r.text(); RAWC.set(k, t); return t }
+async function rawAt(p, sha) { const k = sha + ":" + p; if (RAWC.has(k)) return RAWC.get(k); const r = await ghFetch(`contents/${p}?ref=${sha}`, { accept: "application/vnd.github.raw+json" }); if (r.status === 404) { RAWC.set(k, null); return null } if (!r.ok) throw new Error("Không đọc được " + p + " (" + r.status + ")"); const t = await r.text(); RAWC.set(k, t); return t }
 const dataAt = async sha => { const t = await rawAt("data.json", sha); if (t == null) return null; const d = JSON.parse(t); for (const k of ["tips", "links", "novels", "manga", "videos", "projects"]) d[k] ??= []; d.site ??= {}; return d };
 const whenVN = iso => { const d = new Date(iso), z = n => String(n).padStart(2, "0"), t = z(d.getHours()) + ":" + z(d.getMinutes()), days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return days === 0 ? "hôm nay " + t : days === 1 ? "hôm qua " + t : `${t} ngày ${z(d.getDate())}/${z(d.getMonth() + 1)}${days > 300 || d.getFullYear() !== new Date().getFullYear() ? "/" + d.getFullYear() : ""}` };
 const jnorm = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().filter(q => !(x[q] == null || x[q] === "" || x[q] === false || (Array.isArray(x[q]) && !x[q].length) || (typeof x[q] === "object" && !Array.isArray(x[q]) && !Object.keys(x[q]).length))).map(q => [q, x[q]])) : x); // so sánh bỏ qua ô trống
