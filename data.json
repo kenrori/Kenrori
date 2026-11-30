@@ -10422,7 +10422,8 @@
       "novels/futago-matomete-kanojo-ni-shinai/c105_mx1jzsxd/015.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c105_mx1jzsxd/016.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c105_mx1jzsxd/017.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -10581,7 +10582,8 @@
       "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/016.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/017.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c103_mx1jy7ke/018.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -10753,7 +10755,8 @@
       "novels/futago-matomete-kanojo-ni-shinai/c104_mx1jz8g4/015.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c104_mx1jz8g4/016.webp",
       "novels/futago-matomete-kanojo-ni-shinai/c104_mx1jz8g4/017.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -10955,7 +10958,8 @@
       "novels/last-embryo/c1_mx1shh80/013.webp",
       "novels/last-embryo/c1_mx1shh80/014.webp",
       "novels/last-embryo/c1_mx1shh80/015.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -11070,7 +11074,8 @@
       "novels/last-embryo/c15_mx1sj3a6/014.webp",
       "novels/last-embryo/c15_mx1sj3a6/015.webp",
       "novels/last-embryo/c15_mx1sj3a6/016.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Minh Họa",
@@ -11087,7 +11092,8 @@
       "novels/last-embryo/c16_mx1sj495/007.webp",
       "novels/last-embryo/c16_mx1sj495/008.webp",
       "novels/last-embryo/c16_mx1sj495/009.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -14367,5 +14373,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796057737951
+ "rev": 1796057793929
 }
