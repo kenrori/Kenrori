@@ -13,7 +13,7 @@
   custom: { n: "Tùy chỉnh", m: "", h: "(key của dịch vụ đó; Ollama chạy trên máy thì để trống)" }
 };
 const PVM = {
-  gemini: [["gemini-3.6-flash", "có trong gói miễn phí"], ["gemini-3.8-flash", "có trong gói miễn phí"], ["gemini-2.5-flash", "có trong gói miễn phí"], ["gemini-2.5-flash-lite", "miễn phí, nhẹ, nhanh"]],
+  gemini: [["gemini-3.6-flash", "cân bằng, nên dùng"], ["gemini-3.8-flash", "mới nhất, dịch hay hơn, chậm hơn"], ["gemini-3.7-flash", "mạnh"], ["gemini-3.5-flash-lite", "nhẹ, nhanh"], ["gemini-2.5-flash", "đời cũ"], ["gemini-2.5-flash-lite", "đời cũ, rất nhanh"]],
   groq: [["openai/gpt-oss-120b", "miễn phí, giới hạn token mỗi ngày"], ["qwen/qwen3.8-27b", "miễn phí"], ["openai/gpt-oss-20b", "miễn phí, nhẹ"]],
   openrouter: [["openrouter/free", "miễn phí, tự chọn ngẫu nhiên một model miễn phí"], ["google/gemma-4-26b-a4b-it:free", "miễn phí"], ["nvidia/nemotron-3-ultra-550b-a55b:free", "miễn phí"]],
   anthropic: [["claude-sonnet-5-5", "trả phí"], ["claude-haiku-5-5", "trả phí, rẻ và nhanh"], ["claude-opus-5-5", "trả phí, mạnh nhất"]],
@@ -61,9 +61,11 @@ async function callOne(p, prompt, o = {}) {
     if (extra && p.type === "openai" && /^(gpt-5|gpt-6|o\d)/.test(p.model)) { body.reasoning_effort = "low"; hasX = true }
     pick = j => j.choices?.[0]?.message?.content || ""; dpick = j => j.choices?.[0]?.delta?.content || "";
   }
-  let r;
-  try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) }) }
-  catch (e) { throw new PvErr("Không kết nối được (mạng, trình chặn quảng cáo, hoặc dịch vụ không cho gọi từ trình duyệt)", 0) }
+  let r; const ac = new AbortController(), T0 = o.timeout || 120000; let tm = 0; const arm = ms => { clearTimeout(tm); tm = setTimeout(() => ac.abort(), ms) }; arm(T0);
+  const late = () => new PvErr(`Dịch vụ không trả lời sau ${Math.round(T0 / 1000)} giây. Thử lại, hoặc chọn model khác (model "lite" nhanh hơn)`, -3);
+  try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: ac.signal }) }
+  catch (e) { clearTimeout(tm); if (ac.signal.aborted) throw late(); throw new PvErr("Không kết nối được (mạng, trình chặn quảng cáo, hoặc dịch vụ không cho gọi từ trình duyệt)", 0) }
+  if (!r.ok) clearTimeout(tm);
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
     if (r.status === 400 && hasX) { NOX.add(xk); return callOne(p, prompt, o) }
@@ -74,11 +76,12 @@ async function callOne(p, prompt, o = {}) {
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
     try {
       for (;;) {
-        const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let n;
+        arm(90000); const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let n;
         while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { continue } if (j.error) throw new PvErr(j.error.message || "Dịch vụ báo lỗi giữa chừng", -2); const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
       }
-    } catch (e) { if (e instanceof PvErr) throw e; throw new PvErr("Mất kết nối giữa chừng", 0) }
-  } else t = pick(await r.json().catch(() => ({})));
+    } catch (e) { clearTimeout(tm); if (e instanceof PvErr) throw e; if (ac.signal.aborted) throw new PvErr("Dịch vụ ngừng trả chữ quá 90 giây, đã dừng", -3); throw new PvErr("Mất kết nối giữa chừng", 0) }
+  } else { const j = await r.json().catch(() => null); if (!j && ac.signal.aborted) { clearTimeout(tm); throw late() } t = pick(j || {}) }
+  clearTimeout(tm);
   t = String(t || "").trim(); if (!t) throw new PvErr("Không trả về nội dung (có thể bị bộ lọc nội dung chặn)", -1);
   return t;
 }
@@ -141,7 +144,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
 <details class="tdxd"${st.gl ? " open" : ""}><summary>Bảng tên riêng <small>giữ tên nhân vật nhất quán</small></summary><p class="tdxl">Mỗi dòng một tên: <code>tên gốc = tên dịch</code>. Bảng được nhớ trên máy này.</p>${o.glPick ? `<div class="tdxgp">${o.glPick}</div>` : ""}<textarea id="kd_gl" rows="4" placeholder="リムル = Rimuru&#10;林动 = Lâm Động"></textarea><label class="tdxst">Yêu cầu thêm về văn phong <input id="kd_style" placeholder="Ví dụ: giọng hài hước, nhân vật chính xưng tôi"></label></details>
 ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd" id="kd_set"${P0.key ? "" : " open"}><summary>Khóa AI của bạn <small id="kd_ks">${P0.key ? esc((PV[P0.type] || {}).n || P0.type) + ", đã lưu" : "chưa có"}</small></summary>
 <p class="tdxl">Lấy khóa <b>Gemini miễn phí</b> tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (đăng nhập Google, bấm Create API key, chép khóa). Khóa chỉ lưu trên trình duyệt của bạn và chỉ gửi thẳng tới dịch vụ AI, web không thấy khóa. ${esc(PVF.gemini)}</p>
-<div class="tdxk"><label>Dịch vụ<select id="kd_type">${SVC.map(k => `<option value="${k}"${P0.type === k ? " selected" : ""}>${PV[k].n}</option>`).join("")}</select></label><label>Model<input id="kd_model" list="kd_ml" value="${esc(P0.model)}"><datalist id="kd_ml"></datalist></label><label class="tdxkk">Khóa<input id="kd_key" type="password" autocomplete="off" value="${esc(P0.key)}" placeholder="Dán khóa vào đây"></label></div>
+<div class="tdxk"><label>Dịch vụ<select id="kd_type">${SVC.map(k => `<option value="${k}"${P0.type === k ? " selected" : ""}>${PV[k].n}</option>`).join("")}</select></label><label>Model<select id="kd_msel"></select><input id="kd_model" value="${esc(P0.model)}" placeholder="Tên model" hidden></label><label class="tdxkk">Khóa<input id="kd_key" type="password" autocomplete="off" value="${esc(P0.key)}" placeholder="Dán khóa vào đây"></label></div>
 <label class="tdxrem"><input type="checkbox" id="kd_rem"${LS.get("kd_prov") || !P0.key ? " checked" : ""}> Nhớ khóa trên máy này (bỏ chọn nếu đang dùng máy chung)</label>
 <div class="tdxa"><button type="button" class="btn" id="kd_save">Lưu và thử khóa</button><button type="button" class="btn" id="kd_del"${P0.key ? "" : " hidden"}>Xóa khóa</button><small id="kd_kmsg"></small></div></details>`}
 </div>`;
@@ -156,10 +159,13 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
     if (o.setGl) o.setGl(t => { $("#kd_gl").value = t; LS.set("kd_gl", t) });
     // khóa AI của người dùng (trang chính)
     if (!admin) {
-      const ml = () => { $("#kd_ml").innerHTML = (PVM[$("#kd_type").value] || []).map(([m, d]) => `<option value="${esc(m)}">${esc(d)}</option>`).join("") }; ml();
+      const ml = () => { const L = PVM[$("#kd_type").value] || [], cur = $("#kd_model").value.trim(), inL = L.some(x => x[0] === cur), S = $("#kd_msel");
+        S.innerHTML = L.map(([m, d]) => `<option value="${esc(m)}">${esc(m)} (${esc(d)})</option>`).join("") + '<option value="_">Khác, tự nhập tên model</option>';
+        S.value = inL ? cur : "_"; $("#kd_model").hidden = inL };
+      ml(); $("#kd_msel").onchange = e => { const v = e.target.value; if (v === "_") { $("#kd_model").hidden = false; $("#kd_model").focus() } else { $("#kd_model").value = v; $("#kd_model").hidden = true } };
       $("#kd_type").onchange = () => { $("#kd_model").value = PV[$("#kd_type").value].m; ml() };
       $("#kd_save").onclick = async () => { const p = { type: $("#kd_type").value, model: $("#kd_model").value.trim() || PV[$("#kd_type").value].m, key: $("#kd_key").value.trim() }, m = $("#kd_kmsg"); if (!p.key) { m.textContent = "Hãy dán khóa trước."; return }
-        m.textContent = "Đang thử khóa..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!"); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { m.textContent = "Chưa dùng được: " + e.message } };
+        const sv = $("#kd_save"); sv.disabled = true; m.textContent = "Đang thử khóa (tối đa 40 giây)..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!", { timeout: 40000 }); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { if (e.st === -3) { LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e2) {} $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false; m.textContent = "Đã lưu khóa nhưng chưa thử được: " + e.message } else m.textContent = "Chưa dùng được: " + e.message } finally { sv.disabled = false } };
       $("#kd_del").onclick = () => { LS.set("kd_prov", null); try { sessionStorage.removeItem("kd_prov") } catch (e) {} $("#kd_key").value = ""; $("#kd_ks").textContent = "chưa có"; $("#kd_kmsg").textContent = "Đã xóa khóa khỏi máy này."; $("#kd_del").hidden = true };
     }
     const ai = o.ai || (async (prompt, q) => { const p = myProv(); if (!p) { const d = $("#kd_set"); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }) } throw new Error("Hãy dán khóa AI ở mục Khóa AI của bạn (Gemini có gói miễn phí), hoặc chọn Dịch nhanh trên máy.") } return callOne(p, prompt, q) });
@@ -192,7 +198,7 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
 .tdxa{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tdxa .btn{margin:0}.tdxa small{color:var(--mu);font-size:.84rem}
 .tdxd{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxd summary{cursor:pointer;font-weight:700}.tdxd summary small{font-weight:400;color:var(--mu);margin-left:6px}.tdxd[open] summary{margin-bottom:8px}.tdxd textarea,.tdxd input:not([type=checkbox]),.tdxd select{background:var(--bg)}
 .tdxd textarea{width:100%;margin-top:8px}.tdxst{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:.84rem;color:var(--mu)}
-.tdxk{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:10px;margin:10px 0 8px}.tdxk label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mu);margin:0}.tdxrem{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:0 0 10px}
+.tdxk{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:10px;margin:10px 0 8px}.tdxk label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mu);margin:0}.tdxk [hidden]{display:none!important}.tdxk label select+input{margin-top:6px}.tdxrem{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:0 0 10px}
 .tdxd .btn{background:var(--bg);border:1px solid var(--line,rgba(127,127,127,.3))}.tdxgp{margin-top:8px}.tdxai{background:var(--s1);border-radius:10px;padding:10px 12px}
 @media(max-width:760px){.tdxg{grid-template-columns:1fr}.tdxc textarea{min-height:200px}.tdxk{grid-template-columns:1fr}.tdxo label{flex:1 1 140px}.tdxo select{min-width:0;width:100%}}`;
   document.head.appendChild(css);
