@@ -461,6 +461,17 @@ function rset(k, d) {
 /* ---------- Trang Cài đặt: giao diện, đọc truyện, nghe truyện, Kiku, dữ liệu trên máy ---------- */
 const cdSw = (id, on, title, desc, dis) => `<label class="cdr cdsw"><span class="cdl"><b>${title}</b>${desc ? `<small>${desc}</small>` : ""}</span><input type="checkbox" id="${id}"${on ? " checked" : ""}${dis ? " disabled" : ""}><span class="cdt" aria-hidden="true"></span></label>`;
 const cdSeg = (k, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-rs="${k}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`;
+// Ô chọn giọng: giọng của web (luôn có) và giọng có sẵn trong máy
+function cdVoice(T, tc, V) {
+  const e = T.engine(), W = T.webVoices(), cur = tc.voice, sv = T.pick(), P = T.piper;
+  const sysLbl = v => esc(v.name.replace(/^Microsoft |^Google /, "").replace(/\s*Online \(Natural\)/i, "").replace(/\s*-\s*Vietnamese.*$/i, "")) + (/natural|online|neural/i.test(v.name) ? " (tự nhiên)" : "");
+  const webLbl = w => w.eng === "cloud" ? `${w.name}${T.cloud.login() ? "" : " (cần đăng nhập)"}` : `${w.name}${P.ready() ? "" : ` (tải ${P.mb} MB một lần)`}`;
+  const opts = `<option value=""${!cur ? " selected" : ""}>Tự chọn giọng hợp nhất</option>${W.length ? `<optgroup label="Giọng của web">${W.map(w => `<option value="${w.id}"${cur === w.id ? " selected" : ""}>${webLbl(w)}</option>`).join("")}</optgroup>` : ""}${V.length ? `<optgroup label="Giọng trong máy">${V.map(v => `<option value="${esc(v.name)}"${cur === v.name ? " selected" : ""}>${sysLbl(v)}</option>`).join("")}</optgroup>` : ""}`;
+  const now = e === "cloud" ? "HoaiMy, tạo trên máy chủ của web. Đoạn đã có người nghe sẽ phát ngay." : e === "web" ? `Giọng nữ chạy ngay trên máy bạn. ${P.ready() ? "Đã tải về máy, nghe được cả khi mất mạng." : `Lần đầu cần tải khoảng ${P.mb} MB, nên dùng Wi-Fi.`}` : sv ? sysLbl(sv) + ", giọng có sẵn trong máy." : "Máy này chưa có giọng tiếng Việt.";
+  const warn = cur === "web:hoaimy" && !T.cloud.login() ? `<p class="cdnote">Giọng HoaiMy cần đăng nhập. Khi chưa đăng nhập, web dùng giọng khác.</p>` : "";
+  const pbtn = P.ok() && (e === "web" || cur === "web:piper") ? (P.ready() ? '<button type="button" class="btn sm" id="cd_prm">Xóa giọng đã tải</button>' : `<button type="button" class="btn sm" id="cd_pdl"${P.busy() ? " disabled" : ""}>Tải trước (${P.mb} MB)</button>`) : "";
+  return `<div class="cdr"><span class="cdl"><b>Giọng đọc</b><small>Đang dùng: ${now}</small></span><div class="cdx"><div class="cdvo"><select id="cd_vo" aria-label="Giọng đọc">${opts}</select><button type="button" class="btn sm" id="cd_try">Nghe thử</button>${pbtn}</div><p class="cdst" id="cd_pst" role="status" aria-live="polite"></p></div></div>${warn}`;
+}
 function cdDraw() {
   const m = $("#cdm"); if (!m) return; const T = window.TTS, tc = T ? T.cfg() : {}, V = T ? T.voices() : [], cur = T && T.pick(), kk = (DATA.site.kiku || {}).on !== false;
   const row = (t, d, ctl) => `<div class="cdr"><span class="cdl"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span><div class="cdx">${ctl}</div></div>`;
@@ -473,13 +484,13 @@ ${row("Cỡ chữ", "", stp("fs", RS.fs, "px"))}${row("Giãn dòng", "", stp("lh
 ${row("Màu nền trang đọc", "Riêng cho khung đọc chương, không đổi màu cả web.", cdSeg("bg", [["", "Theo giao diện"], ["sepia", "Giấy cũ"], ["night", "Đen"]], RS.bg))}${row("Độ rộng khung đọc", "", cdSeg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]], RS.w))}
 ${row("Cách đọc manga", "", `<div class="seg" role="group"><button type="button" data-mm="scroll" class="${ls.get("mm") === "page" ? "" : "on"}">Cuộn dọc</button><button type="button" data-mm="page" class="${ls.get("mm") === "page" ? "on" : ""}">Lật trang</button></div>`)}</section>
 <section class="cdc" id="cd-nghe"><h2>Nghe truyện</h2>${!T || !T.ok ? '<p class="cdwarn">Trình duyệt này không hỗ trợ đọc to văn bản. Hãy thử Chrome, Edge hoặc Safari bản mới.</p>' : `
-<p class="cdint">Bấm <b>Nghe chương này</b> ở đầu mỗi chương truyện chữ. Máy sẽ đọc từng đoạn, tô sáng đoạn đang đọc. Giọng đọc lấy từ máy và trình duyệt của bạn, không tốn phí và không gửi chữ đi đâu.</p>
+<p class="cdint">Bấm <b>Nghe chương này</b> ở đầu mỗi chương truyện chữ. Máy sẽ đọc từng đoạn và tô sáng đoạn đang đọc. Bạn có thể dùng giọng của web hoặc giọng có sẵn trong máy.</p>
 ${cdSw("cd_tts", tc.on, "Hiện nút Nghe truyện", "Tắt nếu bạn không dùng, nút sẽ ẩn khỏi trang đọc.")}
 <div class="cdsub"${tc.on ? "" : " hidden"}>
-${row("Giọng đọc", V.length ? `${V.length} giọng tiếng Việt trên máy này.` : "Máy này chưa có giọng tiếng Việt.", `<div class="cdvo"><select id="cd_vo" aria-label="Giọng đọc">${V.length ? V.map(v => `<option value="${esc(v.name)}"${cur && cur.name === v.name ? " selected" : ""}>${esc(v.name.replace(/^Microsoft |^Google /, "").replace(/\s*Online \(Natural\)/i, "").replace(/\s*-\s*Vietnamese.*$/i, ""))}${/natural|online|neural/i.test(v.name) ? " (tự nhiên)" : ""}</option>`).join("") : '<option value="">Giọng mặc định của máy</option>'}</select><button type="button" class="btn sm" id="cd_try">Nghe thử</button></div>`)}
-${V.length ? "" : `<details class="cdhelp" open><summary>Cách thêm giọng tiếng Việt</summary><ul><li><b>Máy tính:</b> dùng trình duyệt <b>Microsoft Edge</b> là có sẵn giọng tiếng Việt đọc tự nhiên (HoaiMy, NamMinh). Chrome có giọng "Google Tiếng Việt".</li><li><b>Windows:</b> Cài đặt › Thời gian và ngôn ngữ › Giọng nói › Thêm giọng › Tiếng Việt.</li><li><b>Android:</b> Cài đặt › Hỗ trợ tiếp cận › Chuyển văn bản thành giọng nói › chọn Google, tải dữ liệu Tiếng Việt.</li><li><b>iPhone, iPad:</b> Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Việt › tải giọng Linh.</li></ul><p>Thêm xong thì tải lại trang này.</p></details>`}
+${cdVoice(T, tc, V)}
+${!V.length && T.sysOk ? `<details class="cdhelp"><summary>Muốn dùng giọng có sẵn trong máy?</summary>${navigator.brave ? '<p class="cdbr"><b>Bạn đang dùng Brave.</b> Brave không có giọng đọc riêng mà chỉ dùng giọng cài trong máy (Windows, macOS). Hãy cài giọng tiếng Việt cho máy theo hướng dẫn dưới đây, rồi <b>tắt hẳn Brave và mở lại</b>. Nếu vẫn chưa thấy, bấm biểu tượng sư tử cạnh thanh địa chỉ, tắt Shields cho trang này rồi tải lại. Hoặc chọn <b>Giọng nữ của web</b> ở trên, không cần cài gì.</p>' : ""}<ul><li><b>Máy tính:</b> dùng trình duyệt <b>Microsoft Edge</b> là có sẵn giọng tiếng Việt đọc tự nhiên (HoaiMy, NamMinh). Chrome có giọng "Google Tiếng Việt".</li><li><b>Windows 10, 11:</b> Cài đặt (Settings) › Thời gian và ngôn ngữ (Time &amp; language) › Giọng nói (Speech) › Quản lý giọng nói, bấm Thêm giọng (Add voices) › chọn Tiếng Việt, cài giọng <b>Microsoft An</b>.</li><li><b>macOS:</b> Cài đặt hệ thống › Trợ năng › Nội dung được đọc › Giọng hệ thống › Quản lý giọng › tick Tiếng Việt (Linh).</li><li><b>Android:</b> Cài đặt › Hỗ trợ tiếp cận › Chuyển văn bản thành giọng nói › chọn Google, tải dữ liệu Tiếng Việt.</li><li><b>iPhone, iPad:</b> Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Việt › tải giọng Linh.</li></ul><p>Thêm xong thì tải lại trang này.</p></details>` : ""}
 ${row("Tốc độ đọc", "", `<div class="cdrg"><input type="range" id="cd_rate" min="0.5" max="2" step="0.05" value="${tc.rate}" aria-label="Tốc độ đọc"><output id="cd_rate_v">${(+tc.rate).toFixed(2).replace(/0$/, "").replace(".", ",")}x</output></div>`)}
-${row("Cao độ giọng", "", `<div class="cdrg"><input type="range" id="cd_pitch" min="0.5" max="1.5" step="0.05" value="${tc.pitch}" aria-label="Cao độ giọng"><output id="cd_pitch_v">${(+tc.pitch).toFixed(2).replace(/0$/, "").replace(".", ",")}</output></div>`)}
+${T.engine() === "sys" ? row("Cao độ giọng", "", `<div class="cdrg"><input type="range" id="cd_pitch" min="0.5" max="1.5" step="0.05" value="${tc.pitch}" aria-label="Cao độ giọng"><output id="cd_pitch_v">${(+tc.pitch).toFixed(2).replace(/0$/, "").replace(".", ",")}</output></div>`) : ""}
 ${cdSw("cd_next", tc.next, "Tự sang chương sau", "Đọc hết chương thì tự mở và đọc tiếp chương kế tiếp.")}${cdSw("cd_follow", tc.follow, "Tự cuộn theo đoạn đang đọc", "Nếu bạn tự cuộn đi chỗ khác, trang sẽ để yên vài giây rồi mới cuộn theo lại.")}
 ${cdSw("cd_title", tc.title, "Đọc tên chương", "Đọc tên chương trước khi vào nội dung.")}${cdSw("cd_fn", tc.fn, "Đọc cả chú thích", "Đọc nội dung chú thích ngay sau chữ có chú thích.")}</div>`}</section>
 ${kk ? `<section class="cdc" id="cd-kiku"><h2>Trợ lý Kiku</h2>${cdSw("cd_kk", ls.get("kk_hide") !== "1", "Hiện Kiku ở góc màn hình", "Tắt nếu Kiku che nội dung. Bật lại lúc nào cũng được.")}</section>` : ""}
@@ -490,13 +501,16 @@ function cdInit(sub) {
   const go = k => { const el = $("#cd-" + k); document.querySelectorAll(".cdn a").forEach(a => a.classList.toggle("on", a.dataset.cd === k)); if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30) };
   if (sub) go(sub);
   if (window.TTS) TTS.onVoices = () => { if ($("#cdm")) { const y = scrollY; cdDraw(); scrollTo(0, y) } };
+  if (window.TTS) TTS.onStatus = m => { const x = $("#cd_pst"); if (x) x.textContent = m || "" };
   m.addEventListener("click", e => {
-    const t = e.target.closest("[data-th],[data-rs],[data-st],[data-mm],#cd_try,#cd_clr,#cd_rst"); if (!t) return;
+    const t = e.target.closest("[data-th],[data-rs],[data-st],[data-mm],#cd_try,#cd_clr,#cd_rst,#cd_pdl,#cd_prm"); if (!t) return;
     if (t.dataset.th) { ls.set("skin", t.dataset.th); ls.set("theme", ""); thApply(t.dataset.th) }
     else if (t.dataset.rs) { RS[t.dataset.rs] = t.dataset.v; applyRS() }
     else if (t.dataset.st) { rset(t.dataset.st, +t.dataset.d); return cdKeep() }
     else if (t.dataset.mm) ls.set("mm", t.dataset.mm);
     else if (t.id === "cd_try") { TTS.sample(); return }
+    else if (t.id === "cd_pdl") { t.disabled = true; TTS.piper.get().then(() => { if (TTS.piper.ready()) { cdKeep(); toast("Đã tải xong giọng đọc, nghe được cả khi mất mạng") } else t.disabled = false }); return }
+    else if (t.id === "cd_prm") { if (!confirm("Xóa giọng của web đã tải trong máy này? Lần sau dùng sẽ phải tải lại.")) return; TTS.piper.remove().then(() => { cdKeep(); toast("Đã xóa giọng đã tải") }); return }
     else if (t.id === "cd_clr") { if (!confirm("Xóa chỗ đọc dở và danh sách chương đã đọc trên máy này?")) return; Object.keys(localStorage).filter(k => /^(novel|manga|webnovel|st):|^(t|r|bm):/.test(k)).forEach(k => localStorage.removeItem(k)); toast("Đã xóa lịch sử đọc trên máy này"); return }
     else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "mm"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
     cdKeep();
@@ -504,7 +518,7 @@ function cdInit(sub) {
   m.addEventListener("change", e => { const t = e.target, T = window.TTS;
     const map = { cd_tts: "on", cd_next: "next", cd_follow: "follow", cd_title: "title", cd_fn: "fn" };
     if (map[t.id] && T) { T.set(map[t.id], t.checked); if (t.id === "cd_tts") { const sb = m.querySelector(".cdsub"); if (sb) sb.hidden = !t.checked } }
-    else if (t.id === "cd_vo" && T) T.set("voice", t.value);
+    else if (t.id === "cd_vo" && T) { T.set("voice", t.value); cdKeep() }
     else if (t.id === "cd_rm") { ls.set("rm", t.checked ? "1" : ""); root.classList.toggle("rm", t.checked) }
     else if (t.id === "cd_kk") { ls.set("kk_hide", t.checked ? "" : "1"); document.body.classList.toggle("kkoff", !t.checked) } });
   m.addEventListener("input", e => { const t = e.target, T = window.TTS; if (!T || !/^cd_(rate|pitch)$/.test(t.id)) return; const k = t.id.slice(3); T.set(k, +t.value); $("#" + t.id + "_v").textContent = (+t.value).toFixed(2).replace(/0$/, "").replace(".", ",") + (k === "rate" ? "x" : "") });
