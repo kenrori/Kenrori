@@ -804,15 +804,17 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 @media(max-width:600px){.fsh-h{flex-wrap:wrap}.fsh-h .fstabs{order:3;flex-basis:100%;margin:0}.libs .sh{flex-wrap:wrap;gap:8px}}
 .rcs{min-width:0}.rcs .sc small,.rcs .sc small span{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Nhãn "Mới nhất" ở bìa lớn trang chủ: đặt dưới bìa, không che chữ trên bìa */
-.book .obi{top:calc(100% + 16px);bottom:auto;left:4px;right:4px;transform:rotate(2deg);transform-origin:top left;padding:9px 12px 10px 14px;gap:2px;border-radius:10px;background:rgba(14,11,24,.62);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 28px -14px #000;font-size:.82rem}
+.book .obi{position:relative;top:auto;bottom:auto;left:auto;right:auto;margin:16px 4px 0;transform:rotate(2deg);transform-origin:top left;padding:9px 12px 10px 14px;gap:2px;border-radius:10px;background:rgba(14,11,24,.62);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 28px -14px #000;font-size:.82rem}
 .book .obi::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
 .book .obi small{display:flex;align-items:center;gap:6px;font-size:.7rem;font-weight:600;opacity:1;color:rgba(255,255,255,.72)}
 .book .obi small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent)}
 .book .obi b{font-weight:700;line-height:1.35;font-size:.86rem}
-.book .obi.soon{background:rgba(14,11,24,.62)}.hs .book{margin-bottom:64px}
+.book .obi.soon{background:rgba(14,11,24,.62)}
 .sc:hover .book .obi{background:rgba(14,11,24,.62)}
 /* Nhãn trên bìa thẻ truyện: gọn ở góc dưới, chỉ che một góc nhỏ */
 .cover .obi{left:6px;right:auto;bottom:6px;max-width:calc(100% - 12px);padding:3px 4px 3px 8px;border-radius:7px;gap:6px;background:rgba(14,11,24,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;box-shadow:0 4px 12px -4px #000a;font-size:.7rem;font-weight:600}
 .cover .obi>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cover .obi em{border-radius:4px;padding:0 5px;font-size:.68rem}
 .cover .obi.soon{padding:3px 8px}.sc:hover .cover .obi{background:rgba(14,11,24,.86)}
-@media(max-width:700px){.book .obi{top:calc(100% + 10px);padding:6px 9px 7px 11px;font-size:.72rem}.book .obi small{display:flex;font-size:.62rem}.book .obi b{font-size:.74rem}.hs .book{margin-bottom:48px}}
+@media(max-width:700px){.book .obi{margin-top:10px;padding:6px 9px 7px 11px;font-size:.72rem}.book .obi small{display:flex;font-size:.62rem}.book .obi b{font-size:.74rem}}
+
+.book{display:flex;flex-direction:column}.book .obi{display:flex}
