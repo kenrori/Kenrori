@@ -743,6 +743,8 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
       let col = get(s, "color"), bg = get(s, "background-color") || (tg === "MARK" ? "#fff176" : ""); if (tg === "FONT" && el.getAttribute("color")) col = el.getAttribute("color");
       if (!COLOK(col) || (() => { const l = cLum(col); return l < 0 || l < .13 || l > .93 })()) col = "";
       if (!COLOK(bg) || (() => { const l = cLum(bg); return l === -2 || l < 0 || l > .97 })()) bg = "";
+      // Nền xám hoặc rất tối thường là màu khung của trang chat AI (DeepSeek, ChatGPT...), không phải bút dạ quang: bỏ đi
+      if (bg) { const c = kRGB(bg); if (c && !/^(#e0e0e0|rgb\(224, ?224, ?224\))$/i.test(bg.trim()) && (kHSL(c)[1] < .15 || kRL(c) < .06)) bg = "" }
       let fc = fsCls(get(s, "font-size") || (tg === "FONT" ? el.getAttribute("size") : "")); [...(el.classList || [])].forEach(c => { if (/^fs-(s|l|xl|xxl)$/.test(c)) fc = c });
       const sub = tg === "SUB" || /^sub$/.test(va), sup = tg === "SUP" || /^super$/.test(va);
       let cur = parent; const add = n => { cur.appendChild(n); cur = n };
