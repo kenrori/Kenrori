@@ -1473,7 +1473,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
 
   /* ---------- Khung lớn đầu trang, chỉ ở tab Sáng tác (trang chủ không trộn truyện Sáng tác) ---------- */
   async function heroAdd(ws) {
-    ws = (ws || []).filter(w => !w.mature).slice(0, 10); if (!ws.length) return;
+    ws = (ws || []).slice(0, 10); if (!ws.length) return; const ok18 = !!ss.get("st18");
     const { data: cs } = await sb.from("chapters").select("id,work_id,title,vol,ord").in("work_id", ws.map(w => w.id)).eq("published", true);
     const H0 = ws.map(w => ({ w, L: (cs || []).filter(c => c.work_id === w.id).sort((a, b) => (a.ord || 0) - (b.ord || 0)) })); // truyện mới chưa có chương vẫn hiện, ghi "Sắp ra mắt"
     if (!H0.length || location.hash !== "#sang-tac" || $("#hero")) return;
@@ -1483,9 +1483,9 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
     const S0 = [...hero.querySelectorAll(".hs")], D0 = [...hn.querySelectorAll(".hdot")], dm = new Map(); S0.forEach((x, i) => { if (D0[i]) dm.set(x, D0[i]) });
     for (const { w, L } of H0) {
       const id = esc(w.id), t = esc(w.title), cov = isCover(w.cover_url) ? w.cover_url : "", lc = L[L.length - 1], cont = ls.get("st:" + w.id), goId = cont && L.some(c => c.id === cont) ? cont : L.length ? L[0].id : "", u = String(w.updated_at || w.created_at || "");
-      const sl = document.createElement("div"); sl.className = "hs"; sl.dataset.u = u;
-      sl.innerHTML = `<div class="hb" style="--h:${hue(w.title)}${cov ? `;background-image:url(&quot;${esc(cov)}&quot;)` : ""}"></div><div class="hw"><a class="book" href="#st/${id}" aria-label="${t}"><span class="cover" style="--h:${hue(w.title)}">${cov ? imgTag(cov) : ""}<b>${t}</b></span>${lc ? `<span class="obi"><small>Mới nhất</small><b>${esc(((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title)}</b></span>` : '<span class="obi soon"><b>Sắp ra mắt</b></span>'}</a><div class="hi"><a href="#st/${id}" title="${t}"><h2${hLen(w.title)}>${t}</h2></a><div class="hau"><span>Tác giả</span><b>${esc(aName(w))}</b></div><div class="htg"><span class="hst">Sáng tác</span>${(w.genres || []).slice(0, 5).map(g => `<span>${esc(g)}</span>`).join("")}</div><p>${esc(w.summary)}</p><div class="hcta">${goId ? `<a class="btn pri" href="#st/${id}/${esc(goId)}">${ic(I.play)}${cont ? "Đọc tiếp" : "Đọc ngay"}</a>` : ""}<a class="btn hsec" href="#st/${id}">Xem chi tiết</a></div></div></div>`;
-      const dt = document.createElement("button"); dt.className = "hdot"; dt.setAttribute("role", "tab"); dt.setAttribute("aria-selected", "false"); dt.title = w.title; dt.setAttribute("aria-label", w.title); dt.style.setProperty("--h", hue(w.title)); dt.setAttribute("onclick", "heroTo([...this.parentNode.children].indexOf(this))"); dt.innerHTML = cov ? imgTag(cov) : "";
+      const sl = document.createElement("div"); sl.className = "hs" + (w.mature ? " h18" + (ok18 ? "" : " hblur") : ""); sl.dataset.u = u;
+      sl.innerHTML = `<div class="hb" style="--h:${hue(w.title)}${cov ? `;background-image:url(&quot;${esc(cov)}&quot;)` : ""}"></div><div class="hw"><a class="book" href="#st/${id}" aria-label="${t}"><span class="cover" style="--h:${hue(w.title)}">${cov ? imgTag(cov) : ""}<b>${t}</b></span>${lc ? `<span class="obi"><small>Mới nhất</small><b>${esc(((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title)}</b></span>` : '<span class="obi soon"><b>Sắp ra mắt</b></span>'}</a><div class="hi"><a href="#st/${id}" title="${t}"><h2${hLen(w.title)}>${t}</h2></a><div class="hau"><span>Tác giả</span><b>${esc(aName(w))}</b></div><div class="htg"><span class="hst">Sáng tác</span>${w.mature ? '<span class="h18t">18+</span>' : ""}${(w.genres || []).slice(0, 5).map(g => `<span>${esc(g)}</span>`).join("")}</div><p>${esc(w.summary)}</p><div class="hcta">${goId ? `<a class="btn pri" href="#st/${id}/${esc(goId)}">${ic(I.play)}${cont ? "Đọc tiếp" : "Đọc ngay"}</a>` : ""}<a class="btn hsec" href="#st/${id}">Xem chi tiết</a></div></div></div>`;
+      const dt = document.createElement("button"); dt.className = "hdot" + (w.mature && !ok18 ? " hblur" : ""); dt.setAttribute("role", "tab"); dt.setAttribute("aria-selected", "false"); dt.title = w.title; dt.setAttribute("aria-label", w.title); dt.style.setProperty("--h", hue(w.title)); dt.setAttribute("onclick", "heroTo([...this.parentNode.children].indexOf(this))"); dt.innerHTML = cov ? imgTag(cov) : "";
       const at = [...hero.querySelectorAll(".hs")].find(x => (x.dataset.u || "") < u); hero.insertBefore(sl, at || hn); dm.set(sl, dt);
     }
     let all = [...hero.querySelectorAll(".hs")];
@@ -1981,6 +1981,7 @@ em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:
 .strules{max-width:72ch;line-height:1.8;padding-left:22px}.strules li{margin-bottom:8px}
 #stu{text-decoration:none}.mtabs{margin:0 0 18px;width:max-content}.mtabs a{padding:6px 14px;border-radius:6px;font-weight:600;font-size:.9rem;color:var(--mu)}.mtabs a.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 3px #0002}
 .acf{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}.acf input{width:min(420px,100%);border:0;background:var(--s1);border-radius:8px;padding:9px 12px;color:var(--tx);font:inherit;outline:none}.acf input:focus{box-shadow:0 0 0 2px var(--ac)}.acc{display:flex;flex-wrap:wrap;gap:6px}.acc .fc{background:var(--s1)}.acc .fc.on{background:var(--ac);color:#fff}
+.hs.hblur .hb,.hs.hblur .book .cover img,.hdot.hblur img{filter:blur(16px) saturate(.7)}.hs.hblur .book .cover{overflow:hidden}.htg .h18t{background:#e5484d;color:#fff;border-color:#e5484d}
 .acl{display:flex;flex-direction:column;gap:8px}
 .acr{--rc:transparent;position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;transition:border-color .15s}
 .acr::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--rc)}
