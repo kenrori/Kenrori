@@ -13358,7 +13358,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c7_mwzpktnz6/031.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c7_mwzpktnz6/032.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c7_mwzpktnz6/033.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 5.5: Trò Chuyện Hai Chị Em (3)",
@@ -13370,7 +13371,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c8_mwzpl7sg7/004.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c8_mwzpl7sg7/005.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c8_mwzpl7sg7/006.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 6: Usami Hikari Là Thiên Tài...？",
@@ -13410,7 +13412,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c9_mwzplcs18/032.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c9_mwzplcs18/033.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c9_mwzplcs18/034.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 7: Lần Đầu Hẹn Hò Cùng Hikari Sẽ...？",
@@ -13444,7 +13447,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c10_mwzplrx29/026.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c10_mwzplrx29/027.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c10_mwzplrx29/028.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 8: Làm Chuyện Này Chuyện Nọ Với Người Yêu...？",
@@ -13476,7 +13480,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c11_mwzpm4zx10/024.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c11_mwzpm4zx10/025.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c11_mwzpm4zx10/026.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 8.5: Trò Chuyện Hai Chị Em (4)",
@@ -13494,7 +13499,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c12_mwzpmhpa11/010.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c12_mwzpmhpa11/011.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c12_mwzpmhpa11/012.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 9: Nay Và Xưa (Vi)",
@@ -13537,7 +13543,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c13_mwzpmoor12/035.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c13_mwzpmoor12/036.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c13_mwzpmoor12/037.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 10: Nếu Đi Ngược Quy Trình Thì Sao...？",
@@ -13572,7 +13579,8 @@
       "manga/futago-matomete-kanojo-ni-shinai/c14_mwzpn5w113/027.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c14_mwzpn5w113/028.webp",
       "manga/futago-matomete-kanojo-ni-shinai/c14_mwzpn5w113/029.webp"
-     ]
+     ],
+     "r2": 1
     }
    ],
    "title": "Futago Matomete \"Kanojo\" Ni Shinai?",
@@ -13664,7 +13672,8 @@
       "manga/buddy-monetize/c1_mwzrhwg00/046.webp",
       "manga/buddy-monetize/c1_mwzrhwg00/047.webp",
       "manga/buddy-monetize/c1_mwzrhwg00/048.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 2",
@@ -13706,7 +13715,8 @@
       "manga/buddy-monetize/c2_mwzrihts1/034.webp",
       "manga/buddy-monetize/c2_mwzrihts1/035.webp",
       "manga/buddy-monetize/c2_mwzrihts1/036.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Chương 3.1",
@@ -14317,5 +14327,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796057246862
+ "rev": 1796057431568
 }
