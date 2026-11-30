@@ -1,0 +1,416 @@
+Part 1
+Có rất nhiều nhiệm vụ họ có thể thong thả thử thách trong kỳ nghỉ cuối tuần, nhưng chẳng có lý do gì mà họ không thể nhận nhiệm vụ sau giờ học vào các ngày trong tuần. Theo những gì Kazuki đã quyết định trước, cậu sẽ nhận nhiệm vụ ngay lập tức vào thứ Hai, ngày ngay sau buổi hẹn hò.
+Vào giờ nghỉ trưa của ngày định mệnh đó, Kazuki nhận được một lệnh triệu tập bất ngờ.
+[Học sinh Hayashizaki Kazuki lớp Năm nhất Hai, có việc gấp, mời đến gặp thầy Tsukahara của Khoa Kiếm thuật. Xin nhắc lại…]
+Cậu không hiểu tại sao người gọi mình không phải Khoa Phép Thuật mà lại là Khoa Kiếm thuật.
+Học viện Hiệp sĩ được chia thành Khoa Phép Thuật và Khoa Kiếm thuật. Đây là lần đầu tiên Kazuki bước vào khu vực của Khoa Kiếm thuật. Dù họ bảo cậu đến chỗ của một giáo viên tên là [Tsukahara], cậu cũng chẳng biết liệu mình có thực sự nên ở đây không. Đến phòng giáo viên thì được thôi, nhưng… cậu lại chẳng biết phòng giáo viên nằm ở đâu. Không còn cách nào khác, Kazuki đành rút điện thoại ra.
+“Tình yêu thật có sức hút! Bị cuốn hút bởi tình yêu của anh hai, Mèo Bão Tố đây đã có mặt để trình diện!”
+Ngay sau khi cậu gửi tin nhắn, cô em gái nuôi Kanae liền xuất hiện thật hoành tráng như một cơn lốc.
+“…Anh thấy hơi tội lỗi đấy, khi em đến nhiệt tình thế chỉ vì anh gọi ra nhờ dẫn đường…”
+“Ra vậy, đây là phần tiếp theo của buổi hẹn hò tham quan trường trước đó đã bị con quái vật ngực khủng ở xó xỉnh nào phá hoại phải không? Kanae dẫn tham quan trường giỏi hơn con quái vật ngực khủng đó nhiều! Thôi được rồi, để em dẫn anh hai đến phòng ký túc xá Khoa Kiếm thuật của Kanae trước đã! Tạm thời chúng ta sẽ dành thời gian nghỉ trưa ở đó thật ngọt ngào…”
+“Không, anh bị gọi đến đây nên chúng ta không có thời gian làm mấy chuyện đó đâu.”
+“Hảaa!? Không có thời gian để tán tỉnh nhau á!? Sao lại thế được chứ!?”
+Vừa sụp đổ buông thõng hai vai, Kanae vừa dẫn cậu từ cổng vào đến phòng giáo viên.
+“Nhưng lạ thật đấy, sao anh hai lại bị triệu tập đến Khoa Kiếm thuật cơ chứ.”
+“Anh cũng hoàn toàn mù tịt lý do vì sao mình bị gọi đến đây. Không biết có phải để bị mắng không nữa.”
+“Giáo viên tên Tsukahara Hisatada đó là một người hiền lành, nên em nghĩ không phải vậy đâu. Trông thầy ấy có vẻ mong manh qua cặp kính đang đeo, nhưng lại mang đến cảm giác của một kẻ có âm mưu gì đó trong đầu. Dù vậy Kanae vốn không hợp với kiểu người đó cho lắm.”
+Họ dè dặt bước qua khu vườn kiểu Nhật, rồi tiến vào tòa nhà trường học trông giống như một dãy nhà gỗ liền kề. Tòa nhà không cao lắm. Bên trong tòa nhà hai tầng này là các lớp học xếp thành một hàng dài theo chiều ngang.
+Bầu không khí ở Khoa Phép Thuật mang cảm giác như châu Âu thời Trung Cổ, trong khi không gian ở Khoa Kiếm thuật lại giống Nhật Bản thời xưa. Dù đang là giờ nghỉ trưa, tiếng kiếm va chạm nhau vẫn vang lên từ đâu đó. Đó là một âm thanh quen thuộc từng là một phần trong cuộc sống hằng ngày của Kazuki.
+Nơi này chính là Khoa Kiếm thuật ― nơi lẽ ra cậu phải thuộc về nếu số phận rẽ sang hướng khác ― phải không nhỉ?
+Họ bước đi trên hành lang bằng gỗ ấm áp, “Phòng giáo viên đây rồi.” và cuối cùng cũng đến nơi.
+“Vư… vừa đến nơi mà đã phải chia tay rồi… buồn quá đi, buồn lắm luôn ấy…! Biết trút tình yêu không thể kiềm chế dành cho anh hai vào đâu bây giờ!!”
+“Trút vào việc luyện kiếm đi.”
+“Vậy, em sẽ trở thành kiếm sĩ mạnh nhất―n!!”
+Đây là màn tấu hài song ca của hai anh em sau một thời gian dài vắng bóng, thế nên
+“Lần sau anh hai có đến Khoa Kiếm thuật thì nhớ gọi em nhé☆?” Kanae vẫy tay rồi rời đi.
+―Khi cậu bước vào phòng giáo viên, một giáo viên nhìn thấy bộ đồng phục của Kazuki liền vẫy tay gọi: “Đến đây, đến đây.” Kazuki lách mình qua các dãy bàn để tiến về phía người đó.
+Một số giáo viên đang ăn cơm hộp và mì ly, căn phòng ngập tràn những mùi hương đánh thức dạ dày.
+“Cuối cùng em cũng đến rồi, thầy đã nghe về em từ nhiều người lắm đấy.”
+Thầy Tsukahara quả đúng như những gì Kanae đã kể, thầy đeo kính và trông có vẻ mảnh khảnh, là một nam giáo viên mang phong thái trí thức.
+“Hiện tại em đang thuộc quyền quản lý của cô Liz Liza phải không? Cô ấy từng là đồng đội của thầy thời còn tại ngũ. Đó là một giáo viên có tinh thần chính nghĩa mạnh mẽ và thẳng thắn. Ồ, thầy quên xưng tên mất, thầy là Tsukahara Hisatada. Giống như cô Liz Liza, thầy chỉ là một kẻ dưới quyền vẫn còn phải học hỏi nhiều, thầy phụ trách các kỹ năng thực hành ở Khoa Kiếm thuật. Dù thầy từng bị chị gái em thách đấu và thua cuộc, ha ha ha.”
+“Em nghĩ Kanae có thể tiến bộ hơn nếu được nhận sự huấn luyện từ một người như thầy.”
+Có vẻ như thầy Tsukahara là tuýp người vung kiếm dựa trên lý thuyết. Kazuki cảm thấy điều đó ở thầy.
+Bởi vì Kanae là tuýp người vung kiếm theo bản năng, con bé có thể học hỏi được rất nhiều điều từ giáo viên này.
+“Ha ha ha, cảm ơn em.”
+Thầy Tsukahara cười theo kiểu mà người ta không tài nào hiểu nổi thầy có thực sự vui hay không. Thầy liền đi thẳng vào vấn đề.
+“Có một số người muốn gặp em.”
+Nói rồi, thầy đứng dậy khỏi bàn làm việc và ra hiệu cho Kazuki đi theo mình.
+Một số người muốn gặp cậu ư... cậu chẳng tài nào nghĩ ra được ai.
+Kazuki ngoan ngoãn đi theo thầy Tsukahara.
+Hai người bước ra khỏi phòng giáo viên, lần này họ bước vào một căn phòng có tấm biển ghi [Phòng tiếp khách].
+Bên trong là hai người mà cậu từng có ký ức―hai hiệp sĩ cậu đã chạm trán trong khu rừng ở Vùng đất Ma ám. Những hiệp sĩ đã tịch thu Thần khí mà Kazuki và những người khác tìm thấy, những kẻ sau đó đã xông vào trận chiến giữa cậu với Beatrix, chính là hai người đó.
+“Yaa! Cảm ơn cậu vì chuyện lần trước nhé.”
+Nam kiếm sĩ thân thiện nói với Kazuki cùng một nụ cười trên môi.
+Nữ Pháp sư Stigma thì nhìn Kazuki với điệu bộ “hừ” một tiếng rồi quay phắt mặt đi.
+“Tôi là <Cảnh sát Hiệp sĩ> trực thuộc <Trật tự Hiệp sĩ Khu vực Chubu>, Kondou Hajime.”
+“...Cũng là cảnh sát hiệp sĩ đây, Souma Yukari.”
+Trật tự Hiệp sĩ được chia thành các phân khu tương ứng tại tám quận với khu vực tài jurisdiction riêng của họ, bao gồm: Hokkaido – Touhoku – Kantou – Chubu – Kinki – Chuugoku – Shikoku – Kyuushuu, đứng đầu là Tổng hành dinh Trật tự Hiệp sĩ Thủ đô Tokyo.
+Cảnh sát hiệp sĩ là thành viên có cấp bậc thấp nhất trong Trật tự Hiệp sĩ. Phần lớn các hiệp sĩ vừa tốt nghiệp học viện hiệp sĩ đều bắt đầu sự nghiệp của mình từ cấp bậc đó.
+“Học sinh năm nhất Học viện Hiệp sĩ, Hayashizaki Kazuki.”
+Khi Kazuki rụt rè khai tên mình, hiệp sĩ – anh Kondou liền bước tới và siết chặt lấy tay Kazuki.
+“...Kỹ năng kiếm thuật của cậu đã để lại cho tôi ấn tượng sâu sắc.”
+Kazuki phản xạ nghĩ ngay đến ông Torazou. Cậu cảm nhận được sự dò xét tương tự từ hai người họ.
+“Ơ... anh chị đến đây có việc gì thế ạ?”
+Không đời nào lý do họ đến đây chỉ để nói mỗi câu đó. Cậu không hiểu tại sao họ lại đến đây chỉ để nói rằng “cậu đã để lại ấn tượng sâu sắc”, thay vào đó cậu lại càng thấy bối rối hơn. Anh Kondou buông tay cậu ra rồi chuyển sang vấn đề chính.
+“Cả hai chúng tôi có thứ muốn đưa cho cậu.”
+“Tôi chỉ đến vì Kondou cứ khăng khăng đòi làm bằng được chuyện này thôi.”
+Pháp sư Stigma chị Souma, người hôm nay mặc đồng phục màu trắng, càu nhàu nói với vẻ mặt khó chịu.
+“Souma-san, chẳng phải cậu ta đã cứu mạng cả hai chúng ta sao?”
+“Hừ. ...À thì, sẽ thật khó chịu nếu chúng tôi phải chết trong một nhiệm vụ thế này, nên tôi bày tỏ lòng biết ơn vậy.”
+Chị Souma vừa nói vừa hơi gật đầu.
+...Nhiệm vụ? Giờ cô ấy mới nhắc đến, sao họ lại có mặt ở một nơi như thế nhỉ?
+Là thành viên của Trật tự Hiệp sĩ Khu vực Chubu, đó vốn không phải khu vực quản lý của họ.
+Ngoài các hiệp sĩ thuộc Tổng hành dinh Hiệp sĩ Tokyo, không có hiệp sĩ nào khác được phép hoạt động ở Tokyo này cả.
+“...Dù sao thì, người này đứng ở vị trí hàng đầu với tư cách là một kiếm sĩ. Cậu ta không phải người xấu đâu.”
+“Đừng có nói những điều thừa thãi nữa và vào thẳng vấn đề chính đi! Kondou!”
+“Thực ra vào lúc đó, chúng tôi có một nhiệm vụ nhỏ kỳ lạ tại Vùng đất Ma ám đó. ...Chúng tôi không thể tiết lộ chi tiết nào cho cậu biết về nó được, nhưng... thật không may là chúng tôi lại chạm trán Beatrix ở đó. Những người hợp tác với Einherjar trong nỗ lực khuất phục Loki là đám người ở Tổng hành dinh Hiệp sĩ Tokyo, nên về phần Beatrix, chúng tôi hoàn toàn không hay biết gì sất.”
+Ngầm đồng tình cho việc ám sát người tị nạn Lotte―câu chuyện như vậy vốn không nên để lan truyền rộng rãi. Dường như ngay cả bên trong Trật tự Hiệp sĩ, số thành viên biết chuyện này cũng chỉ là thiểu số.
+Họ đến Vùng đất Ma ám vì một nhiệm vụ đặc biệt nào đó và rồi bị cuốn vào âm mưu này.
+“Sau đó, họ giải thích tình hình cho chúng tôi kèm theo lệnh phải giữ kín miệng.”
+“Đây quả thực là một câu chuyện đáng ghớm ghiếc.”
+Cả Kondou-san lẫn Souma-san đều nhăn mặt khó chịu.
+“Tuy nhiên, sau khi nghe câu chuyện đó… chúng tôi đã tự hỏi rằng nếu là cậu, cậu có thể bảo vệ người tị nạn Lotte đó khỏi Beatrix nên chúng tôi mới đến đây. Cậu định làm vậy phải không? Tôi nghĩ thế đấy.”
+Kazuki không thể trả lời một cách thành thật. Cậu liếc nhìn thầy Tsukahara, người tình cờ có mặt trong phòng. Thầy mỉm cười như thể đang bảo cậu đừng bận tâm đến mình.
+“Vì thế, thứ mà tôi muốn trao lại cho cậu chính là… cái này.”
+Nói đoạn, Kondou-san đặt tay lên chiếc hành lý đang để trên chiếc bàn kính của phòng tiếp khách. Một chiếc túi vải dài, hẹp và chắc chắn―túi đựng kiếm. Một vật dụng dùng để mang thanh katana vẫn nằm trong vỏ.
+Khoảnh khắc Kondou-san đưa chiếc túi sang―Kazuki cảm nhận được luồng ma lực của mình đang bị [thứ bên trong] hút lấy. Cậu rất quen thuộc với cảm giác này.
+“Đây là… Bảo vật từng được cúng dường ở ngôi đền đó sao?”
+“Đúng vậy, chính là thanh katana mà chúng tôi đã tịch thu từ tay cậu vào lúc đó. Sau khi quay về, chúng tôi có làm một báo cáo bằng văn bản về nhiệm vụ của mình, nhưng… nó không chính thức vì đó chỉ là một nhiệm vụ kỳ lạ nên mọi thứ khá mơ hồ. Bảo vật này cũng được cất trong kho mà không qua thủ tục chính thức nào, thế nên chẳng có bằng chứng nào sót lại khi chúng tôi tiện tay cầm nó mang đến đây đâu.”
+“Tôi phản đối việc này đấy, nói cho cậu biết trước vậy. Toàn bộ là do tự ý anh ta làm đấy nhé.”
+Souma-san trừng mắt, còn Kondou-san cười dửng dưng.
+“Sẽ chẳng có vấn đề gì nếu cậu trả lại nó ngay sau khi dùng xong việc cả. Hơn nữa nội dung nhiệm vụ là bí mật, đời nào họ lại đem chuyện này ra công khai chứ. …Thêm nữa vì cậu là người hộ tống con gái của lão già* [1] giáo viên mà. Ha ha ha.”
+Trước vẻ mặt lo lắng không biết có nên nhận món đồ này hay không của Kazuki, thầy Tsukahara bật cười.
+“Có sao đâu, dẫu có được cất giữ cẩn thận trong kho của Trật tự Hiệp sĩ thì nó cũng chẳng thể được sử dụng hiệu quả. Cứ để cậu quản lý việc sử dụng Bảo vật này ở mức độ vừa phải là ổn. Dẫu sao thì với tư cách là một cựu hiệp sĩ, tôi cũng là một trong những kẻ cảm thấy bất mãn với cách Trật tự Hiệp sĩ đối xử với các Bảo vật đấy.”
+“Tôi biết thầy Tsukahara là kiểu người như vậy nên từ đầu tôi đã định liên lạc với Hayashizaki-kun để giao lại nó rồi. Mà nhắc mới nhớ, thầy Tsukahara từ trước đến nay vẫn luôn có mối liên hệ với các kênh chợ đen Bảo vật mà nhỉ…”
+“Này, im ngay chuyện đó đi.”
+Thầy Tsukahara, người nãy giờ vẫn cười ấm áp, bỗng chốc trở nên lạnh lùng và trừng mắt nhìn Kondou-san.
+“Anh quá trớn rồi đấy, Kondou.” Souma-san cũng lườm Kondou-san.
+“Hèm. Dù sao thì, việc cứ khư khư tuân theo luật lệ chẳng phải là chuyện chính nghĩa gì sô. Tôi không tài nào nghĩ rằng cách làm của chính phủ và Trật tự Hiệp sĩ là đúng đắn cả. Nếu là cậu, hẳn cậu có thể sử dụng Bảo vật này theo đúng ý nghĩa thực sự của nó. Tôi đã chứng kiến trận chiến của cậu với Beatrix, với tư cách là một kiếm sĩ, tôi thực sự khao khát đạt đến trình độ mà cậu đã thể hiện cho chúng tôi thấy. Và rồi, tôi nhận ra sức mạnh của thanh katana này sẽ rất hữu ích nếu cậu muốn giành chiến thắng trước Beatrix. Vì lý do đó, tôi không thể cứ khoanh tay đứng nhìn được.”
+Bảo vật là thứ hấp thu ma lực của chủ nhân để vận 3dụng ma thuật đặc trưng của Bảo vật, y hệt như Ma thuật Triệu hồi.
+Bảo vật này… liệu có thể trở thành một mảnh ghép san lấp khoảng cách giữa tôi và Beatrix không?
+Kazuki nhận lấy chiếc túi đựng Bảo vật. Kondou-san đặt tay lên vai cậu.
+“Những kẻ được gọi là kiếm sĩ đều hy sinh vì công lý của chính mình một cách thẳng thắn. Dùng thanh bảo kiếm này… anh muốn em chém đứt cái vận mệnh tăm tối đã bao trùm lấy cô bé tên Lotte trong cuộc đối đầu với sự phi lý đó.”
+Phần 2
+Nhiệm vụ mà Kazuki và mọi người đảm nhận là giải phóng trung tâm mua sắm trong thành phố khỏi việc biến thành Vùng đất Ma ám.
+Có vẻ khoảng thời gian từ lúc nơi đây bắt đầu biến thành Vùng đất Ma ám vẫn còn rất ngắn, vì quy mô không quá lớn. Thông thường, Kazuki và mọi người có thể hoàn thành điều kiện phá đảo chỉ với tổ đội ba người sau giờ tan học.
+Sau giờ học, một email từ Kaya gửi đến điện thoại di động bảo cậu đến nhanh chóng. Thế nhưng Kazuki chưa từng đưa địa chỉ email cho Kaya. Làm sao cô ta tìm được địa chỉ email của cậu cơ chứ…
+Họ đến khu vực đích lúc 4 giờ chiều bằng cách đi tàu ma thuật.
+Khi mọi chuyện kết thúc, thật tuyệt nếu được ăn bữa tối ngon lành cùng mọi người ở Ngôi nhà Phù thủy, Kazuki nghĩ.
+Kazuki và mọi người hoàn thành thủ tục ở Cổng, rồi bước vào Vùng đất Ma ám.
+Ngay khi bước vào Vùng đất Ma ám, Mio và Lotte tiến hành Truy cập và biến hình thành dạng Trang phục Phép thuật.
+Cựu hiệp sĩ túc trực ở cổng không thể hiểu chuyện gì đang xảy ra bên trong Vùng đất Ma ám. Ma lực của họ đã suy yếu và không còn sức chiến đấu. Vì thế, công việc của họ là kiểm tra từ bên ngoài xem có con người nào bất cẩn đi vào trong hay không. Họ không hề bước chân vào Vùng đất Ma ám dù chỉ một lần.
+Tuy nhiên, Kaya đã bước vào Vùng đất Ma ám này, ở một mức độ nào đó, cô ta đã càn quét xong lũ Quái thú.
+Bằng chứng là bên trong Vùng đất Ma ám hầu như đã trở lại vẻ ngoài của một Khu phố mua sắm bình thường.
+Ở điểm cuối của hành trình, người đang đợi họ ở ngã tư giữa khu phố mua sắm là một tên zombie bị trói và thương tích đầy mình có hình dáng của Kaya, đang bị đá và giẫm đạp bởi chính Kaya.
+“Bị trói rồi bị giẫm đạp… thế mà lại không thấy hưng phấn vì hành động này… Anh hai! Kaya hiện tại đang tỏa sáng rực rỡ trong sắc màu hỗn mang đấy!!”
+Kaya cười đầy tàn nhẫn khi đang giày vò tên zombie đáng thương.
+“Kazu-nii… đó có thực sự là Kaya không…?”
+Có vẻ là vậy.
+“Anh hai… rốt cuộc họ đang làm gì thế…?”
+…Nhìn vào những gì đang diễn ra, có vẻ như trò SM[2] nằm dưới quyền kiểm soát của Hỗn mang.
+“Vùng đất Ma ám này nhỏ quá. Bọn em lật ngược tình thế với lũ Quái thú đến tấn công, và trong lúc chờ đợi, bọn em đã tiêu diệt toàn bộ Quái thú mà không hay biết. Zombie là loài Quái thú thống trị Vùng đất Ma ám này, gã này có lẽ là kẻ cuối cùng. …Mio-chan, lâu lắm không gặp!”
+Khi ánh mắt Kaya chạm vào Mio, cô ta liền ôm chầm lấy đối phương đầy phấn khích.
+“Ka, Kaya… lâu lắm không gặp! Tớ, có rất nhiều chuyện muốn nói…”
+“Xin lỗi vì chuyện hôm trước nhé, tớ đã giết cậu cùng với Loki.”
+Kaya thì thầm vào ngực Mio. Mio vốn đang mỉm cười bỗng cứng đờ người.
+“Kazuki-oniisan… người này là…”
+“Bọn anh chỉ tạm thời hợp tác với cô ấy thôi, đừng để ý quá làm gì.”
+“Anh hai thật tàn nhẫn khi nói thế, dù cho tim Kaya đã đập thình thịch dữ dội suốt tiếng đồng hồ qua!”
+Kaya tách khỏi Mio trong chớp mắt và xoay tròn “vèo vèo” trong khi thốt ra những lời nghe có vẻ giả trân đó.
+Thôi được rồi… nhờ có chiến tích tiêu diệt quá mức của Kaya, sẽ không phải lo lắng về việc Quái thú làm gián đoạn.
+“Nhưng với ngần ấy sự chuẩn bị đang chờ sẵn, ngay cả Beatrix cũng sẽ nghi ngờ chứ nhỉ? Cô ta có thể nhận ra điểm bất thường và dừng cuộc tấn công lại thì sao.”
+“Anh hai thực sự không hiểu tính cách đối thủ gì cả. Đó là Thor từ Thần thoại Bắc Âu và Ma đạo sư Triệu hồi Stigma được chính Thor đó lựa chọn đấy, anh biết không? Cái tổ hợp đầu đất cuồng chiến đấu đó sẽ không hủy bỏ tấn công chỉ vì chút nghi ngờ cỏn con đâu nhé.”
+“…Đúng y như lời cô nhóc đó nói. Nhóc ta thực sự hiểu rất rõ tính cách của tôi. Phục kích sẵn thế này, nhóc con, cậu cũng rất thích trận chiến với tôi phải không hả?”
+Kẻ cất lời hưởng ứng lời Kaya―từ hướng lối vào khu phố mua sắm, một giọng nói trầm đục như thép vang lên. Theo sau tiếng giày quân dụng nện lốc cốc kẹt kẹt, người phụ nữ trong bộ quân phục đen bước tới chỗ họ.
+"Hỡi vị thần Thor. Hỡi chiến thần mong mỏi Valhalla, hãy giáng thế từ Asgard và hiện thân với vẻ ngoài hung hãn ấy. Ta cũng sẽ cho ngươi thấy linh hồn của một anh hùng. Hỡi chiến thần của Asgard, ta đang ở ngay đây!"
+Hoàn tất việc kết nối ngay lập tức, ả rút kiếm trong dạng thức Valkyrie mặc giáp.
+"Vậy thì, hãy dùng cái cổ của con Ma thú đó làm ngòi nổ cho trận chiến này! Cứ bắt đầu bất cứ lúc nào cậu thích."
+"Quả là một đề nghị hiếu chiến đúng chất mấy kẻ trong Thần thoại Bắc Âu. Vậy thì, ta lập tức..."
+Cùng lúc Kaya đáp lời Beatrix―cánh tay phải của Kaya phát ra ánh sáng ma thuật màu xanh biếc.
+Giống như lúc đồng phục biến đổi thành Trang phục Phép thuật, cánh tay mảnh khảnh thò ra từ tay áo sơ mi của Kaya bỗng phình to như tay của người khác, thậm chí màu da cũng biến thành sắc thái của cánh tay nọ. ...Đó là tay của Loki sao...?
+"Sự xâm thực của Thần khí, Triệu hồi Vũ khí!"
+Rồi khi Kaya hô lên, một vết nứt xuất hiện ngay vùng cổ tay. Chất lỏng đen nhánh trào ra... nó biến thành một thanh kiếm một tay bằng bạc chạm trổ tinh xảo, bị siết chặt bởi cánh tay phải đầy vẻ khả nghi của Kaya.
+"<Burtgang> sao. Không phải một thanh bảo kiếm tồi, nhưng cũng chẳng qua chỉ là một Thần khí có hình thái dễ vỡ tan như chớp giật. Thỉnh thoảng thứ ma thuật này chỉ toàn sinh ra mấy món kỳ quái."
+Vừa lầm bầm, Kaya vừa tiện tay vung kiếm―cái đầu của con zombie bay vèo đi.
+Ngòi nổ cho trận chiến đã được châm ngòi.
+"Cuồng chiến!!"
+Đồng thời, với một câu chú đọc nhanh, Beatrix cường hóa toàn bộ cơ thể và phản xạ.
+Rồi ả lao thẳng về phía Kazuki theo đường thẳng.
+"Barrett!"
+"Tiên Tri, Bắn!"
+Ma thuật tấn công của Mio và Lotte bay tới, nhưng Beatrix dễ dàng hất văng chúng bằng chiếc khiên của mình.
+Bằng những bước di chuyển chớp nhoáng, Beatrix tung ra đường kiếm mạnh mẽ quen thuộc của mình.
+Kazuki đỡ lấy đòn tấn công đồng thời niệm chú. Khi Kazuki gạt chệch đường kiếm uy lực của Beatrix, ả liền nhe răng cười toe toét như một đứa trẻ vừa được chứng kiến màn ảo thuật.
+Biểu cảm ấy giống như đang nói rằng đành chịu thôi, rằng kỹ thuật kiếm thuật kỳ lạ của anh sẽ khiến ả vô cùng phấn khích.
+―Tuy nhiên, xin lỗi nhé, lần này tôi không có ý định để cô được đánh trận theo đúng gu của mình đâu.
+"Bàn tay này vươn tới đỉnh cao của Babel, nay tay này nắm lấy tia chớp của thần linh! Hòa cùng sinh mạng ta, hỡi lôi điện, hãy cuồn cuộn theo hơi thở ta! Vùng va chạm!!"
+Kazuki kích hoạt ma thuật cấp 3 của Tiên Tri kết hợp cùng kiếm thuật. Ngay trước mắt Beatrix, tay trái của Kazuki được trang bị một chiếc găng tay chứa năng lượng điện.
+Kazuki không chần chừ tung ra nguồn năng lượng đó.
+"Cái gì!?"
+Ở khoảng cách gần đến mức tay áo gần như chạm vào nhau, Beatrix bị nuốt chửng trong dòng xoáy điện năng. Những luồng điện hoành hành từ bên trong bộ giáp và mũ chiến sở hữu khả năng phòng thủ cao của Beatrix.
+Khi năng lượng cạn kiệt, chiếc găng tay biến mất. Đó là ma thuật cấp 3, nên với Kazuki, nó là loại ma thuật có giới hạn thời gian. Dù vậy, đây lại là thứ ma thuật hiệu quả khi đối đầu với kẻ địch thích áp sát khiêu chiến.
+"Thằng nhóc, đồ khốn! Cậu không định chỉ dùng mỗi kiếm thuật thôi sao... đừng có phản lại kỳ vọng của tôi chứ!!"
+"Chỉ có đồ ngốc mới đi thách đấu cùng một đối thủ, bằng cùng một cách đánh và xông thẳng vào mặt từ đằng trước thôi!"
+Mio và Lotte lao vào đúng ngay khoảnh khắc đó.
+"Tường lửa!"
+Mio chớp lấy thời cơ Beatrix đang lảo đảo vì đòn tấn công vừa rồi, táo bạo áp sát đánh cận chiến.
+Những bức tường lửa bùng lên từ dưới chân Beatrix. Khi Mio dùng đòn đánh bất ngờ này, Beatrix rất khó né tránh hoàn toàn dù sở hữu phản xạ siêu phàm và chiếc khiên kháng lửa.
+"Tiên Tri, Chớp giật!"
+Hơn nữa, Lotte cũng kích hoạt một hàng rào điện bằng chiếc găng tay bắn ra tứ phía những tia lửa điện. Trong khi ma thuật phòng thủ màu xanh của Beatrix bị đập nát―Beatrix trừng trừng nhìn vào mục tiêu ban đầu của mình là Lotte với vẻ đầy phẫn nộ.
+Nhưng ả không thể cứ thế mà ra tay với Lotte được!
+Không gian phía sau Beatrix bị xé toạc.
+"Long Hồi!"
+Kaya sử dụng ma thuật của Loki. Những giọt mực đen tràn ra khoảng không gian bị xé rách, biến thành một con rồng xanh khổng lồ với lớp vảy xanh ngọc bích sáng lấp lánh rồi lao tới tấn công.
+"Kuh... Megingjörð!!"
+Dù đang chịu sát thương, Beatrix vẫn niệm ma thuật cường hóa cấp hai, nâng năng lực chiến đấu cận chiến lên một tầm cao mới.
+Móng vuốt của con rồng lao đến dễ dàng bị đẩy lùi bởi cú vung mạnh mẽ từ phản xạ siêu phàm của ả. Nhưng nhân khoảng hở đó,
+""Barrett!""
+Kazuki và Mio tách thành hai ngả, bắn ra các viên đạn lửa theo hướng giao chéo. Với đạn lửa đến từ hai phía, chiếc khiên chỉ có thể đỡ được một hướng. Một phát chắc chắn sẽ trúng đích.
+Uy lực của Barrett rất mạnh dù chỉ là ma thuật cấp 1. Hướng về phía Beatrix đang lạng choạng vì chấn động của chiếc khiên bị đập nát, con rồng há to miệng ngoạm lấy ả.
+"Cách chiến đấu tiểu nhân... không phải phong cách của một kiếm sĩ!!"
+Beatrix cất giọng phẫn nộ. Ngay khoảnh khắc tiếp theo, cơ thể ả tăng tốc đến mức mắt thường không thể bắt kịp―tung ra những đường kiếm chớp nhoáng, tùy ý chém về phía con rồng.
+Toàn thân biến thành thịt vụn, con rồng gầm lên một tiếng thống khổ rồi biến mất.
+Nếu cứ để các đòn tấn công liên tiếp của ả tiếp diễn, kiếm sĩ tuyến đầu sẽ bị kết liễu ngay lập tức, giống như một trò đùa, với sức mạnh tấn công mà Beatrix hiện đang sở hữu!
+"Thanh kiếm đó là Bảo Vật, nhưng... chuyển động của ngươi chẳng khác nào kẻ nghiệp dư!"
+Beatrix quay sang Kaya và giơ kiếm lên.
+"Long Hồi!"
+Kaya triệu hồi Ma Thú một lần nữa. Nhưng có lẽ vì thời gian tích tụ quá ngắn, con rồng được triệu hồi rất nhỏ. Beatrix giải quyết nó chỉ trong một đòn và áp sát Kaya.
+Nhưng Kaya hiện tại... là đồng đội của cậu!
+"Cậu nghĩ tôi sẽ để mặc cô sao!"
+Kazuki, người đã nhìn trước chuyển động của Beatrix, vừa kịp cản trở ả trước mặt Kaya, gạt chệch đường kiếm và phá vỡ tư thế của ả bằng kỹ năng của mình.
+Beatrix miễn cưỡng lấy lại thăng bằng và phản công Kazuki.
+Ngay cả từ chính diện... nó rất nhanh!, nhưng Kazuki lần lượt gạt phăng những đường kiếm đó.
+Trong khoảng thời gian ấy, ma thuật tấn công của Mio và Lotte bay tới.
+"Lũ khốn...!"
+Beatrix, kẻ bị làm cho rối nhịp độ ngay từ đầu, thốt lên một giọng đầy giận dữ. Sau đó―
+"Đừng có mong ta nương tay nữa nhé!... Fjörgyn Megin!"
+―Ả thi triển ma thuật cộng hưởng nguyên tố đầy rắc rối. Nếu niệm được câu thần chú đó, ả có thể dễ dàng đối phó với Kazuki trong giao tranh cận chiến. Nếu tiền tuyến thất thủ, nhóm sẽ tan rã.
+Nhưng thanh katana mà Kazuki đang cầm không phải là [Đạo Phong] mà là Bảo Vật cậu nhận được từ vị hiệp sĩ tiền bối. Dù cảm thấy Đạo Phong sắc bén hơn, thanh katana này lại sở hữu một sức mạnh đặc biệt.
+"Với thứ này, kiếm thuật của lũ khốn các ngươi sẽ vô dụng!"
+"Tôi không nghĩ vậy đâu... Đừng tưởng mọi thứ vẫn như trước!"
+Từ lòng bàn tay Kazuki, phần cán làm bằng gỗ mộc mang lại cảm giác như nó đang thở, muốn hấp thụ ma lực của cậu.
+Kazuki chấp nhận yêu cầu của thanh Katana và truyền ma lực vào đó.
+Ngay lập tức, Bảo Vật truyền [Ý Chí] của nó cho Kazuki như thể đang đáp lời cậu.
+Sức mạnh mà Bảo Vật này sở hữu, Kazuki đã cảm nhận và thấu hiểu.
+Rồi cậu xướng tên Bảo Vật giống như khi niệm chú.
+"Thiểm quang, <Trảm Lôi>!"
+Raikiri―thanh katana Nhật Bản được đồn đại là có thể chém đôi tia chớp khi được vung lên bởi một bậc thầy.
+Những truyền thuyết tương tự tồn tại ở khắp nơi, thế nên có vài thanh kiếm nổi tiếng mang cái tên [Raikiri].
+Thanh katana mà Kazuki cầm trên tay là một trong số những thanh kiếm đó.
+Beatrix hạ xuống thanh kiếm mang theo tia sét giáng xuống từ thiên đàng.
+Kazuki tung ra sức mạnh của Raikiri và nghênh chiến.
+Khoảnh khắc hai thanh kiếm va vào nhau―dòng điện mất đi dòng chảy và tan biến như sương mù.
+"Cái gì...?"
+Mất đi thuộc tính lôi, Kazuki không chống lại sức mạnh từ đòn tấn công đã biến thành một nhát chém bình thường của Beatrix mà gạt chệch nó đi. Beatrix ngẩn người lạng choạng yếu ớt như đang bơi lội.
+“...Để chuẩn bị cả biện pháp đối phó cho chuyện này...”
+Điểm yếu của Beatrix mà Kaya chỉ ra... là bề rộng chiến thuật của mụ ta quá hẹp. Kazuki đã chuẩn bị kỹ càng.
+Ngay cả ma lực của Beatrix cũng đã bị bào mòn bởi các đòn tấn công của bốn người.
+Tận dụng cơ hội do sự hoảng loạn của Beatrix tạo ra, Kaya vung thanh kiếm trên tay phải.
+Beatrix trừng mắt nhìn Kaya đầy khinh miệt.
+“...Trước khi chơi đùa với thằng nhãi này... tao sẽ dọn sạch mấy kẻ vướng víu trước đã!”
+Beatrix biến mất khỏi tầm mắt của Kazuki.
+Đích đến của thanh kiếm đó chính là―Kaya.
+“Armor Invite!”
+Ngay trước khi nhát chém của Beatrix chạm tới Kaya, cô liền triệu hồi một [Áo choàng lông vũ] và nhẹ nhàng uyển chuyển nhảy nhót trên không trung giống như một matador đang né tránh những cú húc của bò tót. Kiếm của Beatrix chém vào khoảng không.
+“Cái áo choàng lông vũ đó... chính là [Lông chim ưng Fiaðrhamr] của Freyja! Kẻ có thể sử dụng áo choàng lông vũ đó theo ý muốn, Nữ thần của đức tin tao biết rõ và rất muốn trò chuyện đấy! Cứ ngỡ là đội tiễu trừ không thể phát hiện ra mày, vậy mà lại gặp nhau ở nơi thế này... Loki!”
+“Achaa... Bị lộ mất tiêu rồi. Vả lại thứ này vốn dĩ đâu phải thứ Freyja từng dùng, chiếc áo choàng lông vũ này cơ chứ.”
+Trong khi Kaya đang lượn lờ trên không, cô liền nháy mắt với Kazuki. Đó là tín hiệu để sử dụng phép thuật thấu cảm giữa trận chiến. Kazuki mở toang bức tường tâm khảm, tiếp nhận thông điệp thấu cảm và điều chỉnh lại tư thế.
+{Thân phận thật của em bị bại lộ rồi... đối thủ sắp sửa nghiêm túc lên rồi đấy, Onii-chan! Cứ liên tục quấy rầy ả ta và đừng để ả hoàn thành ma thuật cấp cao!!}
+Để ngăn cản kẻ địch niệm chú, điều quan trọng là phải gây ra sát thương cho ả bằng mọi giá. Thêm vào đó, tấn công liên tục nhiều lần để làm ả bực mình là phương án tối ưu hơn cả.
+Nhưng trước khi trở thành binh lính, Beatrix từng là một Magica Stigma có cấp độ khá cao.
+Cậu không thể phá vỡ câu thần chú của ả chỉ bằng một đòn tấn công nửa vời.
+Đúng như Kaya chỉ ra, Beatrix bắt đầu vận chuyển một lượng ma lực khổng lồ bên trong cơ thể.
+Đương nhiên, ngay cả trong lúc niệm chú, Beatrix vẫn liên tục tung ra những đòn tấn công ác liệt về phía này.
+Kazuki thủ thế Iai để giao kiếm với Beatrix một lần nữa.
+―Đột nhiên Beatrix rời mắt khỏi Kazuki.
+Mục tiêu của Beatrix đã thay đổi... sang Lotte. Kazuki nhận ra điều đó nhờ vào Khả năng Thấu thị, nên cậu di chuyển nhanh hơn cả Beatrix để bảo vệ Lotte, nhưng―
+“...Ta tăng tốc thật đây... nhóc bảo vệ được con bé đó không!”
+―Với sức mạnh siêu phàm bùng nổ, Beatrix lướt qua sườn Kazuki.
+Ả vượt qua được sao!? ...Tốc độ của ả vượt quá sức tưởng tượng của cậu!
+“Prophet, Blitz!”
+Lotte bắn ra một lưới điện nhắm vào Beatrix đang lao đến như một con sóng dữ.
+“...Đồ khốn, thế này là thế nào, sao mày lại có thể dùng loại ma thuật giống hệt thằng nhãi đó chứ...?”
+Beatrix vẫn tiến lên bất chấp dòng điện đang giáng xuống cơ thể, rồi vung mạnh kiếm xuống Lotte.
+Bộ [Seusenhofer] bảo vệ cơ thể Lotte đã bị nghiền nát chỉ trong một đòn.
+Tuy nhiên, Lotte lập tức khai hỏa khẩu súng gạt-tờ-lên được trang bị ở tay phải trực diện vào Beatrix.
+Toàn bộ viên đạn khá nhỏ nhưng cũng đủ làm chậm bước tiến của Beatrix lại.
+Ngay khoảnh khắc đó, khẩu Barrett của Mio bắn tới.
+Trong khoảng hở đó, Lotte niệm chú với tốc độ cao vốn là thế mạnh của một Magica Stigma, khi một nửa ý thức đã bị Nữ thần ký kết chiếm giữ.
+“Collider Field!”
+Một hàng rào điện từ lại một lần nữa mở rộng. Beatrix lại bị chặn đứng bởi lưới điện.
+Cuối cùng Kazuki cũng bắt kịp Beatrix và chen vào giữa ả với Lotte. Năng lực của Lotte có độ linh hoạt cao, đủ sức đối phó với cận chiến hết mức có thể.
+Bốn người lại tập trung tấn công, khiến Beatrix buộc phải ngắt quãng việc niệm chú.
+...Nếu cứ lặp lại điều này, họ có thể thắng. Nhưng vấn đề là...
+Beatrix lại bắt đầu chuẩn bị cho ma thuật cấp cao của mình từ con số không. Sau đó,
+“...Mục tiêu phải nhắm đến không phải là con nhãi này... mà là đằng kia kìa!”
+Tầm mắt của Beatrix dịch chuyển sang phía Mio.
+...Mio không thể dùng Ma thuật Triệu hồi để đối phó với cận chiến như Lotte!
+Vì cậu có kỹ năng kiếm thuật cần thiết để đối phó với Beatrix ở cự ly gần, nên sẽ có rủi ro là đối thủ chuyển mục tiêu sang các đồng đội của cậu. Tất nhiên Kazuki đã lường trước điều đó.
+Tự nhiên, cậu đã biết rõ sự chênh lệch về tốc độ thuần túy giữa mình và Beatrix.
+Nhưng chừng nào còn sở hữu khả năng Dự đoán được khắc sâu vào cơ thể qua quá trình huấn luyện của cha dượng, cậu có thể chặn đường Beatrix ngay cả trước khi cô ta di chuyển. Cậu mang trong mình niềm tin bảo vệ các đồng đội.
+Tuy thế, lợi thế của Dự đoán đã bị lật ngược một cách tàn nhẫn―giống như một tiền đạo nhanh nhẹn xé toạc tuyến phòng thủ trong một trận bóng đá―Beatrix đã dùng gia tốc bùng nổ để vượt qua Kazuki.
+Một sức chiến đấu cá nhân áp đảo, đến mức có thể đảo lộn cả chiến thuật.
+Ước gì cậu có thể niệm các Động tác trên Sân của Hiakari-san, cậu đã có thể ngăn chặn Beatrix.
+Ước gì cậu có thể dùng chiêu Cưỡi Sấm Sét của tiền bối Hoshikaze, cậu đã có thể đuổi theo Beatrix, ước gì cậu có thể hoàn thành việc niệm chú nhanh chóng như tiền bối Kaguya...!
+Những suy nghĩ kiểu đó xẹt qua trong đầu Kazuki. Ước gì mình mạnh mẽ hơn...!
+"Tự thiêu!"
+Mio lập tức niệm ma thuật phòng thủ và chuẩn bị cho đòn tấn công của đối thủ.
+Beatrix vung kiếm bổ thẳng về phía Mio. Ngọn lửa của Mio và thanh ma kiếm của Beatrix va chạm vào nhau.
+Trước khi ngọn lửa kịp hóa giải thanh kiếm, ma lực bao phủ lưỡi kiếm đã hút lấy nhiệt lượng từ ngọn lửa và làm nguội thanh kiếm bằng Ma thuật Hỏa điều để chống lại. Giáp lửa và ma lực của thanh kiếm triệt tiêu lẫn nhau.
+Sau một khoảnh khắc giằng co, giáp lửa bị dập tắt và kiếm của Beatrix chém rách người Mio.
+Ánh sáng của ma lực phòng thủ vỡ vụn, Mio bị thổi bay bởi sức mạnh từ luồng ma thuật bị phá hủy.
+"...Đôi cánh Rực lửa!"
+Tuy nhiên, dù chịu tổn thương, Mio vẫn niệm chú. Mio bay vút lên bầu trời bằng loại ma thuật mạnh nhất mà cậu có. Nhưng với Beatrix hiện tại, ngay cả bầu trời cũng không phải là khu vực an toàn. Beatrix thể hiện sức bật nhảy cường hóa có thể vươn tới độ cao của Mio.
+Mio quét qua Beatrix bằng đôi cánh lửa. Beatrix đỡ lấy đòn đó bằng chiếc khiên Bảo vật Thần thánh của mình, <Svalinn>, những nhát chém dữ dội trút xuống bầu trời.
+Mio, khoác trên mình đôi cánh lửa, rơi cắm đầu xuống đất trong một hơi nhờ sức công phá của chỉ một đòn đó.
+―Trước khi so sánh sự chênh lệch về sức mạnh, việc cộng thêm chiếc khiên khiến độ tương khắc trở nên vô cùng tồi tệ!
+Kazuki vừa chạy vừa cảm thấy sốt ruột.
+Khẩu súng gattling của Lotte và Ma thú Triệu hồi của Kaya đang tấn công Beatrix, nhưng cô ta phớt lờ những đòn đó và tiếp tục niệm chú, áp sát Mio để tung đòn kết liễu.
+Người cậu cần bảo vệ không chỉ có Lotte. Cả Mio nữa... cậu tuyệt đối không để cô ấy bị giết!
+Kazuki lao vào giữa Beatrix và Mio với thời điểm vô cùng sát sao.
+Cậu gạt lệch thanh kiếm của Beatrix trong gang tấc đầy mạo hiểm.
+Beatrix bị gạt lệch kiếm liền nhe răng cười lớn.
+"Độ ưu tiên của Onii-chan sai bét rồi! Hãy cản việc niệm chú của cô ta ngay cả khi Mio-chan có bị chém đi nữa chứ!"
+"...!"
+Khoảng khắc nhận ra sai lầm từ lời quở trách của Kaya, một luồng ánh sáng khổng lồ bùng nổ từ lòng bàn tay Beatrix.
+"Cơn giận và ân huệ cùng song hành trong chiến trận của ta! Với tư cách là sứ giả của thần chiến tranh, ta sẽ giáng cơn thịnh nộ và hồng ân ban sự sống xuống vương miện của ngươi... Mjollnir!"
+Ánh sáng bùng nổ dữ dội là dấu hiệu của loại ma thuật cấp cực cao, ngưng tụ thành một chiếc búa lớn với phần cán ngắn. Vũ khí tiêu diệt người khổng lồ nổi tiếng được kể lại trong truyền thuyết với uy lực quân sự vượt qua cả Odin, từ đồng nghĩa với chính vị thần Thor, <Mjolnir>. Vẻ ngoài thô kệch của nó đặc trưng cho Thần thoại Bắc Âu, chỉ là một chiếc búa đơn thuần, thế nhưng nó có lẽ sở hữu sức mạnh mạnh nhất trong thần thoại đó. Chiếc búa kiêu hãnh với sức tàn phá vô tận.
+"Cậu ngây thơ hơn tôi tưởng đấy, nhóc. Bắt đầu từ cậu trước nhé―hãy trở về thành Hạt Nguyên Thủy đi!"
+Beatrix vung chiếc búa ngay trước mắt Kazuki.
+"Onii-chan... đồ ngốc!"
+Kaya lao chen vào trước mặt Kazuki vừa hét lớn. Bộ Fiaðrhamr bao phủ cơ thể cô bé chuyển động như thể đang bảo vệ người mặc, nó che chắn phần phía trước của Kaya và biến thành một bức tường bao bọc.
+Hơn nữa, Kaya còn giương cả Bảo vật Thần thánh của mình, Burtgang, và định chặn đứng Mjolnir.
+"Tự thiêu!"
+Kazuki lập tức niệm ma thuật phòng thủ. Khi nhận ra Kaya lao lên phía trước để che chở cho mình, cậu điều khiển bộ giáp lửa uyển chuyển truyền sang cho Kaya.
+Ngay phía sau Kazuki, Mio cũng thực hiện hành động phòng thủ. Đôi cánh lửa đang duy trì được xòe rộng hết mức có thể, ôm trọn lấy Kaya để bảo vệ cô bé.
+Tổng cộng có bốn lớp phòng thủ. Mjolnir giáng thẳng xuống những lớp phòng thủ đó.
+Ngay khi họ tưởng chừng có thể chống cự lại―một âm thanh chấn động tựa như tiếng nổ vang lên.
+Màng nhĩ của họ có cảm giác như muốn rách toạc chỉ vì tiếng động ấy.
+Fiaðrhamr và Burtgang của Kaya, cả hai Bảo vật Thần thánh đều bị Mjolnir đập nát trong chớp mắt.
+Hai lớp lửa cũng bị xuyên thủng dễ dàng.
+Và rồi bức tường cuối cùng―ma lực phòng thủ của Kaya đã chống lại Mjolnir một cách ngoan cường. Ánh sáng xanh lóe lên dữ dội, sau đó, bộ ba Kazuki, Kaya và Mio bị thổi bay bởi sóng xung kích.
+“…Kaya!?” Trong tâm trí Kazuki, phần lớn ma lực của Kaya đã vỡ nát và hơi thở của cô bé vô cùng gấp gáp.
+“…Em ổn, em tránh được cái chết tức tưởi và ngộ độc ma lực rồi. Quả nhiên, việc cứ chồng chất các lớp phòng thủ như thế vẫn chưa đủ. Nhưng sẽ không có lần thứ hai đâu. Mjolnir không phải là thứ ma thuật chỉ dùng một lần là hết hiệu lực…”
+Kaya đối mặt với Kazuki và cười khiêu khích.
+“Nhân tiện và nói thẳng ra luôn, nếu bây giờ anh hai tấn công em và bào sạch toàn bộ ma lực, anh sẽ có cơ hội tiêu diệt Loki bên trong em đấy, đúng chứ?”
+“Bây giờ Kaya là đồng đội của anh. …Anh không thể làm hành động đó được.”
+“Fufufuu, anh hai ngây thơ thật đấy. Thật sự… rất ngây thơ.”
+Dù nói vậy giữa lúc thế này, một ký hiệu trái tim bay lơ lửng vẫn phát ra từ Kaya.
+“…Loki. Vị thần ta tôn thờ có chuyện muốn bàn bạc với cậu.”
+Beatrix đi đến đây, thu thế chiến đấu và thì thầm.
+Bên cạnh cô ta―một bóng hình đại diện của một người đàn ông khổng lồ đang lơ lửng. Hình mẫu mà những kẻ Viking bạo tàn tôn sùng, một người lính cơ bắp vạm vỡ với đôi con ngươi và bộ râu đỏ rực.
+“Ta không có ý định thuần phục cậu. Mục tiêu của Einherjar là xóa sổ Charlotte Liebenfrau, việc thuần phục Loki chỉ là cái cớ mà thôi. Đó chỉ là một cơ hội thuận lợi.”
+Thor cất giọng trầm trầm,
+“Chà, nếu ngươi định tiêu diệt ta thật, thì sẽ chẳng có thời gian để làm trò mèo như thế này đâu.”
+Kaya, đứng từ lập phương của Loki, trơ trẽn lăng mạ.
+“Vị thần tối cao của chúng ta, Odin mong muốn thiết lập một nơi để nói chuyện với ngươi.”
+Kaya biến sắc khi nghe lời Thor, và cô hoàn toàn nổi giận.
+“Haa? Mấy người đần à? …Ta sẽ truyền đạt lại lời của Loki đây. Bọn khốn nạn tụi bay có muốn lặp lại [Cuộc tranh cãi ở dinh thự Thần Biển Lokasenna] một lần nữa không hả?”
+Kaya hét lên thông điệp bằng lời từ Loki một cách dữ dội, hoàn toàn mang theo cách nói chuyện của chính Loki.
+“Tao chẳng có kế hoạch nào để nói chuyện với tụi bay hết! Dù tao có gặp mặt tụi bay bao nhiêu lần đi nữa, tao vẫn sẽ luôn bác bỏ, qu trách, khinh bỉ và phỉ báng hành xử trước sau bất nhất của tụi bay cho mà xem!! Rồi sau đó, tao sẽ đập nát bét cái thằng ngốc khốn nạn Heimdall đó cùng với lão già thích làm màu Odin. Tiếp theo sẽ đến lượt mày đấy, Thor!! Cái vai trò làm ô nhục lòng kiêu hãnh của át chủ bài các vị thần là của tao!”
+“…Ta đã nghĩ cậu là bạn của mình.”
+“Aaaa, tụi mình có rất nhiều hồi ức haaa. Tụi mình từng mặc đồ giả gái cùng nhau mà. …Câm mồm điii đồ ngốoo từ đầu tao đã là người khổng lồ đến từ Jotunheim rồi! Một nơi nửa mùa như chỗ tụi bay có, đó là thứ tao căm ghét nhất! …Thường thì! Midgardsormr!”
+Con rắn đó lại đang trốn dưới lòng đất ư!?
+Cùng lúc với sự thán phục của Kazuki trước sự ranh mãnh ấy, một con rắn khổng lồ trồi lên từ mặt đất.
+Khi Kaya nhảy lên và cưỡi trên lưng con rắn, biểu cảm đầy giận dữ của cô dịu lại và hướng về phía Kazuki.
+“Anh hai, em không thể tiếp tục chiến đấu được nữa, nên em chuồn trước đây. Em sẽ truyền lại kế hoạch cuối cùng từ Loki… chính sự ngây thơ của anh hai đã khiến con bé trang bị Mjolnir và gây ra tình huống ngặt nghèo này, nhưng trong sự ngây thơ của anh hai, kẻ coi trọng sợi dây liên kết… vẫn còn cơ hội chiến thắng. Anh hiểu ý hắn là gì rồi chứ?”
+“Độn Thổ Dã Thú Tẩu Thoát [Random Escape]!”
+Kaya và con rắn chìm vào lòng đất với tiếng ‘zuruzuruzuru!’ rồi biến mất.
+Ảnh ảo của Thor cũng biến mất cùng lúc với màn trốn chạy của Loki. Trông có vẻ như hắn chẳng có hứng thú gì khác ngoài Loki.
+“Thế thì… giờ là lúc tuyệt vọng dành cho những kẻ còn lại ở đây.”
+Trong tay ả ta là một cây búa truyền thuyết cùn mà sáng loáng, Mjolnir.
+Chúng sẽ bị nghiền nát thành bột mịn nếu trúng phải thứ đó, một thứ vũ khí hủy diệt tuyệt đối.
+“…Thôi mà, anh hai Kazuki.”
+Lotte chen vào giữa Kazuki và Beatrix trong khi cúi gằm đầu đầy chán nản.
+“Nếu mụ đàn bà đó bắt được tôi, anh hai và chị hai sẽ được cứu phải không?”
+“Hừm, đúng là thế đấy. Nhiệm vụ của ta là giết mày. Dù rõ ràng là hai kẻ kia đã phớt lờ [Lệnh giữ im lặng] mà dám tấn công ta, nhưng ta có thể gặp rắc rối về sau nếu giết chúng.”
+“Thế thì tôi… tôi sẽ tự cam chịu vậy…”
+Cam chịu… ả ta nói thế đấy ư?
+Con bé đang làm gì thế này… lại đi nói chuyện từ bỏ như thể đó là một việc đúng đắn cơ chứ…!
+Nước mắt đọng lại trong đôi mắt Lotte, con bé quay sang Kazuki. Gương mặt ấy thể hiện sự tuyệt vọng đến mức khiến ngực hắn quặn thắt.
+“Em đã nhận thức được điều này từ lâu rồi. Em đã nhận thức được qua khả năng thấu cảm rằng cảm xúc của mọi người trong gia đình rằng em đã mang lại bất hạnh cho họ. Em đã trốn sang đất nước này để tìm kiếm sự tị nạn và mọi người ở đây đều đối xử tử tế với em kể từ đó, nhưng… đúng như dự đoán, bóng tối vẫn đuổi theo em đến tận đây… Nếu cứ tiếp tục thế này, mọi người sẽ đều bất hạnh mất…”
+“Khoan đã, em đang nói gì thế… Lotte!”
+Mio cất giọng nghẹn ngào khi nhìn tấm lưng con bé.
+Đúng thế, đời nào lại có chuyện đồng ý với một thứ như thế chứ.
+Đừng nói nữa, Kazuki thầm cầu xin. Kazuki không muốn nghe những lời tiếp theo sắp thốt ra từ đôi môi ấy.
+“…Đến cuối cùng, từ lúc bắt đầu, lẽ ra em nên ngừng việc vùng vẫy một cách khó coi và chấp nhận số phận cái chết của mình desu…. Dù chỉ là tạm thời, nhưng ngày tháng qua rất vui desu. Cảm ơn anh rất nhiều…”
+“Đừng có đùa với tôi! …Phải chết dù bản thân không làm gì sai trái… Tôi tuyệt đối không cho phép cái số phận đó! Để Lotte phải chết ư… ĐỪNG ĐI!”
+Ngay cả khi bản thân Lotte đã bỏ cuộc, dù là vì sự ích kỷ của chính mình, hắn cũng sẽ không để con bé rời đi!
+Kazuki ôm chặt lấy tấm lưng của Lotte, người đang trong cơn tuyệt vọng bước đi vô lực về phía Beatrix. Hắn mạnh mẽ quay thân hình mảnh khảnh ấy lại đối mặt với mình.
+“Em không cần phải để ý đến biểu cảm của người khác, cũng không cần phải nghi ngờ xem mình có xứng đáng được hạnh phúc hay không! Tất cả những lo âu và bóng tối đó―anh sẽ không bao giờ để bất cứ thứ gì trong số đó chạm vào em nữa!”
+Lotte oà khóc và ngả người vào Kazuki với dòng nước mắt giàn giụa.
+“Tại sao chứ! Sao anh lại có thể nói là sẽ bảo vệ em trong hoàn cảnh thế này desu! …Sao anh lại có thể thốt ra những lời bất khả thi đó một cách thành thật từ tận đáy lòng, để khiến em nảy sinh hy vọng thế này cơ chứ…!!”
+Có lẽ là vậy thật. Một con người bất lực có lẽ không có tư cách để nói những lời đó.
+…Mình muốn có sức mạnh. Sức mạnh để bảo vệ những người quan trọng đối với mình.
+“Dù vậy… anh vẫn không thể chấp nhận chuyện này! Anh muốn bảo vệ Lotte!”
+Kazuki―áp môi lên môi Lotte. Hắn hôn con bé một hơi rồi buông ra.
+“Nụ hôn thề nguyền… điều mà anh hai đã nói trước kia, rằng nó chỉ dành cho một người quan trọng mà anh đánh đổi cả cuộc đời để bảo vệ…”
+Con bé nhớ lại, lời giải thích về nụ hôn mà Kazuki từng nói trước đó, Lotte thì thầm thẫn thờ.
+Khoảnh khắc đó, một luồng nhiệt cuồn cuộn chạy từ bàn tay trái của Kazuki lan khắp toàn cơ thể.
+Luồng nhiệt ấy kết nối với Lotte―biến thành các mạch dẫn ma lực, ở đó bản chất sức mạnh của Nữ Thần―bản chất sức mạnh của Tiên TriDiva mà ngay cả vị Nữ Thần cũng không nắm bắt được, đã hướng về phía Kazuki và chảy tràn vào người hắn.
+“Thằng nhóc, đồ khốn… mày vừa làm gì thế, chuyện gì đang xảy ra vậy hả!? Thứ sức mạnh đó rốt cuộc là cái gì…!?”
+“Lotte… đừng thốt ra những lời từ bỏ thêm lần thứ hai nữa! …Shem ha MeforashTa biết tên thật của ngươi!!”
+Câu thần chú xuất hiện trong đầu hắn―Hãy niệm nó!
+“Tên thật của ngươi là… Prometheus! Ôi kẻ đã nếm trải cả đỉnh cao của sự kiêu hãnh và tận cùng của gian khó! Theo sinh mạng của ta, hãy cho ta thấy sự khôn ngoan đó!!”
+Ở bên cạnh Kazuki―Prometheus, người cho đến nay vẫn mang hình hài một thiếu niên, đã hiện thực hóa thành một người đàn ông ở độ tuổi sung mãn với vóc dáng lực lưỡng.
+Prometheus vị thần Titan.
+Dù là một Titan, trong trận Titanomachia giữa các vị thần Olympus và các Titan, hắn đã tiên đoán được chiến thắng của các vị thần. Bậc hiền triết thông thái ở bên cạnh các vị thần Olympus.
+Sau đó, theo lệnh của Zeus, hắn đã tạo ra loài người từ sinh sự sống của trái đất, người cha của vạn vật.
+Con người thuở sơ khai thậm chí không có lông mao hay nanh vuốt, họ là những sinh thể đáng thương chẳng biết làm gì ngoài việc run sợ trước cái lạnh và dã thú. Prometheus đã cãi lệnh Zeus để ban ngọn lửa văn minh và ngôn ngữ cho nhân loại, hắn là [một kẻ còn giàu lòng trắc ẩn hơn cả thần linh].
+Vì chuyện đó, Prometheus phải chịu đựng một hình phạt tra tấn dài đằng đẵng, và hắn bị Zeus căm ghét suốt đời. Và để giáng tai ương xuống loài người, Zeus đã sai Pandora gây ra những trận đại hồng thủy.
+―Thế nhưng, con người, những kẻ nhận được sức mạnh từ ngươi, một kẻ vốn chẳng phải thần linh, chưa từng hối hận dù chỉ một chút.
+Nhờ những thứ ngươi ban cho nhân loại, chúng ta có thể nương tựa lẫn nhau mà sinh sống, sự gắn kết của tình thân đã sinh ra vô hạn hy vọng.
+Vì tất cả những lý do đó, ngay lúc này, một lần nữa―hãy cho tôi mượn sức mạnh của ngươi.
+Sức mạnh của ngươi… Tôi thề sẽ không dùng nó vào những việc sai trái!
+Vì khao khát tự nhiên của một con người, để Lotte có thể tin tưởng…!
+"Ồ, Basilleus, vị vua sống vì người khác, đương nhiên, ta sẽ cho ngươi mượn sức mạnh của mình."
+Vị Titan Prometheus nheo đôi mắt bạc lại và mỉm cười dị dàng.
+"Prometheus trong thần thoại Hy Lạp… một nhân vật tai to mặt lớn từ phe Hỗn Mang lại xuất hiện ở đây! Hóa ra gã đó chính là Diva đã khuyết giao ước với cậu nhóc này sao… Thú vị thật… để ta xem sức mạnh đó thế nào!!"
+"Hỡi nhà tiên tri đã trở thành người cha, nếu ngài nhìn thấy hy vọng trong tương lai của tôi… hãy trao vũ khí vào tay này vì mục đích mở ra tương lai! …Ngọn lửa văn minh, Olympia Forger!!"
+Prometheus thắp lên ánh sáng ma lực bạc. Đó là luồng ma lực chạy xuyên qua các mạch dẫn vào linh hồn Kazuki và hô ứng lẫn nhau. Thân hình bằng bạc của Prometheus chớp lóe như một ngọn lửa khổng lồ, rồi hòa vào thanh katana trong tay Kazuki, <Raikiri>. Ma lực khổng lồ đó thay đổi hình dạng thành [Vũ khí] phù hợp nhất với linh hồn Kazuki.
+Ma thuật tối thượng của Prometheus chính là [Tạo ra vũ khí]. Cậu nắm lấy nó, và bất giác, một nụ cười nở trên môi.
+Vũ khí mà Prometheus mang đến cho Kazuki là―một thanh katana Nhật Bản. Một thanh katana hoàn toàn trùng khớp [nếu chính Kazuki tưởng tượng ra] thanh kiếm lý tưởng của mình. Trên vỏ kiếm và chuôi kiếm hoàn toàn không có bất kỳ họa tiết trang trí nào, một hình dáng vô cùng đơn giản.
+Nó quen thuộc đến mức, cứ như thể cậu đã nắm giữ thanh katana này từ khi sinh ra cho đến tận bây giờ.
+Kazuki siết chặt thanh katana và đối đầu với Beatrix.
+"Hãy tách ra khỏi Mio và Lotte. Đấu trường này sẽ trở nên quá nguy hiểm nếu họ bị cuốn vào."
+Beatrix cười sảng khoái khi nghe những lời nói có phần khoa trương của Kazuki.
+"Fufufu, chiến binh đối đầu chiến binh, giáp lá cà trong một trận chiến thú vị. Linh hồn ta sẽ được mời đến Valhalla dù có chết ở đây đi chăng nữa, ta tuyệt đối không hối tiếc cái kết đó đâu. …Tới đi nhóc con!"
+Beatrix bước lên trước trong khi vung vẩy Mjolnir.
+Kazuki rút thanh katana Nhật Bản được nhận từ Prometheus ra khỏi vỏ và nghênh đón đòn tấn công của cô ta.
+Cú ném trực diện của cây búa và đòn rút kiếm chém nhanh Iai va chạm vào nhau.
+Ma lực vô biên đang va đập, những làn sóng ma lực ấy bóp méo không gian xung quanh đến mức 'gunyari'.
+"Một thứ vũ khí hạ đẳng chỉ là hiện thân cho linh hồn con người―sao có thể chống lại [Búa của Thor] cơ chứ!"
+Trong tích tắc, Kazuki có thể cảm nhận áp lực từ đối phương vượt trội hơn mình. Thế nhưng―
+"Bên trong tôi, kỹ thuật của cha tôi… của con người vẫn tồn tại!"
+Trước áp lực từ đối phương nhỉnh hơn mình một chút, Kazuki điều khiển tinh vi lưỡi kiếm katana và gạt lệch nó đi. Beatrix đánh vào khoảng không và khoét một cái hố khổng lồ trên khu phố mua sắm.
+Đòn Định vị Tức thời của Kazuki đã phá vỡ tư thế của Beatrix.
+Tuy nhiên, trước khi Kazuki có thể tung ra nhát chém thứ hai, cô ta đã ép cơ thể lấy lại thăng bằng nhờ sử dụng ma thuật cường hóa. Sau đó, từ thế giằng co năm mươi năm mươi, thanh katana và cây búa lại va vào nhau.
+"…Hòa nhau sao!" Beatrix cất lên giọng nói ngập tràn thích thú.
+Cùng với năng lượng khủng khiếp mà Mjolnir tạo ra, thanh ma kiếm của Prometheus cũng khuếch đại ma lực của Kazuki lên hàng chục lần và chống trả lại.
+Kazuki liên tục gạt đỡ trong khi Beatrix phản công bằng vũ lực, kỹ thuật và sức mạnh giao tranh lần thứ hai, lần thứ ba, va chạm lẫn nhau.
+Kazuki tìm kiếm khoảnh khắc đối phương lộ ra sơ hở, trong khi Beatrix dùng sức mạnh thần lực để áp đảo cậu.
+Khoảnh khắc tấn công và phòng thủ ấy―
+“Hừ!” Kazuki không gạt nổi áp lực từ Beatrix, tư thế lảo đảo.
+“Tóm được cậu rồi!”
+Không bỏ lỡ sơ hở đó, Beatrix vung Mjolnir nhắm thẳng vào thể xác Kazuki.
+―Chính xác là theo đúng lời mời gọi của Kazuki.
+“…Hỡi loài chim bất tử tung cánh từ chạng vạng đến bình minh, hãy ban đôi cánh hy vọng ấy lên lưng ta! Phủy diệt để tái sinh ngay tại chốn này! Đôi Cánh Rực Lửa!”
+Từ tư thế tưởng chừng không thể phản công, Kazuki tạo ra đôi cánh trên lưng và bay lên.
+Đòn tấn công dồn toàn lực của Beatrix bị bắt bài hoàn toàn và đánh vào không trung.
+“Những liên kết tôi có không chỉ có một!”
+Ngay sau ma thuật cấp 10, cậu niệm chú ma thuật cấp 5 trong khi giữ lấy ý thức vốn đang ở trạng thái bấp bênh. Kazuki hét lên như đang tự cổ vũ chính mình.
+“UOOOOOOOOOOOOOOO!”
+“Ma thuật triệu hồi đa hệ?! Thằng nhóc này, đừng bảo là… mày chính là <Vua> của đất nước này đấy chứ!?”
+Ánh sáng phát ra từ thanh kiếm chém chéo, bắt đầu từ vai Beatrix.
+[img:novels/magika-no-kenshi-to-shoukan-maou/img/mx3lbgot.jpg]
+Thanh katana Nhật Bản tượng trưng cho linh hồn Kazuki không cắt vào da thịt Beatrix, nó chỉ phá hủy ma lực và khiến cô ta rơi vào trạng thái ngộ độc ma lực. Cô ta ngã gục xuống như con rối đứt dây.
+Đôi cánh ngọn lửa tan biến để lại những hạt sáng li ti, thanh katana được chúc phúc bởi thần tích Prometheus biến đổi trở lại thành Raikiri. Trong khi xác nhận Beatrix đã bại trận, Kazuki cảm thấy tinh thần kiệt quệ dữ dội, cậu quỵ một chân xuống khi vừa đáp đất.
+Lotte tiến đến sau lưng Kazuki và ôm chặt lấy cậu.
+Không nói nên lời, Lotte bật khóc nức nở.
+“…Em hiểu rồi chứ? Em không cần phải cảm thấy bất kỳ sự bất an nào nữa.”
+Đáp lại những lời rặn ra của Kazuki, Lotte đáp bằng câu “Cảm ơn anh rất nhiều.”
+“…Em phải làm sao đây, một kẻ trống rỗng như em khi đến đất nước này… Onii-chan đã trở thành tất cả mọi thứ trong tâm hồn trống rỗng này rồi.”
+Vừa khóc, cô vừa thổ lộ với Kazuki trong vẻ mặt đỏ bừng.
+Mio bước lại gần hai người.
+“Kazuki… rốt cuộc năng lực của cậu là gì thế?”
+Translator's Notes and References

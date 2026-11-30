@@ -11263,6 +11263,62 @@
      "vol": "Tập 1",
      "file": "novels/magika-no-kenshi-to-shoukan-maou/c7_mx3jdwex.txt",
      "words": 740
+    },
+    {
+     "t": "Chương 1 – Trước Cơn Bão",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c8_mx3lbgnx.txt",
+     "words": 18777
+    },
+    {
+     "t": "Chương 2 – Vị Khách Từ Thế Giới Bên Ngoài",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c9_mx3lbgo8.txt",
+     "words": 14150
+    },
+    {
+     "t": "Chương 3 – Nhiệm Vụ, Thách Thức Lại!",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c10_mx3lbgob.txt",
+     "words": 16566
+    },
+    {
+     "t": "Chương 4 – Mô Phỏng Tình Yêu",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c11_mx3lbgoi.txt",
+     "words": 11535
+    },
+    {
+     "t": "Chương 5 – Tư Cách Của Kẻ Sống Sót",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c12_mx3lbgor.txt",
+     "words": 10199
+    },
+    {
+     "t": "Chương 6 – Đêm Tập Kích",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c13_mx3lbgov.txt",
+     "words": 6972
+    },
+    {
+     "t": "Khoảng Lặng – Tư Cách Nhà Vua",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c14_mx3lbgoy.txt",
+     "words": 1911
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-11-30",
+     "vol": "Tập 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c15_mx3lbgoy.txt",
+     "words": 689
     }
    ],
    "title": "Magika No Kenshi To Shoukan Maou",
@@ -14426,5 +14482,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796061825321
+ "rev": 1796062633299
 }
