@@ -28,7 +28,7 @@ const I = {
   tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>', box: '<path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>', tool: '<path d="M14.5 6.5a4 4 0 0 1 5.3-3.8L17 5.5l1.5 1.5 2.8-2.8a4 4 0 0 1-5.3 5.3L7 18.5a2.1 2.1 0 0 1-3-3z"/>',
   video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>', crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/>',
   box2: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>', rank: '<path d="M8 21V11H3v10zM15 21V4H9v17zM21 21v-7h-5v7z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5zM20 19v3H6"/>',
@@ -41,7 +41,7 @@ const I = {
 DATA.projects ??= [];
 DATA.site ??= {};
 const KEY = { novel: "novels", manga: "manga" }, app = $("#app"), EMPTY = '<p class="empty">Chưa có nội dung.</p>';
-const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"],
+const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"], ["cai-dat", "gear", "Cài đặt"],
   ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
   ["—", "", "Tu luyện"], ["tu-luyen", "crown", "Tu luyện của tôi"], ["cua-hang", "gem", "Cửa hàng"], ["kho-do", "box2", "Kho đồ"], ["bang-xep-hang", "rank", "Bảng xếp hạng"],
   ["—", "", "Cộng đồng"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"],
@@ -424,6 +424,8 @@ const P = {
   links: () => sec("Liên kết hữu ích", null, DATA.links.length ? `<div class="grid">${DATA.links.map(R.links).join("")}</div>` : EMPTY),
   videos: () => sec("Video nhạc Vietsub", null, DATA.videos.length ? `<div class="vgrid">${DATA.videos.map(R.videos).join("")}</div>` : EMPTY),
   "tien-ich": tiPage,
+  "cai-dat": () => `<section class="sec cdw" id="cdw"><header class="cdh"><h1>Cài đặt</h1><p>Chỉnh cách đọc, nghe và giao diện theo ý bạn. Cài đặt lưu trên máy và trình duyệt này.</p></header>
+<div class="cdg"><nav class="cdn" aria-label="Mục cài đặt">${[["giao-dien", "Giao diện"], ["doc", "Đọc truyện"], ["nghe", "Nghe truyện"], ...(DATA.site.kiku || {}).on !== false ? [["kiku", "Trợ lý Kiku"]] : [], ["du-lieu", "Dữ liệu trên máy"]].map(([k, l]) => `<a href="#cai-dat/${k}" data-cd="${k}">${l}</a>`).join("")}</nav><div class="cdm" id="cdm"></div></div></section>`,
   about: () => {
     const A = DATA.site.about || {}, isU = u => /^https?:\/\//.test(u || "");
     const ct = (A.contacts || []).map(c => { const u = c.url || "", href = isU(u) ? u : (/@/.test(u) && !/\s/.test(u) ? "mailto:" + u : ""); return href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${esc(c.label)}</a>` : `<span class="pill">${esc(c.label)}${u ? ": " + esc(u) : ""}</span>` }).join("");
@@ -446,6 +448,7 @@ function rsPanel() {
   const step = (k, val, unit) => `<div class="stp"><button onclick="rset('${k}',-1)" aria-label="Giảm">−</button><b>${val}${unit}</b><button onclick="rset('${k}',1)" aria-label="Tăng">+</button></div>`;
   p.innerHTML = `<div class="rsh"><b>Tùy chỉnh đọc</b><button class="x" onclick="rsToggle(false)" aria-label="Đóng">✕</button></div>` + (p.dataset.kind === "novel"
     ? `<label>Cỡ chữ</label>${step("fs", RS.fs, "px")}<label>Giãn dòng</label>${step("lh", RS.lh, "")}<label>Kiểu chữ</label>${seg("ff", [["sans", "Không chân"], ["serif", "Có chân"], ["bfort", "Beaufort"]])}<label>Màu nền</label>${seg("bg", [["", "Mặc định"], ["sepia", "Giấy cũ"], ["night", "Đen"]])}<label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`
+    + `<a class="rsmore" href="#cai-dat/doc">${ic(I.gear)}Cài đặt khác: nghe truyện, giao diện</a>`
     : `<label>Cách đọc</label><div class="seg"><button class="${ls.get("mm") === "page" ? "" : "on"}" onclick="ls.set('mm','scroll');route()">Cuộn dọc</button><button class="${ls.get("mm") === "page" ? "on" : ""}" onclick="ls.set('mm','page');route()">Lật trang</button></div><label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`);
 }
 function rset(k, d) {
@@ -455,6 +458,59 @@ function rset(k, d) {
   if (k === "bg") { const o = ["", "sepia", "night"]; RS.bg = o[(o.indexOf(RS.bg) + 1) % 3] }
   applyRS();
 }
+/* ---------- Trang Cài đặt: giao diện, đọc truyện, nghe truyện, Kiku, dữ liệu trên máy ---------- */
+const cdSw = (id, on, title, desc, dis) => `<label class="cdr cdsw"><span class="cdl"><b>${title}</b>${desc ? `<small>${desc}</small>` : ""}</span><input type="checkbox" id="${id}"${on ? " checked" : ""}${dis ? " disabled" : ""}><span class="cdt" aria-hidden="true"></span></label>`;
+const cdSeg = (k, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-rs="${k}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`;
+function cdDraw() {
+  const m = $("#cdm"); if (!m) return; const T = window.TTS, tc = T ? T.cfg() : {}, V = T ? T.voices() : [], cur = T && T.pick(), kk = (DATA.site.kiku || {}).on !== false;
+  const row = (t, d, ctl) => `<div class="cdr"><span class="cdl"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span><div class="cdx">${ctl}</div></div>`;
+  const stp = (k, v, u) => `<div class="stp"><button type="button" data-st="${k}" data-d="-1" aria-label="Giảm">−</button><b>${v}${u}</b><button type="button" data-st="${k}" data-d="1" aria-label="Tăng">+</button></div>`;
+  m.innerHTML = `<section class="cdc" id="cd-giao-dien"><h2>Giao diện</h2>
+<div class="cdthm" role="radiogroup" aria-label="Bộ màu">${THEMES.map(([id, name, , , c]) => `<button type="button" role="radio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("")}</div>
+${cdSw("cd_rm", ls.get("rm") === "1", "Giảm hiệu ứng chuyển động", "Tắt các hiệu ứng động của khung, danh hiệu, ảnh chạy. Hợp với máy yếu hoặc người dễ chóng mặt.")}</section>
+<section class="cdc" id="cd-doc"><h2>Đọc truyện</h2><div class="cdpv"><p class="cdpvl">Xem trước</p><div class="rd novel ${RS.ff} ${RS.bg}" id="cdpr"><p>Gió đầu đông lùa qua khe cửa, mang theo mùi giấy cũ của thư viện. Cô gái khẽ lật trang, ánh đèn vàng hắt lên những dòng chữ đã phai màu.</p></div></div>
+${row("Cỡ chữ", "", stp("fs", RS.fs, "px"))}${row("Giãn dòng", "", stp("lh", RS.lh, ""))}${row("Kiểu chữ", "", cdSeg("ff", [["sans", "Không chân"], ["serif", "Có chân"], ["bfort", "Beaufort"]], RS.ff))}
+${row("Màu nền trang đọc", "Riêng cho khung đọc chương, không đổi màu cả web.", cdSeg("bg", [["", "Theo giao diện"], ["sepia", "Giấy cũ"], ["night", "Đen"]], RS.bg))}${row("Độ rộng khung đọc", "", cdSeg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]], RS.w))}
+${row("Cách đọc manga", "", `<div class="seg" role="group"><button type="button" data-mm="scroll" class="${ls.get("mm") === "page" ? "" : "on"}">Cuộn dọc</button><button type="button" data-mm="page" class="${ls.get("mm") === "page" ? "on" : ""}">Lật trang</button></div>`)}</section>
+<section class="cdc" id="cd-nghe"><h2>Nghe truyện</h2>${!T || !T.ok ? '<p class="cdwarn">Trình duyệt này không hỗ trợ đọc to văn bản. Hãy thử Chrome, Edge hoặc Safari bản mới.</p>' : `
+<p class="cdint">Bấm <b>Nghe chương này</b> ở đầu mỗi chương truyện chữ. Máy sẽ đọc từng đoạn, tô sáng đoạn đang đọc. Giọng đọc lấy từ máy và trình duyệt của bạn, không tốn phí và không gửi chữ đi đâu.</p>
+${cdSw("cd_tts", tc.on, "Hiện nút Nghe truyện", "Tắt nếu bạn không dùng, nút sẽ ẩn khỏi trang đọc.")}
+<div class="cdsub"${tc.on ? "" : " hidden"}>
+${row("Giọng đọc", V.length ? `${V.length} giọng tiếng Việt trên máy này.` : "Máy này chưa có giọng tiếng Việt.", `<div class="cdvo"><select id="cd_vo" aria-label="Giọng đọc">${V.length ? V.map(v => `<option value="${esc(v.name)}"${cur && cur.name === v.name ? " selected" : ""}>${esc(v.name.replace(/^Microsoft |^Google /, "").replace(/\s*Online \(Natural\)/i, "").replace(/\s*-\s*Vietnamese.*$/i, ""))}${/natural|online|neural/i.test(v.name) ? " (tự nhiên)" : ""}</option>`).join("") : '<option value="">Giọng mặc định của máy</option>'}</select><button type="button" class="btn sm" id="cd_try">Nghe thử</button></div>`)}
+${V.length ? "" : `<details class="cdhelp" open><summary>Cách thêm giọng tiếng Việt</summary><ul><li><b>Máy tính:</b> dùng trình duyệt <b>Microsoft Edge</b> là có sẵn giọng tiếng Việt đọc tự nhiên (HoaiMy, NamMinh). Chrome có giọng "Google Tiếng Việt".</li><li><b>Windows:</b> Cài đặt › Thời gian và ngôn ngữ › Giọng nói › Thêm giọng › Tiếng Việt.</li><li><b>Android:</b> Cài đặt › Hỗ trợ tiếp cận › Chuyển văn bản thành giọng nói › chọn Google, tải dữ liệu Tiếng Việt.</li><li><b>iPhone, iPad:</b> Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Việt › tải giọng Linh.</li></ul><p>Thêm xong thì tải lại trang này.</p></details>`}
+${row("Tốc độ đọc", "", `<div class="cdrg"><input type="range" id="cd_rate" min="0.5" max="2" step="0.05" value="${tc.rate}" aria-label="Tốc độ đọc"><output id="cd_rate_v">${(+tc.rate).toFixed(2).replace(/0$/, "").replace(".", ",")}x</output></div>`)}
+${row("Cao độ giọng", "", `<div class="cdrg"><input type="range" id="cd_pitch" min="0.5" max="1.5" step="0.05" value="${tc.pitch}" aria-label="Cao độ giọng"><output id="cd_pitch_v">${(+tc.pitch).toFixed(2).replace(/0$/, "").replace(".", ",")}</output></div>`)}
+${cdSw("cd_next", tc.next, "Tự sang chương sau", "Đọc hết chương thì tự mở và đọc tiếp chương kế tiếp.")}${cdSw("cd_follow", tc.follow, "Tự cuộn theo đoạn đang đọc", "Nếu bạn tự cuộn đi chỗ khác, trang sẽ để yên vài giây rồi mới cuộn theo lại.")}
+${cdSw("cd_title", tc.title, "Đọc tên chương", "Đọc tên chương trước khi vào nội dung.")}${cdSw("cd_fn", tc.fn, "Đọc cả chú thích", "Đọc nội dung chú thích ngay sau chữ có chú thích.")}</div>`}</section>
+${kk ? `<section class="cdc" id="cd-kiku"><h2>Trợ lý Kiku</h2>${cdSw("cd_kk", ls.get("kk_hide") !== "1", "Hiện Kiku ở góc màn hình", "Tắt nếu Kiku che nội dung. Bật lại lúc nào cũng được.")}</section>` : ""}
+<section class="cdc" id="cd-du-lieu"><h2>Dữ liệu trên máy</h2>${row("Lịch sử đọc", "Chỗ đọc dở, chương đã đọc, đánh dấu vị trí. Truyện đang theo dõi vẫn giữ.", '<button type="button" class="btn sm dngb" id="cd_clr">Xóa lịch sử đọc</button>')}${row("Đặt lại cài đặt", "Đưa giao diện, cách đọc và nghe truyện về như ban đầu.", '<button type="button" class="btn sm" id="cd_rst">Đặt lại</button>')}</section>`;
+}
+function cdInit(sub) {
+  cdDraw(); const m = $("#cdm");
+  const go = k => { const el = $("#cd-" + k); document.querySelectorAll(".cdn a").forEach(a => a.classList.toggle("on", a.dataset.cd === k)); if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30) };
+  if (sub) go(sub);
+  if (window.TTS) TTS.onVoices = () => { if ($("#cdm")) { const y = scrollY; cdDraw(); scrollTo(0, y) } };
+  m.addEventListener("click", e => {
+    const t = e.target.closest("[data-th],[data-rs],[data-st],[data-mm],#cd_try,#cd_clr,#cd_rst"); if (!t) return;
+    if (t.dataset.th) { ls.set("skin", t.dataset.th); ls.set("theme", ""); thApply(t.dataset.th) }
+    else if (t.dataset.rs) { RS[t.dataset.rs] = t.dataset.v; applyRS() }
+    else if (t.dataset.st) { rset(t.dataset.st, +t.dataset.d); return cdKeep() }
+    else if (t.dataset.mm) ls.set("mm", t.dataset.mm);
+    else if (t.id === "cd_try") { TTS.sample(); return }
+    else if (t.id === "cd_clr") { if (!confirm("Xóa chỗ đọc dở và danh sách chương đã đọc trên máy này?")) return; Object.keys(localStorage).filter(k => /^(novel|manga|webnovel|st):|^(t|r|bm):/.test(k)).forEach(k => localStorage.removeItem(k)); toast("Đã xóa lịch sử đọc trên máy này"); return }
+    else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "mm"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
+    cdKeep();
+  });
+  m.addEventListener("change", e => { const t = e.target, T = window.TTS;
+    const map = { cd_tts: "on", cd_next: "next", cd_follow: "follow", cd_title: "title", cd_fn: "fn" };
+    if (map[t.id] && T) { T.set(map[t.id], t.checked); if (t.id === "cd_tts") { const sb = m.querySelector(".cdsub"); if (sb) sb.hidden = !t.checked } }
+    else if (t.id === "cd_vo" && T) T.set("voice", t.value);
+    else if (t.id === "cd_rm") { ls.set("rm", t.checked ? "1" : ""); root.classList.toggle("rm", t.checked) }
+    else if (t.id === "cd_kk") { ls.set("kk_hide", t.checked ? "" : "1"); document.body.classList.toggle("kkoff", !t.checked) } });
+  m.addEventListener("input", e => { const t = e.target, T = window.TTS; if (!T || !/^cd_(rate|pitch)$/.test(t.id)) return; const k = t.id.slice(3); T.set(k, +t.value); $("#" + t.id + "_v").textContent = (+t.value).toFixed(2).replace(/0$/, "").replace(".", ",") + (k === "rate" ? "x" : "") });
+  $(".cdn").onclick = e => { const a = e.target.closest("[data-cd]"); if (!a) return; e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); go(a.dataset.cd) };
+}
+const cdKeep = () => { const y = scrollY; cdDraw(); scrollTo(0, y) };
 /* ---------- Các bản khác của cùng tác phẩm (Manga / Light Novel / Web Novel), liên kết ở trang quản trị ---------- */
 const relFind = id => { const [k, ...r] = String(id).split(":"), sl = r.join(":"); const s = (k === "manga" ? DATA.manga : k === "novel" ? DATA.novels : []).find(x => x.slug === sl); return s ? { k, s } : null };
 function relOf(kind, s) { // gom cả nhóm liên kết (A nối B, B nối C thì A thấy cả C)
@@ -670,6 +726,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
     const fnLine = l => { let h = "", last = 0; for (const m of l.matchAll(/(\S*?)((?:\[\^[\w-]{1,20}\])+)/g)) { const ks = [...m[2].matchAll(/\[\^([\w-]{1,20})\]/g)].map(x => x[1]); if (!ks.some(k => FN.has(k))) continue; h += esc(l.slice(last, m.index)) + `<span class="fnw">${esc(m[1])}${ks.map(k => FN.has(k) ? fnBtn(k) : esc(`[^${k}]`)).join("")}</span>`; last = m.index + m[0].length } return h + esc(l.slice(last)) };
     rd.innerHTML = LN.map(l => { const m = IMR.exec(l); if (!m) return `<p>${FN.size ? fnLine(l) : esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
     if (FN.size) { FN.forEach((v, k) => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1) }); window.FNS = FN; const sec = document.createElement("section"); sec.className = "fns"; sec.id = "fns"; sec.setAttribute("aria-labelledby", "fnh"); sec.innerHTML = `<h2 id="fnh">Chú thích</h2><ol>${[...ORD].map(([k, n]) => `<li><button type="button" class="fnn" data-fnb="${esc(k)}" aria-label="Về chỗ có chú thích ${n}" title="Về chỗ có chú thích này">${n}</button><span>${fnText(FN.get(k))}</span></li>`).join("")}</ol>`; rd.after(sec) }
+    if (window.TTS) TTS.attach({ root: rd, title: c.t, series: s.title, next: nx ? `${base}/${i + 1}` : "" });
     $("#meta").textContent += " · " + fmtN(c.words || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "").replace(/^\[\^[\w-]{1,20}\]:.*$/gm, "").replace(/\[\^[\w-]{1,20}\]/g, "")));
   } else {
     const pg = pgList(c);
@@ -785,7 +842,7 @@ const BM = (() => {
 })();
 window.BM = BM;
 function route() {
-  BM.off();
+  BM.off(); if (window.TTS) TTS.route();
   try { if (location.hash && !/^#(viet\/(dang-nhap|dang-ky|quen-mat-khau)|viet$|access_token|error)/.test(location.hash)) sessionStorage.setItem("klast", location.hash) } catch (e) {}
   RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx"); if (window.KGP) KGP.stop();
   const [a, b, c] = decodeURIComponent(location.hash.slice(1)).split("/");
@@ -813,7 +870,7 @@ function route() {
   else if (a === "tac-gia") app.innerHTML = P.author(b || "");
   else if (s) { if (!ageOk(ageOf(s).a)) { app.innerHTML = ageGate(a, s); document.title = s.title + " | Kenrori" } else c !== undefined ? read(a, s, +c) : detail(a, s) }
   else app.innerHTML = (P[k] || P.home)();
-  scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) tiInit();
+  scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) tiInit(); if ($("#cdw")) cdInit(b);
   if ($("#st_home") && window.ST) ST.homeShelf();
   if ($("#bl_home") && window.ST && ST.homeBlog) ST.homeBlog();
   if (k === "library" && window.ST && ST.libRefresh && stFavs().length) ST.libRefresh();
@@ -860,7 +917,7 @@ function thApply(id) {
   document.querySelectorAll("#thm [data-th]").forEach(b => b.setAttribute("aria-checked", b.dataset.th === T[0]));
 }
 const thCur = () => ls.get("skin") || ls.get("theme") || "auto"; // "theme" cũ (light/dark) vẫn dùng được
-thApply(thCur());
+thApply(thCur()); root.classList.toggle("rm", ls.get("rm") === "1"); document.body.classList.toggle("kkoff", ls.get("kk_hide") === "1");
 $("#thm").innerHTML = THEMES.map(([id, name, , , c]) => `<button type="button" role="menuitemradio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("");
 const thOpen = o => { $("#thm").hidden = !o; $("#th").setAttribute("aria-expanded", o); if (o) ($("#thm [aria-checked=true]") || $("#thm button")).focus() };
 $("#th").onclick = e => { e.stopPropagation(); thOpen($("#thm").hidden) };
