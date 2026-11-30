@@ -4796,7 +4796,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c199_mx1n2ab4/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c199_mx1n2ab4/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Kushida Kikyou",
@@ -4902,7 +4903,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c200_mx1n2yf1/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c200_mx1n2yf1/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Ryuuen Kakeru",
@@ -5015,7 +5017,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c201_mx1n3hf7/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c201_mx1n3hf7/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Mùa Đông Đầu Tiên",
@@ -5121,7 +5124,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c202_mx1n3v0g/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Horikita Manabu",
@@ -5248,7 +5252,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c203_mx1n4cpz/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c203_mx1n4cpz/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Ichinose Honami",
@@ -5381,7 +5386,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c204_mx1n4q6j/012.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c204_mx1n4q6j/013.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Hirata Yousuke",
@@ -5494,7 +5500,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c205_mx1n54nf/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c205_mx1n54nf/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Sakayanagi Arisu",
@@ -5635,7 +5642,8 @@
       "novels/youkoso-jitsuryoku-shijou-shugi/c220_mx1n90ux/013.webp",
       "novels/youkoso-jitsuryoku-shijou-shugi/c220_mx1n90ux/014.webp"
      ],
-     "type": "img"
+     "type": "img",
+     "r2": 1
     },
     {
      "t": "Mở Đầu: Lời Độc Thoại Của Horikita Suzune : Cô Gái Trong Gương.",
@@ -5742,7 +5750,8 @@
      "type": "img",
      "pages": [
       "novels/youkoso-jitsuryoku-shijou-shugi/c186_mwywqec2/001.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Ngoại Truyện – Ayanokouji Kiyotaka: Cuộc Gọi Đầu Tiên.",
@@ -5831,7 +5840,8 @@
       "novels/mondaiji/c1_mx1nj4ud/013.webp",
       "novels/mondaiji/c1_mx1nj4ud/014.webp",
       "novels/mondaiji/c1_mx1nj4ud/015.webp"
-     ]
+     ],
+     "r2": 1
     },
     {
      "t": "Mở Đầu",
@@ -14337,5 +14347,5 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true
  },
- "rev": 1796057523675
+ "rev": 1796057599701
 }
