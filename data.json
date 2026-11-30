@@ -13937,7 +13937,7 @@
     "g": "Kenrori Emote"
    }
   ],
-  "gc": "<script data-goatcounter=\"https://kenrori",
+  "gc": "kenrori",
   "fonts": [],
   "genres": [
    {
@@ -14176,7 +14176,10 @@
    "name": "",
    "ai": false
   },
-  "vid": false
+  "vid": false,
+  "blog": true,
+  "tips": false,
+  "metaFn": "meta"
  },
- "rev": 1796044573525
+ "rev": 1796045942920
 }
