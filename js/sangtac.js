@@ -50,6 +50,57 @@
     let b = await new Promise(z => c.toBlob(z, "image/webp", .86)); if (!b || b.type !== "image/webp") b = await new Promise(z => c.toBlob(z, "image/jpeg", .86)); return b;
   }
   const IMGOK = f => /^image\/(jpeg|png|webp|gif|avif|bmp)$/.test(f.type);
+  /* Hộp chỉnh ảnh: kéo để dời, lăn chuột hoặc chụm hai ngón để phóng to. o = { r: tỉ lệ rộng/cao, W, H: cỡ ảnh xuất, round, title }
+     Mặc định: ảnh gần đúng tỉ lệ thì lấp đầy khung; lệch nhiều thì lấy hết ảnh, phần thừa phủ nền mờ từ chính ảnh đó. Trả về Blob hoặc null nếu bấm Hủy. */
+  function cropImg(src, o) {
+    return new Promise(async done => {
+      const img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
+      const url = typeof src === "string" ? src + (src.includes("?") ? "&" : "?") + "crop=1" : URL.createObjectURL(src);
+      try { img.src = url; await img.decode() } catch (e) { toast("Không mở được ảnh này. Hãy chọn ảnh khác."); return done(null) }
+      const IW = img.naturalWidth, IH = img.naturalHeight, R = o.r;
+      const d = document.createElement("div"); d.className = "kcr"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", o.title || "Chỉnh ảnh");
+      d.innerHTML = `<div class="kcrp"><div class="kcrh"><b>${esc(o.title || "Chỉnh ảnh")}</b><small>Kéo ảnh để dời, lăn chuột hoặc chụm hai ngón để phóng to, thu nhỏ.</small></div>
+<div class="kcrs"><canvas class="kcrc"></canvas>${o.round ? '<i class="kcrm" aria-hidden="true"></i>' : ""}</div>
+<div class="kcrz"><button type="button" data-z="-1" aria-label="Thu nhỏ">−</button><input type="range" min="0" max="1000" step="1" aria-label="Độ phóng"><button type="button" data-z="1" aria-label="Phóng to">+</button></div>
+<div class="kcrq"><button type="button" class="btn sm" data-q="fit">Lấy hết ảnh</button><button type="button" class="btn sm" data-q="fill">Lấp đầy khung</button><button type="button" class="btn sm" data-q="reset">Đặt lại</button></div>
+<div class="kcra"><button type="button" class="btn" data-q="no">Hủy</button><button type="button" class="btn pri" data-q="ok">Dùng ảnh này</button></div></div>`;
+      document.body.appendChild(d); document.body.classList.add("kcron");
+      const cv = d.querySelector("canvas"), cx = cv.getContext("2d"), rg = d.querySelector("input[type=range]");
+      let FW = 0, FH = 0, s = 1, x = 0, y = 0, sFit = 1, sFill = 1, sMax = 1;
+      // nền mờ: thu nhỏ ảnh thật nhỏ rồi phóng lên lại
+      const bl = document.createElement("canvas"); bl.width = 24; bl.height = Math.max(1, Math.round(24 / R)); { const b = bl.getContext("2d"), k = Math.max(bl.width / IW, bl.height / IH); b.drawImage(img, (bl.width - IW * k) / 2, (bl.height - IH * k) / 2, IW * k, IH * k) }
+      const paint = (c, w, h, k) => { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(bl, -w * .05, -h * .05, w * 1.1, h * 1.1); c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(0, 0, w, h); c.drawImage(img, x * k, y * k, IW * s * k, IH * s * k) };
+      const lim = () => { const w = IW * s, h = IH * s; x = w <= FW ? Math.min(Math.max(x, 0), FW - w) : Math.min(Math.max(x, FW - w), 0); y = h <= FH ? Math.min(Math.max(y, 0), FH - h) : Math.min(Math.max(y, FH - h), 0) };
+      const toR = v => Math.round(Math.log(v / sFit) / Math.log(sMax / sFit) * 1000), frR = v => sFit * Math.pow(sMax / sFit, v / 1000);
+      const draw = () => { const dpr = devicePixelRatio || 1; cv.width = Math.round(FW * dpr); cv.height = Math.round(FH * dpr); paint(cx, cv.width, cv.height, dpr); rg.value = toR(s) };
+      const zoomAt = (ns, px, py) => { ns = Math.min(sMax, Math.max(sFit, ns)); x = px - (px - x) * ns / s; y = py - (py - y) * ns / s; s = ns; lim(); draw() };
+      const setMode = m => { s = m === "fill" ? sFill : sFit; x = (FW - IW * s) / 2; y = (FH - IH * s) / 2; lim(); draw() };
+      const def = () => { const q = (IW / IH) / R; setMode(o.round || (q > .86 && q < 1.16) ? "fill" : "fit") };
+      const stg = d.querySelector(".kcrs"), msk = d.querySelector(".kcrm");
+      const size = (keep) => { const aw = stg.clientWidth - 20, ah = Math.min(innerHeight * .58, 520), ow = FW; if (aw <= 0) return; FW = Math.floor(Math.min(aw, ah * R)); FH = Math.floor(FW / R); cv.style.width = FW + "px"; cv.style.height = FH + "px"; if (msk) { msk.style.width = FH + "px"; msk.style.height = FH + "px" } sFit = Math.min(FW / IW, FH / IH); sFill = Math.max(FW / IW, FH / IH); sMax = sFill * 5; if (keep && ow) { const k = FW / ow; s *= k; x *= k; y *= k; lim(); draw() } else def() };
+      requestAnimationFrame(() => size(false)); const ro = new ResizeObserver(() => size(true)); ro.observe(stg);
+      // kéo, chụm
+      const P = new Map(); let pin = 0;
+      cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; pin = Math.hypot(a[0] - b[0], a[1] - b[1]) } });
+      cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const [ox, oy] = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size === 1) { x += e.clientX - ox; y += e.clientY - oy; lim(); draw() }
+        else if (P.size === 2) { const [a, b] = [...P.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]), r0 = cv.getBoundingClientRect(); if (pin) zoomAt(s * dd / pin, (a[0] + b[0]) / 2 - r0.left, (a[1] + b[1]) / 2 - r0.top); pin = dd } });
+      const up = e => { P.delete(e.pointerId); if (P.size < 2) pin = 0 }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      cv.addEventListener("wheel", e => { e.preventDefault(); const r0 = cv.getBoundingClientRect(); zoomAt(s * Math.exp(-e.deltaY * .0015), e.clientX - r0.left, e.clientY - r0.top) }, { passive: false });
+      rg.oninput = () => zoomAt(frR(+rg.value), FW / 2, FH / 2);
+      const fin = v => { ro.disconnect(); removeEventListener("keydown", key); d.remove(); document.body.classList.remove("kcron"); if (typeof src !== "string") URL.revokeObjectURL(url); done(v) };
+      const key = e => { if (e.key === "Escape") fin(null); else if (e.key === "+" || e.key === "=") zoomAt(s * 1.15, FW / 2, FH / 2); else if (e.key === "-") zoomAt(s / 1.15, FW / 2, FH / 2); else if (/^Arrow/.test(e.key) && document.activeElement === cv) { e.preventDefault(); x += e.key === "ArrowLeft" ? 10 : e.key === "ArrowRight" ? -10 : 0; y += e.key === "ArrowUp" ? 10 : e.key === "ArrowDown" ? -10 : 0; lim(); draw() } };
+      addEventListener("keydown", key); cv.tabIndex = 0;
+      d.addEventListener("click", async e => { const z = e.target.closest("[data-z]"), q = e.target.closest("[data-q]");
+        if (z) return zoomAt(s * (z.dataset.z === "1" ? 1.2 : 1 / 1.2), FW / 2, FH / 2);
+        if (!q) { if (e.target === d) fin(null); return } const k = q.dataset.q;
+        if (k === "fit" || k === "fill") setMode(k); else if (k === "reset") def(); else if (k === "no") fin(null);
+        else if (k === "ok") { q.disabled = true; const out = document.createElement("canvas"); out.width = o.W; out.height = o.H; paint(out.getContext("2d"), o.W, o.H, o.W / FW);
+          let b = await new Promise(z2 => out.toBlob(z2, "image/webp", .88)); if (!b || b.type !== "image/webp") b = await new Promise(z2 => out.toBlob(z2, "image/jpeg", .88)); fin(b) } });
+      setTimeout(() => d.querySelector('[data-q="ok"]').focus(), 50);
+    });
+  }
+
   async function fitImg(f, mw = 1280, mh = 1920) { // thu nhỏ ảnh minh họa, không cắt; giảm chất lượng đến khi dưới 1,9 MB
     const bm = await createImageBitmap(f), k = Math.min(1, mw / bm.width, mh / bm.height), c = document.createElement("canvas");
     c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); bm.close?.();
@@ -308,7 +359,7 @@ ${lastC ? `<a class="adcont" href="#viet/c/${esc(lastC.w.id)}/${esc(lastC.id)}">
 
   /* ---------- Sửa truyện ---------- */
   async function resizeCover(f) {
-    const bm = await createImageBitmap(f), k = Math.min(1, 600 / bm.width), c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    const bm = await createImageBitmap(f), k = Math.min(1, 700 / bm.width), c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
     let b = await new Promise(r => c.toBlob(r, "image/webp", .85)); if (!b || b.type !== "image/webp") b = await new Promise(r => c.toBlob(r, "image/jpeg", .85)); return b;
   }
   async function pWorkEdit(id) {
@@ -322,7 +373,7 @@ ${lastC ? `<a class="adcont" href="#viet/c/${esc(lastC.w.id)}/${esc(lastC.id)}">
 <label>Thể loại <small id="w_gc"></small></label><div class="stchips">${[...new Set([...GENRES, ...(w.genres || [])])].map(g => `<button type="button" class="fc${gsel.has(g) ? " on" : ""}" data-g="${esc(g)}" aria-pressed="${gsel.has(g)}">${esc(g)}</button>`).join("")}</div>
 <div class="stgadd"><input id="w_gn" maxlength="30" placeholder="Thể loại khác, ví dụ: Xuyên không" aria-label="Thêm thể loại khác"><button type="button" class="btn sm" id="w_ga">${ic(I.plus)}Thêm</button></div></div>
 <aside class="weds"><div class="blsc wedp"><div class="wedcv"><label class="stcv" for="w_cv" title="Bấm để chọn ảnh bìa"><img id="w_prev" alt="" onerror="this.hidden=true;document.getElementById('w_ph').hidden=false" ${isCover(w.cover_url) ? `src="${esc(w.cover_url)}"` : "hidden"}><span id="w_ph" ${isCover(w.cover_url) ? "hidden" : ""}>${ic(I.img)}Chọn ảnh</span></label><input id="w_cv" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-<div class="wedcvt"><b>Ảnh bìa</b><small>Ảnh dọc, tỉ lệ khoảng 7:10. Tự thu nhỏ khi lưu, tối đa 2 MB.</small><label class="btn sm" for="w_cv">${isCover(w.cover_url) ? "Đổi ảnh" : "Chọn ảnh"}</label></div></div>
+<div class="wedcvt"><b>Ảnh bìa</b><small>Chọn ảnh xong có thể kéo, phóng to để chọn phần đẹp nhất. Khung bìa tỉ lệ 7:10.</small><span class="wedcvb"><label class="btn sm" for="w_cv">${isCover(w.cover_url) ? "Đổi ảnh" : "Chọn ảnh"}</label><button type="button" class="btn sm" id="w_cva"${isCover(w.cover_url) ? "" : " hidden"}>Chỉnh lại</button></span></div></div>
 <label for="w_v">Hiển thị</label><select id="w_v"><option value="draft" ${w.visibility !== "published" ? "selected" : ""}>Bản nháp, chỉ mình tôi thấy</option><option value="published" ${w.visibility === "published" ? "selected" : ""}>Đăng công khai</option></select>
 <label for="w_st">Tình trạng</label><select id="w_st">${Object.entries(STS).map(([k, [l]]) => `<option value="${k}" ${w.status === k ? "selected" : ""}>${l}</option>`).join("")}</select>
 <label class="blsw wedsw"><input type="checkbox" id="w_m" ${w.mature ? "checked" : ""}><span class="blswt" aria-hidden="true"></span><span><b>Truyện 18+</b><small>Có nội dung chỉ dành cho người từ 18 tuổi</small></span></label>
@@ -363,7 +414,10 @@ ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).
       };
     }
     let cvFile = null;
-    $("#w_cv").onchange = e => { const f = e.target.files[0]; if (!f) return; cvFile = f; $("#w_prev").src = URL.createObjectURL(f); $("#w_prev").hidden = false; $("#w_ph").hidden = true; const lb = $(".wedcvt .btn"); if (lb) lb.textContent = "Đổi ảnh" };
+    let cvSrc = isCover(w.cover_url) ? w.cover_url : null; // ảnh gốc để chỉnh lại nhiều lần mà không mờ dần
+    const cvEdit = async src => { const b = await cropImg(src, { r: .7, W: 700, H: 1000, title: "Chỉnh ảnh bìa truyện" }); if (!b) return; cvSrc = src; cvFile = b; $("#w_prev").src = URL.createObjectURL(b); $("#w_prev").hidden = false; $("#w_ph").hidden = true; const lb = $(".wedcvt label.btn"); if (lb) lb.textContent = "Đổi ảnh"; $("#w_cva").hidden = false };
+    $("#w_cv").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (!IMGOK(f)) return toast("Hãy chọn ảnh JPG, PNG hoặc WebP"); cvEdit(f) };
+    $("#w_cva").onclick = () => { if (cvSrc) cvEdit(cvSrc) };
     const gCnt = () => { $("#w_gc").textContent = `(đã chọn ${gsel.size}/10)` }, sCnt = () => { $("#w_sn").textContent = `(${$("#w_s").value.length.toLocaleString("vi-VN")}/3.000 ký tự)` }; gCnt(); sCnt(); $("#w_s").addEventListener("input", sCnt);
     $(".stchips").onclick = e => { const b = e.target.closest(".fc"); if (!b) return; const g = b.dataset.g; if (gsel.has(g)) gsel.delete(g); else if (gsel.size < 10) gsel.add(g); else return toast("Chọn tối đa 10 thể loại"); b.classList.toggle("on", gsel.has(g)); b.setAttribute("aria-pressed", gsel.has(g)); gCnt() };
     const gAdd = () => { let g = $("#w_gn").value.replace(/\s+/g, " ").replace(/[<>#,]/g, "").trim().slice(0, 30); if (g.length < 2) return toast("Tên thể loại cần ít nhất 2 ký tự"); g = g[0].toLocaleUpperCase("vi") + g.slice(1);
@@ -1128,7 +1182,7 @@ ${mile ? `<div class="sdmile">${ic(I.spark)}<span>Cột mốc mới: cả truy�
 <div class="bleg"><div class="blem"><div class="blsc pfm"><h3>Ảnh bìa và ảnh đại diện</h3>
 <div class="pfh"><label class="pfb" style="--h:${hue(P.display_name || "?")}" title="Đổi ảnh bìa"><img id="pf_bimg" alt="" ${isCover(P.banner_url) ? `src="${esc(P.banner_url)}"` : "hidden"}><span class="pfc">${ic('<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>')}Đổi ảnh bìa</span><input type="file" id="pf_bin" accept="image/jpeg,image/png,image/webp" hidden></label>
 <label class="pfa" title="Đổi ảnh đại diện">${avHtml(P, "tga")}<span class="pfc">${ic('<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>')}</span><input type="file" id="pf_ain" accept="image/jpeg,image/png,image/webp" hidden></label></div>
-<div class="pfx"><button type="button" class="lnk" id="pf_adel" ${isCover(P.avatar_url) ? "" : "hidden"}>Bỏ ảnh đại diện</button><button type="button" class="lnk" id="pf_bdel" ${isCover(P.banner_url) ? "" : "hidden"}>Bỏ ảnh bìa</button><small class="mu">Bấm vào ảnh để đổi. Ảnh đại diện được cắt vuông, ảnh bìa cắt tỉ lệ 3:1. Ảnh JPG, PNG hoặc WebP.</small></div></div>
+<div class="pfx"><button type="button" class="lnk" id="pf_adel" ${isCover(P.avatar_url) ? "" : "hidden"}>Bỏ ảnh đại diện</button><button type="button" class="lnk" id="pf_bdel" ${isCover(P.banner_url) ? "" : "hidden"}>Bỏ ảnh bìa</button><button type="button" class="lnk" id="pf_aadj" ${isCover(P.avatar_url) ? "" : "hidden"}>Chỉnh lại ảnh đại diện</button><button type="button" class="lnk" id="pf_badj" ${isCover(P.banner_url) ? "" : "hidden"}>Chỉnh lại ảnh bìa</button><small class="mu">Bấm vào ảnh để đổi. Chọn ảnh xong có thể kéo, phóng to để chọn phần muốn hiện. Ảnh JPG, PNG hoặc WebP.</small></div></div>
 <div class="blsc"><h3>Thông tin</h3><label for="p_n">Tên hiển thị</label><input id="p_n" maxlength="40" value="${esc(P.display_name || "")}">
 <label for="p_b">Giới thiệu bản thân <small id="p_bc">(hiện trên trang hồ sơ)</small></label><textarea id="p_b" maxlength="1000" rows="6" placeholder="Bạn thích đọc hoặc viết thể loại gì, lịch đăng chương, lời nhắn cho người đọc...">${esc(P.bio || "")}</textarea></div>
 <div class="blsc"><h3>Liên kết <small>Facebook, Discord, trang web... tối đa 6</small></h3><div id="pf_ls"></div><button type="button" class="btn sm" id="pf_ladd">${ic(I.plus)}Thêm liên kết</button></div></div>
@@ -1140,9 +1194,13 @@ ${gOn ? `<div class="blsc"><h3>Trang trí hồ sơ</h3><p class="mu">Khung ảnh
     drawL();
     $("#pf_ladd").onclick = () => { syncL(); L.push({ k: "facebook", u: "" }); drawL(); document.querySelector("#pf_ls .pfl:last-child input").focus() };
     $("#pf_ls").onclick = e => { const b = e.target.closest("[data-lx]"); if (!b) return; syncL(); L.splice(+b.dataset.lx, 1); drawL() };
-    const pick = (inp, key, show) => inp.onchange = () => { const f = inp.files[0]; inp.value = ""; if (!f) return; if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { $("#p_err").textContent = "Chỉ dùng ảnh JPG, PNG hoặc WebP."; return } st[key] = f; st[key + "Del"] = false; show(URL.createObjectURL(f)) };
-    pick($("#pf_ain"), "av", u => { $(".pfa .avs").innerHTML = `<img src="${u}" alt="">`; $("#pf_adel").hidden = false });
-    pick($("#pf_bin"), "bn", u => { const im = $("#pf_bimg"); im.src = u; im.hidden = false; $("#pf_bdel").hidden = false });
+    const CR = { av: { r: 1, W: 400, H: 400, round: true, title: "Chỉnh ảnh đại diện" }, bn: { r: 3, W: 1500, H: 500, title: "Chỉnh ảnh bìa hồ sơ" } };
+    const pick = (inp, key, show) => inp.onchange = async () => { const f = inp.files[0]; inp.value = ""; if (!f) return; if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { $("#p_err").textContent = "Chỉ dùng ảnh JPG, PNG hoặc WebP."; return } const b = await cropImg(f, CR[key]); if (!b) return; st[key] = b; st[key + "Src"] = f; st[key + "Del"] = false; show(URL.createObjectURL(b)) };
+    pick($("#pf_ain"), "av", u => { $(".pfa .avs").innerHTML = `<img src="${u}" alt="">`; $("#pf_adel").hidden = false; $("#pf_aadj").hidden = false });
+    pick($("#pf_bin"), "bn", u => { const im = $("#pf_bimg"); im.src = u; im.hidden = false; $("#pf_bdel").hidden = false; $("#pf_badj").hidden = false });
+    const adj = (key, cur, show) => async () => { const src = st[key + "Src"] || cur; if (!src) return; const b = await cropImg(src, CR[key]); if (!b) return; st[key] = b; st[key + "Src"] = src; st[key + "Del"] = false; show(URL.createObjectURL(b)) };
+    $("#pf_aadj").onclick = adj("av", isCover(P.avatar_url) ? P.avatar_url : null, u => { $(".pfa .avs").innerHTML = `<img src="${u}" alt="">`; $("#pf_adel").hidden = false });
+    $("#pf_badj").onclick = adj("bn", isCover(P.banner_url) ? P.banner_url : null, u => { const im = $("#pf_bimg"); im.src = u; im.hidden = false; $("#pf_bdel").hidden = false });
     $("#pf_adel").onclick = () => { st.av = null; st.avDel = true; $(".pfa .avs").textContent = [...($("#p_n").value.trim() || "?")][0]; $("#pf_adel").hidden = true };
     $("#pf_bdel").onclick = () => { st.bn = null; st.bnDel = true; $("#pf_bimg").hidden = true; $("#pf_bimg").removeAttribute("src"); $("#pf_bdel").hidden = true };
     $("#p_b").oninput = () => { const n = $("#p_b").value.length; $("#p_bc").textContent = n > 800 ? `(${n}/1000)` : "(hiện trên trang tác giả)" };
@@ -1152,7 +1210,7 @@ ${gOn ? `<div class="blsc"><h3>Trang trí hồ sơ</h3><p class="mu">Khung ảnh
       busy(e.currentTarget, true); er("");
       try {
         const row = { display_name: n, bio: $("#p_b").value.trim(), links }, old = { a: P.avatar_url, b: P.banner_url };
-        if (st.av) row.avatar_url = await upImg(await shrinkImg(st.av, 320, 320), "avatar"); else if (st.avDel) row.avatar_url = null;
+        if (st.av) row.avatar_url = await upImg(await shrinkImg(st.av, 400, 400), "avatar"); else if (st.avDel) row.avatar_url = null;
         if (st.bn) row.banner_url = await upImg(await shrinkImg(st.bn, 1500, 500), "banner"); else if (st.bnDel) row.banner_url = null;
         const { error } = await sb.from("profiles").update(row).eq("id", me.id); if (error) throw error;
         if ("avatar_url" in row && old.a) rmImg(old.a); if ("banner_url" in row && old.b) rmImg(old.b);
@@ -1680,6 +1738,15 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .wed .wedg.new{grid-template-areas:"i s";grid-template-rows:auto}
 @media(max-width:980px){.wed .wedg,.wed .wedg.new{grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "s" "r";grid-template-rows:auto}.weds{position:static}}
 @media(max-width:600px){.wed .blsc{padding:16px}.wedh{flex-wrap:wrap}.wed .stli{display:grid;grid-template-columns:22px repeat(4,auto) 1fr;gap:8px 6px;align-items:center}.wed .stli .stb{grid-column:2/-1}.wed .stli>:nth-child(3){grid-column-start:2}}
+.kcr{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:color-mix(in srgb,#000 62%,transparent)}body.kcron{overflow:hidden}
+.kcrp{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 30px 70px -20px #000b;display:flex;flex-direction:column;gap:12px}
+.kcrh{display:flex;flex-direction:column;gap:2px}.kcrh b{font-size:1.08rem}.kcrh small{color:var(--mu);font-size:.84rem}
+.kcrs{position:relative;display:grid;place-items:center;background:repeating-conic-gradient(var(--s1) 0 25%,var(--s2) 0 50%) 0 0/18px 18px;border-radius:12px;padding:10px;overflow:hidden}
+.kcrc{display:block;border-radius:6px;cursor:grab;touch-action:none;box-shadow:0 0 0 2px #fff,0 8px 30px #0006;outline:none}.kcrc:active{cursor:grabbing}.kcrc:focus-visible{box-shadow:0 0 0 3px var(--ac)}
+.kcrm{position:absolute;pointer-events:none;inset:0;margin:auto;border-radius:50%;box-shadow:0 0 0 9999px #0006}
+.kcrz{display:flex;align-items:center;gap:10px}.kcrz input{flex:1;accent-color:var(--ac)}.kcrz button{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-size:1.15rem;cursor:pointer;flex:none}
+.kcrq{display:flex;flex-wrap:wrap;gap:8px}.kcrq .btn{margin:0;background:var(--s1)}.kcra{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kcra .btn{margin:0;justify-content:center}
+.wedcvb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wed .wedcvt .wedcvb .btn{margin:0!important}
 .blgdn{display:flex;align-items:flex-start;gap:8px;margin:0 0 18px;padding:9px 12px;border-radius:10px;background:var(--s1);color:var(--mu);font-size:.85rem;line-height:1.5}.blgdn svg{width:17px;height:17px;flex:none;margin-top:1px;color:#1a73e8}.blgdn .lnk{font-size:.85rem;margin-left:4px}
 #b_gdlw{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}.stf label.gdsw{margin-bottom:6px}.gdnote{font-size:.8rem!important;margin:0!important}
 /* Blog: trang viết */
