@@ -75,8 +75,11 @@ function renderSide() {
   $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (k !== "kiem-duyet/tu-luyen" || (DATA.site.game === true && !!(window.ST && ST.isAdmin && ST.isAdmin()))) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—")).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
   navBadge();
   const dc = (DATA.site.about || {}).discord;
-  $("#sfoot").innerHTML = (/^https?:\/\//.test(dc || "") ? `<a class="dcb" href="${esc(dc)}" target="_blank" rel="noopener">Tham gia Discord</a>` : "") + (installEv ? `<a class="dcb ins" href="javascript:void 0" onclick="doInstall()">${ic(I.dl)}Cài ứng dụng</a>` : "") + `<a href="admin.html">Quản trị</a><span>© Kenrori</span>`;
+  $("#sfoot").innerHTML = (/^https?:\/\//.test(dc || "") ? `<a class="dcb" href="${esc(dc)}" target="_blank" rel="noopener">Tham gia Discord</a>` : "") + (installEv ? `<a class="dcb ins" href="javascript:void 0" onclick="doInstall()">${ic(I.dl)}Cài ứng dụng</a>` : "") + (admLink() ? `<a href="admin.html">Quản trị</a>` : "") + `<span>© Kenrori</span>`;
+  const fa = $("#fadm"); if (fa) fa.hidden = !admLink();
 }
+// Link "Quản trị" chỉ hiện trên máy của chủ web (đã mở trang quản trị) hoặc khi đăng nhập tài khoản Quản trị viên
+const admLink = () => ADM || !!(window.ST && ST.isAdmin && ST.isAdmin());
 const STC = t => /sắp/i.test(t || "") ? "soon" : /hoàn/i.test(t || "") ? "done" : /tạm|ngưng|dừng|drop/i.test(t || "") ? "pause" : "on";
 const stDot = s => s.status ? `<span class="st ${STC(s.status)}">${esc(s.status)}</span>` : "";
 const ago = d => { if (!d) return ""; const t = new Date(), n = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.parse(d)) / 864e5); return n <= 0 ? "Hôm nay" : n === 1 ? "Hôm qua" : n < 7 ? n + " ngày trước" : n < 30 ? Math.floor(n / 7) + " tuần trước" : fmtD(d) };
