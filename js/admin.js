@@ -1583,6 +1583,15 @@ $("#s_new").onclick = () => { $("#p-series").reset(); $("#s_rel").value = ""; re
 function goEdit(k, i, j) { $("#m_q").value = ""; manage(); $(`#manage button[data-e="${k}|${i}|${j}"]`)?.click() }
 function dash() {
   const el = $("#dash"); if (!el || !data) return;
+  if (cfg.only) { // người được giao bộ: trang tổng quan gọn, chỉ có các bộ của mình
+    const S = [...data.novels.map((s, i) => ["novels", s, i]), ...data.manga.map((s, i) => ["manga", s, i])].filter(([, s]) => canEd(s));
+    const rec = []; S.forEach(([k, s, i]) => s.chapters.forEach((c, j) => rec.push({ k, s, i, c, j }))); rec.sort((a, b) => (b.c.date || "").localeCompare(a.c.date || "") || b.j - a.j);
+    el.innerHTML = `<p class="mu onlyh">Bạn được giao <b>${S.length} bộ truyện</b>. Mở một bộ để đăng chương, dịch chương, sửa thông tin hoặc đổi bìa. Các bộ khác và cài đặt web do chủ web quản lý.</p>
+<h4>Làm nhanh</h4><div class="qa"><button type="button" onclick="tab('ws');wsHome('chap')"><svg class="i" viewBox="0 0 24 24">${NI.chap}</svg>Đăng chương</button><button type="button" onclick="tab('ws');wsHome('tr')"><svg class="i" viewBox="0 0 24 24">${NI.tr}</svg>Dịch chương mới</button></div>
+<h4>Bộ được giao</h4><div class="lst">${S.map(([k, s, i]) => { const l = s.chapters[s.chapters.length - 1]; return `<div class="li">${thumb(s)}<span class="lt">${esc(s.title)} <em>${s.chapters.length} chương${l && l.date ? ", mới nhất " + esc(l.date) : ""}</em></span><button type="button" class="sec sm" onclick="tab('ws');wsOpen('${k}',${i})">Mở bộ</button></div>` }).join("") || '<p class="mu">Các bộ được giao không còn trên web. Hãy nhờ chủ web giao lại.</p>'}</div>
+${rec.length ? `<h4>Chương mới đăng</h4><div class="lst">${rec.slice(0, 8).map(r => `<div class="li">${thumb(r.s)}<span class="lt">${esc(r.s.title)} <em>${r.c.vol ? esc(r.c.vol) + ", " : ""}${esc(r.c.t)}</em></span><small>${r.c.date || ""}</small></div>`).join("")}</div>` : ""}`;
+    return;
+  }
   const S = [...data.novels.map((s, i) => ["novels", s, i]), ...data.manga.map((s, i) => ["manga", s, i])];
   const nch = S.reduce((a, [, s]) => a + s.chapters.length, 0), nw = data.novels.reduce((a, s) => a + s.chapters.reduce((b, c) => b + (c.words || 0), 0), 0);
   const rec = []; S.forEach(([k, s, i]) => s.chapters.forEach((c, j) => rec.push({ k, s, i, c, j }))); rec.sort((a, b) => (b.c.date || "").localeCompare(a.c.date || "") || b.j - a.j);

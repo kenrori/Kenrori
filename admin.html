@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261201u">
+<link rel="stylesheet" href="css/admin.css?v=20261201v">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -23,7 +23,7 @@
 <label for="g_t">Token <small>(github_pat_..., quyền Contents: Read and write cho đúng repo này)</small></label><input id="g_t" type="password" autocomplete="off">
 <label for="g_p">Đặt mã PIN <small>(ít nhất 6 ký tự, nên dài hơn)</small></label><input id="g_p" type="password" autocomplete="new-password">
 <button id="g_go">Lưu và đăng nhập</button></details>
-<div class="gatecard" id="acct"><h3>Quản trị viên</h3><p class="mu">Dùng tài khoản web có vai trò Quản trị viên để sửa truyện, chương và dịch truyện. Không cần mã GitHub.</p>
+<div class="gatecard" id="acct"><h3>Quản trị viên, người được giao truyện</h3><p class="mu">Dùng tài khoản web để sửa truyện, chương và dịch truyện. Quản trị viên sửa được mọi bộ; thành viên được giao chỉ sửa được bộ của mình. Không cần mã GitHub.</p>
 <button type="button" id="a_go" class="sec">Đăng nhập bằng tài khoản web</button>
 <div id="a_pinw" hidden><label for="a_pin" id="a_pinl">Mã PIN trên máy này</label><input id="a_pin" type="password" autocomplete="off"><small class="mu" id="a_pinh"></small><button type="button" id="a_ok">Vào trang quản trị</button></div>
 <p class="mu" id="a_msg" role="status"></p></div>
@@ -327,9 +327,9 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/vncheck.js?v=20261201u"></script>
-<script src="js/admin.js?v=20261201u"></script>
-<script src="js/game.js?v=20261201u"></script>
-<script src="js/admin-game.js?v=20261201u"></script>
+<script src="js/vncheck.js?v=20261201v"></script>
+<script src="js/admin.js?v=20261201v"></script>
+<script src="js/game.js?v=20261201v"></script>
+<script src="js/admin-game.js?v=20261201v"></script>
 </body>
 </html>
