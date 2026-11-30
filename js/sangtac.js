@@ -634,13 +634,15 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
       for (let k = 0; k < L.length; k++) { if (k >= 40) { (L[k].closest("figure") || L[k]).remove(); continue } $("#c_gk").textContent = `Đang chép ảnh ${k + 1}/${Math.min(40, L.length)} sang kho của web...`; let u = null; try { u = await gdImg(L[k].getAttribute("src")) } catch (e) {} if (u) { if (u.includes("/storage/v1/object/public/covers/")) fresh.add(u); L[k].setAttribute("src", u) } else (L[k].closest("figure") || L[k]).remove() }
       if (!box.textContent.trim() && !box.querySelector("img")) throw new Error("Tài liệu không có nội dung đọc được.");
       E.insertClean(box.innerHTML); gdToggle(false); $("#c_gu").value = ""; gdBusy(false, ""); toast(`Đã lấy nội dung từ ${src}. Sửa thoải mái rồi bấm Lưu chương.`); keep() };
+    const gdGet = async (html, src) => { if (!E.get()) return gdUse(html, src); gdBusy(true, "Đang so với nội dung đang có...");
+      const C = await gdSync(E, html, { src, fresh }); gdBusy(false, ""); if (!C) return; gdToggle(false); $("#c_gu").value = ""; toast(`Đã cập nhật theo ${src}: ${gdSum(C)}.`); keep() };
     $("#c_ggo").onclick = async () => { const u = $("#c_gu").value.trim(), pid = (/\/document\/d\/([\w-]{20,})/.exec(u) || [])[1]; if (!pid || /\/d\/e\//.test(u)) { $("#c_gk").textContent = "Link Google Docs cần có dạng https://docs.google.com/document/d/.../edit"; return }
-      gdBusy(true, "Đang tải tài liệu từ Google..."); try { await gdUse(await gdFetch(pid), "Google Docs") } catch (e) { gdErr(e) } };
+      gdBusy(true, "Đang tải tài liệu từ Google..."); try { await gdGet(await gdFetch(pid), "Google Docs") } catch (e) { gdErr(e) } };
     $("#c_gu").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#c_ggo").click() } };
     $("#c_gfb").onclick = () => $("#c_gf").click();
     $("#c_gf").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; gdBusy(true, "Đang đọc file Word...");
       try { if (!window.mammoth) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được bộ đọc file Word. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) });
-        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }); await gdUse(r.value, "file Word") } catch (x) { gdErr(x) } };
+        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }); await gdGet(r.value, "file Word") } catch (x) { gdErr(x) } };
     // Xem trước đúng như trang đọc
     $("#c_pv").onclick = () => { $("#c_pvw").hidden = false; $("#c_pvt").textContent = $("#c_t").value || "Chưa có tên chương"; const t = E.get(), B = t ? kBody(t) : { html: "" }, pv = $("#c_pvc"); pv.className = `rd novel ${RS.ff} ${RS.bg} kdx`; pv.innerHTML = B.html || '<p class="mu">Chưa có nội dung.</p>'; kAdapt(pv); $("#c_pvw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) };
     $("#c_pvx").onclick = () => { $("#c_pvw").hidden = true; E.focus() };
@@ -1115,6 +1117,55 @@ ${own || mod ? `<div class="blmg"><span>${own ? "Bài của bạn" : "Kiểm duy
     return await upImg(await fitImg(blob, 1600, 2400), "blog");
   }
 
+  /* ----- Cập nhật theo Google Docs (hoặc file Word): so với nội dung đang có, cho xem chỗ khác rồi mới áp dụng.
+     Đoạn không đổi giữ nguyên (kể cả ảnh đã chép về kho, không chép lại); chỉ ảnh mới mới phải chép. ----- */
+  function gdSync(E, raw, o = {}) {
+    const XD = document.implementation.createHTMLDocument(""); // tài liệu riêng: ảnh trong đó không bị trình duyệt tải về
+    const nb = XD.createElement("div"); nb.innerHTML = kClean(kClean(raw, { ext: true, data: true }), { data: true }); // lọc 2 lần cho giống lúc lưu, để so cho đúng
+    const cur = E.get(), ob = XD.createElement("div"); ob.innerHTML = cur ? cur.slice(KHTML.length) : "";
+    const N = [...nb.children], O = [...ob.children];
+    if (!N.length) return Promise.reject(new Error("Tài liệu không có nội dung đọc được."));
+    const key = el => { const t = el.textContent.replace(/\s+/g, " ").trim(); return (t || "") + (el.querySelector("img") ? "\u0001" + el.querySelectorAll("img").length : el.tagName === "HR" ? "\u0002" : "") };
+    const shape = el => el.outerHTML.replace(/\ssrc="[^"]*"/g, "").replace(/\s(alt|data-[\w-]+)="[^"]*"/g, "");
+    const KO = O.map(key), KN = N.map(key), n = KO.length, m = KN.length;
+    // LCS theo từng khối (đoạn, tiêu đề, ảnh...)
+    const W = m + 1, T = new Uint16Array((n + 1) * W);
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i * W + j] = KO[i] === KN[j] ? T[(i + 1) * W + j + 1] + 1 : Math.max(T[(i + 1) * W + j], T[i * W + j + 1]);
+    const ops = []; let i = 0, j = 0;
+    while (i < n || j < m) { if (i < n && j < m && KO[i] === KN[j]) { ops.push({ t: shape(O[i]) === shape(N[j]) ? "eq" : "fmt", o: O[i], n: N[j] }); i++; j++ } else if (j < m && (i >= n || T[i * W + j + 1] >= T[(i + 1) * W + j])) { ops.push({ t: "add", n: N[j++] }) } else ops.push({ t: "del", o: O[i++] }) }
+    // Ghép xóa + thêm liền nhau thành "sửa" để dễ xem
+    const view = []; for (let k = 0; k < ops.length;) { if (ops[k].t === "eq" || ops[k].t === "fmt") { view.push(ops[k++]); continue } const D = [], A = []; while (k < ops.length && (ops[k].t === "del" || ops[k].t === "add")) (ops[k].t === "del" ? D : A).push(ops[k++]); const q = Math.min(D.length, A.length); for (let x = 0; x < q; x++) view.push({ t: "mod", o: D[x].o, n: A[x].n }); D.slice(q).forEach(x => view.push(x)); A.slice(q).forEach(x => view.push(x)) }
+    const C = { add: 0, del: 0, mod: 0, fmt: 0 }; view.forEach(v => { if (C[v.t] != null) C[v.t]++ });
+    const txt = el => el.textContent.replace(/\s+/g, " ").trim() || (el.querySelector("img") ? "[Ảnh]" : el.tagName === "HR" ? "[Đường kẻ]" : "[Dòng trống]");
+    const wdiff = (a, b) => { const A = a.split(/(\s+)/), B = b.split(/(\s+)/); if (A.length * B.length > 4e5) return `<del>${esc(a)}</del> <ins>${esc(b)}</ins>`;
+      const w = B.length + 1, L = new Uint16Array((A.length + 1) * w); for (let x = A.length - 1; x >= 0; x--) for (let y = B.length - 1; y >= 0; y--) L[x * w + y] = A[x] === B[y] ? L[(x + 1) * w + y + 1] + 1 : Math.max(L[(x + 1) * w + y], L[x * w + y + 1]);
+      if (L[0] < .5 * Math.max(A.length, B.length)) return `<del>${esc(a)}</del><br><ins>${esc(b)}</ins>`; let x = 0, y = 0, h = ""; while (x < A.length || y < B.length) { if (x < A.length && y < B.length && A[x] === B[y]) { h += esc(A[x]); x++; y++ } else if (y < B.length && (x >= A.length || L[x * w + y + 1] >= L[(x + 1) * w + y])) h += `<ins>${esc(B[y++])}</ins>`; else h += `<del>${esc(A[x++])}</del>` } return h.replace(/<\/ins><ins>/g, "").replace(/<\/del><del>/g, "") };
+    const LB = { add: "Thêm", del: "Xóa", mod: "Sửa", fmt: "Đổi định dạng" };
+    const ch = view.filter(v => v.t !== "eq"), none = !ch.length;
+    const items = ch.slice(0, 300).map(v => `<li class="gdx-${v.t}"><b>${LB[v.t]}</b><p>${v.t === "add" ? `<ins>${esc(txt(v.n))}</ins>` : v.t === "del" ? `<del>${esc(txt(v.o))}</del>` : v.t === "fmt" ? esc(txt(v.n)) + (v.n.textContent.trim() ? ' <small class="mu">(chữ giữ nguyên, đổi đậm, màu, cỡ chữ hoặc căn lề)</small>' : ' <small class="mu">(giữ ảnh đã có, chỉ đổi cỡ hoặc căn lề)</small>') : wdiff(txt(v.o), txt(v.n))}</p></li>`).join("");
+    return new Promise((ok, no) => {
+      const d = document.createElement("div"); d.id = "shbx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "gdx_h");
+      d.innerHTML = `<div class="shbp trg gdx"><div class="shbh"><b id="gdx_h">So với bản trên ${esc(o.src || "Google Docs")}</b><button type="button" class="shbc" data-a="x" aria-label="Đóng">×</button></div>
+<p class="gdxs">${none ? "Nội dung đang có giống hệt bản mới. Không có gì để cập nhật." : [C.mod && `<span class="gdx-mod">${C.mod} đoạn sửa</span>`, C.add && `<span class="gdx-add">${C.add} đoạn thêm</span>`, C.del && `<span class="gdx-del">${C.del} đoạn xóa</span>`, C.fmt && `<span class="gdx-fmt">${C.fmt} đoạn đổi định dạng</span>`].filter(Boolean).join("")}</p>
+${none ? "" : `<ol class="gdxl">${items}</ol>${ch.length > 300 ? `<p class="mu">Còn ${ch.length - 300} thay đổi nữa không hiện hết.</p>` : ""}<p class="mu gdxn">Đoạn không đổi giữ nguyên, ảnh đã có không phải chép lại. Chỗ bạn tự sửa ở đây mà trong tài liệu không có sẽ bị thay theo tài liệu.</p>`}
+<div class="trga"><span class="mu trgc" id="gdx_st"></span><button type="button" class="btn" data-a="x">${none ? "Đóng" : "Hủy"}</button>${none ? "" : '<button type="button" class="btn pri" data-a="ok">Cập nhật theo bản mới</button>'}</div></div>`;
+      document.body.appendChild(d);
+      let busy = false; const close = r => { if (busy) return; d.remove(); removeEventListener("keydown", key); ok(r) }, key = e => { if (e.key === "Escape") close(null) }; addEventListener("keydown", key);
+      d.addEventListener("click", async e => { if (e.target === d) return close(null); const b = e.target.closest("[data-a]"); if (!b || busy) return; if (b.dataset.a === "x") return close(null);
+        busy = true; d.querySelectorAll("button").forEach(x => x.disabled = true); const st = d.querySelector("#gdx_st");
+        try {
+          const out = XD.createElement("div"), up = [];
+          for (const v of ops) { if (v.t === "del") continue; if (v.t === "eq") { out.appendChild(v.o.cloneNode(true)); continue }
+            const el = v.n.cloneNode(true); if (v.t === "fmt") { const oi = [...v.o.querySelectorAll("img")], ni = [...el.querySelectorAll("img")]; if (oi.length === ni.length) ni.forEach((x, k) => { x.setAttribute("src", oi[k].getAttribute("src")); x.dataset.kold = "1" }) }
+            el.querySelectorAll("img").forEach(x => { if (x.dataset.kold) delete x.dataset.kold; else if (!/\/storage\/v1\/object\/public\//.test(x.getAttribute("src") || "")) up.push(x) }); out.appendChild(el) }
+          for (let k = 0; k < up.length; k++) { st.textContent = `Đang chép ảnh mới ${k + 1}/${up.length}...`; let u = null; try { u = await gdImg(up[k].getAttribute("src")) } catch (x) {} if (u) { if (o.fresh && u.includes("/storage/v1/object/public/")) o.fresh.add(u); up[k].setAttribute("src", u) } else (up[k].closest("figure") || up[k]).remove() }
+          E.set(out.innerHTML); busy = false; close(C);
+        } catch (x) { busy = false; d.querySelectorAll("button").forEach(y => y.disabled = false); st.textContent = "❌ " + viMsg(x) }
+      });
+    });
+  }
+  const gdSum = C => [C.mod && C.mod + " đoạn sửa", C.add && C.add + " đoạn thêm", C.del && C.del + " đoạn xóa", C.fmt && C.fmt + " đoạn đổi định dạng"].filter(Boolean).join(", ");
+
   async function pBlogEdit(id) {
     let b = { title: "", content: "", tags: [], cover_url: null, published: true };
     if (id) { const { data, error } = await sb.from("posts").select(BSEL).eq("id", id).maybeSingle(); if (error) { app.innerHTML = bErr(error); return } if (!data) { app.innerHTML = notice("Không tìm thấy bài."); return } if (data.author_id !== me.id && !isMod()) { app.innerHTML = notice("Bạn chỉ sửa được bài của mình."); return } b = data }
@@ -1128,7 +1179,7 @@ ${own || mod ? `<div class="blmg"><span>${own ? "Bài của bạn" : "Kiểm duy
 ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy này (${esc(new Date(dr.at).toLocaleString("vi-VN"))}). <button class="lnk" id="b_rs">Khôi phục</button> <button class="lnk" id="b_rx">Bỏ qua</button></p>` : ""}
 <div class="bleg"><div class="blem">
 <input id="b_t" class="bltit" maxlength="200" value="${esc(b.title)}" placeholder="Tiêu đề bài viết" aria-label="Tiêu đề">
-<div class="blembw blgd" id="b_gw" hidden><input id="b_gu" type="url" placeholder="Dán link Google Docs, ví dụ https://docs.google.com/document/d/..." aria-label="Link Google Docs"><button type="button" class="btn sm pri" id="b_ggo">Lấy nội dung</button><span class="mu">hoặc</span><button type="button" class="btn sm" id="b_gfb">Chọn file Word (.docx)</button><button type="button" class="btn sm" id="b_gx" aria-label="Đóng">Đóng</button><input type="file" id="b_gf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<div class="blembw blgd" id="b_gw" hidden><input id="b_gu" type="url" placeholder="Dán link Google Docs, ví dụ https://docs.google.com/document/d/..." aria-label="Link Google Docs"><button type="button" class="btn sm pri" id="b_ggo">${b.content ? "Cập nhật nội dung" : "Lấy nội dung"}</button><span class="mu">hoặc</span><button type="button" class="btn sm" id="b_gfb">Chọn file Word (.docx)</button><button type="button" class="btn sm" id="b_gx" aria-label="Đóng">Đóng</button><input type="file" id="b_gf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 <small id="b_gk" class="mu">Tài liệu cần bật chia sẻ "Bất kỳ ai có đường liên kết". Giữ được tiêu đề, chữ đậm, nghiêng, gạch chân, màu chữ, màu tô, cỡ chữ, căn lề, danh sách, bảng và ảnh. Phông chữ riêng sẽ đổi về phông của web. Lấy xong vẫn sửa được trước khi đăng.</small></div>
 <div id="b_ed"></div></div>
 <aside class="bles">
@@ -1143,7 +1194,7 @@ ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy nà
     let tmr = null; const keep = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (!$("#b_t")) return; ls.set(dk, JSON.stringify({ t: $("#b_t").value, c: E.get(), at: Date.now() })); $("#b_as").textContent = "Bản nháp tự lưu trên máy này lúc " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }, 900) };
     const html0 = isK(b.content) ? kClean(b.content.slice(KHTML.length)) : b.content ? mdToK(b.content) : "";
     const E = kEditor($("#b_ed"), html0, { label: "Nội dung bài", ph: "Bắt đầu viết bài ở đây...", docs: () => gdToggle(), onChange: keep, onUpload: u => fresh.add(u) });
-    const gdToggle = force => { const w = $("#b_gw"), open = force ?? w.hidden; w.hidden = !open; $("#b_gdo").setAttribute("aria-expanded", open); if (open) { E.save(); $("#b_gu").focus(); w.scrollIntoView({ block: "nearest" }) } };
+    const gdToggle = force => { const w = $("#b_gw"), open = force ?? w.hidden; w.hidden = !open; $("#b_gdo").setAttribute("aria-expanded", open); if (open) { E.save(); if (gdId && !$("#b_gu").value) $("#b_gu").value = `https://docs.google.com/document/d/${gdId}/edit`; $("#b_gu").focus(); w.scrollIntoView({ block: "nearest" }) } };
     $("#b_gdo").onclick = () => gdToggle();
     $("#b_t").addEventListener("input", keep);
     const drawTags = () => { $("#b_tgl").innerHTML = tags.map((g, j) => `<span class="pill bltgx">${esc(g)}<button type="button" data-tx="${j}" aria-label="Bỏ thẻ ${esc(g)}">×</button></span>`).join(""); $("#b_tg").placeholder = tags.length ? (tags.length >= 8 ? "Đủ 8 thẻ" : "Thêm thẻ") : "Ví dụ: Dịch, Tin tức, Light Novel"; $("#b_tg").disabled = tags.length >= 8 };
@@ -1171,16 +1222,19 @@ ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy nà
       if (!box.textContent.trim() && !box.querySelector("img")) throw new Error("Tài liệu không có nội dung đọc được.");
       if (!$("#b_t").value.trim() && title) $("#b_t").value = title.slice(0, 200);
       E.insertClean(box.innerHTML); gdToggle(false); $("#b_gu").value = ""; gdBusy(false, ""); toast(`Đã lấy nội dung từ ${src}. Sửa thoải mái rồi bấm Xem trước.`); keep() };
+    // Đã có nội dung thì so sánh và cập nhật, chưa có thì lấy cả bài
+    const gdGet = async (html, src, name) => { if (!E.get()) return gdUse(html, src, name); gdBusy(true, "Đang so với nội dung đang có...");
+      const C = await gdSync(E, html, { src, fresh }); gdBusy(false, ""); if (!C) return; gdToggle(false); toast(`Đã cập nhật theo ${src}: ${gdSum(C)}.`); keep() };
     const gdInfo = () => { const on = $("#b_gdl").checked && gdId; $("#b_gdi").innerHTML = gdId ? (on ? `Đang theo <a class="al" href="https://docs.google.com/document/d/${esc(gdId)}/edit" target="_blank" rel="noopener">tài liệu này</a>. Phần sửa trong khung soạn ở đây chỉ là bản lưu dự phòng, người đọc sẽ thấy nội dung mới nhất của tài liệu.` : "Đã tắt: bài giữ nguyên như khi lưu, không đổi theo tài liệu nữa.") : "" };
     $("#b_gdl").onchange = gdInfo; gdInfo();
     $("#b_gx").onclick = () => gdToggle(false);
     $("#b_ggo").onclick = async () => { const u = $("#b_gu").value.trim(), pid = (/\/document\/d\/([\w-]{20,})/.exec(u) || [])[1]; if (!pid || /\/d\/e\//.test(u)) { $("#b_gk").textContent = /\/d\/e\//.test(u) ? 'Đây là link "Xuất bản lên web". Hãy dán link sửa tài liệu (dạng https://docs.google.com/document/d/.../edit). Muốn nhúng nguyên trang thì dùng nút Nhúng.' : "Link Google Docs cần có dạng https://docs.google.com/document/d/..."; return }
-      gdBusy(true, "Đang tải tài liệu từ Google..."); try { await gdUse(await gdFetch(pid), "Google Docs"); gdId = pid; $("#b_gdlw").hidden = false; $("#b_gdl").checked = true; gdInfo() } catch (e) { return gdErr(e) } };
+      gdBusy(true, "Đang tải tài liệu từ Google..."); try { await gdGet(await gdFetch(pid), "Google Docs"); gdId = pid; $("#b_gdlw").hidden = false; $("#b_gdl").checked = true; gdInfo() } catch (e) { return gdErr(e) } };
     $("#b_gu").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#b_ggo").click() } };
     $("#b_gfb").onclick = () => $("#b_gf").click();
     $("#b_gf").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; gdBusy(true, "Đang đọc file Word...");
       try { if (!window.mammoth) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được bộ đọc file Word. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) });
-        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }); await gdUse(r.value, "file Word", f.name.replace(/\.docx$/i, "")) } catch (x) { return gdErr(x) } };
+        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }); await gdGet(r.value, "file Word", f.name.replace(/\.docx$/i, "")) } catch (x) { return gdErr(x) } };
     const show = () => { $("#b_pvw").hidden = false; $("#b_pvt").textContent = $("#b_t").value || "Chưa có tiêu đề"; const c = E.get(), B = c ? kRender(c) : { html: "", imgs: [] }; window.BLI = B.imgs; $("#b_pvc").innerHTML = (isCover(cover) ? `<img class="blcvi" src="${esc(cover)}" alt="">` : "") + (B.html || '<p class="mu">Chưa có nội dung.</p>'); kAdapt($("#b_pvc")); $("#b_pvw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) };
     $("#b_pv").onclick = show; $("#b_pvx").onclick = () => { $("#b_pvw").hidden = true; E.focus() };
     $("#b_pvc").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.BLI || []; lbShow(+im.dataset.z) } });
@@ -1982,6 +2036,12 @@ em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:
 #stu{text-decoration:none}.mtabs{margin:0 0 18px;width:max-content}.mtabs a{padding:6px 14px;border-radius:6px;font-weight:600;font-size:.9rem;color:var(--mu)}.mtabs a.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 3px #0002}
 .acf{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}.acf input{width:min(420px,100%);border:0;background:var(--s1);border-radius:8px;padding:9px 12px;color:var(--tx);font:inherit;outline:none}.acf input:focus{box-shadow:0 0 0 2px var(--ac)}.acc{display:flex;flex-wrap:wrap;gap:6px}.acc .fc{background:var(--s1)}.acc .fc.on{background:var(--ac);color:#fff}
 .hs.hblur .hb,.hs.hblur .book .cover img,.hdot.hblur img{filter:blur(16px) saturate(.7)}.hs.hblur .book .cover{overflow:hidden}.htg .h18t{background:#e5484d;color:#fff;border-color:#e5484d}
+.gdx{width:min(720px,calc(100vw - 32px))}.gdxs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:.9rem}.gdxs span{padding:3px 10px;border-radius:99px;font-weight:700;font-size:.8rem}
+.gdxs .gdx-mod{background:#f5a52422;color:color-mix(in srgb,#e8a33c 75%,var(--tx))}.gdxs .gdx-add{background:#2fb67c22;color:#2fb67c}.gdxs .gdx-del{background:#e5484d22;color:#e5484d}.gdxs .gdx-fmt{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}
+.gdxl{list-style:none;margin:0;padding:0 4px 0 0;flex:1 1 auto;min-height:80px;max-height:min(55dvh,480px);overflow:auto;display:flex;flex-direction:column;gap:6px}
+.gdxl li{background:var(--s1);border-radius:10px;padding:8px 12px;border-left:3px solid var(--bd)}.gdxl li>b{font-size:.72rem;font-weight:700;color:var(--mu)}.gdxl li p{margin:2px 0 0;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
+.gdxl .gdx-mod{border-left-color:#e8a33c}.gdxl .gdx-add{border-left-color:#2fb67c}.gdxl .gdx-del{border-left-color:#e5484d}.gdxl .gdx-fmt{border-left-color:var(--ac)}
+.gdx ins{text-decoration:none;background:#2fb67c33;color:inherit;border-radius:3px;padding:0 2px}.gdx del{background:#e5484d2e;color:var(--mu);border-radius:3px;padding:0 2px}.gdxn{font-size:.8rem;margin:8px 0 0}
 .acl{display:flex;flex-direction:column;gap:8px}
 .acr{--rc:transparent;position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;transition:border-color .15s}
 .acr::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--rc)}
