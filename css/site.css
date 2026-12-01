@@ -874,3 +874,6 @@ h1,h2,.sh h2{letter-spacing:-.005em}
 .hi h2.hl2{font-size:clamp(1.45rem,2.7vw,2.35rem)}
 .hi h2.hl3{font-size:clamp(1.25rem,2.1vw,1.85rem);line-height:1.18}
 @media(max-width:700px){.hero .hi h2{-webkit-line-clamp:5}.hero .hi h2.hl2{font-size:1.25rem}.hero .hi h2.hl3{font-size:1.06rem;line-height:1.25;-webkit-line-clamp:6}}
+/* Nút phụ trong thẻ Tiện ích (vd "Tool"): viền màu nhấn để dễ thấy hơn, vẫn kém nổi hơn nút chính */
+.ti .acts a.btn:not(.pri){border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.ti .acts a.btn:not(.pri):hover{background:var(--ac);color:#fff}
