@@ -11559,6 +11559,34 @@
      "vol": "Tập 01",
      "file": "novels/scp-foundation-iris-through-the-looking-glass/c6_mx67mbep.txt",
      "words": 17992
+    },
+    {
+     "t": "SCP-131: Những “Buồng Mắt”",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c7_mx6hsvch.txt",
+     "words": 6744
+    },
+    {
+     "t": "SCP-529: Josie Nửa Con Mèo",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c8_mx6hsvjo.txt",
+     "words": 3469
+    },
+    {
+     "t": "SCP-348: Món Quà Từ Bố",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c9_mx6hsvqt.txt",
+     "words": 4511
+    },
+    {
+     "t": "Dấu Mốc: Thế Giới Gương",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c10_mx6hsvqu.txt",
+     "words": 5600
     }
    ],
    "title": "SCP Foundation: Iris Through The Looking Glass",
@@ -14697,5 +14725,5 @@
    "cloud": false
   }
  },
- "rev": 1796235590568
+ "rev": 1796238126409
 }
