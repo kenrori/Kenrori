@@ -365,7 +365,7 @@ ${tryOn(it)}${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).j
     if (!P) { box.remove(); return }
     CARDS[uid] = P; const eq = P.eq || {}, p = Math.min(100, (P.exp || 0) / Math.max(1, P.need) * 100);
     if (page && P.bg) page.className += " kprof " + KG.bgStyle(P.bg).split('"')[0], page.setAttribute("style", KG.bgStyle(P.bg).split('style="')[1] || "");
-    if (P.banner_item && page) { const b = page.querySelector(".tgb"); if (b) b.innerHTML = `<div class="kbnr ${KG.bgStyle(P.banner_item)}"></div>` }
+    if (P.banner_item && page) { const b = page.querySelector(".tgb"); if (b && !b.querySelector("img")) b.innerHTML = `<div class="kbnr ${KG.bgStyle(P.banner_item)}"></div>` } // ảnh bìa tự tải lên được ưu tiên hơn Biểu ngữ
     if (page) { const a = page.querySelector(".tga"); if (a && (eq.frame || eq.avatar_fx)) a.outerHTML = KG.avatar(a.outerHTML, eq, 120); const h = page.querySelector(".tgi h1"); if (h && (eq.name_color || eq.name_fx)) h.innerHTML = KG.name(P.name, eq) }
     const tt = page && page.querySelector("#tg_tt"); if (tt) tt.innerHTML = (eq.title ? KG.title(eq.title, { size: "lg" }) : "") + ((P.badges || []).length ? `<span class="kbdg">${P.badges.map(b => KG.badge(b, 30)).join("")}</span>` : "");
     const jn = page && page.querySelector(".tgj"); if (jn && P.joined) { const d = new Date(P.joined); if (!isNaN(d)) jn.outerHTML = `<span>Tham gia tháng ${d.getMonth() + 1}/${d.getFullYear()}</span>` }
