@@ -153,7 +153,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
 <div class="tdxg"><div class="tdxc"><div class="tdxch"><b>Bản gốc</b><small id="kd_n"></small></div><textarea id="kd_in" placeholder="Dán chữ cần dịch vào đây..." spellcheck="false"></textarea>
 <div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button></div></div>
 <div class="tdxc"><div class="tdxch"><b>Bản dịch</b><small id="kd_p" role="status" aria-live="polite"></small></div><textarea id="kd_out" placeholder="Bản dịch hiện ở đây. Sửa thoải mái trước khi chép."></textarea>
-<div class="tdxa"><button type="button" class="btn" id="kd_cp">Sao chép</button><button type="button" class="btn" id="kd_dl">Tải file .txt</button><button type="button" class="btn" id="kd_vcb">Soát chính tả</button></div></div></div>
+<div class="tdxa"><button type="button" class="btn" id="kd_cp">Sao chép</button><span class="tdxdl"><select id="kd_dlf" class="tdxfmt" aria-label="Định dạng tải về"><option value="txt">.txt</option><option value="epub">.epub</option><option value="docx">.docx (Word)</option><option value="pdf">.pdf</option></select><button type="button" class="btn" id="kd_dl">Tải về</button></span><button type="button" class="btn" id="kd_vcb">Soát chính tả</button></div></div></div>
 <div class="tdxv" id="kd_vc" hidden></div>
 <details class="tdxd"${st.gl ? " open" : ""}><summary>Bảng tên riêng <small>giữ tên nhân vật nhất quán</small></summary><p class="tdxl">Mỗi dòng một tên: <code>tên gốc = tên dịch</code>. Bảng được nhớ trên máy này.</p>${o.glPick ? `<div class="tdxgp">${o.glPick}</div>` : ""}<textarea id="kd_gl" rows="4" placeholder="リムル = Rimuru&#10;林动 = Lâm Động"></textarea><div class="tdxa"><button type="button" class="btn" id="kd_nf">Tìm tên riêng trong bản gốc</button><small id="kd_nfm" class="tdxl"></small></div><label class="tdxst">Yêu cầu thêm về văn phong <input id="kd_style" placeholder="Ví dụ: giọng hài hước, nhân vật chính xưng tôi"></label></details>
 ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd" id="kd_set"${P0.key ? "" : " open"}><summary>Khóa AI của bạn <small id="kd_ks">${P0.key ? esc((PV[P0.type] || {}).n || P0.type) + ", đã lưu" : "chưa có"}</small></summary>
@@ -226,10 +226,39 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
         return { title: nm, chapters: splitLines(L, nm) } }
       const t = decodeTxt(new Uint8Array(await f.arrayBuffer())).replace(/\r/g, "");
       return { title: nm, chapters: splitLines(t.split(/\n/).map(x => x.trim()).filter(Boolean), nm) } };
+    const FMTSEL = id => `<select id="${id}" class="tdxfmt" aria-label="Định dạng tải về"><option value="txt">.txt</option><option value="epub">.epub</option><option value="docx">.docx (Word)</option><option value="pdf">.pdf</option></select>`.replace(`value="${LS.get("kd_fmt") || "txt"}"`, `value="${LS.get("kd_fmt") || "txt"}" selected`);
+    // Tải bản dịch: .txt, .epub, .docx (Word) hoặc .pdf (qua chức năng in "Lưu thành PDF" của trình duyệt)
+    async function exportAs(f, title, L) {
+      try {
+        if (f === "txt") { const t = L.map(c => L.length > 1 || c.t !== "Bản dịch" ? `${c.t}\n\n${c.text}` : c.text).join("\n\n\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = title + ".txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); return }
+        if (f === "pdf") return pdfOut(title, L);
+        if (!window.KEPUB) await needJs("epub.js"); const X = KEPUB.esc;
+        if (f === "epub") { const blob = await KEPUB.build({ title, lang: "vi", desc: "Bản dịch tạo bằng Công cụ dịch của Kenrori.", chapters: L.map(c => ({ t: c.t, html: c.text.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${X(x)}</p>`).join("") })) }); KEPUB.save(blob, title); return }
+        if (f === "docx") { KEPUB.saveAs(await KEPUB.docx({ title, chapters: L }), title + ".docx"); return }
+      } catch (x) { prog("Không tạo được file: " + x.message) }
+    }
+    function pdfOut(title, L) {
+      const X = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const w = window.open("", "_blank"); if (!w) { prog("Trình duyệt chặn cửa sổ mới. Hãy cho phép cửa sổ bật lên rồi bấm lại."); return }
+      w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${X(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<style>@page{size:A5;margin:16mm 14mm 18mm;@bottom-center{content:counter(page);font:10pt Lora,serif;color:#777}}@page :first{@bottom-center{content:none}}
+body{font:11pt/1.65 Lora,Georgia,serif;color:#111;margin:0}.tp{height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-after:always;break-after:page}
+.tp h1{font:700 22pt/1.3 Merriweather,Georgia,serif;margin:0 0 12pt}.tp p{color:#666;font-size:10pt}
+.toc{page-break-after:always;break-after:page}.toc h2{font:700 14pt Merriweather,Georgia,serif}.toc ol{padding-left:1.4em}.toc li{margin:3pt 0}
+.ch{break-before:page;page-break-before:always}.one .ch{break-before:auto;page-break-before:auto}.ch h2{font:700 15pt/1.35 Merriweather,Georgia,serif;text-align:center;margin:8mm 0 7mm}
+.ch p{margin:0 0 5pt;text-indent:1.3em;text-align:justify;orphans:2;widows:2}.hint{font:12px system-ui,sans-serif;background:#fff6d6;border:1px solid #e8c95a;padding:10px 14px;margin:12px;border-radius:8px}
+@media print{.hint{display:none}}</style></head><body class="${L.length > 1 ? "" : "one"}">
+<div class="hint">Trong hộp in, chọn máy in là <b>"Lưu thành PDF"</b> (Save as PDF) rồi bấm Lưu. Trên điện thoại: chọn "Lưu dưới dạng PDF". Hộp in không tự mở thì bấm Ctrl + P.</div>
+${L.length > 1 ? `<section class="tp"><h1>${X(title)}</h1><p>Bản dịch tiếng Việt, ${L.length} chương</p><p>Tạo bằng Công cụ dịch của Kenrori</p></section><section class="toc"><h2>Mục lục</h2><ol>${L.map(c => `<li>${X(c.t)}</li>`).join("")}</ol></section>` : ""}
+${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${X(x)}</p>`).join("")}</section>`).join("")}
+<script>(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => print(), 300))<\/script></body></html>`);
+      w.document.close(); prog("Đã mở trang in. Chọn \"Lưu thành PDF\" để tải file PDF.");
+    }
     const bkDraw = () => { const b = $("#kd_bk"); if (!BK) { b.hidden = true; return } b.hidden = false;
       const C = BK.chapters, sel = C.filter(c => c.on).length, done = C.filter(c => c.out).length;
       b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small></div>
-<span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><button type="button" class="btn" data-b="txt"${done ? "" : " disabled"}>Tải bản dịch .txt</button><button type="button" class="btn" data-b="epub"${done ? "" : " disabled"}>Tải bản dịch .epub</button><button type="button" class="btn" data-b="pdf"${done ? "" : " disabled"}>Tải bản dịch .pdf</button><button type="button" class="btn" data-b="x">Đóng</button></span></div>
+<span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng</button></span></div>
 <ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>` };
     const view = i => { CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
     out.addEventListener("input", () => { if (BK && CUR >= 0 && BK.chapters[CUR].out != null && inp.value === BK.chapters[CUR].text) BK.chapters[CUR].out = out.value });
@@ -248,26 +277,7 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
       if (!b) return; const k = b.dataset.b, C = BK.chapters;
       if (k === "x") { if (BATCH) STOP = true; BK = null; CUR = -1; bkDraw(); $("#kd_fm").textContent = ""; return }
       if (k === "all") { const on = C.some(c => !c.on); C.forEach(c => c.on = on); bkDraw(); return }
-      if (k === "txt") { const t = C.filter(c => c.out).map(plain).join("\n\n\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = BK.title + " (bản dịch).txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); return }
-      if (k === "epub") { try { if (!window.KEPUB) await needJs("epub.js"); const X = KEPUB.esc; const blob = await KEPUB.build({ title: BK.title, lang: "vi", desc: "Bản dịch tạo bằng Công cụ dịch của Kenrori.", chapters: C.filter(c => c.out).map(c => ({ t: c.tt || c.t, html: c.out.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${X(x)}</p>`).join("") })) }); KEPUB.save(blob, BK.title + " (bản dịch)") } catch (x) { prog("Không tạo được EPUB: " + x.message) } return }
-      if (k === "pdf") { // Dùng chức năng in của trình duyệt: chữ tiếng Việt hiện đúng, không cần thư viện. Người dùng chọn "Lưu thành PDF".
-        const X = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), L = C.filter(c => c.out);
-        const w = window.open("", "_blank"); if (!w) { prog("Trình duyệt chặn cửa sổ mới. Hãy cho phép cửa sổ bật lên rồi bấm lại."); return }
-        w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${X(BK.title)} (bản dịch)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
-<style>@page{size:A5;margin:16mm 14mm 18mm;@bottom-center{content:counter(page);font:10pt Lora,serif;color:#777}}@page :first{@bottom-center{content:none}}
-body{font:11pt/1.65 Lora,Georgia,serif;color:#111;margin:0}.tp{height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-after:always;break-after:page}
-.tp h1{font:700 22pt/1.3 Merriweather,Georgia,serif;margin:0 0 12pt}.tp p{color:#666;font-size:10pt}
-.toc{page-break-after:always;break-after:page}.toc h2{font:700 14pt Merriweather,Georgia,serif}.toc ol{padding-left:1.4em}.toc li{margin:3pt 0}
-.ch{break-before:page;page-break-before:always}.ch h2{font:700 15pt/1.35 Merriweather,Georgia,serif;text-align:center;margin:8mm 0 7mm}
-.ch p{margin:0 0 5pt;text-indent:1.3em;text-align:justify;orphans:2;widows:2}.hint{font:12px system-ui,sans-serif;background:#fff6d6;border:1px solid #e8c95a;padding:10px 14px;margin:12px;border-radius:8px}
-@media print{.hint{display:none}}</style></head><body>
-<div class="hint">Trong hộp in, chọn máy in là <b>"Lưu thành PDF"</b> (Save as PDF) rồi bấm Lưu. Trên điện thoại: chọn "Lưu dưới dạng PDF". Hộp in không tự mở thì bấm Ctrl + P.</div>
-<section class="tp"><h1>${X(BK.title)}</h1><p>Bản dịch tiếng Việt, ${L.length} chương</p><p>Tạo bằng Công cụ dịch của Kenrori</p></section>
-${L.length > 1 ? `<section class="toc"><h2>Mục lục</h2><ol>${L.map(c => `<li>${X(c.tt || c.t)}</li>`).join("")}</ol></section>` : ""}
-${L.map(c => `<section class="ch"><h2>${X(c.tt || c.t)}</h2>${c.out.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${X(x)}</p>`).join("")}</section>`).join("")}
-<script>(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => print(), 300))<\/script></body></html>`);
-        w.document.close(); prog("Đã mở trang in. Chọn \"Lưu thành PDF\" để tải file PDF."); return }
+      if (k === "dl") { const f = $("#kd_bkf").value; LS.set("kd_fmt", f); exportAs(f, BK.title, C.filter(c => c.out).map(c => ({ t: c.tt || c.t, text: c.out }))); return }
       if (k === "go") {
         const L = C.filter(c => c.on && !c.out); if (!L.length) { prog("Các chương đã chọn đều đã dịch. Muốn dịch lại chương nào thì bấm tên chương rồi bấm Dịch."); return }
         const eng = $("#kd_eng") && $("#kd_eng").value === "fast";
@@ -314,7 +324,10 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
     $("#kd_stop").onclick = () => { STOP = true; prog("Đang dừng sau phần hiện tại...") };
     $("#kd_clr").onclick = () => { inp.value = ""; out.value = ""; prog(""); cnt(); inp.focus() };
     $("#kd_cp").onclick = async () => { if (!out.value) return; try { await navigator.clipboard.writeText(out.value); prog("Đã sao chép bản dịch.") } catch (e) { out.select(); document.execCommand("copy"); prog("Đã sao chép bản dịch.") } };
-    $("#kd_dl").onclick = () => { if (!out.value) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.value], { type: "text/plain;charset=utf-8" })); a.download = "ban-dich.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) };
+    $("#kd_dl").onclick = () => { if (!out.value.trim()) { prog("Chưa có bản dịch để tải."); return } const f = $("#kd_dlf").value; LS.set("kd_fmt", f);
+      const c = BK && CUR >= 0 ? BK.chapters[CUR] : null, first = out.value.trim().split("\n")[0].trim(), t = c ? (c.tt || c.t) : (first.length <= 60 ? first : "Bản dịch");
+      exportAs(f, c ? BK.title + " - " + t : t, [{ t, text: c || first.length > 60 ? out.value : out.value.trim().split("\n").slice(1).join("\n") || out.value }]) };
+    { const f0 = LS.get("kd_fmt"); if (f0) { if ([...$("#kd_dlf").options].some(o => o.value === f0)) $("#kd_dlf").value = f0 } }
   }
   const css = document.createElement("style"); css.textContent = `
 .tdx{display:flex;flex-direction:column;gap:14px}.tdxh h2{margin:0 0 4px}.tdxl{margin:0;color:var(--mu);font-size:.88rem;line-height:1.6}.tdxl a{color:var(--ac);text-decoration:underline}.tdxl code{font-size:.85em;background:var(--s1);padding:1px 5px;border-radius:4px}
@@ -329,6 +342,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxbl{list-style:none;margin:10px 0 0;padding:0;max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:2px}
 .tdxbl li{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:8px}.tdxbl li.on{background:color-mix(in srgb,var(--ac) 14%,transparent)}
 .tdxbt{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--tx);font:inherit;cursor:pointer;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdxbt:hover{color:var(--ac)}.tdxbt small{color:var(--mu)}
+.tdxdl{display:inline-flex;gap:0;align-items:stretch}.tdxdl .tdxfmt{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px 0 0 8px;padding:0 8px;font:inherit;font-size:.85rem;border-right:0}.tdxdl .btn{border-radius:0 8px 8px 0}
 .tdxbs{font-size:.78rem;font-weight:700;color:#2fb67c;min-width:52px;text-align:right}.tdxdec{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;border:0!important;padding:0!important}
 .tdxrv{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;align-self:end;padding-bottom:8px;cursor:pointer}.tdxrv small{color:var(--mu)}
 .tdxv{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxv[hidden]{display:none}.tdxvh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.tdxvh .tdxa{margin-left:auto}
