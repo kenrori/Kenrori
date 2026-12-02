@@ -495,3 +495,10 @@ h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1)
 #a_pinw{display:flex;flex-direction:column;gap:6px;margin-top:6px}#a_pinw[hidden]{display:none}#a_pinw small{margin-bottom:4px}
 #a_msg:empty{display:none}#a_msg{margin:10px 0 0}#a_msg a{color:var(--ac);text-decoration:underline}
 #who{font-size:.82rem;margin-right:10px;white-space:nowrap}#who:empty{display:none}
+
+/* Logo: cuốn sách hóa chữ K, theo màu chủ đạo; rê chuột thì hai trang sách khẽ lật */
+.logo i.lgw,.brand i.lgw{background:none;box-shadow:none;border-radius:0;padding:0}
+.lgw svg{width:100%;height:100%;display:block;overflow:visible}
+.lgw .lgp1,.lgw .lgp2{transform-box:view-box;transform-origin:214px 262px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2,.brand:hover .lgp2{transform:rotate(6deg)}
+@media(prefers-reduced-motion:reduce){.lgw .lgp1,.lgw .lgp2{transition:none}}

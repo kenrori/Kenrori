@@ -1871,7 +1871,7 @@ async function epubBlocks(f) {
     };
     walk(body);
     const tt = toc[it.href]; let head = null;
-    if (tt) { const i0 = B.findIndex(b => !b.img); if (i0 >= 0 && i0 < 4 && (B[i0].h || nTxt(B[i0].t) === nTxt(tt))) B.splice(i0, 1); head = { h: 1, t: tt.normalize("NFC") } }
+    if (tt) { const i0 = B.findIndex(b => !b.img); if (i0 >= 0 && i0 < 4 && (B[i0].h || nTxt(B[i0].t) === nTxt(tt))) B.splice(i0, 1); head = { h: 1, t: tt.normalize("NFC"), toc: 1 } }
     else { const i0 = B.findIndex(b => !b.img); if (i0 >= 0 && B[i0].h) { head = { h: 1, t: B[i0].t }; B.splice(i0, 1) } }
     B.forEach(b => { if (b.h) b.h = 0 });
     if (head) out.push(head); out.push(...B, ...FD);
@@ -2044,7 +2044,8 @@ function impSplit(B) {
   const segs = []; let vol = "", cur = { t: "Mở đầu", vol: "", body: [], imgs: [], pre: true };
   for (const b of B) {
     if (b.img) { cur.imgs.push(b.img); cur.body.push("\u0000IMG" + (cur.imgs.length - 1)); continue }
-    if (isVol(b.t) && (b.h || b.t.length <= 60)) { if (cur.body.length || cur.imgs.length) segs.push(cur); vol = volName(b.t); cur = { t: "Mở đầu", vol, body: [], imgs: [], pre: true }; continue }
+    // Mục lục EPUB ghi tên chương dạng "Tập 5: Nụ hôn..." (truyện gọi chương là "tập"): có tên phụ phía sau thì là chương, không phải tập
+    if (isVol(b.t) && (b.h || b.t.length <= 60) && !(b.toc && /\S/.test(b.t.replace(volRe, "").replace(/^[\s:：.\-–—]+/, "")))) { if (cur.body.length || cur.imgs.length) segs.push(cur); vol = volName(b.t); cur = { t: "Mở đầu", vol, body: [], imgs: [], pre: true }; continue }
     const head = useH ? (b.h && b.h <= chapLv) : isChap(b.t);
     if (head) { if (cur.body.length || cur.imgs.length || !cur.pre) segs.push(cur); cur = { t: b.t.slice(0, 200), vol, body: [], imgs: [] } }
     else cur.body.push(b.t);

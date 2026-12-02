@@ -877,3 +877,34 @@ h1,h2,.sh h2{letter-spacing:-.005em}
 /* Nút phụ trong thẻ Tiện ích (vd "Tool"): viền màu nhấn để dễ thấy hơn, vẫn kém nổi hơn nút chính */
 .ti .acts a.btn:not(.pri){border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
 .ti .acts a.btn:not(.pri):hover{background:var(--ac);color:#fff}
+
+/* Logo: cuốn sách hóa chữ K, theo màu chủ đạo; rê chuột thì hai trang sách khẽ lật */
+.logo i.lgw,.brand i.lgw{background:none;box-shadow:none;border-radius:0;padding:0}
+.lgw svg{width:100%;height:100%;display:block;overflow:visible}
+.lgw .lgp1,.lgw .lgp2{transform-box:view-box;transform-origin:214px 262px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2,.brand:hover .lgp2{transform:rotate(6deg)}
+@media(prefers-reduced-motion:reduce){.lgw .lgp1,.lgw .lgp2{transition:none}}
+
+/* ===== Điện thoại: thanh điều hướng đáy, ô tìm kiếm thu gọn ===== */
+#bnav{display:none}
+@media(max-width:760px){
+  body.bnv #bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:55;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--bd);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  #bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mu);font-size:.68rem;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent;position:relative}
+  #bnav a .i{width:22px;height:22px}
+  #bnav a.on{color:var(--ac)}#bnav a.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
+  #bnav a:active{transform:scale(.94)}
+  body.bnh #bnav,body.rdg #bnav,body.so #bnav{transform:translateY(110%)}
+  body.bnv main#app{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  body.bnv:not(.bnh):not(.rdg) .kk{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+  body.bnv .kk{zoom:.72;transition:bottom .25s}
+  body.bnv #hb{display:none}
+  body.bnv.rdg #hb{display:inline-flex}
+  /* ô tìm kiếm: chỉ là kính lúp, chạm vào thì mở rộng hết thanh trên */
+  body.bnv .srch{width:40px;height:40px;flex:none}
+  body.bnv .srch #q{position:absolute;inset:0;width:40px;height:40px;padding:0;opacity:0;cursor:pointer}
+  body.bnv .srch svg{left:11px}
+  body.bnv .srch:focus-within{position:absolute;left:12px;right:12px;width:auto;z-index:5}
+  body.bnv .srch:focus-within #q{position:static;width:100%;height:40px;padding:8px 12px 8px 36px;opacity:1;cursor:text}
+  body.bnv #top{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){#bnav{transition:none}}
