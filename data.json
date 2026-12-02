@@ -15086,6 +15086,32 @@
       "manga/mayonaka-heart-tune/c32_mx6mtlkn31/018.webp",
       "manga/mayonaka-heart-tune/c32_mx6mtlkn31/019.webp"
      ]
+    },
+    {
+     "t": "Chương 22.1",
+     "date": "2026-12-02",
+     "pages": [
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/001.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/002.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/003.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/004.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/005.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/006.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/007.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/008.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/009.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/010.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/011.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/012.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/013.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/014.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/015.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/016.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/017.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/018.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/019.jpg",
+      "manga/mayonaka-heart-tune/c33_mx6mtvls32/020.jpg"
+     ]
     }
    ],
    "title": "Mayonaka Heart Tune",
@@ -15651,5 +15677,5 @@
    "cloud": false
   }
  },
- "rev": 1796246559205
+ "rev": 1796246573088
 }
