@@ -14417,6 +14417,30 @@
       "manga/mayonaka-heart-tune/c6_mx6mlfcg5/019.webp",
       "manga/mayonaka-heart-tune/c6_mx6mlfcg5/020.webp"
      ]
+    },
+    {
+     "t": "Chương 7",
+     "date": "2026-12-02",
+     "pages": [
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/001.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/002.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/003.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/004.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/005.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/006.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/007.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/008.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/009.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/010.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/011.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/012.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/013.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/014.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/015.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/016.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/017.webp",
+      "manga/mayonaka-heart-tune/c7_mx6mlp0s6/018.webp"
+     ]
     }
    ],
    "title": "Mayonaka Heart Tune",
@@ -14982,5 +15006,5 @@
    "cloud": false
   }
  },
- "rev": 1796246178528
+ "rev": 1796246190270
 }
