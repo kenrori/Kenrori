@@ -148,6 +148,8 @@ Chỉ trả về bản dịch đã sửa, không giải thích, không đánh d�
 <label>Lời thoại<select id="kd_dlg"><option value="q">Trong ngoặc kép "…"</option><option value="dash">Gạch đầu dòng –</option></select></label>
 <label id="kd_honw">Hậu tố tiếng Nhật<select id="kd_hon"><option value="keep3">Giữ -senpai, -sama, -chan</option><option value="keep">Giữ tất cả</option><option value="drop">Bỏ hết</option></select></label>
 ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (khóa của bạn)</option>${fastOk() ? '<option value="fast">Dịch nhanh trên máy (miễn phí)</option>' : ""}</select></label>`}<label class="tdxrv" title="Sau khi dịch, AI đọc lại bản dịch cùng bản gốc để sửa chỗ dịch sai, sót ý, xưng hô lệch, câu cứng và lỗi chính tả. Lâu và tốn lượt gấp đôi."><input type="checkbox" id="kd_rev"> Biên tập lại lần 2 <small>(hay hơn, lâu gấp đôi)</small></label></div>
+<div class="tdxf"><label class="btn" for="kd_file">Nhập từ file</label><input type="file" id="kd_file" accept=".txt,.epub,.docx,text/plain,application/epub+zip" hidden><small class="tdxl" id="kd_fm">Nhận .txt, .epub, .docx. Web tự chia chương để bạn xem trước, chọn chương rồi dịch hàng loạt.</small></div>
+<div class="tdxbk" id="kd_bk" hidden></div>
 <div class="tdxg"><div class="tdxc"><div class="tdxch"><b>Bản gốc</b><small id="kd_n"></small></div><textarea id="kd_in" placeholder="Dán chữ cần dịch vào đây..." spellcheck="false"></textarea>
 <div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button></div></div>
 <div class="tdxc"><div class="tdxch"><b>Bản dịch</b><small id="kd_p" role="status" aria-live="polite"></small></div><textarea id="kd_out" placeholder="Bản dịch hiện ở đây. Sửa thoải mái trước khi chép."></textarea>
@@ -183,23 +185,82 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
     }
     const ai = o.ai || (async (prompt, q) => { const p = myProv(); if (!p) { const d = $("#kd_set"); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }) } throw new Error("Hãy dán khóa AI ở mục Khóa AI của bạn (Gemini có gói miễn phí), hoặc chọn Dịch nhanh trên máy.") } return callOne(p, prompt, q) });
     const busy = on => { $("#kd_go").disabled = on; $("#kd_stop").hidden = !on; $("#kd_clr").disabled = on };
-    $("#kd_go").onclick = async () => {
-      const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return }
+    $("#kd_go").onclick = () => runTr();
+    async function runTr(quiet) {
+      const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return false }
       const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true); out.value = "";
       try {
-        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return }
+        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
         const sys = sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: $("#kd_dlg").value === "dash", hon: $("#kd_hon").value, style: $("#kd_style").value.trim() }), C = chunks(text), done = [], rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
         for (let i = 0; i < C.length; i++) {
-          if (STOP) break; prog(C.length > 1 ? `Đang dịch phần ${i + 1}/${C.length}...` : "Đang dịch...");
+          if (STOP) break; prog((BK && CUR >= 0 && BATCH ? `Chương ${BATCH}: ` : "") + (C.length > 1 ? `đang dịch phần ${i + 1}/${C.length}...` : "đang dịch..."));
           const ctx = i ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${C[i - 1].slice(-500)}\n[Đã dịch] …${(done[i - 1] || "").slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
           let live = ""; let t = clean(await ai(ctx + C[i], { sys, onDelta: d => { live += d; out.value = [...done, live].join("\n\n") } }));
           if (rev && !STOP) { prog(C.length > 1 ? `Đang biên tập lại phần ${i + 1}/${C.length}...` : "Đang biên tập lại..."); let l2 = "";
             try { const t2 = clean(await ai(`BẢN GỐC:\n${C[i]}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 += d; out.value = [...done, l2].join("\n\n") } })); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
           done.push(t); out.value = done.join("\n\n");
         }
-        prog(STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự.`); if (!STOP) vcRun(true);
-      } catch (e) { prog("Lỗi: " + e.message) } finally { busy(false) }
-    };
+        prog(STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự.`); if (!STOP && !quiet) vcRun(true);
+        return !STOP;
+      } catch (e) { prog("Lỗi: " + e.message); if (quiet) throw e; return false } finally { busy(false) }
+    }
+    /* ---------- Nhập file, chia chương, dịch hàng loạt ---------- */
+    let BK = null, CUR = -1, BATCH = "";
+    const HRX = /^\s*(第\s*[0-9０-９一二三四五六七八九十百千零〇两]+\s*[章話话回节節幕]|(chương|chapter|chap\.?|ch\.|hồi|episode|ep\.)\s*[0-9０-９]+|プロローグ|エピローグ|序章|終章|终章|楔子|番外|幕間|閑話|Prologue|Epilogue|Interlude|Phần mở đầu|Lời bạt|Ngoại truyện|Lời mở đầu)/i;
+    const decodeTxt = buf => { const tries = ["utf-8", "shift_jis", "gb18030", "euc-kr", "big5"]; let best = null, bad = 1e9;
+      for (const e of tries) { try { const t = new TextDecoder(e).decode(buf), n = (t.match(/\uFFFD/g) || []).length; if (n < bad) { bad = n; best = t } if (!n) break } catch (x) {} } return best || "" };
+    const splitLines = (L, name) => { const ch = []; let cur = null;
+      L.forEach(l => { if (l.length <= 60 && HRX.test(l)) { cur = { t: l, lines: [] }; ch.push(cur) } else { if (!cur) { cur = { t: "Mở đầu", lines: [] }; ch.push(cur) } cur.lines.push(l) } });
+      let C = ch.map(c => ({ t: c.t, text: c.lines.join("\n\n") })).filter(c => c.text.trim());
+      if (C.length < 2) { const all = L.join("\n\n"); C = []; for (let i = 0, n = 1; i < all.length; n++) { let j = Math.min(all.length, i + 8000); if (j < all.length) { const k = all.lastIndexOf("\n\n", j); if (k > i + 2000) j = k } C.push({ t: `Phần ${n}`, text: all.slice(i, j).trim() }); i = j } }
+      return C };
+    const needJs = n => new Promise((ok, no) => { const me = document.querySelector('script[src*="dich.js"]'), sc = document.createElement("script"); sc.src = "js/" + n + (me && me.src.includes("?") ? me.src.slice(me.src.indexOf("?")) : ""); sc.onload = ok; sc.onerror = no; document.head.appendChild(sc) });
+    const readBook = async f => {
+      const nm = f.name.replace(/\.[^.]+$/, "");
+      if (/\.epub$/i.test(f.name)) { if (!window.KEPUB) await needJs("epub.js"); const r = await KEPUB.read(f); return { title: r.title || nm, chapters: r.chapters } }
+      if (/\.docx$/i.test(f.name)) {
+        if (!window.mammoth) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được bộ đọc file Word")); document.head.appendChild(sc) });
+        const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }), d = new DOMParser().parseFromString(r.value, "text/html"), L = [], heads = [];
+        d.body.querySelectorAll("p, h1, h2, h3, h4, li").forEach(x => { const t = x.textContent.replace(/\s+/g, " ").trim(); if (!t) return; if (/^H[1-3]$/.test(x.tagName)) heads.push(L.length); L.push(t) });
+        if (heads.length >= 2) { const C = []; heads.forEach((h, i) => { const e = heads[i + 1] ?? L.length; C.push({ t: L[h], text: L.slice(h + 1, e).join("\n\n") }) }); if (heads[0] > 0) C.unshift({ t: "Mở đầu", text: L.slice(0, heads[0]).join("\n\n") }); return { title: nm, chapters: C.filter(c => c.text.trim()) } }
+        return { title: nm, chapters: splitLines(L, nm) } }
+      const t = decodeTxt(new Uint8Array(await f.arrayBuffer())).replace(/\r/g, "");
+      return { title: nm, chapters: splitLines(t.split(/\n/).map(x => x.trim()).filter(Boolean), nm) } };
+    const bkDraw = () => { const b = $("#kd_bk"); if (!BK) { b.hidden = true; return } b.hidden = false;
+      const C = BK.chapters, sel = C.filter(c => c.on).length, done = C.filter(c => c.out).length;
+      b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small></div>
+<span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><button type="button" class="btn" data-b="txt"${done ? "" : " disabled"}>Tải bản dịch .txt</button><button type="button" class="btn" data-b="epub"${done ? "" : " disabled"}>Tải bản dịch .epub</button><button type="button" class="btn" data-b="x">Đóng</button></span></div>
+<ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>` };
+    const view = i => { CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
+    out.addEventListener("input", () => { if (BK && CUR >= 0 && BK.chapters[CUR].out != null && inp.value === BK.chapters[CUR].text) BK.chapters[CUR].out = out.value });
+    $("#kd_file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const m = $("#kd_fm"); m.textContent = "Đang đọc " + f.name + "...";
+      try { const r = await readBook(f); if (!r.chapters.length) throw new Error("Không thấy chữ nào trong file"); BK = { title: r.title, chapters: r.chapters.map(c => ({ ...c, on: true })) }; CUR = -1; bkDraw(); view(0); m.textContent = `Đã chia ${r.chapters.length} chương. Bấm tên chương để xem, kiểm tra cách chia trước khi dịch.` }
+      catch (x) { m.textContent = "Không đọc được file: " + x.message } };
+    const tTitles = async L => { // dịch tên các chương một lần, giữ đúng số dòng
+      const src = $("#kd_src").value === "auto" ? detect(L.map(c => c.text.slice(0, 300)).join("\n")) : $("#kd_src").value;
+      const r = await ai(L.map((c, i) => `${i + 1}. ${c.t}`).join("\n"), { sys: sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: false, hon: $("#kd_hon").value, style: "" }) + "\n\nViệc lần này: dịch DANH SÁCH TÊN CHƯƠNG. Giữ nguyên số thứ tự ở đầu mỗi dòng, mỗi dòng một tên, không thêm gì khác." });
+      const M = {}; String(r).split("\n").forEach(l => { const m = /^\s*(\d+)[.)]\s*(.+)$/.exec(l); if (m) M[+m[1]] = m[2].trim() }); L.forEach((c, i) => { if (M[i + 1]) c.tt = M[i + 1] }) };
+    const plain = c => `${c.tt || c.t}\n\n${c.out}`;
+    $("#kd_bk").addEventListener("click", async e => { const v = e.target.closest("[data-v]"), b = e.target.closest("[data-b]"), ck = e.target.closest("[data-c]");
+      if (ck) { BK.chapters[+ck.dataset.c].on = ck.checked; bkDraw(); return }
+      if (BATCH && !(b && b.dataset.b === "x")) { prog("Đang dịch hàng loạt. Bấm Dừng trước nếu muốn làm việc khác."); return }
+      if (v) { view(+v.dataset.v); return }
+      if (!b) return; const k = b.dataset.b, C = BK.chapters;
+      if (k === "x") { if (BATCH) STOP = true; BK = null; CUR = -1; bkDraw(); $("#kd_fm").textContent = ""; return }
+      if (k === "all") { const on = C.some(c => !c.on); C.forEach(c => c.on = on); bkDraw(); return }
+      if (k === "txt") { const t = C.filter(c => c.out).map(plain).join("\n\n\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = BK.title + " (bản dịch).txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); return }
+      if (k === "epub") { try { if (!window.KEPUB) await needJs("epub.js"); const X = KEPUB.esc; const blob = await KEPUB.build({ title: BK.title, lang: "vi", desc: "Bản dịch tạo bằng Công cụ dịch của Kenrori.", chapters: C.filter(c => c.out).map(c => ({ t: c.tt || c.t, html: c.out.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${X(x)}</p>`).join("") })) }); KEPUB.save(blob, BK.title + " (bản dịch)") } catch (x) { prog("Không tạo được EPUB: " + x.message) } return }
+      if (k === "go") {
+        const L = C.filter(c => c.on && !c.out); if (!L.length) { prog("Các chương đã chọn đều đã dịch. Muốn dịch lại chương nào thì bấm tên chương rồi bấm Dịch."); return }
+        const eng = $("#kd_eng") && $("#kd_eng").value === "fast";
+        if (!eng && L.length > 15 && !confirm(`Dịch ${L.length} chương sẽ dùng khá nhiều lượt của khóa AI${$("#kd_rev").checked ? " (gấp đôi vì đang bật Biên tập lại lần 2)" : ""}. Gói Gemini miễn phí có giới hạn lượt mỗi ngày, hết lượt thì web dừng và giữ lại các chương đã dịch. Tiếp tục?`)) return;
+        STOP = false; BATCH = "0/" + L.length;
+        try { if (!eng && L.some(c => !c.tt)) { prog("Đang dịch tên các chương..."); try { await tTitles(L.filter(c => !c.tt)) } catch (x) { if (x.st === 0) throw x } }
+          for (let n = 0; n < L.length; n++) { if (STOP) break; const c = L[n], i = C.indexOf(c); CUR = i; BATCH = `${n + 1}/${L.length}`; inp.value = c.text; out.value = ""; cnt(); bkDraw();
+            const ok = await runTr(true); if (!ok) break; c.out = out.value; bkDraw() }
+          prog(STOP ? `Đã dừng. Đã dịch ${C.filter(c => c.out).length}/${C.length} chương.` : `Xong ${L.length} chương. Bấm "Tải bản dịch" để lưu về máy.`);
+        } catch (x) { prog(`Dừng ở chương ${BATCH}: ${x.message}. Các chương đã dịch vẫn còn, bấm Dịch lại để làm tiếp.`) } finally { BATCH = ""; bkDraw() }
+      } });
     /* Soát chính tả: bộ soát trên máy (nhanh, miễn phí) + soát thêm bằng AI */
     let VL = [];
     const glIgn = () => { const S = new Set(); glOf($("#kd_gl").value).forEach(([, y]) => y.toLowerCase().split(/\s+/).forEach(w => w && S.add(w))); return S };
@@ -244,7 +305,13 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tdxc{display:flex;flex-direction:column;gap:8px;min-width:0}.tdxch{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.tdxch small{color:var(--mu);font-size:.8rem;text-align:right}
 .tdxc textarea{width:100%;min-height:clamp(260px,52vh,560px);resize:vertical;line-height:1.7;font-size:.98rem}
 .tdxa{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tdxa .btn{margin:0}.tdxa small{color:var(--mu);font-size:.84rem}
-.tdxd{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxd summary{cursor:pointer;font-weight:700}.tdxdec{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;border:0!important;padding:0!important}
+.tdxd{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxd summary{cursor:pointer;font-weight:700}
+.tdxf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.tdxf label.btn{cursor:pointer}
+.tdxbk{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxbh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.tdxbh>div{display:flex;flex-direction:column}.tdxbh .tdxa{margin-left:auto}
+.tdxbl{list-style:none;margin:10px 0 0;padding:0;max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.tdxbl li{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:8px}.tdxbl li.on{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.tdxbt{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--tx);font:inherit;cursor:pointer;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdxbt:hover{color:var(--ac)}.tdxbt small{color:var(--mu)}
+.tdxbs{font-size:.78rem;font-weight:700;color:#2fb67c;min-width:52px;text-align:right}.tdxdec{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;border:0!important;padding:0!important}
 .tdxrv{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;align-self:end;padding-bottom:8px;cursor:pointer}.tdxrv small{color:var(--mu)}
 .tdxv{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxv[hidden]{display:none}.tdxvh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.tdxvh .tdxa{margin-left:auto}
 .tdxvl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}

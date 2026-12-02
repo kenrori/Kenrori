@@ -908,3 +908,8 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
   body.bnv #top{padding:0 12px}
 }
 @media(prefers-reduced-motion:reduce){#bnav{transition:none}}
+
+/* Hộp tải EPUB */
+.epd .epv{border:0;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}.epd .epv legend{font-weight:700;margin-bottom:4px}
+.epd label{display:flex;align-items:center;gap:8px;cursor:pointer}.epd label small{color:var(--mu)}.epd .epo{margin:8px 0}.epd .epn{font-size:.85rem;margin:10px 0}
+.epd .trga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.epd .trga .mu{margin-right:auto;font-size:.85rem}
