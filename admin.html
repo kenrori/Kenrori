@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Quản trị · Kenrori</title>
+<title>Quản trị · Kenrori</title><link rel="icon" type="image/svg+xml" href="icons/logo.svg">
 <script data-theme>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261202e">
+<link rel="stylesheet" href="css/admin.css?v=20261202j">
 </head>
 <body>
 <div id="gate"><div class="gc">
-<div class="brand"><i>K</i>Kenrori <small>Quản trị</small></div>
+<div class="brand"><i class="lgw"><svg class="lgm" viewBox="32 32 448 448" aria-hidden="true"><rect x="32" y="32" width="448" height="448" rx="108" fill="var(--ac)"/><rect x="150" y="118" width="58" height="276" rx="14" fill="var(--aci,#fff)"/><path class="lgp1" d="M214 262 C250 190 300 140 372 118 C376 150 360 186 330 214 C300 242 262 258 214 262Z" fill="var(--aci,#fff)"/><path class="lgp2" d="M214 262 C262 266 300 284 330 314 C360 344 376 368 372 394 C300 376 250 330 214 262Z" fill="var(--aci,#fff)" opacity=".82"/><path class="lgp1" d="M214 262 C262 236 312 210 362 150" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" opacity=".35"/></svg></i>Kenrori <small>Quản trị</small></div>
 <div class="gatecard" id="login" hidden><h3>Đăng nhập</h3><p class="mu">Nhập mã PIN bạn đã đặt trên thiết bị này.</p>
 <label for="l_pin">Mã PIN</label><input id="l_pin" type="password" autocomplete="current-password" autofocus>
 <button id="l_go">Đăng nhập</button><button type="button" id="l_new" class="sec">Đổi tài khoản hoặc quên PIN</button></div>
@@ -31,7 +31,7 @@
 </div></div>
 
 <div id="app" hidden>
-<aside id="nav"><div class="brand"><i>K</i>Kenrori <small>Quản trị</small></div>
+<aside id="nav"><div class="brand"><i class="lgw"><svg class="lgm" viewBox="32 32 448 448" aria-hidden="true"><rect x="32" y="32" width="448" height="448" rx="108" fill="var(--ac)"/><rect x="150" y="118" width="58" height="276" rx="14" fill="var(--aci,#fff)"/><path class="lgp1" d="M214 262 C250 190 300 140 372 118 C376 150 360 186 330 214 C300 242 262 258 214 262Z" fill="var(--aci,#fff)"/><path class="lgp2" d="M214 262 C262 266 300 284 330 314 C360 344 376 368 372 394 C300 376 250 330 214 262Z" fill="var(--aci,#fff)" opacity=".82"/><path class="lgp1" d="M214 262 C262 236 312 210 362 150" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" opacity=".35"/></svg></i>Kenrori <small>Quản trị</small></div>
 <div id="tabs"></div>
 <div class="nfoot"><a href="index.html" target="_blank" rel="noopener" title="Mở trang chính"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Xem trang chính</span></a>
 <div id="bye" hidden><span id="who" class="mu"></span><button id="l_out" type="button" title="Đăng xuất"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg><span>Đăng xuất</span></button></div></div>
@@ -328,10 +328,10 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/dich.js?v=20261202e"></script>
-<script src="js/vncheck.js?v=20261202e"></script>
-<script src="js/admin.js?v=20261202e"></script>
-<script src="js/game.js?v=20261202e"></script>
-<script src="js/admin-game.js?v=20261202e"></script>
+<script src="js/dich.js?v=20261202j"></script>
+<script src="js/vncheck.js?v=20261202j"></script>
+<script src="js/admin.js?v=20261202j"></script>
+<script src="js/game.js?v=20261202j"></script>
+<script src="js/admin-game.js?v=20261202j"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Kenrori service worker: cài như ứng dụng và đọc lại chương đã mở khi mất mạng. */
-const SHELL = "kenrori-shell-v3", READ = "kenrori-read-v1", MAX_READ = 400;
+const SHELL = "kenrori-shell-v4", READ = "kenrori-read-v1", MAX_READ = 400;
 const SHELL_FILES = ["./", "./index.html", "./css/site.css", "./js/app.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/beaufort-medium.woff", "./fonts/beaufort-bold.woff"];
 
 self.addEventListener("install", e => {

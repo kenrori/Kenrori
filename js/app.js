@@ -93,11 +93,25 @@ function setTitle(a, b, c, s) {
   else if (a === "tac-gia") t = b || ""; else if (a === "tim-kiem" && b === "g") t = "Thể loại " + (c || ""); else { const n = NAV.find(x => x[0] === (a === "projects" || a === "tools" ? "tien-ich" : a)); if (n && a !== "home") t = n[2] }
   document.title = t ? `${t} | Kenrori` : "Kenrori";
 }
+/* Thanh điều hướng ở đáy màn hình (chỉ trên điện thoại): 4 mục hay dùng + nút mở menu đầy đủ */
+function bnav() {
+  let n = $("#bnav"); if (!n) { n = document.createElement("nav"); n.id = "bnav"; n.setAttribute("aria-label", "Điều hướng nhanh"); document.body.appendChild(n);
+    n.addEventListener("click", e => { if (e.target.closest("#bnm")) { e.preventDefault(); document.body.classList.toggle("so") } else document.body.classList.remove("so") });
+    addEventListener("hashchange", bnavOn);
+    let y0 = scrollY; addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 8) return; document.body.classList.toggle("bnh", y > y0 && y > 160); y0 = y }, { passive: true }) }
+  const st = window.ST && ST.enabled && ST.enabled(), gOn = DATA.site.game === true;
+  const L = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm"], ["library", "bmark", "Thư viện"], st ? ["sang-tac", "edit", "Sáng tác"] : gOn ? ["tu-luyen", "crown", "Tu luyện"] : ["tien-ich", "spark", "Tiện ích"]];
+  n.innerHTML = L.map(([k, i, l]) => `<a href="#${k}" data-k="${k}">${ic(I[i])}<span>${l}</span></a>`).join("") + `<a href="#" id="bnm" role="button" aria-label="Mở menu đầy đủ">${ic('<path d="M4 6h16M4 12h16M4 18h16"/>')}<span>Menu</span></a>`;
+  document.body.classList.add("bnv"); bnavOn();
+}
+function bnavOn() { const n = $("#bnav"); if (!n) return; const a = decodeURIComponent(location.hash.slice(1)).split("/")[0] || "home", m = { k: "home", novels: "home", webnovel: "home", manga: "home" };
+  n.querySelectorAll("a[data-k]").forEach(x => { const on = x.dataset.k === a || (x.dataset.k === "home" && a === "home") || (x.dataset.k === "sang-tac" && ["st", "viet", "tg"].includes(a)); x.classList.toggle("on", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current") }) }
+
 function renderSide() {
   const cnt = { novels: DATA.novels.filter(x => !isWN(x)).length, webnovel: DATA.novels.filter(isWN).length, manga: DATA.manga.length }, cur = (document.querySelector("#nv a.on") || {}).dataset?.k;
   const gOn = window.KGP ? !!KGP.on() : DATA.site.game === true && sbOn(), GK = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang"];
   $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (k !== "kiem-duyet/tu-luyen" || (DATA.site.game === true && !!(window.ST && ST.isAdmin && ST.isAdmin()))) && (gOn || (!GK.includes(k) && !(k === "—" && l === "Tu luyện")))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—")).map(([k, icn, l]) => k === "—" ? `<div class="sg">${l}</div>` : `<a href="#${k}" data-k="${k}"${k === cur ? ' class="on"' : ""}>${icn[0] === "#" ? `<i class="spn" style="--c:${icn}" aria-hidden="true"></i>` : ic(I[icn])}<span>${l}</span>${cnt[k] ? `<small>${cnt[k]}</small>` : ""}${k === "library" ? '<b class="bd" hidden></b>' : ""}</a>`).join("");
-  navBadge();
+  navBadge(); bnav();
   const dc = (DATA.site.about || {}).discord;
   $("#sfoot").innerHTML = (/^https?:\/\//.test(dc || "") ? `<a class="dcb" href="${esc(dc)}" target="_blank" rel="noopener">Tham gia Discord</a>` : "") + (installEv ? `<a class="dcb ins" href="javascript:void 0" onclick="doInstall()">${ic(I.dl)}Cài ứng dụng</a>` : "") + (admLink() ? `<a href="admin.html">Quản trị</a>` : "") + `<span>© Kenrori</span>`;
   const fa = $("#fadm"); if (fa) fa.hidden = !admLink();
