@@ -16133,6 +16133,16 @@
       "manga/mayonaka-heart-tune/c73_mx6n66do72/019.jpg",
       "manga/mayonaka-heart-tune/c73_mx6n66do72/020.jpg"
      ]
+    },
+    {
+     "t": "Chương 45",
+     "date": "2026-12-02",
+     "pages": [
+      "manga/mayonaka-heart-tune/c74_mx6n6hjd73/001.webp",
+      "manga/mayonaka-heart-tune/c74_mx6n6hjd73/002.webp",
+      "manga/mayonaka-heart-tune/c74_mx6n6hjd73/003.webp",
+      "manga/mayonaka-heart-tune/c74_mx6n6hjd73/004.webp"
+     ]
     }
    ],
    "title": "Mayonaka Heart Tune",
@@ -16698,5 +16708,5 @@
    "cloud": false
   }
  },
- "rev": 1796247147403
+ "rev": 1796247158754
 }
