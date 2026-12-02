@@ -11584,25 +11584,6 @@
    "sched": "",
    "format": "Light Novel",
    "cover": "images/scp-foundation-iris-through-the-looking-glass-bia-mx66uaoq.jpg"
-  },
-  {
-   "slug": "sadasdas",
-   "chapters": [],
-   "title": "Sadasdas",
-   "orig": "",
-   "alts": [],
-   "artist": "",
-   "author": "",
-   "country": "",
-   "age": "",
-   "status": "Sắp ra mắt",
-   "genres": [],
-   "desc": "",
-   "src": "",
-   "team": [],
-   "prog": "",
-   "sched": "",
-   "format": "Light Novel"
   }
  ],
  "manga": [
@@ -14716,5 +14697,5 @@
    "cloud": false
   }
  },
- "rev": 1796233285937
+ "rev": 1796235590568
 }
