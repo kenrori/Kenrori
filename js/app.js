@@ -57,6 +57,55 @@ async function copyText(t, inp) {
   try { await navigator.clipboard.writeText(t); return true } catch (e) {}
   try { if (inp) { inp.focus(); inp.select(); inp.setSelectionRange(0, t.length) } return document.execCommand("copy") } catch (e) { return false }
 }
+/* ---------- Tải EPUB để đọc offline ---------- */
+async function epubDl(k, slug) {
+  const s = (DATA[KEY[k]] || []).find(x => x.slug === slug); if (!s) return;
+  const old = $("#shbx"); if (old) old.remove(); const back = document.activeElement;
+  const V = []; s.chapters.forEach((c, i) => { const v = c.vol || ""; let g = V.find(x => x.v === v); if (!g) V.push(g = { v, ix: [] }); g.ix.push(i) });
+  const d = document.createElement("div"); d.id = "shbx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ep_h");
+  d.innerHTML = `<div class="shbp epd"><div class="shbh"><b id="ep_h">Tải EPUB để đọc offline</b><button type="button" class="shbc" data-a="x" aria-label="Đóng">×</button></div><p class="shbt">${esc(s.title)}</p>
+${V.length > 1 ? `<fieldset class="epv"><legend>Chọn tập</legend>${V.map((g, j) => `<label><input type="checkbox" data-v="${j}" checked> ${esc(g.v || "Chưa chia tập")} <small>${g.ix.length} chương</small></label>`).join("")}</fieldset>` : `<p class="mu">${s.chapters.length} chương.</p>`}
+<label class="epo"><input type="checkbox" id="ep_img" checked> Kèm ảnh minh họa <small>(file nặng hơn)</small></label>${V.length > 1 ? '<label class="epo"><input type="checkbox" id="ep_sep"> Mỗi tập một file riêng</label>' : ""}
+<p class="mu epn">Mở bằng ứng dụng đọc sách như Google Play Sách, Apple Books, Moon+ Reader, Lithium, hoặc gửi vào Kindle. Vui lòng chỉ dùng để đọc riêng, không đăng lại nơi khác.</p>
+<div class="trga"><span class="mu" id="ep_st" role="status" aria-live="polite"></span><button type="button" class="btn" data-a="x">Đóng</button><button type="button" class="btn pri" data-a="go">${ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}<span>Tải về</span></button></div></div>`;
+  document.body.appendChild(d);
+  let busy = false; const close = () => { if (busy && !confirm("Đang tạo file EPUB. Đóng sẽ hủy. Đóng?")) return; busy = false; d.remove(); removeEventListener("keydown", key); back && back.focus && back.focus() };
+  const key = e => { if (e.key === "Escape") close() }; addEventListener("keydown", key);
+  d.addEventListener("click", async e => { if (e.target === d) return close(); const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "x") return close(); if (busy) return;
+    const pick = V.filter((g, j) => { const c = d.querySelector(`[data-v="${j}"]`); return !c || c.checked }); if (!pick.length) { $("#ep_st").textContent = "Hãy chọn ít nhất một tập."; return }
+    const withImg = $("#ep_img").checked, sep = $("#ep_sep") && $("#ep_sep").checked, st = $("#ep_st");
+    busy = true; b.disabled = true;
+    try {
+      if (!window.KEPUB) await loadJs("js/epub.js");
+      const IMR = /^\[img:\s*([^\s|\]]+)\s*(?:\|\s*([^\]]*))?\]$/i, X = KEPUB.esc, IMC = new Map();
+      const img = async (u, imgs) => { if (!withImg) return null; if (!IMC.has(u)) { try { IMC.set(u, await KEPUB.imgData(u)) } catch (x) { IMC.set(u, null) } }
+        const o = IMC.get(u); if (!o) return null; let k = imgs.indexOf(o); if (k < 0) { imgs.push(o); k = imgs.length - 1 } return k };
+      const groups = sep ? pick.map(g => [g]) : [pick]; let done = 0; const total = pick.reduce((a, g) => a + g.ix.length, 0);
+      for (const G of groups) {
+        const imgs = [], chs = [];
+        for (const g of G) for (const i of g.ix) { if (!busy) throw new Error("Đã hủy");
+          const c = s.chapters[i]; st.textContent = `Đang lấy chương ${++done}/${total}...`;
+          if (isImgCh(c)) { if (!withImg) continue; let h = ""; for (const u of pgList(c)) { const k = await img(u, imgs); if (k != null) h += `<figure><img src="img:${k}" alt="Minh họa"/></figure>` } if (h) chs.push({ t: c.t, vol: g.v, html: h }); continue }
+          let t = c.text; if (t == null) { const r = await fetch(c.file); if (!r.ok) throw new Error(`Không tải được chương "${c.t}"`); t = await r.text() }
+          const FN = new Map(), ORD = new Map(), L = [];
+          for (const l of t.split(/\n+/).map(x => x.trim()).filter(Boolean)) { const m = FNDEF.exec(l); if (m) FN.set(m[1], (FN.has(m[1]) ? FN.get(m[1]) + " " : "") + m[2].trim()); else L.push(l) }
+          const fnr = l => X(l).replace(/\[\^([\w-]{1,20})\]/g, (m, k2) => { if (!FN.has(k2)) return m; if (!ORD.has(k2)) ORD.set(k2, ORD.size + 1); const n = ORD.get(k2); return `<sup><a epub:type="noteref" href="#fn${i}-${n}" id="r${i}-${n}">${n}</a></sup>` });
+          let h = ""; for (const l of L) { const m = IMR.exec(l); if (m) { const k2 = await img(m[1], imgs); if (k2 != null) h += `<figure><img src="img:${k2}" alt="${X(m[2] || "Minh họa")}"/>${m[2] ? `<figcaption>${X(m[2])}</figcaption>` : ""}</figure>`; continue } h += `<p>${fnr(l)}</p>` }
+          if (ORD.size) h += '<hr class="fnl"/>' + [...ORD].map(([k2, n]) => `<aside epub:type="footnote" class="fn" id="fn${i}-${n}"><a href="#r${i}-${n}">${n}.</a> ${X(FN.get(k2))}</aside>`).join("");
+          chs.push({ t: c.t, vol: g.v, html: h });
+        }
+        st.textContent = "Đang đóng gói EPUB...";
+        const cu = (G.length === 1 && s.vc && s.vc[G[0].v]) || s.cover; let cover = null; if (cu) try { cover = await KEPUB.imgData(cu) } catch (x) {}
+        const nm = s.title + (G.length === 1 && G[0].v && V.length > 1 ? " - " + G[0].v : "");
+        const blob = await KEPUB.build({ title: nm, author: s.author || "", lang: "vi", desc: s.desc || "", publisher: "Kenrori", source: `Bản dịch của Kenrori: ${new URL("./#" + k + "/" + s.slug, location.href).href}`, cover, images: imgs, chapters: chs });
+        KEPUB.save(blob, nm);
+      }
+      st.textContent = groups.length > 1 ? `Đã tải ${groups.length} file EPUB.` : "Đã tải file EPUB.";
+    } catch (x) { st.textContent = "Lỗi: " + x.message } finally { busy = false; b.disabled = false }
+  });
+  d.querySelector(".btn.pri").focus();
+}
+
 function shareBox(url, title) {
   const old = $("#shbx"); if (old) old.remove(); const back = document.activeElement, enc = encodeURIComponent;
   const d = document.createElement("div"); d.id = "shbx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "shbx_h");
@@ -591,7 +640,7 @@ function detail(kind, s) {
   app.innerHTML = `<div class="tpb"><div class="hb" ${bgStyle(s)}></div>${hasJP(s.orig) ? `<div class="hv" lang="ja" aria-hidden="true">${esc(s.orig)}</div>` : ""}</div>
 <div class="tp"><div class="tph"><div class="cover tpcv" style="--h:${hue(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b></div>
 <div class="tpt">${fmtPill(kind, s, /class="st /.test(stDot(s)), true)}<h1>${esc(s.title)}</h1>${s.orig || (s.alts || [])[0] ? `<div class="tpo" lang="${s.orig ? "ja" : "vi"}">${esc(s.orig || s.alts[0])}</div>` : ""}${s.author || s.artist || upd ? `<div class="crs">${credit("Tác giả", s.author)}${s.artist && s.artist !== s.author ? credit("Minh họa", s.artist) : ""}${upd}</div>` : ""}</div>
-<div class="tpm"><div class="acts tpa2">${n ? `<a class="btn pri big" href="#${kind}/${s.slug}/${last ?? 0}">${ic(I.play)}${last != null && s.chapters[last] ? `<span class="bmw"><span>Đọc tiếp</span><small>${esc(s.chapters[last].t)}${BM.pct(kind + "/" + s.slug, last) ? `, đã đọc ${BM.pct(kind + "/" + s.slug, last)}%` : ""}</small></span>` : last != null ? "Đọc tiếp" : "Đọc từ đầu"}</a>` : ""}<button class="btn flw${fav ? " on" : ""}" id="fvb" title="${fav ? "Bỏ theo dõi" : "Theo dõi để biết khi có chương mới"}" aria-pressed="${fav}" onclick="toggleFav('${kind}','${esc(s.slug)}')">${favLabel(fav)}</button><button class="btn ico" title="Chia sẻ" aria-label="Chia sẻ" onclick="shareS('${kind}','${esc(s.slug)}')">${ic(I.share)}</button>${n ? `<span class="subl">${last != null ? `<a href="#${kind}/${s.slug}/0">Đọc từ đầu</a>` : ""}<a href="#${kind}/${s.slug}/${n - 1}">Chương mới nhất</a></span>` : ""}${canEdS(s) ? `<span class="admb"><a class="btn ico sm" title="Thêm chương" href="admin.html#chap/${kind}/${s.slug}">${ic(I.plus)}</a><a class="btn ico sm" title="Quản lý bộ này" href="admin.html#bo/${kind}/${s.slug}">${ic(I.edit)}</a></span>` : ""}</div><div class="tptg">${stDot(s)}${tags}</div>${s.prog || s.sched ? `<div class="prog">${s.prog ? `<span><i>Tiến độ</i>${esc(s.prog)}</span>` : ""}${s.sched ? `<span><i>Lịch ra chương</i>${esc(s.sched)}</span>` : ""}</div>` : ""}</div></div>
+<div class="tpm"><div class="acts tpa2">${n ? `<a class="btn pri big" href="#${kind}/${s.slug}/${last ?? 0}">${ic(I.play)}${last != null && s.chapters[last] ? `<span class="bmw"><span>Đọc tiếp</span><small>${esc(s.chapters[last].t)}${BM.pct(kind + "/" + s.slug, last) ? `, đã đọc ${BM.pct(kind + "/" + s.slug, last)}%` : ""}</small></span>` : last != null ? "Đọc tiếp" : "Đọc từ đầu"}</a>` : ""}<button class="btn flw${fav ? " on" : ""}" id="fvb" title="${fav ? "Bỏ theo dõi" : "Theo dõi để biết khi có chương mới"}" aria-pressed="${fav}" onclick="toggleFav('${kind}','${esc(s.slug)}')">${favLabel(fav)}</button><button class="btn ico" title="Chia sẻ" aria-label="Chia sẻ" onclick="shareS('${kind}','${esc(s.slug)}')">${ic(I.share)}</button>${kind === "novel" && n && !DATA.site.noEpub && s.epub !== false ? `<button class="btn ico" title="Tải EPUB để đọc offline" aria-label="Tải EPUB để đọc offline" onclick="epubDl('${kind}','${esc(s.slug)}')">${ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}</button>` : ""}${n ? `<span class="subl">${last != null ? `<a href="#${kind}/${s.slug}/0">Đọc từ đầu</a>` : ""}<a href="#${kind}/${s.slug}/${n - 1}">Chương mới nhất</a></span>` : ""}${canEdS(s) ? `<span class="admb"><a class="btn ico sm" title="Thêm chương" href="admin.html#chap/${kind}/${s.slug}">${ic(I.plus)}</a><a class="btn ico sm" title="Quản lý bộ này" href="admin.html#bo/${kind}/${s.slug}">${ic(I.edit)}</a></span>` : ""}</div><div class="tptg">${stDot(s)}${tags}</div>${s.prog || s.sched ? `<div class="prog">${s.prog ? `<span><i>Tiến độ</i>${esc(s.prog)}</span>` : ""}${s.sched ? `<span><i>Lịch ra chương</i>${esc(s.sched)}</span>` : ""}</div>` : ""}</div></div>
 <div class="tpd"><p class="sum clamp" id="dsc">${esc(s.desc) || "Chưa có tóm tắt."}</p><button class="lnk" id="dmore" hidden>Xem thêm</button></div>
 ${relHtml(kind, s)}<div class="tpc"><div class="tpl"><div class="sh"><h2>Danh sách chương</h2></div><div class="bar2"><input id="cq" type="search" placeholder="Tìm chương theo tên hoặc số"><button id="cs" title="Đổi thứ tự">${ls.get("cdesc") === "1" ? "Mới nhất trước" : "Từ chương đầu"}</button>${nv ? `<button id="cx">Hiện tất cả chương</button>` : ""}</div><div id="cl"></div></div>
 <aside class="tpx">${info.map(([a, b]) => `<div class="ibx"><h4>${a}</h4><div>${b}</div></div>`).join("")}</aside></div></div>`;
