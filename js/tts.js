@@ -245,7 +245,7 @@ body.ttson #app{padding-bottom:150px}body.ttson .fab,body.ttson #up{bottom:150px
   document.head.appendChild(css);
 
   window.TTS = {
-    get ok() { return OK() }, sysOk: SOK, cfg, set, voices: () => viVoices(), all: () => VO, pick: sysVoice, engine, engName, webVoices,
+    get ok() { return OK() }, get playing() { return !!(playing && A) }, sysOk: SOK, cfg, set, voices: () => viVoices(), all: () => VO, pick: sysVoice, engine, engName, webVoices,
     piper: { ok: piperOk, ready: piperReady, mb: PIPER.mb, busy: () => dlPct >= 0, get: prefetch, remove: piperRemove },
     cloud: { on: cloudOn, login: loggedIn },
     attach, route, stop: () => stop(), sample, onVoices: null, onStatus: null, _split: split
