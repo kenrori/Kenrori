@@ -11517,7 +11517,50 @@
   },
   {
    "slug": "scp-foundation-iris-through-the-looking-glass",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Mở Đầu",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c1_mx67mb3x.txt",
+     "words": 4757
+    },
+    {
+     "t": "SCP-458: Hộp Pizza Bất Tận",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c2_mx67mb5p.txt",
+     "words": 10267
+    },
+    {
+     "t": "SCP-105: Iris",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c3_mx67mb81.txt",
+     "words": 14287
+    },
+    {
+     "t": "SCP-823: Công Viên Kinh Hoàng",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c4_mx67mbaf.txt",
+     "words": 13934
+    },
+    {
+     "t": "SCP-294: Máy Pha Cà Phê Tự Động",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c5_mx67mbcp.txt",
+     "words": 5698
+    },
+    {
+     "t": "SCP-914: The Clockwork",
+     "date": "2026-12-02",
+     "vol": "Tập 01",
+     "file": "novels/scp-foundation-iris-through-the-looking-glass/c6_mx67mbep.txt",
+     "words": 17992
+    }
+   ],
    "title": "SCP Foundation: Iris Through The Looking Glass",
    "orig": "鏡の国のアイリス -SCP Foundation-",
    "alts": [],
@@ -14676,5 +14719,5 @@
    "cloud": false
   }
  },
- "rev": 1796220927951
+ "rev": 1796221024127
 }
