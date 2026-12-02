@@ -355,6 +355,9 @@ ${tryOn(it)}${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).j
 <ol class="klbl">${R.slice(3).map(r => `<li><span class="krk">${r.rank}</span><a href="#tg/${esc(r.id)}" class="klbu">${avOf(r, 40)}<span><b>${KG.name(r.name, r.eq)}</b>${r.eq && r.eq.title ? KG.title(r.eq.title) : ""}</span></a><span class="klv">Lv.${n0(r.level)}</span><span class="kvv">${fmt(r.v)}</span></li>`).join("")}</ol>` : '<p class="empty">Chưa có ai trên bảng này. Hãy là người đầu tiên!</p>';
   }
 
+  const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>';
+  // Chip cảnh giới sáng tác (hiện cạnh tên ở bình luận)
+  const crChip = g => g && g.cr ? `<em class="kcrb kcr${Math.min(g.cr.i, 8)}" title="Cảnh giới sáng tác: ${esc(g.cr.n)} (${n0(g.cr.x)} Văn Khí)">${PEN}${esc(g.cr.n)}</em>` : "";
   /* ---------- Khối Tu luyện trên trang hồ sơ ---------- */
   async function profile(uid, box, page) {
     if (!on() || !box) return;
@@ -371,6 +374,7 @@ ${tryOn(it)}${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).j
     box.innerHTML = `<div class="tgcard kpro2${cf ? " kcd kcd-" + cf.th : ""}" style="${cf ? `--a:${cf.a};--b:${cf.b}` : ""}"><h2>Tu luyện</h2>
 <div class="klv2"><div class="kring" style="--p:${p.toFixed(1)}" role="img" aria-label="Cấp ${n0(P.level)}, đã đi được ${p.toFixed(0)}% tới cấp sau"><b>${n0(P.level)}</b><span>Cấp</span></div><div class="klx"><b>${n0(P.exp)} / ${n0(P.need)} EXP</b><div class="kxb"><i style="width:${p.toFixed(1)}%"></i></div><small>Còn ${n0(nx)} EXP để lên cấp ${n0((P.level || 1) + 1)}</small></div></div>
 <dl class="kst2">${rows.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join("")}</dl>${P.private ? '<p class="ksm">Người này giữ riêng thời gian đọc và số chương đã đọc.</p>' : ""}</div>
+${P.cr ? (() => { const c = P.cr, q = c.next ? Math.min(100, (c.x - c.from) / Math.max(1, c.next - c.from) * 100) : 100; return `<div class="tgcard kcrcard"><h2>Sáng tác</h2><div class="kcrr"><span class="kcrb kcr${Math.min(c.i, 8)}">${PEN}${esc(c.n)}</span><div class="klx"><b>${n0(c.x)} Văn Khí</b><div class="kxb"><i style="width:${q.toFixed(1)}%"></i></div><small>${c.next ? `Còn ${n0(c.next - c.x)} Văn Khí để đạt ${esc(c.next_n)}` : "Đã đạt cảnh giới sáng tác cao nhất"}</small></div></div><p class="ksm">Văn Khí tăng khi đăng chương Sáng tác (từ 300 chữ) và khi người khác bình luận chương của bạn.</p></div>` })() : ""}
 ${A.length ? `<div class="tgcard kach2"><h2>Thành tựu <small>${n0(A.length)}</small></h2><ul>${A.map((a, i) => `<li${i >= SH ? " hidden" : ""}>${achIc(a.id, a.icon)}<span><b>${esc(a.name)}</b><small>Đạt ngày ${new Date(a.at).toLocaleDateString("vi-VN")}</small></span></li>`).join("")}</ul>${A.length > SH ? `<button class="lnk kmore" type="button">Xem tất cả ${n0(A.length)} thành tựu</button>` : ""}</div>` : ""}`;
     const mb = box.querySelector(".kmore"); if (mb) mb.onclick = () => { box.querySelectorAll(".kach2 li[hidden]").forEach(x => x.hidden = false); mb.remove() };
   }
@@ -710,5 +714,5 @@ body.clear #kchip{background:#ffffff26;color:#fff}
   document.head.appendChild(css);
 
   addEventListener("kauth", boot);
-  window.KGP = { handles: a => ROUTES.includes(a), route, read, stop, cards, card, profile, member, bulk, boot, state: () => S, on };
+  window.KGP = { handles: a => ROUTES.includes(a), route, read, stop, cards, card, crChip, refresh: async () => { if (me()) try { set(await rpc("my_state")) } catch (e) {} }, profile, member, bulk, boot, state: () => S, on };
 })();
