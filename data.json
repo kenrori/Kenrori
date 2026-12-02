@@ -11514,6 +11514,33 @@
     "Tập 3": "images/magika-no-kenshi-to-shoukan-maou-tap-3-mx3njhwg.jpg",
     "Tập 4": "images/magika-no-kenshi-to-shoukan-maou-tap-4-mx3njouj.jpg"
    }
+  },
+  {
+   "slug": "scp-foundation-iris-through-the-looking-glass",
+   "chapters": [],
+   "title": "SCP Foundation: Iris Through The Looking Glass",
+   "orig": "鏡の国のアイリス -SCP Foundation-",
+   "alts": [],
+   "artist": "Sidu",
+   "author": "Akira",
+   "country": "",
+   "age": "",
+   "status": "Đang dịch",
+   "genres": [
+    "Hành động",
+    "Kinh dị",
+    "Hài hước",
+    "Action",
+    "Drama",
+    "Sci-fi"
+   ],
+   "desc": "Cừu: Trans (Cũ)\nEm Anh Quyết: Trans (Mới)\nKenrori",
+   "src": "",
+   "team": [],
+   "prog": "",
+   "sched": "",
+   "format": "Light Novel",
+   "cover": "images/scp-foundation-iris-through-the-looking-glass-bia-mx66uaoq.jpg"
   }
  ],
  "manga": [
@@ -14649,5 +14676,5 @@
    "cloud": false
   }
  },
- "rev": 1796218436311
+ "rev": 1796219716113
 }
