@@ -229,7 +229,7 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
     const bkDraw = () => { const b = $("#kd_bk"); if (!BK) { b.hidden = true; return } b.hidden = false;
       const C = BK.chapters, sel = C.filter(c => c.on).length, done = C.filter(c => c.out).length;
       b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small></div>
-<span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><button type="button" class="btn" data-b="txt"${done ? "" : " disabled"}>Tải bản dịch .txt</button><button type="button" class="btn" data-b="epub"${done ? "" : " disabled"}>Tải bản dịch .epub</button><button type="button" class="btn" data-b="x">Đóng</button></span></div>
+<span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><button type="button" class="btn" data-b="txt"${done ? "" : " disabled"}>Tải bản dịch .txt</button><button type="button" class="btn" data-b="epub"${done ? "" : " disabled"}>Tải bản dịch .epub</button><button type="button" class="btn" data-b="pdf"${done ? "" : " disabled"}>Tải bản dịch .pdf</button><button type="button" class="btn" data-b="x">Đóng</button></span></div>
 <ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>` };
     const view = i => { CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
     out.addEventListener("input", () => { if (BK && CUR >= 0 && BK.chapters[CUR].out != null && inp.value === BK.chapters[CUR].text) BK.chapters[CUR].out = out.value });
@@ -250,6 +250,24 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
       if (k === "all") { const on = C.some(c => !c.on); C.forEach(c => c.on = on); bkDraw(); return }
       if (k === "txt") { const t = C.filter(c => c.out).map(plain).join("\n\n\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = BK.title + " (bản dịch).txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); return }
       if (k === "epub") { try { if (!window.KEPUB) await needJs("epub.js"); const X = KEPUB.esc; const blob = await KEPUB.build({ title: BK.title, lang: "vi", desc: "Bản dịch tạo bằng Công cụ dịch của Kenrori.", chapters: C.filter(c => c.out).map(c => ({ t: c.tt || c.t, html: c.out.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${X(x)}</p>`).join("") })) }); KEPUB.save(blob, BK.title + " (bản dịch)") } catch (x) { prog("Không tạo được EPUB: " + x.message) } return }
+      if (k === "pdf") { // Dùng chức năng in của trình duyệt: chữ tiếng Việt hiện đúng, không cần thư viện. Người dùng chọn "Lưu thành PDF".
+        const X = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), L = C.filter(c => c.out);
+        const w = window.open("", "_blank"); if (!w) { prog("Trình duyệt chặn cửa sổ mới. Hãy cho phép cửa sổ bật lên rồi bấm lại."); return }
+        w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${X(BK.title)} (bản dịch)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<style>@page{size:A5;margin:16mm 14mm 18mm;@bottom-center{content:counter(page);font:10pt Lora,serif;color:#777}}@page :first{@bottom-center{content:none}}
+body{font:11pt/1.65 Lora,Georgia,serif;color:#111;margin:0}.tp{height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-after:always;break-after:page}
+.tp h1{font:700 22pt/1.3 Merriweather,Georgia,serif;margin:0 0 12pt}.tp p{color:#666;font-size:10pt}
+.toc{page-break-after:always;break-after:page}.toc h2{font:700 14pt Merriweather,Georgia,serif}.toc ol{padding-left:1.4em}.toc li{margin:3pt 0}
+.ch{break-before:page;page-break-before:always}.ch h2{font:700 15pt/1.35 Merriweather,Georgia,serif;text-align:center;margin:8mm 0 7mm}
+.ch p{margin:0 0 5pt;text-indent:1.3em;text-align:justify;orphans:2;widows:2}.hint{font:12px system-ui,sans-serif;background:#fff6d6;border:1px solid #e8c95a;padding:10px 14px;margin:12px;border-radius:8px}
+@media print{.hint{display:none}}</style></head><body>
+<div class="hint">Trong hộp in, chọn máy in là <b>"Lưu thành PDF"</b> (Save as PDF) rồi bấm Lưu. Trên điện thoại: chọn "Lưu dưới dạng PDF". Hộp in không tự mở thì bấm Ctrl + P.</div>
+<section class="tp"><h1>${X(BK.title)}</h1><p>Bản dịch tiếng Việt, ${L.length} chương</p><p>Tạo bằng Công cụ dịch của Kenrori</p></section>
+${L.length > 1 ? `<section class="toc"><h2>Mục lục</h2><ol>${L.map(c => `<li>${X(c.tt || c.t)}</li>`).join("")}</ol></section>` : ""}
+${L.map(c => `<section class="ch"><h2>${X(c.tt || c.t)}</h2>${c.out.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${X(x)}</p>`).join("")}</section>`).join("")}
+<script>(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => print(), 300))<\/script></body></html>`);
+        w.document.close(); prog("Đã mở trang in. Chọn \"Lưu thành PDF\" để tải file PDF."); return }
       if (k === "go") {
         const L = C.filter(c => c.on && !c.out); if (!L.length) { prog("Các chương đã chọn đều đã dịch. Muốn dịch lại chương nào thì bấm tên chương rồi bấm Dịch."); return }
         const eng = $("#kd_eng") && $("#kd_eng").value === "fast";
