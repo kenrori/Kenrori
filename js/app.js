@@ -936,6 +936,8 @@ function route() {
   if (document.querySelectorAll(".hs").length > 1) HT = setInterval(() => heroGo(1), 8000);
 }
 $("#q").addEventListener("input", e => {
+  // Trình duyệt tự điền email đã lưu vào ô tìm kiếm (khi trang có ô mật khẩu): người dùng không gõ thì bỏ qua
+  if (document.activeElement !== e.target) { e.target.value = ""; return }
   const f = e.target.value.trim().toLowerCase(); if (!f) return route();
   clearInterval(HT); reading_ = false; sideMode();
   const m = d => JSON.stringify(d).toLowerCase().includes(f);

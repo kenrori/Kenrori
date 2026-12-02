@@ -66,25 +66,33 @@
     const r = rd.getBoundingClientRect(); if (r.height < 50) return 1;
     return Math.max(0, Math.min(1, (innerHeight - r.top) / r.height));
   }
-  const act = () => { if (TR) TR.acts++ };
-  let lastS = 0; const onScroll = () => { const t = Date.now(); if (t - lastS > 1500) { lastS = t; act() } };
+  // Chỉ tính thao tác thật của người dùng (chạm, bấm, gõ phím, lăn chuột, vuốt). Trang tự cuộn khi nghe truyện không tính.
+  // Không thao tác quá AFK_MS (2 giờ) thì ngừng tính hẳn, kể cả khi đang nghe truyện tự chuyển chương.
+  const AFK_MS = 2 * 60 * 60 * 1000; let LAST = Date.now();
+  const act = e => { if (e && e.isTrusted === false) return; LAST = Date.now(); if (TR) TR.acts++ };
+  let lastS = 0; const onScroll = e => { if (e && e.isTrusted === false) return; const t = Date.now(); if (t - lastS > 1500) { lastS = t; act(e) } };
+  const afk = () => Date.now() - LAST > AFK_MS;
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => addEventListener(ev, e => { if (e.isTrusted) LAST = Date.now() }, { passive: true, capture: true }));
   async function send(final) {
     if (!TR || !S) return; const t = TR; const p = Math.max(t.prog, prog()); t.prog = p;
+    if (afk()) { t.active = 0; t.acts = 0; return } // treo máy quá 2 giờ: không gửi, không tính
     if (t.active < (final ? 10 : 5)) return;
-    const body = { k: t.key, series: t.series, genres: t.genres, sid: SID, active: Math.min(t.active, 90), acts: t.acts, prog: +p.toFixed(3), done: p >= .9 };
+    // Đang nghe truyện (chưa quá 2 giờ kể từ lần thao tác cuối) thì coi như đang đọc
+    const acts = t.acts || (window.TTS && TTS.playing ? 1 : 0);
+    const body = { k: t.key, series: t.series, genres: t.genres, sid: SID, active: Math.min(t.active, 90), acts, prog: +p.toFixed(3), done: p >= .9 };
     t.active = 0; t.acts = 0;
     try { const r = await rpc("reader_tick", body); if (r.other_tab) { if (!warned) { warned = true; pop(`<span class="kpi">${KG.icon("clock")}</span><div><b>Đang tính giờ ở tab khác</b><span>Mỗi lúc chỉ tính giờ đọc ở một tab.</span></div>`) } return } set(r); events(r.events) } catch (e) {}
   }
   function read(o) {
     stop();
     if (!on() || !me() || !o || !o.key) return;
-    TR = { ...o, genres: (o.genres || []).slice(0, 20), active: 0, acts: 1, prog: 0, iv: null };
-    TR.iv = setInterval(() => { if (!TR) return; if (document.visibilityState === "visible") TR.active++; TR.prog = Math.max(TR.prog, prog()); if (TR.active >= 30) send() }, 1000);
-    addEventListener("scroll", onScroll, { passive: true }); addEventListener("keydown", act); addEventListener("pointerdown", act); addEventListener("wheel", onScroll, { passive: true }); addEventListener("touchmove", onScroll, { passive: true });
+    TR = { ...o, genres: (o.genres || []).slice(0, 20), active: 0, acts: Date.now() - LAST < 15000 ? 1 : 0, prog: 0, iv: null };
+    TR.iv = setInterval(() => { if (!TR) return; if (document.visibilityState === "visible" && !afk()) TR.active++; TR.prog = Math.max(TR.prog, prog()); if (TR.active >= 30) send() }, 1000);
+    addEventListener("keydown", act); addEventListener("pointerdown", act); addEventListener("wheel", onScroll, { passive: true }); addEventListener("touchmove", onScroll, { passive: true });
   }
   function stop() {
     if (!TR) return; send(true); clearInterval(TR.iv); TR = null;
-    removeEventListener("scroll", onScroll); removeEventListener("keydown", act); removeEventListener("pointerdown", act); removeEventListener("wheel", onScroll); removeEventListener("touchmove", onScroll);
+    removeEventListener("keydown", act); removeEventListener("pointerdown", act); removeEventListener("wheel", onScroll); removeEventListener("touchmove", onScroll);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && TR) send(true) });
 
