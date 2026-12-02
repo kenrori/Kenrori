@@ -14189,6 +14189,37 @@
    "prog": "",
    "sched": "",
    "cover": "images/buddy-monetize-bia.jpg"
+  },
+  {
+   "slug": "mayonaka-heart-tune",
+   "chapters": [],
+   "title": "Mayonaka Heart Tune",
+   "orig": "真夜中ハートチューン",
+   "alts": [],
+   "artist": "Igarashi Masakuni",
+   "author": "Igarashi Masakuni",
+   "country": "",
+   "age": "",
+   "status": "Đang dịch",
+   "genres": [
+    "Lãng mạn",
+    "Học đường",
+    "Romance",
+    "Harem",
+    "Slice of Life",
+    "Comedy"
+   ],
+   "desc": "Muộn màng trong đêm khuya, chỉ có giọng nói của cậu là thứ duy nhất cứu rỗi tôi. Tôi rất muốn lại được trò chuyện với cậu. Tôi có điều này muốn nói.\"\n\nDù không biết tên thật hay khuôn mặt, Yamabuki Arisu, một nam sinh cao trung năm hai, đang ráo riết tìm kiếm một nữ streamer có biệt danh là \"Apollo\". Thế nhưng, một ngày nọ, Arisu lại tình cờ nhận được một manh mối về Apollo từ câu lạc bộ phát thanh tại ngôi trường cậu đang theo học. Nơi ấy có bốn cô thiếu nữ xinh đẹp đều ấp ủi giấc mơ \"theo đuổi công việc liên quan đến giọng nói\"!! Rốt cuộc ai mới là Apollo? Chuyện gì sẽ xảy ra với ước mơ của bốn con người ấy?",
+   "src": "",
+   "team": [
+    {
+     "r": "",
+     "n": "Chanslations"
+    }
+   ],
+   "prog": "",
+   "sched": "",
+   "cover": "images/manga-mayonaka-heart-tune-bia-mx6mhqs7.jpg"
   }
  ],
  "videos": [
@@ -14725,5 +14756,5 @@
    "cloud": false
   }
  },
- "rev": 1796243011670
+ "rev": 1796246004491
 }
