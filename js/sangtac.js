@@ -393,8 +393,13 @@ ${FAN ? `<label>Loại truyện</label><div class="seg wkd" role="radiogroup" ar
 <label class="blsw wedsw"><input type="checkbox" id="w_m" ${w.mature ? "checked" : ""}><span class="blswt" aria-hidden="true"></span><span><b>Truyện 18+</b><small>Có nội dung chỉ dành cho người từ 18 tuổi</small></span></label>
 <label class="ck wedok" id="w_okw" ${w.visibility === "published" ? "hidden" : ""}><input type="checkbox" id="w_ok"><span>Tôi xác nhận đây là truyện do tôi tự viết (đồng nhân thì đã ghi đúng nguyên tác) và tuân thủ <a class="al" href="#noi-quy" target="_blank">nội quy</a></span></label>
 <p class="aerr" id="w_err" role="alert"></p><div class="blpa${id ? "" : " one"}"><button class="btn pri" id="w_save">${id ? "Lưu thay đổi" : "Tạo truyện"}</button>${id ? `<a class="btn" href="#st/${esc(id)}">Xem truyện</a>` : ""}</div></div></aside>
-${id ? `<div class="wedr"><div class="blsc wedc"><div class="wedh"><h3>Chương <small>${ch.length}</small></h3><a class="btn sm pri" href="#viet/c/${esc(id)}/moi">${ic(I.plus)}Thêm chương</a></div>${ch.length ? `<div class="stl">${ch.map((c, j) => `<div class="stli"><span class="stn">${j + 1}</span><span class="stb"><b>${(c.vol || "").trim() ? `<em class="vtag">${esc(c.vol)}</em>` : ""}${esc(c.title)}</b><small>${c.published ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'} ${fmtN(c.words) || "0 chữ"}, sửa ${ago(day(c.updated_at)).toLowerCase()}</small></span><button class="btn sm" onclick="ST.mv('${esc(id)}',${j},-1)" ${j ? "" : "disabled"} title="Chuyển lên">↑</button><button class="btn sm" onclick="ST.mv('${esc(id)}',${j},1)" ${j < ch.length - 1 ? "" : "disabled"} title="Chuyển xuống">↓</button><a class="btn sm" href="#viet/c/${esc(id)}/${esc(c.id)}">Sửa</a><button class="btn sm dngb" onclick="ST.delCh('${esc(c.id)}','${esc(id)}')">Xóa</button></div>`).join("")}</div>
-<details class="stvd"><summary>Chia chương vào tập</summary><p class="mu">Gán một dãy chương vào cùng một tập. Để trống tên tập nếu muốn bỏ các chương đó ra khỏi tập.</p><div class="stg4"><div><label for="v_n">Tên tập</label><input id="v_n" list="w_vl" maxlength="100" placeholder="Tập 1"></div><div><label for="v_a">Từ chương số</label><input id="v_a" type="number" min="1" max="${ch.length}" value="1"></div><div><label for="v_b">Đến chương số</label><input id="v_b" type="number" min="1" max="${ch.length}" value="${ch.length}"></div><div><button class="btn" id="v_go">Gán tập</button></div></div></details>` : '<p class="empty">Chưa có chương nào. Bấm "Thêm chương" để viết chương đầu tiên.</p>'}</div>
+${id ? `<div class="wedr"><div class="blsc wedc"><div class="wedh"><h3>Chương <small>${ch.length}</small></h3><a class="btn sm pri" href="#viet/c/${esc(id)}/moi">${ic(I.plus)}Thêm chương</a></div>${ch.length ? `<div class="stl">${ch.map((c, j) => `<div class="stli"><span class="stn">${j + 1}</span><span class="stb"><b>${(c.vol || "").trim() ? `<em class="vtag">${esc(c.vol)}</em>` : ""}<span class="stt">${esc(c.title)}</span></b><small>${c.published ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'} ${fmtN(c.words) || "0 chữ"}, sửa ${ago(day(c.updated_at)).toLowerCase()}</small></span><button class="btn sm" onclick="ST.mv('${esc(id)}',${j},-1)" ${j ? "" : "disabled"} title="Chuyển lên">↑</button><button class="btn sm" onclick="ST.mv('${esc(id)}',${j},1)" ${j < ch.length - 1 ? "" : "disabled"} title="Chuyển xuống">↓</button><a class="btn sm" href="#viet/c/${esc(id)}/${esc(c.id)}">Sửa</a><button class="btn sm dngb" onclick="ST.delCh('${esc(c.id)}','${esc(id)}')">Xóa</button></div>`).join("")}</div>
+<details class="stvd"><summary>Chia chương vào tập</summary><p class="mu">Gán một dãy chương vào cùng một tập. Để trống tên tập nếu muốn bỏ các chương đó ra khỏi tập.</p><div class="stg4"><div><label for="v_n">Tên tập</label><input id="v_n" list="w_vl" maxlength="100" placeholder="Tập 1"></div><div><label for="v_a">Từ chương số</label><input id="v_a" type="number" min="1" max="${ch.length}" value="1"></div><div><label for="v_b">Đến chương số</label><input id="v_b" type="number" min="1" max="${ch.length}" value="${ch.length}"></div><div><button class="btn" id="v_go">Gán tập</button></div></div></details>
+<details class="stvd frd"><summary>Tìm và thay trong cả bộ <small class="mu">đổi tên nhân vật, sửa một từ viết sai ở mọi chương</small></summary>
+<div class="frg"><div><label for="fr_f">Tìm</label><input id="fr_f" maxlength="200" placeholder="Ví dụ: Tạ Vân Trầm"></div><div><label for="fr_r">Thay bằng</label><input id="fr_r" maxlength="200" placeholder="Để trống nếu muốn xóa chữ đó"></div></div>
+<div class="fro"><label><input type="checkbox" id="fr_w" checked> Chỉ thay nguyên từ <small class="mu">(tìm "An" không đụng tới "Anh")</small></label><label><input type="checkbox" id="fr_c"> Phân biệt chữ hoa, chữ thường</label><label><input type="checkbox" id="fr_t" checked> Thay cả trong tên chương</label><label><input type="checkbox" id="fr_s"> Thay cả trong tóm tắt truyện</label></div>
+<div class="fra"><button class="btn" id="fr_go">Tìm thử</button><button class="btn pri" id="fr_do" disabled>Thay tất cả</button><button class="btn" id="fr_undo" hidden>Hoàn tác lần thay vừa rồi</button><span class="mu" id="fr_st" role="status" aria-live="polite"></span></div>
+<ol class="frl" id="fr_l"></ol></details>` : '<p class="empty">Chưa có chương nào. Bấm "Thêm chương" để viết chương đầu tiên.</p>'}</div>
 <div class="blsc" id="w_ill"><div class="wedh"><h3>Ảnh minh họa theo tập</h3></div><p class="mu">Chọn tập rồi chọn ảnh (chọn được nhiều ảnh một lúc). Ảnh được đăng thành chương "Minh họa" đứng đầu tập đó, và ảnh đầu tiên làm ảnh bìa của tập. Muốn chèn ảnh vào giữa chương, mở chương đó và bấm "Chèn ảnh minh họa".</p>
 <div class="stg4 stil2"><div><label for="i_v">Tập</label><input id="i_v" list="w_vl" maxlength="100" placeholder="Để trống nếu truyện không chia tập"></div><div><button class="btn pri" id="i_go">${ic(I.img)}Chọn ảnh và đăng</button><input id="i_f" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div></div>
 <div id="i_ls"></div></div>
@@ -420,6 +425,7 @@ ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).
           if (r.error) throw r.error; toast(`Đã đăng ${urls.length} ảnh minh họa${vol ? " cho " + vol : ""}`); route();
         } catch (x) { toast(viMsg(x)); b.disabled = false; b.innerHTML = `${ic(I.img)}Chọn ảnh và đăng` }
       };
+      if (ch.length) frInit(id);
       if (ch.length) $("#v_go").onclick = async e => {
         const a = Math.max(1, +$("#v_a").value || 1), z = Math.min(ch.length, +$("#v_b").value || ch.length), vol = $("#v_n").value.trim();
         if (a > z) return toast("Số chương bắt đầu phải nhỏ hơn số chương kết thúc");
@@ -1179,6 +1185,56 @@ ${none ? "" : `<ol class="gdxl">${items}</ol>${ch.length > 300 ? `<p class="mu">
     });
   }
   const gdSum = C => [C.mod && C.mod + " đoạn sửa", C.add && C.add + " đoạn thêm", C.del && C.del + " đoạn xóa", C.fmt && C.fmt + " đoạn đổi định dạng"].filter(Boolean).join(", ");
+
+  /* ---------- Tìm và thay trong cả bộ (chỉ thay chữ, không đụng định dạng, màu, ảnh) ---------- */
+  function frInit(wid) {
+    let PLAN = null, UNDO = null;
+    const st = t => { $("#fr_st").textContent = t }, rxEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const mk = () => { const f = $("#fr_f").value; if (!f.trim()) return null; let p = rxEsc(f); if ($("#fr_w").checked) p = `(?<![\\p{L}\\p{N}_])${p}(?![\\p{L}\\p{N}_])`; return new RegExp(p, "gu" + ($("#fr_c").checked ? "" : "i")) };
+    const XD = document.implementation.createHTMLDocument("");
+    // Thay trong một nội dung chương. Trả về [nội dung mới, số chỗ, các đoạn trích]
+    const swap = (txt, rx, rep) => { let n = 0; const out = String(txt || "").replace(rx, () => (n++, rep)); return [out, n] };
+    const inContent = (c, rx, rep) => {
+      if (!isK(c)) { const [o, n] = swap(c, rx, rep); return [o, n, String(c || "")] }
+      const box = XD.createElement("div"); box.innerHTML = c.slice(KHTML.length); let n = 0;
+      const W = XD.createTreeWalker(box, NodeFilter.SHOW_TEXT); const L = []; while (W.nextNode()) L.push(W.currentNode);
+      L.forEach(t => { const [o, k] = swap(t.nodeValue, rx, rep); if (k) { n += k; t.nodeValue = o } });
+      return [KHTML + box.innerHTML, n, box.textContent] };
+    const snip = (plain, rx, max = 3) => { const S = []; rx.lastIndex = 0; let m; while ((m = rx.exec(plain)) && S.length < max) { const a = Math.max(0, m.index - 40), b = Math.min(plain.length, m.index + m[0].length + 40); S.push(`${a ? "…" : ""}${esc(plain.slice(a, m.index))}<mark>${esc(m[0])}</mark>${esc(plain.slice(m.index + m[0].length, b))}${b < plain.length ? "…" : ""}`); if (!m[0]) rx.lastIndex++ } return S };
+    const reset = () => { PLAN = null; $("#fr_do").disabled = true; $("#fr_do").textContent = "Thay tất cả" };
+    ["fr_f", "fr_r", "fr_w", "fr_c", "fr_t", "fr_s"].forEach(k => $("#" + k).addEventListener("input", reset));
+    $("#fr_f").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#fr_go").click() } });
+    $("#fr_go").onclick = async () => {
+      const rx = mk(); if (!rx) { st("Nhập chữ cần tìm."); $("#fr_f").focus(); return } const rep = $("#fr_r").value;
+      st("Đang tìm trong các chương..."); $("#fr_l").innerHTML = "";
+      const { data, error } = await sb.from("chapters").select("id,title,content,ord").eq("work_id", wid).order("ord").order("created_at"); if (error) { st("Lỗi: " + viMsg(error)); return }
+      const P = []; let tot = 0;
+      (data || []).forEach((c, i) => { const [nc, n, plain] = inContent(c.content, rx, rep); let nt = c.title, k = 0; if ($("#fr_t").checked) [nt, k] = swap(c.title, rx, rep);
+        if (n || k) { P.push({ id: c.id, i, t0: c.title, c0: c.content, t1: nt.slice(0, 200), c1: nc, n: n + k, sn: snip((k ? c.title + " | " : "") + plain, rx) }); tot += n + k } });
+      let sum = null; if ($("#fr_s").checked) { const s0 = $("#w_s").value, [s1, k] = swap(s0, rx, rep); if (k) { sum = { s0, s1, n: k }; tot += k } }
+      PLAN = { P, sum, rep };
+      if (!tot) { st(`Không thấy "${$("#fr_f").value}" ở chương nào.`); reset(); return }
+      $("#fr_l").innerHTML = (sum ? `<li><b>Tóm tắt truyện</b> <small class="mu">${sum.n} chỗ</small></li>` : "") + P.map(p => `<li><b>Chương ${p.i + 1}: ${esc(p.t0)}</b> <small class="mu">${p.n} chỗ</small>${p.sn.map(x => `<p>${x}</p>`).join("")}</li>`).join("");
+      st(`Thấy ${tot.toLocaleString("vi-VN")} chỗ trong ${P.length} chương${sum ? " và tóm tắt" : ""}. Xem lại rồi bấm "Thay tất cả".`);
+      $("#fr_do").disabled = false; $("#fr_do").textContent = `Thay tất cả ${tot.toLocaleString("vi-VN")} chỗ`;
+    };
+    $("#fr_do").onclick = async () => { if (!PLAN) return; const { P, sum, rep } = PLAN, f = $("#fr_f").value;
+      if (!confirm(`Thay "${f}" bằng "${rep}" trong ${P.length} chương${sum ? " và tóm tắt" : ""}?\nSau khi thay vẫn bấm được "Hoàn tác" ngay bên dưới.`)) return;
+      const b = $("#fr_do"); b.disabled = true; $("#fr_go").disabled = true; const done = [];
+      try {
+        for (let k = 0; k < P.length; k++) { const p = P[k]; st(`Đang lưu chương ${k + 1}/${P.length}...`);
+          const { error } = await sb.from("chapters").update({ title: p.t1, content: p.c1 }).eq("id", p.id); if (error) throw error; done.push(p) }
+        if (sum) { const { error } = await sb.from("works").update({ summary: sum.s1 }).eq("id", wid); if (error) throw error; $("#w_s").value = sum.s1; $("#w_s").dispatchEvent(new Event("input")) }
+        UNDO = { P: done, sum }; $("#fr_undo").hidden = false; st(`Đã thay xong trong ${done.length} chương${sum ? " và tóm tắt" : ""}.`); toast("Đã thay xong"); $("#fr_l").innerHTML = "";
+        done.forEach(p => { if (p.t1 !== p.t0) { const a = document.querySelectorAll(".wedc .stli")[p.i]; const t = a && a.querySelector(".stt"); if (t) t.textContent = p.t1 } });
+      } catch (x) { UNDO = { P: done, sum: null }; if (done.length) $("#fr_undo").hidden = false; st(`Dừng ở chương ${done.length + 1}: ${viMsg(x)}. ${done.length} chương đã thay, bấm Hoàn tác nếu muốn trả lại.`) }
+      finally { PLAN = null; $("#fr_go").disabled = false; b.textContent = "Thay tất cả" } };
+    $("#fr_undo").onclick = async () => { if (!UNDO || !confirm("Trả lại nội dung như trước lần thay vừa rồi?")) return; const b = $("#fr_undo"); b.disabled = true;
+      try { for (let k = 0; k < UNDO.P.length; k++) { const p = UNDO.P[k]; st(`Đang hoàn tác ${k + 1}/${UNDO.P.length}...`); const { error } = await sb.from("chapters").update({ title: p.t0, content: p.c0 }).eq("id", p.id); if (error) throw error }
+        if (UNDO.sum) { const { error } = await sb.from("works").update({ summary: UNDO.sum.s0 }).eq("id", wid); if (error) throw error; $("#w_s").value = UNDO.sum.s0; $("#w_s").dispatchEvent(new Event("input")) }
+        UNDO.P.forEach(p => { const a = document.querySelectorAll(".wedc .stli")[p.i]; const t = a && a.querySelector(".stt"); if (t) t.textContent = p.t0 });
+        UNDO = null; b.hidden = true; st("Đã hoàn tác."); toast("Đã hoàn tác") } catch (x) { st("Lỗi khi hoàn tác: " + viMsg(x)) } finally { b.disabled = false } };
+  }
 
   async function pBlogEdit(id) {
     let b = { title: "", content: "", tags: [], cover_url: null, published: true };
@@ -2065,6 +2121,11 @@ em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:
 .gdxl li{background:var(--s1);border-radius:10px;padding:8px 12px;border-left:3px solid var(--bd)}.gdxl li>b{font-size:.72rem;font-weight:700;color:var(--mu)}.gdxl li p{margin:2px 0 0;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
 .gdxl .gdx-mod{border-left-color:#e8a33c}.gdxl .gdx-add{border-left-color:#2fb67c}.gdxl .gdx-del{border-left-color:#e5484d}.gdxl .gdx-fmt{border-left-color:var(--ac)}
 .gdx ins{text-decoration:none;background:#2fb67c33;color:inherit;border-radius:3px;padding:0 2px}.gdx del{background:#e5484d2e;color:var(--mu);border-radius:3px;padding:0 2px}.gdxn{font-size:.8rem;margin:8px 0 0}
+.frd .frg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.frd .frg label{display:block;font-weight:700;font-size:.88rem;margin-bottom:4px}
+.frd .fro{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0}.frd .fro label{display:flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer}
+.frd .fra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.frd .fra .mu{font-size:.85rem}
+.frl{list-style:none;margin:10px 0 0;padding:0;max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:6px}.frl li{background:var(--bg);border-radius:8px;padding:8px 12px}.frl li p{margin:4px 0 0;font-size:.85rem;color:var(--mu);overflow-wrap:anywhere}.frl mark{background:#f5c54266;color:var(--tx);border-radius:3px;padding:0 2px}
+@media(max-width:700px){.frd .frg{grid-template-columns:1fr}}
 .acl{display:flex;flex-direction:column;gap:8px}
 .acr{--rc:transparent;position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;transition:border-color .15s}
 .acr::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--rc)}
