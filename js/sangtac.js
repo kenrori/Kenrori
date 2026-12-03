@@ -8,7 +8,7 @@
   // Danh sách thể loại lấy từ sổ thể loại trong trang quản trị nếu có
   const GENRES = new Proxy([], { get: (t, k) => { const L = (() => { try { const R = (DATA.site.genres || []).filter(g => !g.hidden).map(g => g.name); return R.length ? R : GENRES0 } catch (e) { return GENRES0 } })(); const v = L[k]; return typeof v === "function" ? v.bind(L) : v } });
   const STS = { ongoing: ["Đang ra", "on"], completed: ["Hoàn thành", "done"], hiatus: ["Tạm ngưng", "pause"] };
-  const WSEL = "id,title,summary,cover_url,genres,status,mature,updated_at,created_at,author_id,author:profiles(display_name),chapters(count)";
+  let WSEL = "id,title,summary,cover_url,genres,status,mature,updated_at,created_at,author_id,author:profiles(display_name),chapters(count)", FAN = false; // FAN: máy chủ đã chạy dong-nhan.sql
   const PG = 24, MAXC = 120000;
   let sb = null, me = null, prof = null, initP = null;
 
@@ -138,7 +138,9 @@
     initP = (async () => {
       if (!(window.supabase && window.supabase.createClient)) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"; s.onload = res; s.onerror = () => rej(new Error("Không tải được thư viện Supabase. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(s) });
       sb = window.supabase.createClient(cfg().url, cfg().key, { auth: { flowType: "implicit", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
-      const { data } = await sb.auth.getSession(); me = (data.session && data.session.user) || null; await loadProf();
+      const { data } = await sb.auth.getSession(); me = (data.session && data.session.user) || null;
+      const fanP = (async () => { const c = ss.get("stfan"); if (c) FAN = c === "1"; else { const { error } = await sb.from("works").select("kind,fandom").limit(1); FAN = !error; ss.set("stfan", FAN ? "1" : "0") } if (FAN) WSEL += ",kind,fandom" })().catch(() => {});
+      await Promise.all([loadProf(), fanP]);
       sb.auth.onAuthStateChange((ev, s) => {
         const u = (s && s.user) || null;
         if ((u && u.id) !== (me && me.id)) { me = u; setTimeout(() => loadProf().then(authBtn).then(kauth), 0) }
@@ -159,36 +161,42 @@
   }
 
   /* ---------- Thẻ truyện ---------- */
-  const wCard = w => `<a class="sc" href="#st/${esc(w.id)}"><div class="cover" style="--h:${hue(w.title)}">${isCover(w.cover_url) ? imgTag(w.cover_url) : ""}<b>${esc(w.title)}</b><i class="kd">Sáng tác</i>${w.mature ? '<i class="nwt m18">18+</i>' : ""}</div><div class="ct" title="${esc(w.title)}">${esc(w.title)}</div><small>${stS(w.status)}<span>${cnt(w)} chương</span></small></a>`;
+  const wCard = w => `<a class="sc" href="#st/${esc(w.id)}"><div class="cover" style="--h:${hue(w.title)}">${isCover(w.cover_url) ? imgTag(w.cover_url) : ""}<b>${esc(w.title)}</b><i class="kd${w.kind === "fanfic" ? " kdn" : ""}">${w.kind === "fanfic" ? "Đồng nhân" : "Sáng tác"}</i>${w.mature ? '<i class="nwt m18">18+</i>' : ""}</div><div class="ct" title="${esc(w.title)}">${esc(w.title)}</div><small>${stS(w.status)}<span>${cnt(w)} chương</span></small></a>`;
   const gate = w => w.mature && !ss.get("st18") ? `<section class="sec stgate"><h2>Truyện dành cho người từ 18 tuổi</h2><p>"${esc(w.title)}" được tác giả đánh dấu có nội dung chỉ phù hợp với người từ 18 tuổi trở lên.</p><div class="acts"><button class="btn pri" onclick="ST.ok18()">Tôi đủ 18 tuổi, tiếp tục</button><a class="btn" href="#sang-tac">Quay lại</a></div></section>` : "";
 
   /* ---------- Danh sách Sáng tác ---------- */
   async function pList() {
     document.title = "Sáng tác | Kenrori";
     app.innerHTML = `<section class="sec"><div class="sh"><h2>Sáng tác</h2><a class="more all" href="#viet">${me ? "Góc tác giả" : "Đăng truyện của bạn"}</a></div><p class="lead">Truyện do các tác giả tự viết và đăng tại Kenrori. Trước khi đăng, hãy đọc <a class="al" href="#noi-quy">nội quy</a>.</p>
-<div class="flt"><input id="sq" type="search" placeholder="Tìm theo tên truyện"><div class="frow"><span>Thể loại</span><div>${GENRES.map(g => `<button class="fc" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div></div><div class="frow"><span>Sắp xếp</span><div><select id="ssort"><option value="updated_at">Mới cập nhật</option><option value="created_at">Mới đăng</option><option value="title">Tên A đến Z</option></select></div></div></div>
+<div class="flt"><input id="sq" type="search" placeholder="Tìm theo tên truyện">${FAN ? `<div class="frow"><span>Loại</span><div class="seg stk" role="group" aria-label="Loại truyện"><button type="button" data-k="" class="on">Tất cả</button><button type="button" data-k="original">Sáng tác gốc</button><button type="button" data-k="fanfic">Đồng nhân</button></div></div><div class="frow" id="sdnr" hidden><span>Nguyên tác</span><div id="sdn"></div></div>` : ""}<div class="frow"><span>Thể loại</span><div id="sgen">${GENRES.map(g => `<button class="fc" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div></div><div class="frow"><span>Sắp xếp</span><div><select id="ssort"><option value="updated_at">Mới cập nhật</option><option value="created_at">Mới đăng</option><option value="title">Tên A đến Z</option></select></div></div></div>
 <div id="slist"><p class="empty">Đang tải...</p></div><div class="acts" style="justify-content:center;margin-top:18px"><button class="btn" id="smore" hidden>Xem thêm</button></div></section>`;
     (async () => { try { const { data } = await sb.from("works").select(WSEL).eq("visibility", "published").eq("hidden", false).order("updated_at", { ascending: false }).limit(12); await heroAdd(data) } catch (e) {} })();
     (async () => { try { const { data } = await sb.from("works").select("genres").eq("visibility", "published").eq("hidden", false).limit(1000); const C = new Map(), base = new Set(GENRES.map(g => g.toLocaleLowerCase("vi"))); (data || []).forEach(w => (w.genres || []).forEach(g => { if (!base.has(g.toLocaleLowerCase("vi"))) C.set(g, (C.get(g) || 0) + 1) }));
-      const box = document.querySelector(".flt .frow div"); if (box && C.size) box.insertAdjacentHTML("beforeend", [...C].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([g]) => `<button class="fc" data-g="${esc(g)}">${esc(g)}</button>`).join("")) } catch (e) {} })();
-    let page = 0, gs = [], q = "", tmr = null, all = [];
+      const box = $("#sgen"); if (box && C.size) box.insertAdjacentHTML("beforeend", [...C].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([g]) => `<button class="fc" data-g="${esc(g)}">${esc(g)}</button>`).join("")) } catch (e) {} })();
+    let page = 0, gs = [], q = "", tmr = null, all = [], kd = "", dn = ss.get("stdn") || ""; ss.del("stdn"); if (dn) kd = "fanfic";
+    const kdSet = () => { document.querySelectorAll(".stk button").forEach(b => b.classList.toggle("on", b.dataset.k === kd)); const r = $("#sdnr"); if (r) r.hidden = kd !== "fanfic"; document.querySelectorAll("#sdn .fc").forEach(b => b.classList.toggle("on", b.dataset.f === dn)) };
+    if (FAN) (async () => { try { const { data } = await sb.rpc("st_fandoms", {}); const box = $("#sdn"); if (!box) return; const L = data || []; if (dn && !L.some(x => x.fandom.toLowerCase() === dn.toLowerCase())) L.unshift({ fandom: dn, n: 0 });
+      box.innerHTML = L.length ? L.map(x => `<button class="fc" data-f="${esc(x.fandom)}">${esc(x.fandom)}${x.n ? ` <small>${x.n}</small>` : ""}</button>`).join("") : '<small class="mu">Chưa có truyện đồng nhân nào.</small>'; kdSet() } catch (e) {} })();
     const load = async more => {
       page = more ? page + 1 : 0; if (!more) all = [];
       let qy = sb.from("works").select(WSEL).eq("visibility", "published").eq("hidden", false);
       if (q) qy = qy.ilike("title", `%${q.replace(/[%_\\]/g, m => "\\" + m)}%`);
       if (gs.length) qy = qy.contains("genres", gs);
+      if (FAN && kd) qy = qy.eq("kind", kd); if (FAN && kd === "fanfic" && dn) qy = qy.ilike("fandom", dn.replace(/[%_\\]/g, m => "\\" + m));
       const so = $("#ssort").value; qy = so === "title" ? qy.order("title", { ascending: true }) : qy.order(so, { ascending: false });
       const { data, error } = await qy.range(page * PG, page * PG + PG - 1);
       if (error) { $("#slist").innerHTML = errBox(error); return }
       all = all.concat(data || []);
-      $("#slist").innerHTML = all.length ? `<div class="series">${all.map(wCard).join("")}</div>` : `<p class="empty">${q || gs.length ? "Không có truyện nào khớp bộ lọc." : "Chưa có truyện sáng tác nào. Hãy là người đầu tiên đăng truyện!"}</p>`;
+      $("#slist").innerHTML = all.length ? `<div class="series">${all.map(wCard).join("")}</div>` : `<p class="empty">${q || gs.length || kd ? "Không có truyện nào khớp bộ lọc." : "Chưa có truyện sáng tác nào. Hãy là người đầu tiên đăng truyện!"}</p>`;
       $("#smore").hidden = (data || []).length < PG;
     };
     $("#sq").oninput = e => { clearTimeout(tmr); tmr = setTimeout(() => { q = e.target.value.trim(); load() }, 350) };
     $("#ssort").onchange = () => load();
-    $(".flt").onclick = e => { const b = e.target.closest(".fc"); if (!b) return; const g = b.dataset.g; gs = gs.includes(g) ? gs.filter(x => x !== g) : [...gs, g]; b.classList.toggle("on", gs.includes(g)); load() };
+    $(".flt").onclick = e => { const k = e.target.closest(".stk button"); if (k) { kd = k.dataset.k; if (kd !== "fanfic") dn = ""; kdSet(); load(); return }
+      const f = e.target.closest("#sdn .fc"); if (f) { dn = dn === f.dataset.f ? "" : f.dataset.f; kdSet(); load(); return }
+      const b = e.target.closest(".fc"); if (!b) return; const g = b.dataset.g; gs = gs.includes(g) ? gs.filter(x => x !== g) : [...gs, g]; b.classList.toggle("on", gs.includes(g)); load() };
     $("#smore").onclick = () => load(true);
-    await load();
+    kdSet(); await load();
   }
 
   /* ---------- Trang truyện ---------- */
@@ -222,7 +230,7 @@
 <div class="tp"><div class="tph"><div class="cover tpcv" style="--h:${hue(w.title)}">${isCover(w.cover_url) ? imgTag(w.cover_url) : ""}<b>${esc(w.title)}</b></div>
 <div class="tpt"><h1>${esc(w.title)}</h1><div class="crs"><a class="cr" href="#tg/${esc(w.author_id)}"><span>Tác giả</span><b>${esc(aName(w))}</b></a>${upd}</div></div>
 <div class="tpm"><div class="acts tpa2">${pub.length ? `<a class="btn pri big" href="#st/${esc(id)}/${esc(lastOk ? last : pub[0].id)}">${ic(I.play)}${lastOk ? "Đọc tiếp" : "Đọc từ đầu"}</a>` : ""}<button class="btn flw${fav ? " on" : ""}" id="fvb" title="${fav ? "Bỏ theo dõi" : "Theo dõi để biết khi có chương mới"}" aria-pressed="${fav}" onclick="ST.follow()">${favLabel(fav)}</button><button class="btn ico" title="Chia sẻ" aria-label="Chia sẻ" onclick="ST.share()">${ic(I.share)}</button>${pub.length > 1 ? `<span class="subl">${lastOk ? `<a href="#st/${esc(id)}/${esc(pub[0].id)}">Đọc từ đầu</a>` : ""}<a href="#st/${esc(id)}/${esc(pub[pub.length - 1].id)}">Chương mới nhất</a></span>` : ""}<span class="admb">${own ? `<a class="btn" href="#viet/w/${esc(id)}">${ic(I.edit)}Sửa truyện</a>` : me ? `<button class="btn" onclick="ST.report('${esc(id)}')">Báo cáo vi phạm</button>` : ""}</span></div>
-<div class="tptg">${stS(w.status)}${w.mature ? '<span class="pill m18p">18+</span>' : ""}${(w.genres || []).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>${own && (w.visibility !== "published" || w.hidden) ? `<div class="prog"><span><i>Trạng thái</i>${w.hidden ? "Đã bị ban kiểm duyệt ẩn" : "Bản nháp, chỉ bạn thấy được"}</span></div>` : ""}</div></div>
+<div class="tptg">${w.kind === "fanfic" ? `<a class="pill dnp" href="#sang-tac" onclick="sessionStorage.setItem('stdn', ${esc(JSON.stringify(w.fandom || ""))})" title="Xem truyện đồng nhân cùng nguyên tác">Đồng nhân: ${esc(w.fandom || "")}</a>` : ""}${stS(w.status)}${w.mature ? '<span class="pill m18p">18+</span>' : ""}${(w.genres || []).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>${own && (w.visibility !== "published" || w.hidden) ? `<div class="prog"><span><i>Trạng thái</i>${w.hidden ? "Đã bị ban kiểm duyệt ẩn" : "Bản nháp, chỉ bạn thấy được"}</span></div>` : ""}</div></div>
 <div class="tpd"><p class="sum clamp" id="dsc">${esc(w.summary) || "Chưa có tóm tắt."}</p><button class="lnk" id="dmore" hidden>Xem thêm</button></div>
 <div class="tpc"><div class="tpl"><div class="sh"><h2>Danh sách chương</h2></div><div id="cl">${ch.length ? chList() : '<p class="empty">Truyện chưa có chương nào.</p>'}</div></div>
 <aside class="tpx"><div class="ibx"><h4>Tác giả</h4><div><a class="al" href="#tg/${esc(w.author_id)}">${esc(aName(w))}</a></div></div><div class="ibx"><h4>Loại</h4><div>Sáng tác</div></div><div class="ibx"><h4>Tình trạng</h4><div>${stS(w.status)}</div></div><div class="ibx"><h4>Số chương</h4><div>${pub.length}</div></div><div class="ibx"><h4>Tổng số chữ</h4><div>${fmtN(tw) || "Chưa có"}</div></div><div class="ibx"><h4>Ngày đăng</h4><div>${fmtD(day(w.created_at))}</div></div><div class="ibx"><h4>Cập nhật</h4><div>${fmtD(day(w.updated_at))}</div></div></aside></div></div>`;
@@ -373,6 +381,8 @@ ${lastC ? `<a class="adcont" href="#viet/c/${esc(lastC.w.id)}/${esc(lastC.id)}">
     const gsel = new Set(w.genres || []);
     app.innerHTML = `<section class="sec stf wed"><div class="sh"><h2>${id ? "Sửa truyện" : "Viết truyện mới"}</h2><a class="more all" href="#viet">Về Góc tác giả</a></div>
 <div class="wedg${id ? "" : " new"}"><div class="wedi blsc"><h3>Thông tin truyện</h3><label for="w_t">Tên truyện</label><input id="w_t" maxlength="150" value="${esc(w.title)}" placeholder="Tên truyện của bạn">
+${FAN ? `<label>Loại truyện</label><div class="seg wkd" role="radiogroup" aria-label="Loại truyện"><button type="button" role="radio" data-k="original" aria-checked="${w.kind !== "fanfic"}" class="${w.kind !== "fanfic" ? "on" : ""}">Sáng tác gốc</button><button type="button" role="radio" data-k="fanfic" aria-checked="${w.kind === "fanfic"}" class="${w.kind === "fanfic" ? "on" : ""}">Đồng nhân</button></div>
+<div id="w_fdw" ${w.kind === "fanfic" ? "" : "hidden"}><label for="w_fd">Nguyên tác <small>truyện, game hay anime mà bạn viết tiếp</small></label><input id="w_fd" maxlength="100" list="w_fdl" value="${esc(w.fandom || "")}" placeholder="Ví dụ: Đấu La Đại Lục, Naruto, Genshin Impact"><datalist id="w_fdl"></datalist><small class="mu">Nhân vật và thế giới thuộc về tác giả nguyên tác. Hãy viết câu chuyện của riêng bạn, không chép lại nội dung gốc.</small></div>` : ""}
 <label for="w_s">Tóm tắt <small id="w_sn"></small></label><textarea id="w_s" maxlength="3000" rows="6" placeholder="Giới thiệu ngắn để người đọc biết truyện nói về gì">${esc(w.summary)}</textarea>
 <label>Thể loại <small id="w_gc"></small></label><div class="stchips">${[...new Set([...GENRES, ...(w.genres || [])])].map(g => `<button type="button" class="fc${gsel.has(g) ? " on" : ""}" data-g="${esc(g)}" aria-pressed="${gsel.has(g)}">${esc(g)}</button>`).join("")}</div>
 <div class="stgadd"><input id="w_gn" maxlength="30" placeholder="Thể loại khác, ví dụ: Xuyên không" aria-label="Thêm thể loại khác"><button type="button" class="btn sm" id="w_ga">${ic(I.plus)}Thêm</button></div></div>
@@ -381,7 +391,7 @@ ${lastC ? `<a class="adcont" href="#viet/c/${esc(lastC.w.id)}/${esc(lastC.id)}">
 <label for="w_v">Hiển thị</label><select id="w_v"><option value="draft" ${w.visibility !== "published" ? "selected" : ""}>Bản nháp, chỉ mình tôi thấy</option><option value="published" ${w.visibility === "published" ? "selected" : ""}>Đăng công khai</option></select>
 <label for="w_st">Tình trạng</label><select id="w_st">${Object.entries(STS).map(([k, [l]]) => `<option value="${k}" ${w.status === k ? "selected" : ""}>${l}</option>`).join("")}</select>
 <label class="blsw wedsw"><input type="checkbox" id="w_m" ${w.mature ? "checked" : ""}><span class="blswt" aria-hidden="true"></span><span><b>Truyện 18+</b><small>Có nội dung chỉ dành cho người từ 18 tuổi</small></span></label>
-<label class="ck wedok" id="w_okw" ${w.visibility === "published" ? "hidden" : ""}><input type="checkbox" id="w_ok"><span>Tôi xác nhận đây là truyện do tôi tự viết và tuân thủ <a class="al" href="#noi-quy" target="_blank">nội quy</a></span></label>
+<label class="ck wedok" id="w_okw" ${w.visibility === "published" ? "hidden" : ""}><input type="checkbox" id="w_ok"><span>Tôi xác nhận đây là truyện do tôi tự viết (đồng nhân thì đã ghi đúng nguyên tác) và tuân thủ <a class="al" href="#noi-quy" target="_blank">nội quy</a></span></label>
 <p class="aerr" id="w_err" role="alert"></p><div class="blpa${id ? "" : " one"}"><button class="btn pri" id="w_save">${id ? "Lưu thay đổi" : "Tạo truyện"}</button>${id ? `<a class="btn" href="#st/${esc(id)}">Xem truyện</a>` : ""}</div></div></aside>
 ${id ? `<div class="wedr"><div class="blsc wedc"><div class="wedh"><h3>Chương <small>${ch.length}</small></h3><a class="btn sm pri" href="#viet/c/${esc(id)}/moi">${ic(I.plus)}Thêm chương</a></div>${ch.length ? `<div class="stl">${ch.map((c, j) => `<div class="stli"><span class="stn">${j + 1}</span><span class="stb"><b>${(c.vol || "").trim() ? `<em class="vtag">${esc(c.vol)}</em>` : ""}${esc(c.title)}</b><small>${c.published ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'} ${fmtN(c.words) || "0 chữ"}, sửa ${ago(day(c.updated_at)).toLowerCase()}</small></span><button class="btn sm" onclick="ST.mv('${esc(id)}',${j},-1)" ${j ? "" : "disabled"} title="Chuyển lên">↑</button><button class="btn sm" onclick="ST.mv('${esc(id)}',${j},1)" ${j < ch.length - 1 ? "" : "disabled"} title="Chuyển xuống">↓</button><a class="btn sm" href="#viet/c/${esc(id)}/${esc(c.id)}">Sửa</a><button class="btn sm dngb" onclick="ST.delCh('${esc(c.id)}','${esc(id)}')">Xóa</button></div>`).join("")}</div>
 <details class="stvd"><summary>Chia chương vào tập</summary><p class="mu">Gán một dãy chương vào cùng một tập. Để trống tên tập nếu muốn bỏ các chương đó ra khỏi tập.</p><div class="stg4"><div><label for="v_n">Tên tập</label><input id="v_n" list="w_vl" maxlength="100" placeholder="Tập 1"></div><div><label for="v_a">Từ chương số</label><input id="v_a" type="number" min="1" max="${ch.length}" value="1"></div><div><label for="v_b">Đến chương số</label><input id="v_b" type="number" min="1" max="${ch.length}" value="${ch.length}"></div><div><button class="btn" id="v_go">Gán tập</button></div></div></details>` : '<p class="empty">Chưa có chương nào. Bấm "Thêm chương" để viết chương đầu tiên.</p>'}</div>
@@ -431,14 +441,18 @@ ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).
       $("#w_gn").value = ""; toast(`Đã chọn thể loại "${ex ? ex.dataset.g : g}"`) };
     $("#w_ga").onclick = gAdd; $("#w_gn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); gAdd() } };
     $("#w_v").onchange = e => { $("#w_okw").hidden = e.target.value !== "published" || w.visibility === "published" };
+    let WK = w.kind === "fanfic" ? "fanfic" : "original";
+    if (FAN) { $(".wkd").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; WK = b.dataset.k; document.querySelectorAll(".wkd button").forEach(x => { const on = x.dataset.k === WK; x.classList.toggle("on", on); x.setAttribute("aria-checked", on) }); $("#w_fdw").hidden = WK !== "fanfic"; if (WK === "fanfic") $("#w_fd").focus() };
+      sb.rpc("st_fandoms", {}).then(({ data }) => { const d = $("#w_fdl"); if (d && data) d.innerHTML = data.map(x => `<option value="${esc(x.fandom)}">`).join("") }, () => {}) }
     $("#w_save").onclick = async e => {
       const b = e.currentTarget, err = m => { $("#w_err").textContent = m }, title = $("#w_t").value.trim(), vis = $("#w_v").value;
-      if (!title) return err("Hãy nhập tên truyện."); if (vis === "published" && w.visibility !== "published" && !$("#w_ok").checked) return err("Hãy xác nhận truyện do bạn tự viết và tuân thủ nội quy trước khi đăng công khai.");
+      if (!title) return err("Hãy nhập tên truyện."); if (FAN && WK === "fanfic" && !$("#w_fd").value.trim()) { $("#w_fd").focus(); return err("Truyện đồng nhân cần ghi tên nguyên tác.") } if (vis === "published" && w.visibility !== "published" && !$("#w_ok").checked) return err("Hãy xác nhận truyện do bạn tự viết và tuân thủ nội quy trước khi đăng công khai.");
       busy(b, true); err("");
       try {
         let cover_url = w.cover_url || null;
         if (cvFile) { const blob = await resizeCover(cvFile), ext = blob.type === "image/webp" ? "webp" : "jpg", path = `${me.id}/${Date.now()}.${ext}`; const up = await sb.storage.from("covers").upload(path, blob, { contentType: blob.type, upsert: false }); if (up.error) throw up.error; cover_url = sb.storage.from("covers").getPublicUrl(path).data.publicUrl }
         const row = { title, summary: $("#w_s").value.trim(), genres: [...gsel], status: $("#w_st").value, visibility: vis, mature: $("#w_m").checked, cover_url };
+        if (FAN) { row.kind = WK; row.fandom = WK === "fanfic" ? $("#w_fd").value.trim() : null }
         const r = id ? await sb.from("works").update(row).eq("id", id).select("id").single() : await sb.from("works").insert(row).select("id").single();
         if (r.error) throw r.error; stPage(r.data.id); toast(id ? "Đã lưu thay đổi" : "Đã tạo truyện. Giờ hãy thêm chương đầu tiên."); id ? route() : go("#viet/w/" + r.data.id);
       } catch (x) { err(viMsg(x)); busy(b, false) }
@@ -1538,7 +1552,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
     for (const { w, L } of H0) {
       const id = esc(w.id), t = esc(w.title), cov = isCover(w.cover_url) ? w.cover_url : "", lc = L[L.length - 1], cont = ls.get("st:" + w.id), goId = cont && L.some(c => c.id === cont) ? cont : L.length ? L[0].id : "", u = String(w.updated_at || w.created_at || "");
       const sl = document.createElement("div"); sl.className = "hs" + (w.mature ? " h18" + (ok18 ? "" : " hblur") : ""); sl.dataset.u = u;
-      sl.innerHTML = `<div class="hb" style="--h:${hue(w.title)}${cov ? `;background-image:url(&quot;${esc(cov)}&quot;)` : ""}"></div><div class="hw"><a class="book" href="#st/${id}" aria-label="${t}"><span class="cover" style="--h:${hue(w.title)}">${cov ? imgTag(cov) : ""}<b>${t}</b></span>${lc ? `<span class="obi"><small>Mới nhất</small><b>${esc(((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title)}</b></span>` : '<span class="obi soon"><b>Sắp ra mắt</b></span>'}</a><div class="hi"><a href="#st/${id}" title="${t}"><h2${hLen(w.title)}>${t}</h2></a><div class="hau"><span>Tác giả</span><b>${esc(aName(w))}</b></div><div class="htg"><span class="hst">Sáng tác</span>${w.mature ? '<span class="h18t">18+</span>' : ""}${(w.genres || []).slice(0, 5).map(g => `<span>${esc(g)}</span>`).join("")}</div><p>${esc(w.summary)}</p><div class="hcta">${goId ? `<a class="btn pri" href="#st/${id}/${esc(goId)}">${ic(I.play)}${cont ? "Đọc tiếp" : "Đọc ngay"}</a>` : ""}<a class="btn hsec" href="#st/${id}">Xem chi tiết</a></div></div></div>`;
+      sl.innerHTML = `<div class="hb" style="--h:${hue(w.title)}${cov ? `;background-image:url(&quot;${esc(cov)}&quot;)` : ""}"></div><div class="hw"><a class="book" href="#st/${id}" aria-label="${t}"><span class="cover" style="--h:${hue(w.title)}">${cov ? imgTag(cov) : ""}<b>${t}</b></span>${lc ? `<span class="obi"><small>Mới nhất</small><b>${esc(((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title)}</b></span>` : '<span class="obi soon"><b>Sắp ra mắt</b></span>'}</a><div class="hi"><a href="#st/${id}" title="${t}"><h2${hLen(w.title)}>${t}</h2></a><div class="hau"><span>Tác giả</span><b>${esc(aName(w))}</b></div><div class="htg"><span class="hst">${w.kind === "fanfic" ? "Đồng nhân" : "Sáng tác"}</span>${w.kind === "fanfic" && w.fandom ? `<span class="hdn">${esc(w.fandom)}</span>` : ""}${w.mature ? '<span class="h18t">18+</span>' : ""}${(w.genres || []).slice(0, 5).map(g => `<span>${esc(g)}</span>`).join("")}</div><p>${esc(w.summary)}</p><div class="hcta">${goId ? `<a class="btn pri" href="#st/${id}/${esc(goId)}">${ic(I.play)}${cont ? "Đọc tiếp" : "Đọc ngay"}</a>` : ""}<a class="btn hsec" href="#st/${id}">Xem chi tiết</a></div></div></div>`;
       const dt = document.createElement("button"); dt.className = "hdot" + (w.mature && !ok18 ? " hblur" : ""); dt.setAttribute("role", "tab"); dt.setAttribute("aria-selected", "false"); dt.title = w.title; dt.setAttribute("aria-label", w.title); dt.style.setProperty("--h", hue(w.title)); dt.setAttribute("onclick", "heroTo([...this.parentNode.children].indexOf(this))"); dt.innerHTML = cov ? imgTag(cov) : "";
       const at = [...hero.querySelectorAll(".hs")].find(x => (x.dataset.u || "") < u); hero.insertBefore(sl, at || hn); dm.set(sl, dt);
     }
