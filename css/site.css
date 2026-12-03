@@ -917,3 +917,18 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 .tpt h1{line-height:1.25;padding-top:.4em;margin-top:-.4em}
 .hi h2,.hero .hi h2.hl2,.hero .hi h2.hl3{line-height:1.26;padding-top:.4em;margin-top:-.4em}
 .cover b,.book .obi b{padding-top:.2em}
+
+/* Nút lên đầu trang (#up) trên điện thoại: nằm trên thanh điều hướng đáy, không bị che */
+@media(max-width:760px){
+  body.bnv #up{bottom:calc(72px + env(safe-area-inset-bottom));left:14px;right:auto;transition:bottom .25s cubic-bezier(.2,.8,.2,1)}
+  body.bnv.bnh #up{bottom:calc(16px + env(safe-area-inset-bottom))}
+  /* Trang viết, sửa chương, sửa bài: thanh Lưu luôn nằm ở đáy màn hình, ẩn thanh điều hướng và Kiku cho đỡ vướng */
+  body:has(.stce) #bnav,body:has(.ble) #bnav{display:none}
+  body:has(.stce) .kk,body:has(.ble) .kk{display:none}
+  .stce>.acts{position:sticky;bottom:0;z-index:20;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--bd);flex-wrap:nowrap;overflow-x:auto}
+  .stce>.acts .btn{flex:none}.stce>.acts .stas{display:none}
+  body.bnv:has(.stce) #up,body.bnv:has(.ble) #up,body.bnv.bnh:has(.stce) #up,body.bnv.bnh:has(.ble) #up{bottom:calc(78px + env(safe-area-inset-bottom));right:14px;left:auto}
+  .ble .blpa{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--bd)}
+  section.ble{padding-bottom:72px}
+  .ktb{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+}
