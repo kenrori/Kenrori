@@ -1004,3 +1004,12 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
   .tva .btn{padding:6px 12px;font-size:.82rem}
   .tva .tvf span{display:none}.tva .tvf{padding:6px 9px}
 }
+/* Menu trái gọn (20261206g) */
+#nv .nvq>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-radius:8px}
+#nv .nvq>summary::-webkit-details-marker{display:none}
+#nv .nvq>summary:hover{color:var(--tx)}
+#nv .nvq>summary .i{width:14px;height:14px;transition:transform .2s}
+#nv .nvq[open]>summary .i{transform:rotate(180deg)}
+#nv .nvq>summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+#nv .nvsp{height:1px;background:var(--bd);margin:12px 12px 8px}
+@media(prefers-reduced-motion:reduce){#nv .nvq>summary .i{transition:none}}
