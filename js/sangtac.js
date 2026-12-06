@@ -427,6 +427,17 @@ ${id ? `<div class="wedr"><div class="blsc wedc"><div class="wedh"><h3>Chương 
 <div class="weddz"><span><b>Xóa truyện</b><small>Xóa cả truyện và mọi chương, không khôi phục được.</small></span><button class="btn sm dngb" id="w_del">Xóa truyện</button></div></div>` : ""}</div></section>
 ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).join("")}</datalist>` : ""}`;
     ST._ch = ch;
+    if (id) { // chia trang Sửa truyện thành 3 thẻ: Chương / Thông tin truyện / Công cụ
+      const G = $(".wedg"), R = $(".wedr"), tl = document.createElement("div"); tl.className = "blsc wedtl"; tl.innerHTML = '<div class="wedh"><h3>Công cụ cho cả bộ</h3></div>';
+      document.querySelectorAll(".wedc details.stvd").forEach(d => tl.appendChild(d)); if (tl.children.length > 1) R.insertBefore(tl, $("#w_ill"));
+      $(".wedi").appendChild($(".weddz"));
+      const tb = document.createElement("div"); tb.className = "utabs wedt"; tb.setAttribute("role", "tablist"); tb.setAttribute("aria-label", "Phần cần sửa");
+      tb.innerHTML = [["ch", `Chương <em class="libn q">${ch.length}</em>`], ["info", "Thông tin truyện"], ["tool", "Công cụ"]].map(([k, l]) => `<button type="button" role="tab" data-t="${k}">${l}</button>`).join("");
+      $(".wed .sh").after(tb);
+      const tab = t => { G.dataset.tab = t; ss.set("wedt", t); tb.querySelectorAll("button").forEach(b => { const on = b.dataset.t === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on) }) };
+      tb.onclick = e => { const b = e.target.closest("[data-t]"); if (b) { tab(b.dataset.t); scrollTo(0, 0) } };
+      tab(["ch", "info", "tool"].includes(ss.get("wedt")) ? ss.get("wedt") : "ch");
+    }
     if (id) {
       const IM = await illMap(ch), IL = ch.filter(c => IM[c.id]);
       $("#i_ls").innerHTML = IL.length ? IL.map(c => `<div class="stil"><div class="stilh"><b>${esc((c.vol || "").trim() || "Không thuộc tập nào")}</b><small>${esc(c.title)}, ${IM[c.id].length} ảnh${c.published ? "" : ", bản nháp"}</small><a class="btn sm" href="#viet/c/${esc(id)}/${esc(c.id)}">Sửa, xếp lại ảnh</a></div><div class="stth">${IM[c.id].map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div></div>`).join("") : '<p class="empty">Chưa có ảnh minh họa nào.</p>';
@@ -481,7 +492,7 @@ ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).
         const row = { title, summary: $("#w_s").value.trim(), genres: [...gsel], status: $("#w_st").value, visibility: vis, mature: $("#w_m").checked, cover_url };
         if (FAN) { row.kind = WK; row.fandom = WK === "fanfic" ? $("#w_fd").value.trim() : null }
         const r = id ? await sb.from("works").update(row).eq("id", id).select("id").single() : await sb.from("works").insert(row).select("id").single();
-        if (r.error) throw r.error; stPage(r.data.id); toast(id ? "Đã lưu thay đổi" : "Đã tạo truyện. Giờ hãy thêm chương đầu tiên."); id ? route() : go("#viet/w/" + r.data.id);
+        if (r.error) throw r.error; stPage(r.data.id); toast(id ? "Đã lưu thay đổi" : "Đã tạo truyện. Giờ hãy thêm chương đầu tiên."); if (!id) ss.set("wedt", "ch"); id ? route() : go("#viet/w/" + r.data.id);
       } catch (x) { err(viMsg(x)); busy(b, false) }
     };
     if (id) $("#w_del").onclick = async () => { if (!confirm(`Xóa truyện "${w.title}" cùng toàn bộ ${ch.length} chương? Không thể khôi phục.`)) return; const { error } = await sb.from("works").delete().eq("id", id); if (error) return toast(viMsg(error)); toast("Đã xóa truyện"); go("#viet") };
@@ -2002,6 +2013,11 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .weddz{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;border:1px dashed color-mix(in srgb,#e5484d 45%,transparent)}.weddz span{display:flex;flex-direction:column;gap:2px}.weddz b{font-size:.92rem}.weddz small{color:var(--mu);font-size:.82rem}.weddz .btn{margin:0}
 .wed .wedg.new{grid-template-areas:"i s";grid-template-rows:auto}
 @media(max-width:980px){.wed .wedg,.wed .wedg.new{grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "s" "r";grid-template-rows:auto}.weds{position:static}}
+.wedt{margin:0 0 18px;width:max-content}.wedt button{display:inline-flex;align-items:center;gap:6px;font-size:.95rem;padding:7px 16px}.wedt .libn{margin:0}
+.wed .wedg[data-tab]{grid-template-rows:auto}.wed .wedg[data-tab=ch],.wed .wedg[data-tab=tool]{grid-template-columns:minmax(0,1fr);grid-template-areas:"r"}
+.wedg[data-tab=ch]>.wedi,.wedg[data-tab=ch]>.weds,.wedg[data-tab=tool]>.wedi,.wedg[data-tab=tool]>.weds,.wedg[data-tab=info]>.wedr,.wedg[data-tab=ch] .wedr>:not(.wedc),.wedg[data-tab=tool] .wedr>.wedc{display:none}
+.wedtl .stvd:first-of-type{margin-top:0}.wedi .weddz{margin-top:22px}
+@media(max-width:600px){.wedt{width:100%}.wedt button{flex:1;justify-content:center;padding:7px 8px;font-size:.88rem}}
 @media(max-width:600px){.wed .blsc{padding:16px}.wedh{flex-wrap:wrap}.wed .stli{display:grid;grid-template-columns:22px repeat(4,auto) 1fr;gap:8px 6px;align-items:center}.wed .stli .stb{grid-column:2/-1}.wed .stli>:nth-child(3){grid-column-start:2}}
 .kcr{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:color-mix(in srgb,#000 62%,transparent)}body.kcron{overflow:hidden}
 .kcrp{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 30px 70px -20px #000b;display:flex;flex-direction:column;gap:12px}
