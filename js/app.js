@@ -845,7 +845,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
       RDKEY = step; if (pg.length) show();
     } else rd.innerHTML = pg.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("");
   }
-  if (rd.isConnected && !$(".pgv")) BM.init(`${kind}/${s.slug}`, i, rd, isImgCh(c) ? "ảnh" : kind === "manga" ? "trang" : "đoạn");
+  if (rd.isConnected && !$(".pgv")) { const u = isImgCh(c) ? "ảnh" : kind === "manga" ? "trang" : "đoạn"; BM.init(`${kind}/${s.slug}`, i, rd, u); BM.ui(`${kind}/${s.slug}`, i, c.t, `#${kind}/${s.slug}/${i}`, u) }
   if (window.KGP && rd.isConnected) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] });
   if (cmtMode() === "anon" && rd.isConnected) { const bx = document.createElement("section"); app.appendChild(bx); CMT.mount(bx, `${kind}/${s.slug}/${c.ck || c.file || (c.pages && c.pages[0]) || c.t}`) }
   const G = DATA.site.giscus;
@@ -903,8 +903,9 @@ const BM = (() => {
     for (let j = 0; j < n; j++) if (L[j].getBoundingClientRect().bottom > top() + 8) return j;
     return n - 1;
   }
+  const auto = () => ls.get("bmauto") !== "0"; // Tự lưu chỗ đang đọc (bật sẵn)
   function save() {
-    if (!cur) return; if (!cur.rd.isConnected) return off();
+    if (!cur) return; if (!cur.rd.isConnected) return off(); if (!auto()) return;
     const p = pos(cur.rd); if (p == null || p === cur.p) return; cur.p = p;
     ls.set(K(cur.key), JSON.stringify({ c: cur.c, p, n: cur.rd.children.length, t: Date.now() }));
   }
@@ -933,8 +934,35 @@ const BM = (() => {
     cur = { key, c: String(c), rd, p: null, user: false };
     addEventListener("scroll", onS, { passive: true }); document.addEventListener("visibilitychange", onV); addEventListener("pagehide", save);
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach(e => addEventListener(e, manual, { passive: true }));
+    // Vừa bấm "Tới dấu trang" từ chương khác: nhảy tới đúng đoạn đã đánh dấu
+    let g = null; try { g = JSON.parse(sessionStorage.getItem("bmgo") || "null") } catch (e) {} sessionStorage.removeItem("bmgo");
+    if (g && g.k === key && String(g.c) === cur.c && g.p < rd.children.length) { setTimeout(() => { jump(g.p, unit); $("#bmbar")?.remove(); toast(`Đã tới dấu trang: ${unit} ${g.p + 1}`) }, 80); return }
     const b = get(key);
-    if (b && String(b.c) === cur.c && b.p > 0 && b.p < rd.children.length) { cur.p = b.p; setTimeout(() => jump(b.p, unit), 80) }
+    if (auto() && b && String(b.c) === cur.c && b.p > 0 && b.p < rd.children.length) { cur.p = b.p; setTimeout(() => jump(b.p, unit), 80) }
+  }
+  /* Dấu trang tự đặt: mỗi bộ một dấu, đặt ở đoạn đang đọc; gỡ được; bật tắt tự lưu chỗ đọc */
+  const MK = k => "bmm:" + k, getM = k => { try { return JSON.parse(ls.get(MK(k)) || "null") } catch (e) { return null } };
+  const BMI = f => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"${f ? ' fill="currentColor"' : ""}/></svg>`;
+  function ui(key, c, title, href, unit = "đoạn") {
+    const rb = $(".rbar"); if (!rb || !cur) return; $("#bmk")?.remove();
+    const btn = document.createElement("button"); btn.type = "button"; btn.id = "bmk"; btn.className = "btn ico bmk"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
+    const paint = () => { const m = getM(key), here = m && String(m.c) === String(c); btn.innerHTML = BMI(!!m); btn.classList.toggle("on", !!here); btn.title = m ? "Dấu trang của bộ này" : "Đánh dấu chỗ đang đọc"; btn.setAttribute("aria-label", btn.title) };
+    paint(); const sel = rb.querySelector("select"); (sel ? sel.nextSibling : null) ? rb.insertBefore(btn, sel.nextSibling) : rb.appendChild(btn);
+    const close = () => { $("#bmpop")?.remove(); btn.setAttribute("aria-expanded", "false"); removeEventListener("pointerdown", outside, true) }, outside = e => { if (!e.target.closest("#bmpop, #bmk")) close() };
+    const markHere = () => { const p = Math.min(Math.max(0, pos(cur.rd) ?? 0), cur.rd.children.length - 1); ls.set(MK(key), JSON.stringify({ c: String(c), p, n: cur.rd.children.length, title, href, t: Date.now() })); paint(); close(); toast(`Đã đánh dấu ${unit} ${p + 1} của "${title}"`) };
+    btn.onclick = () => { if ($("#bmpop")) return close(); const m = getM(key), here = m && String(m.c) === String(c);
+      const d = document.createElement("div"); d.id = "bmpop"; d.className = "bmpop"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Dấu trang");
+      d.innerHTML = `${m ? `<p class="bmpt">${BMI(1)}<span>Dấu trang: <b>${esc(m.title || "")}</b>, ${unit} ${m.p + 1}</span></p><div class="bmpa"><button type="button" class="btn sm pri" data-b="go">Tới dấu trang</button><button type="button" class="btn sm" data-b="del">Gỡ dấu trang</button></div>` : `<p class="bmpt mu">Bộ này chưa có dấu trang.</p>`}
+<button type="button" class="btn sm wide" data-b="mark">${BMI(0)}${m ? (here ? "Dời dấu trang tới chỗ đang đọc" : "Đặt dấu trang ở chương này") : "Đánh dấu chỗ đang đọc"}</button>
+<label class="bmpo"><input type="checkbox" data-b="auto"${auto() ? " checked" : ""}> Tự lưu chỗ đang đọc <small>Mở lại chương sẽ về đúng chỗ bạn dừng.</small></label>`;
+      document.body.appendChild(d); const r = btn.getBoundingClientRect(); d.style.top = (r.bottom + 8) + "px"; d.style.left = Math.max(8, Math.min(r.right - d.offsetWidth, innerWidth - d.offsetWidth - 8)) + "px"; btn.setAttribute("aria-expanded", "true");
+      setTimeout(() => addEventListener("pointerdown", outside, true), 0);
+      d.onclick = e => { const b = e.target.closest("[data-b]"); if (!b) return; const k = b.dataset.b;
+        if (k === "mark") return markHere();
+        if (k === "del") { ls.set(MK(key), null); paint(); close(); toast("Đã gỡ dấu trang"); return }
+        if (k === "go") { const m2 = getM(key); close(); if (!m2) return; if (String(m2.c) === String(c)) { jump(m2.p, unit); $("#bmbar")?.remove() } else { sessionStorage.setItem("bmgo", JSON.stringify({ k: key, c: m2.c, p: m2.p })); location.hash = m2.href } } };
+      d.querySelector('[data-b="auto"]').onchange = e => { ls.set("bmauto", e.target.checked ? null : "0"); toast(e.target.checked ? "Đã bật tự lưu chỗ đang đọc" : "Đã tắt tự lưu chỗ đang đọc") };
+    };
   }
   function off() {
     if (!cur) return; clearTimeout(T); if (cur.rd.isConnected) save();
@@ -945,7 +973,7 @@ const BM = (() => {
   const page = (key, c, p, n) => ls.set(K(key), JSON.stringify({ c: String(c), p: p >= n - 1 ? n : p, n, t: Date.now() }));
   // Phần trăm đã đọc của chương đang dở, để hiện trên nút Đọc tiếp
   const pct = (key, c) => { const b = get(key); return b && String(b.c) === String(c) && b.p > 0 && b.p < b.n ? Math.max(1, Math.round(b.p / b.n * 100)) : null };
-  return { init, off, get, page, pct };
+  return { init, off, get, page, pct, ui, getM };
 })();
 window.BM = BM;
 function route() {
