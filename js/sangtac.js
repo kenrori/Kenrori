@@ -8,7 +8,7 @@
   // Danh sách thể loại lấy từ sổ thể loại trong trang quản trị nếu có
   const GENRES = new Proxy([], { get: (t, k) => { const L = (() => { try { const R = (DATA.site.genres || []).filter(g => !g.hidden).map(g => g.name); return R.length ? R : GENRES0 } catch (e) { return GENRES0 } })(); const v = L[k]; return typeof v === "function" ? v.bind(L) : v } });
   const STS = { ongoing: ["Đang ra", "on"], completed: ["Hoàn thành", "done"], hiatus: ["Tạm ngưng", "pause"] };
-  let WSEL = "id,title,summary,cover_url,genres,status,mature,updated_at,created_at,author_id,author:profiles(display_name),chapters(count)", FAN = false; // FAN: máy chủ đã chạy dong-nhan.sql
+  let WSEL = "id,title,summary,cover_url,genres,status,mature,updated_at,created_at,author_id,author:profiles(display_name),chapters(count)", FAN = false, NOTE = false; // NOTE: đã chạy sang-tac-them.sql (lời tác giả, thích chương) // FAN: máy chủ đã chạy dong-nhan.sql
   const PG = 24, MAXC = 120000;
   let sb = null, me = null, prof = null, initP = null;
 
@@ -140,7 +140,8 @@
       sb = window.supabase.createClient(cfg().url, cfg().key, { auth: { flowType: "implicit", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
       const { data } = await sb.auth.getSession(); me = (data.session && data.session.user) || null;
       const fanP = (async () => { if (ss.get("stfan2") === "1") FAN = true; else { const { error } = await sb.from("works").select("kind,fandom").limit(1); FAN = !error; if (FAN) ss.set("stfan2", "1") } if (FAN) WSEL += ",kind,fandom" })().catch(() => {}); // chỉ nhớ khi đã có cột, chưa có thì lần sau kiểm tra lại
-      await Promise.all([loadProf(), fanP]);
+      const noteP = (async () => { if (ss.get("stnote") === "1") NOTE = true; else { const { error } = await sb.from("chapters").select("note").limit(1); NOTE = !error; if (NOTE) ss.set("stnote", "1") } })().catch(() => {});
+      await Promise.all([loadProf(), fanP, noteP]);
       sb.auth.onAuthStateChange((ev, s) => {
         const u = (s && s.user) || null;
         if ((u && u.id) !== (me && me.id)) { me = u; setTimeout(() => loadProf().then(authBtn).then(kauth), 0) }
@@ -214,7 +215,8 @@
     if (gate(w)) { app.innerHTML = gate(w); return }
     const ch = volOrder(await getChapters(id)), own = me && me.id === w.author_id, pub = ch.filter(c => c.published), last = ls.get("st:" + id), rs = readSet(id);
     const IM = await illMap(ch);
-    const row = c => `<div class="chr"><a class="ch${rs.includes(c.id) ? " done" : ""}${c.id === last ? " cur" : ""}" href="#st/${esc(id)}/${esc(c.id)}"><span class="eye"></span><span class="cht">${IM[c.id] ? `<span class="ill">${ic(I.img)}</span>` : ""}${esc(c.title)}${c.published ? "" : ' <em class="drf">Nháp</em>'}</span><small class="cw">${IM[c.id] ? IM[c.id].length + " ảnh" : fmtN(c.words) || ""}</small><small>${ago(day(c.updated_at))}</small></a></div>`;
+    const LK = NOTE ? await likeMap(id) : {}, lkTot = Object.values(LK).reduce((a, x) => a + x.n, 0);
+    const row = c => `<div class="chr"><a class="ch${rs.includes(c.id) ? " done" : ""}${c.id === last ? " cur" : ""}" href="#st/${esc(id)}/${esc(c.id)}"><span class="eye"></span><span class="cht">${IM[c.id] ? `<span class="ill">${ic(I.img)}</span>` : ""}${esc(c.title)}${c.published ? "" : ' <em class="drf">Nháp</em>'}</span><small class="cw">${IM[c.id] ? IM[c.id].length + " ảnh" : fmtN(c.words) || ""}</small><small>${LK[c.id] && LK[c.id].n ? `<span class="chlk${LK[c.id].mine ? " on" : ""}" title="${LK[c.id].n} lượt thích">${HEART}${LK[c.id].n}</span>` : ""}${ago(day(c.updated_at))}</small></a></div>`;
     const chList = () => {
       if (!ch.some(c => (c.vol || "").trim())) return ch.map(row).join("");
       const g = new Map(); ch.forEach(c => { const v = (c.vol || "").trim() || "Chương lẻ"; if (!g.has(v)) g.set(v, []); g.get(v).push(c) });
@@ -234,7 +236,8 @@
 <div class="tptg">${w.kind === "fanfic" ? `<a class="pill dnp" href="#sang-tac" onclick="sessionStorage.setItem('stdn', ${esc(JSON.stringify(w.fandom || ""))})" title="Xem truyện đồng nhân cùng nguyên tác">Đồng nhân: ${esc(w.fandom || "")}</a>` : ""}${stS(w.status)}${w.mature ? '<span class="pill m18p">18+</span>' : ""}${(w.genres || []).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>${own && (w.visibility !== "published" || w.hidden) ? `<div class="prog"><span><i>Trạng thái</i>${w.hidden ? "Đã bị ban kiểm duyệt ẩn" : "Bản nháp, chỉ bạn thấy được"}</span></div>` : ""}</div></div>
 <div class="tpd"><p class="sum clamp" id="dsc">${esc(w.summary) || "Chưa có tóm tắt."}</p><button class="lnk" id="dmore" hidden>Xem thêm</button></div>
 <div class="tpc"><div class="tpl"><div class="sh"><h2>Danh sách chương</h2></div><div id="cl">${ch.length ? chList() : '<p class="empty">Truyện chưa có chương nào.</p>'}</div></div>
-<aside class="tpx"><div class="ibx"><h4>Tác giả</h4><div><a class="al" href="#tg/${esc(w.author_id)}">${esc(aName(w))}</a></div></div><div class="ibx"><h4>Loại</h4><div>Sáng tác</div></div><div class="ibx"><h4>Tình trạng</h4><div>${stS(w.status)}</div></div><div class="ibx"><h4>Số chương</h4><div>${pub.length}</div></div><div class="ibx"><h4>Tổng số chữ</h4><div>${fmtN(tw) || "Chưa có"}</div></div><div class="ibx"><h4>Ngày đăng</h4><div>${fmtD(day(w.created_at))}</div></div><div class="ibx"><h4>Cập nhật</h4><div>${fmtD(day(w.updated_at))}</div></div></aside></div></div>`;
+<aside class="tpx"><div class="ibx"><h4>Tác giả</h4><div><a class="al" href="#tg/${esc(w.author_id)}">${esc(aName(w))}</a></div></div><div class="ibx"><h4>Loại</h4><div>Sáng tác</div></div><div class="ibx"><h4>Tình trạng</h4><div>${stS(w.status)}</div></div><div class="ibx"><h4>Số chương</h4><div>${pub.length}</div></div><div class="ibx"><h4>Tổng số chữ</h4><div>${fmtN(tw) || "Chưa có"}</div></div>${NOTE ? `<div class="ibx"><h4>Lượt thích</h4><div>${lkTot.toLocaleString("vi-VN")}</div></div>` : ""}<div class="ibx"><h4>Ngày đăng</h4><div>${fmtD(day(w.created_at))}</div></div><div class="ibx"><h4>Cập nhật</h4><div>${fmtD(day(w.updated_at))}</div></div></aside></div></div>`;
+    if (w.visibility === "published" && !w.hidden && window.CMT) { const bx = document.createElement("section"); bx.className = "wcm"; $(".tp").appendChild(bx); CMT.mount(bx, "sw/" + id, "Bình luận về truyện") }
     const dsc = $("#dsc"); if (dsc.scrollHeight > dsc.clientHeight + 2) { $("#dmore").hidden = false; $("#dmore").onclick = e => { const c = dsc.classList.toggle("clamp"); e.target.textContent = c ? "Xem thêm" : "Thu gọn" } }
   }
 
@@ -245,7 +248,7 @@
     return [...lead, ...[...G.values()].flat(), ...tail] };
   /* ---------- Đọc chương ---------- */
   async function pRead(wid, cid) {
-    const [{ data: w }, ch, { data: c, error }] = await Promise.all([sb.from("works").select("id,title,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published").eq("id", cid).maybeSingle()]);
+    const [{ data: w }, ch, { data: c, error }] = await Promise.all([sb.from("works").select("id,title,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published" + (NOTE ? ",note" : "")).eq("id", cid).maybeSingle()]);
     if (error) { app.innerHTML = errBox(error); return } if (!w || !c) { app.innerHTML = notice("Không tìm thấy chương này."); return }
     if (gate(w)) { app.innerHTML = gate(w); return }
     document.title = `${c.title}, ${w.title} | Kenrori`; ST._w = w;
@@ -257,13 +260,24 @@
     const nav = `<div class="nv"><a class="btn" ${prv ? `href="${base}/${esc(prv.id)}"` : "disabled"}>${ic(I.prev)}Chương trước</a><a class="btn pri" ${nx ? `href="${base}/${esc(nx.id)}"` : "disabled"}>Chương sau${ic(I.next)}</a></div>`;
     app.innerHTML = `<div class="rbar"><a class="t" href="${base}" title="Về trang truyện">${esc(w.title)}</a><select aria-label="Chọn chương" onchange="location.hash='${base}/'+this.value">${opts}</select>${me && me.id === w.author_id ? `<a class="btn" href="#viet/c/${esc(wid)}/${esc(cid)}">${ic(I.edit)}Sửa</a>` : ""}</div>
 <header class="rh"><a class="rs" href="${base}">${esc(w.title)}</a>${(c.vol || "").trim() ? `<div class="rv">${esc(c.vol)}</div>` : ""}<h1>${esc(c.title)}</h1><p id="meta">${esc(aName(w))} · ${fmtD(day(c.updated_at))} · ${B.gal ? B.n + " ảnh" : (fmtN(c.words) || "0 chữ") + (B.n ? ", " + B.n + " ảnh" : "")}${c.published ? "" : " · Bản nháp"}</p></header>${nav}
-<article id="rd" class="${B.gal ? "rd gal" : `rd novel ${RS.ff} ${RS.bg}${B.k ? " kdx" : ""}`}">${B.html || '<p class="mu">Chương chưa có nội dung.</p>'}</article>
+<article id="rd" class="${B.gal ? "rd gal" : `rd novel ${RS.ff} ${RS.bg}${B.k ? " kdx" : ""}`}">${B.html || '<p class="mu">Chương chưa có nội dung.</p>'}</article>${c.note ? `<aside class="anote"><div class="anh">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>')}<b>Lời tác giả</b><a href="#tg/${esc(w.author_id)}">${esc(aName(w))}</a></div><div class="anb">${esc(c.note).split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, "<br>")}</p>`).join("")}</div></aside>` : ""}${NOTE && c.published ? `<div class="lkr"><button type="button" class="btn lkb" id="lkb" aria-pressed="false"${me && me.id === w.author_id ? ' disabled title="Không thể tự thích chương của mình"' : ""}>${HEART}<span class="lkt">${me && me.id === w.author_id ? "Lượt thích" : "Thích chương này"}</span><b id="lkn"></b></button></div>` : ""}
 <section class="endc"><div class="endr">${prv ? `<a class="btn" href="${base}/${esc(prv.id)}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${esc(nx.id)}"><span>Chương tiếp theo</span><b>${esc(nx.title)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Hãy quay lại sau để đọc chương mới</b></div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a><a href="#tg/${esc(w.author_id)}">Truyện khác của ${esc(aName(w))}</a>${me && me.id !== w.author_id ? `<a href="javascript:void 0" onclick="ST.report('${esc(wid)}','${esc(cid)}')">Báo cáo vi phạm</a>` : ""}</div></section>
 <button class="fab" id="rsb" title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-expanded="false" onclick="rsToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><div class="rsp" id="rsp" hidden data-kind="novel"></div>`;    if (window.KGP && c.published) KGP.read({ key: `st/${wid}/${cid}`, series: `st/${wid}`, genres: w.genres || [] });
     if (B.k && $("#rd")) { kAdapt($("#rd")); $("#rd").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } }) }
     if (window.BM && $("#rd") && !B.gal) { BM.init("st/" + wid, cid, $("#rd")); BM.ui("st/" + wid, cid, c.title, `#st/${wid}/${cid}`) }
     if (window.TTS && $("#rd") && !B.gal) TTS.attach({ root: $("#rd"), title: c.title, series: w.title, next: nx ? `#st/${wid}/${nx.id}` : "" });
     if (c.published && (DATA.site.cmt || "anon") === "anon") { const bx = document.createElement("section"); $("#rsb").before(bx); CMT.mount(bx, "st/" + cid) }
+    if (NOTE && $("#lkb")) likeInit(wid, cid);
+  }
+  /* ---------- Thích chương ---------- */
+  const HEART = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.1 4.5 6.7 4.5c2.1 0 3.5 1.2 4.3 2.5.8-1.3 2.2-2.5 4.3-2.5 3.6 0 5.5 3.7 3.9 6.9C19 15.6 12 20 12 20z"/></svg>';
+  const likeMap = async wid => { try { const { data, error } = await sb.rpc("like_counts", { wid }); if (error) return {}; const M = {}; (data || []).forEach(r => { M[r.chapter_id] = { n: +r.n || 0, mine: !!r.mine } }); return M } catch (e) { return {} } };
+  async function likeInit(wid, cid) {
+    const b = $("#lkb"); if (!b) return; const M = await likeMap(wid), x = M[cid] || { n: 0, mine: false };
+    const paint = (n, on) => { if (!$("#lkb")) return; $("#lkn").textContent = n ? n.toLocaleString("vi-VN") : ""; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (!b.disabled) b.querySelector(".lkt").textContent = on ? "Đã thích" : "Thích chương này" };
+    paint(x.n, x.mine);
+    b.onclick = async () => { if (!me) { toast("Đăng nhập để thích chương"); location.hash = "#viet/dang-nhap"; return } b.disabled = true;
+      try { const { data, error } = await sb.rpc("like_toggle", { cid }); if (error) throw error; b.disabled = false; paint(+data.n || 0, !!data.liked); if (data.liked) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop") } } catch (e) { toast(viMsg(e)) } finally { b.disabled = false } };
   }
 
   /* ---------- Trang hồ sơ (tác giả và thành viên) ----------
@@ -536,7 +550,7 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
       if (!title) return err("Hãy nhập tên chương."); if (!content.trim()) return err("Chương chưa có nội dung.");
       busy(b, true); err("");
       try {
-        const row = { title, content, vol: $("#c_v").value.trim(), published: $("#c_p").checked };
+        const row = { title, content, vol: $("#c_v").value.trim(), published: $("#c_p").checked }; if (NOTE && $("#c_note")) row.note = $("#c_note").value.trim() || null;
         let r;
         if (isNew) { const ch = await getChapters(wid); row.work_id = wid; row.ord = ch.reduce((a, x) => Math.max(a, x.ord || 0), 0) + 1; r = await sb.from("chapters").insert(row).select("id").single() }
         else r = await sb.from("chapters").update(row).eq("id", cid).select("id").single();
@@ -634,7 +648,7 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
 <div class="blembw" id="c_gw" hidden><input id="c_gu" type="url" placeholder="Dán link Google Docs, ví dụ https://docs.google.com/document/d/..." aria-label="Link Google Docs"><button type="button" class="btn sm pri" id="c_ggo">Lấy nội dung</button><span class="mu">hoặc</span><button type="button" class="btn sm" id="c_gfb">Chọn file Word (.docx)</button><input type="file" id="c_gf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button type="button" class="btn sm" id="c_gx">Đóng</button>
 <small id="c_gk" class="mu">Tài liệu cần bật chia sẻ "Bất kỳ ai có đường liên kết". Giữ được chữ đậm, nghiêng, màu chữ, màu tô, cỡ chữ, căn lề, danh sách và ảnh. Nội dung lấy về được chèn vào chỗ con trỏ, sửa tiếp thoải mái.</small></div>
 <div class="stgb" id="c_gb" hidden><div class="stgbt"><span id="c_gt"></span><span id="c_gs"></span></div><div class="stgbb"><i id="c_gi"></i></div></div>
-<div id="c_kt"></div><div id="c_ed"></div>
+<div id="c_kt"></div><div id="c_ed"></div>${NOTE ? `<details class="stnote"${c.note ? " open" : ""}><summary>Lời tác giả <small class="mu">hiện ở cuối chương, tách khỏi nội dung truyện</small></summary><textarea id="c_note" maxlength="3000" rows="3" placeholder="Nhắn gửi người đọc: lời cảm ơn, lịch ra chương, giải thích thêm...">${esc(c.note || "")}</textarea></details>` : ""}
 ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung soạn mới, đã được chuyển sang để bạn tô màu, đổi cỡ chữ. Nội dung không đổi cho đến khi bạn bấm Lưu.</p>' : ""}
 <label class="ck"><input type="checkbox" id="c_p" ${c.published ? "checked" : ""}> Đăng công khai <small>(bỏ chọn để lưu nháp, chỉ bạn thấy)</small></label>
 <p class="aerr" id="c_err" role="alert"></p><div class="acts"><button class="btn pri" id="c_save" title="Ctrl+S">Lưu chương</button><button class="btn" id="c_pv">Xem trước</button>${isNew ? "" : `<a class="btn" href="#st/${esc(wid)}/${esc(cid)}">Xem trên web</a>`}<small class="stas" id="c_as" aria-live="polite">Bản nháp tự lưu trên máy này khi bạn gõ. Ctrl+S để lưu nhanh.</small></div></section>
@@ -680,7 +694,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
       if (content.length > MAXK) return err(`Chương quá dài (${content.length.toLocaleString("vi-VN")} ký tự kể cả định dạng, tối đa ${MAXK.toLocaleString("vi-VN")}). Hãy tách thành hai chương.`);
       busy(b, true); err("");
       try {
-        const row = { title, content, vol: $("#c_v").value.trim(), published: $("#c_p").checked };
+        const row = { title, content, vol: $("#c_v").value.trim(), published: $("#c_p").checked }; if (NOTE && $("#c_note")) row.note = $("#c_note").value.trim() || null;
         let r;
         if (isNew) { const ch = await getChapters(wid); row.work_id = wid; row.ord = ch.reduce((a, x) => Math.max(a, x.ord || 0), 0) + 1; r = await sb.from("chapters").insert(row).select("id,words").single() }
         else r = await sb.from("chapters").update(row).eq("id", cid).select("id,words").single();
@@ -2132,6 +2146,15 @@ em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:
 .frd .fra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.frd .fra .mu{font-size:.85rem}
 .frl{list-style:none;margin:10px 0 0;padding:0;max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:6px}.frl li{background:var(--bg);border-radius:8px;padding:8px 12px}.frl li p{margin:4px 0 0;font-size:.85rem;color:var(--mu);overflow-wrap:anywhere}.frl mark{background:#f5c54266;color:var(--tx);border-radius:3px;padding:0 2px}
 @media(max-width:700px){.frd .frg{grid-template-columns:1fr}}
+.stnote{margin:12px 0 4px;background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 14px}.stnote summary{cursor:pointer;font-weight:700}.stnote textarea{width:100%;margin-top:8px}
+.anote{max-width:var(--rw,720px);margin:28px auto 8px;padding:14px 18px;border-radius:12px;background:color-mix(in srgb,var(--ac) 7%,var(--s1));border:1px solid color-mix(in srgb,var(--ac) 25%,var(--bd));font-size:.95rem}
+.anote .anh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.anote .anh .i{width:16px;height:16px;color:var(--ac)}.anote .anh a{margin-left:auto;font-size:.85rem;color:var(--mu)}.anote .anb p{margin:0 0 8px;line-height:1.7}.anote .anb p:last-child{margin:0}
+.lkr{display:flex;justify-content:center;margin:22px 0 6px}.lkb{gap:8px;border-radius:99px;padding:10px 22px}.lkb .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}.lkb b:empty{display:none}
+.lkb.on{color:#ff4d7a;border-color:#ff4d7a;background:color-mix(in srgb,#ff4d7a 12%,transparent)}.lkb.on .i{fill:currentColor}.lkb.pop .i{animation:lkp .5s cubic-bezier(.2,.8,.2,1)}@keyframes lkp{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.lkb:disabled{opacity:1;cursor:default}
+.chlk{display:inline-flex;align-items:center;gap:3px;margin-right:8px;font-size:.75rem;color:var(--mu);vertical-align:middle}.chlk .i{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2}.chlk.on{color:#ff4d7a}.chlk.on .i{fill:currentColor}
+.wcm{margin-top:28px}
+@media(prefers-reduced-motion:reduce){.lkb.pop .i{animation:none}}
 .acl{display:flex;flex-direction:column;gap:8px}
 .acr{--rc:transparent;position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;transition:border-color .15s}
 .acr::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--rc)}
