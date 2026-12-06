@@ -950,3 +950,57 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 .bmpop .bmpa{display:flex;gap:8px}.bmpop .bmpa .btn{flex:1;justify-content:center}.bmpop .btn.wide{justify-content:center;gap:6px}
 .bmpop .bmpo{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:.88rem;cursor:pointer;border-top:1px solid var(--bd);padding-top:10px}.bmpop .bmpo input{grid-row:span 2;margin-top:3px}.bmpop .bmpo small{color:var(--mu);font-size:.78rem}
 @media(max-width:760px){.rbar:has(.bmk) .t{flex-basis:100%}.rbar:has(.bmk) select{flex:1 1 0;min-width:0;width:auto}.rbar:has(.bmk) .btn{flex:none}}
+/* Khung truyện nổi bật trên điện thoại: gọn lại để thấy ngay danh sách Mới cập nhật */
+@media(max-width:560px){
+  .hero{min-height:0}
+  .hero .hw{padding:calc(var(--top) + 14px) 14px 54px;gap:14px;align-items:flex-start}
+  .hero .book{width:96px;transform:none}
+  .hero .book .obi{display:none}
+  .hero .hi h2,.hero .hi h2.hl2,.hero .hi h2.hl3{font-size:1.1rem;line-height:1.3;-webkit-line-clamp:2}
+  .hero .hor,.hero .hau{display:none}
+  .hero .hfm{margin-bottom:6px;font-size:.74rem}.hero .hfm>span:not(.fpill),.hero .hfm>b{display:none}
+  .hero .htg{margin:6px 0 4px}.hero .htg span:nth-child(n+4){display:none}
+  .hero .hi p{-webkit-line-clamp:2;font-size:.86rem;margin:4px 0 0}
+  .hero .hcta{display:flex;flex-wrap:nowrap;gap:8px;margin-top:10px}.hero .hcta .btn{padding:7px 12px;font-size:.84rem;white-space:nowrap}
+  .hero .hn{bottom:12px}
+}
+/* Thư viện gộp (20261206d) */
+.lib2 .tvh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.lib2 .tvh h1{margin:0;font-size:1.6rem}
+.lib2 .utabs button{display:inline-flex;align-items:center;gap:6px}
+.lib2 .libn{margin:0}.lib2 .libn.q{background:var(--s2);color:var(--mu)}
+.tvl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px}
+.tvr{display:grid;grid-template-columns:84px 1fr;gap:14px;padding:12px;border-radius:12px;background:var(--s1);position:relative;min-width:0}
+.tvr[hidden]{display:none}
+.tvr .tvc.cover{width:84px;transform:none;box-shadow:0 1px 1px #0002,0 6px 12px -8px #0007;align-self:start}
+.tvr .tvc.cover b{font-size:.72rem;padding:7px 7px 0 9px;-webkit-line-clamp:4}
+.tvr .tvc.cover:has(img) b{display:none}
+.tvb{min-width:0;display:flex;flex-direction:column;gap:4px}
+.tvt{font-weight:700;font-size:1.02rem;line-height:1.3;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:26px;padding-top:2px}
+.tvt:hover{color:var(--ac)}
+.tvm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tvk{font-size:.74rem;color:var(--mu)}
+.tvn{font-size:.74rem;font-weight:700;color:var(--aci,#fff);background:var(--ac);padding:1px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.tvn::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:tvpulse 1.6s ease-in-out infinite}
+@keyframes tvpulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.tvn::before{animation:none}}
+.tvs{margin:0;font-size:.86rem;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvs span{color:var(--tx);font-weight:600}
+.tvp{display:flex;align-items:center;gap:8px}.tvp .pb{flex:1;margin:0;height:4px}.tvp small{font-size:.74rem;color:var(--mu);white-space:nowrap}
+.tva{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.tva .btn{padding:6px 14px;font-size:.86rem}
+.tva .tvf{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--s2);color:var(--mu)}
+.tva .tvf .i{width:15px;height:15px}
+.tva .tvf.on{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 40%,transparent)}
+.tvx{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--mu);font-size:.9rem;opacity:.7}
+.tvx:hover,.tvx:focus-visible{opacity:1;background:var(--s2);color:var(--tx)}
+.tvnote{margin:18px 0 0;font-size:.84rem;color:var(--mu)}
+@media(max-width:560px){
+  .lib2 .tvh h1{font-size:1.35rem}.lib2 .tvh .utabs{width:100%}
+  .tvl{grid-template-columns:1fr;gap:10px}
+  .tvr{grid-template-columns:64px 1fr;gap:12px;padding:10px}
+  .tvr .tvc.cover{width:64px}.tvr .tvc.cover b{font-size:.6rem;padding:5px 5px 0 7px}
+  .tvt{font-size:.95rem}
+  .tva .btn{padding:6px 12px;font-size:.82rem}
+  .tva .tvf span{display:none}.tva .tvf{padding:6px 9px}
+}

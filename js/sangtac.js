@@ -248,12 +248,13 @@
     return [...lead, ...[...G.values()].flat(), ...tail] };
   /* ---------- Đọc chương ---------- */
   async function pRead(wid, cid) {
-    const [{ data: w }, ch, { data: c, error }] = await Promise.all([sb.from("works").select("id,title,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published" + (NOTE ? ",note" : "")).eq("id", cid).maybeSingle()]);
+    const [{ data: w }, ch, { data: c, error }] = await Promise.all([sb.from("works").select("id,title,cover_url,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published" + (NOTE ? ",note" : "")).eq("id", cid).maybeSingle()]);
     if (error) { app.innerHTML = errBox(error); return } if (!w || !c) { app.innerHTML = notice("Không tìm thấy chương này."); return }
     if (gate(w)) { app.innerHTML = gate(w); return }
     document.title = `${c.title}, ${w.title} | Kenrori`; ST._w = w;
     ls.set("st:" + wid, cid); const rs = readSet(wid); { const m = stMeta(wid), np = ch.filter(x => x.published).length; if (m && isFav("st", wid)) { m.n = Math.max(m.n || 0, np); m.s = m.n; ls.set("stm:" + wid, JSON.stringify(m)); navBadge() } } if (!rs.includes(cid)) { rs.push(cid); ls.set("str:" + wid, JSON.stringify(rs)) }
     const L = volOrder(ch.filter(x => x.published || x.id === cid)), i = L.findIndex(x => x.id === cid), base = `#st/${esc(wid)}`, prv = L[i - 1], nx = L[i + 1];
+    try { ls.set("stl:" + wid, JSON.stringify({ t: w.title, c: w.cover_url || "", a: aName(w), ch: ((c.vol || "").trim() ? c.vol.trim() + " - " : "") + c.title, n: ch.filter(x => x.published).length, at: Date.now() })) } catch (e) { }
     RDKEY = d => { const t = L[i + d]; if (t) location.hash = `#st/${wid}/${t.id}` };
     const B = isK(c.content) ? kBody(c.content) : rbody(c.content), op = x => `<option value="${esc(x.id)}" ${x.id === cid ? "selected" : ""}>${esc(x.title)}</option>`;
     const opts = L.some(x => (x.vol || "").trim()) ? (() => { const g = new Map(); L.forEach(x => { const v = (x.vol || "").trim() || "Chương lẻ"; if (!g.has(v)) g.set(v, []); g.get(v).push(x) }); return [...g].map(([v, a]) => `<optgroup label="${esc(v)}">${a.map(op).join("")}</optgroup>`).join("") })() : L.map(op).join("");
@@ -1664,7 +1665,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
         for (const { id, m } of F) { const w = (ws || []).find(x => x.id === id); if (!w) continue; const L = (cs || []).filter(c => c.work_id === id).sort((a, b) => (a.ord || 0) - (b.ord || 0)), lc = L[L.length - 1];
           const nm = { ...m, t: w.title, c: w.cover_url, a: aName(w), n: L.length, u: w.updated_at, l: lc ? ((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title : "" };
           if (JSON.stringify(nm) !== JSON.stringify(m)) { ls.set("stm:" + id, JSON.stringify(nm)); ch = true } }
-        if (ch) { navBadge(); if (location.hash === "#library") app.innerHTML = P.library() }
+        if (ch) { navBadge(); if (location.hash === "#library") { app.innerHTML = P.library(); if (window.libInit) libInit() } }
       } catch (e) {}
     },
     initBtn() { authBtn(); if (acct()) { try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) init().catch(() => {}) } catch (e) {} } },
