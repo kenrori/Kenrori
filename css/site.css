@@ -943,3 +943,10 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 #w_fdw small.mu{display:block;margin-top:4px;font-size:.8rem}#sdn .fc small{opacity:.7;margin-left:3px}
 .flt .frow>.seg.stk{justify-self:start;gap:2px}.wed .seg.wkd{margin-bottom:10px}
 .seg.wkd button,.seg.stk button{white-space:nowrap;flex:none}
+/* Dấu trang trong trang đọc */
+.rbar .bmk{flex:none}.rbar .bmk.on{color:var(--ac);border-color:var(--ac)}
+.bmpop{position:fixed;z-index:80;width:min(320px,calc(100vw - 16px));background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
+.bmpop .bmpt{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:.9rem}.bmpop .bmpt .i{flex:none;width:18px;height:18px;color:var(--ac);margin-top:2px}
+.bmpop .bmpa{display:flex;gap:8px}.bmpop .bmpa .btn{flex:1;justify-content:center}.bmpop .btn.wide{justify-content:center;gap:6px}
+.bmpop .bmpo{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:.88rem;cursor:pointer;border-top:1px solid var(--bd);padding-top:10px}.bmpop .bmpo input{grid-row:span 2;margin-top:3px}.bmpop .bmpo small{color:var(--mu);font-size:.78rem}
+@media(max-width:760px){.rbar:has(.bmk) .t{flex-basis:100%}.rbar:has(.bmk) select{flex:1 1 0;min-width:0;width:auto}.rbar:has(.bmk) .btn{flex:none}}

@@ -201,7 +201,7 @@
 
   /* ---------- Trang truyện ---------- */
   const readSet = id => { try { return JSON.parse(ls.get("str:" + id) || "[]") } catch (e) { return [] } };
-  async function getChapters(wid) { const { data, error } = await sb.from("chapters").select("id,title,ord,vol,words,published,updated_at").eq("work_id", wid).order("ord").order("created_at"); if (error) throw error; return data || [] }
+  async function getChapters(wid) { const { data, error } = await sb.from("chapters").select("id,title,ord,vol,words,published,updated_at,created_at").eq("work_id", wid).order("ord").order("created_at"); if (error) throw error; return data || [] }
   async function illMap(ch) { // ảnh của các chương chỉ có ảnh (0 chữ): id -> [url]
     const ids = ch.filter(c => !c.words).map(c => c.id); if (!ids.length) return {};
     const { data } = await sb.from("chapters").select("id,content").in("id", ids); const M = {};
@@ -212,7 +212,7 @@
     if (error) { app.innerHTML = errBox(error); return } if (!w) { app.innerHTML = notice("Không tìm thấy truyện. Có thể truyện đã bị xóa, đang ở chế độ nháp hoặc đã bị ẩn."); return }
     document.title = `${w.title} | Kenrori`; ST._w = w;
     if (gate(w)) { app.innerHTML = gate(w); return }
-    const ch = await getChapters(id), own = me && me.id === w.author_id, pub = ch.filter(c => c.published), last = ls.get("st:" + id), rs = readSet(id);
+    const ch = volOrder(await getChapters(id)), own = me && me.id === w.author_id, pub = ch.filter(c => c.published), last = ls.get("st:" + id), rs = readSet(id);
     const IM = await illMap(ch);
     const row = c => `<div class="chr"><a class="ch${rs.includes(c.id) ? " done" : ""}${c.id === last ? " cur" : ""}" href="#st/${esc(id)}/${esc(c.id)}"><span class="eye"></span><span class="cht">${IM[c.id] ? `<span class="ill">${ic(I.img)}</span>` : ""}${esc(c.title)}${c.published ? "" : ' <em class="drf">Nháp</em>'}</span><small class="cw">${IM[c.id] ? IM[c.id].length + " ảnh" : fmtN(c.words) || ""}</small><small>${ago(day(c.updated_at))}</small></a></div>`;
     const chList = () => {
@@ -221,7 +221,8 @@
       return [...g].map(([v, a]) => { const ic0 = a.find(c => IM[c.id]), cv = ic0 ? IM[ic0.id][0] : "", cut = a.length > 6;
         return `<section class="vblk"><div class="vhd">${cv ? `<img class="vmini" src="${esc(cv)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<b>${esc(v)}</b><span>${a.length} chương</span></div><div class="vbd${cv ? "" : " nocv"}">${cv ? `<button class="vcv" style="--h:${hue(w.title + v)}" onclick="LBL=[this.querySelector('img').src];lbShow(0)" aria-label="Xem bìa ${esc(v)}"><img src="${esc(cv)}" alt="Bìa ${esc(v)}" loading="lazy"></button>` : ""}<div class="vlw"><div class="vls${cut ? " cut" : ""}">${a.map(row).join("")}</div>${cut ? `<button class="vmore" data-n="${a.length - 6}" onclick="const c=this.previousElementSibling.classList.toggle('cut');this.textContent=c?'Xem tiếp ('+this.dataset.n+' chương)':'Thu gọn'">Xem tiếp (${a.length - 6} chương)</button>` : ""}</div></div></section>` }).join("");
     };
-    const lc = pub[pub.length - 1], fav = isFav("st", id), lu = (lc && lc.updated_at) || w.updated_at;
+    const newest = pub.reduce((a, c) => !a || new Date(c.created_at || c.updated_at) > new Date(a.created_at || a.updated_at) ? c : a, null), bmm = window.BM && BM.getM("st/" + id);
+    const lc = newest, fav = isFav("st", id), lu = (lc && lc.updated_at) || w.updated_at;
     const meta = { t: w.title, c: w.cover_url, a: aName(w), n: pub.length, s: pub.length, u: w.updated_at, l: lc ? ((lc.vol || "").trim() ? lc.vol.trim() + " - " : "") + lc.title : "" };
     ST._meta = [id, meta]; if (fav) ls.set("stm:" + id, JSON.stringify(meta));
     const upd = `<div class="cr cru${(Date.now() - new Date(lu)) / 864e5 < 3 ? " fresh" : ""}" title="Cập nhật ngày ${fmtD(day(lu))}"><span>Cập nhật</span><b>${ago(day(lu))}</b></div>`;
@@ -229,7 +230,7 @@
     app.innerHTML = `<div class="tpb"><div class="hb" style="--h:${hue(w.title)}${bg}"></div></div>
 <div class="tp"><div class="tph"><div class="cover tpcv" style="--h:${hue(w.title)}">${isCover(w.cover_url) ? imgTag(w.cover_url) : ""}<b>${esc(w.title)}</b></div>
 <div class="tpt"><h1>${esc(w.title)}</h1><div class="crs"><a class="cr" href="#tg/${esc(w.author_id)}"><span>Tác giả</span><b>${esc(aName(w))}</b></a>${upd}</div></div>
-<div class="tpm"><div class="acts tpa2">${pub.length ? `<a class="btn pri big" href="#st/${esc(id)}/${esc(lastOk ? last : pub[0].id)}">${ic(I.play)}${lastOk ? "Đọc tiếp" : "Đọc từ đầu"}</a>` : ""}<button class="btn flw${fav ? " on" : ""}" id="fvb" title="${fav ? "Bỏ theo dõi" : "Theo dõi để biết khi có chương mới"}" aria-pressed="${fav}" onclick="ST.follow()">${favLabel(fav)}</button><button class="btn ico" title="Chia sẻ" aria-label="Chia sẻ" onclick="ST.share()">${ic(I.share)}</button>${pub.length > 1 ? `<span class="subl">${lastOk ? `<a href="#st/${esc(id)}/${esc(pub[0].id)}">Đọc từ đầu</a>` : ""}<a href="#st/${esc(id)}/${esc(pub[pub.length - 1].id)}">Chương mới nhất</a></span>` : ""}<span class="admb">${own ? `<a class="btn" href="#viet/w/${esc(id)}">${ic(I.edit)}Sửa truyện</a>` : me ? `<button class="btn" onclick="ST.report('${esc(id)}')">Báo cáo vi phạm</button>` : ""}</span></div>
+<div class="tpm"><div class="acts tpa2">${pub.length ? `<a class="btn pri big" href="#st/${esc(id)}/${esc(lastOk ? last : pub[0].id)}">${ic(I.play)}${lastOk ? "Đọc tiếp" : "Đọc từ đầu"}</a>` : ""}<button class="btn flw${fav ? " on" : ""}" id="fvb" title="${fav ? "Bỏ theo dõi" : "Theo dõi để biết khi có chương mới"}" aria-pressed="${fav}" onclick="ST.follow()">${favLabel(fav)}</button><button class="btn ico" title="Chia sẻ" aria-label="Chia sẻ" onclick="ST.share()">${ic(I.share)}</button>${pub.length > 1 ? `<span class="subl">${lastOk ? `<a href="#st/${esc(id)}/${esc(pub[0].id)}">Đọc từ đầu</a>` : ""}<a href="#st/${esc(id)}/${esc(newest.id)}">Chương mới nhất</a>${bmm ? `<a href="${esc(bmm.href)}" onclick="sessionStorage.setItem('bmgo',${esc(JSON.stringify(JSON.stringify({ k: "st/" + id, c: bmm.c, p: bmm.p })))})">Tới dấu trang</a>` : ""}</span>` : ""}<span class="admb">${own ? `<a class="btn" href="#viet/w/${esc(id)}">${ic(I.edit)}Sửa truyện</a>` : me ? `<button class="btn" onclick="ST.report('${esc(id)}')">Báo cáo vi phạm</button>` : ""}</span></div>
 <div class="tptg">${w.kind === "fanfic" ? `<a class="pill dnp" href="#sang-tac" onclick="sessionStorage.setItem('stdn', ${esc(JSON.stringify(w.fandom || ""))})" title="Xem truyện đồng nhân cùng nguyên tác">Đồng nhân: ${esc(w.fandom || "")}</a>` : ""}${stS(w.status)}${w.mature ? '<span class="pill m18p">18+</span>' : ""}${(w.genres || []).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>${own && (w.visibility !== "published" || w.hidden) ? `<div class="prog"><span><i>Trạng thái</i>${w.hidden ? "Đã bị ban kiểm duyệt ẩn" : "Bản nháp, chỉ bạn thấy được"}</span></div>` : ""}</div></div>
 <div class="tpd"><p class="sum clamp" id="dsc">${esc(w.summary) || "Chưa có tóm tắt."}</p><button class="lnk" id="dmore" hidden>Xem thêm</button></div>
 <div class="tpc"><div class="tpl"><div class="sh"><h2>Danh sách chương</h2></div><div id="cl">${ch.length ? chList() : '<p class="empty">Truyện chưa có chương nào.</p>'}</div></div>
@@ -237,6 +238,11 @@
     const dsc = $("#dsc"); if (dsc.scrollHeight > dsc.clientHeight + 2) { $("#dmore").hidden = false; $("#dmore").onclick = e => { const c = dsc.classList.toggle("clamp"); e.target.textContent = c ? "Xem thêm" : "Thu gọn" } }
   }
 
+  // Thứ tự đọc theo tập: chương cùng tập đứng liền nhau (theo thứ tự xuất hiện của tập).
+  // Chương không thuộc tập nào nằm xen giữa (vd "Nhân vật") được dồn về nhóm "Chương lẻ" ở cuối; chương lẻ đứng trước mọi tập thì giữ ở đầu.
+  const volOrder = L => { if (!L.some(c => (c.vol || "").trim())) return L.slice(); const lead = [], tail = [], G = new Map(); let seen = false;
+    L.forEach(c => { const v = (c.vol || "").trim(); if (!v) (seen ? tail : lead).push(c); else { seen = true; if (!G.has(v)) G.set(v, []); G.get(v).push(c) } });
+    return [...lead, ...[...G.values()].flat(), ...tail] };
   /* ---------- Đọc chương ---------- */
   async function pRead(wid, cid) {
     const [{ data: w }, ch, { data: c, error }] = await Promise.all([sb.from("works").select("id,title,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published").eq("id", cid).maybeSingle()]);
@@ -244,7 +250,7 @@
     if (gate(w)) { app.innerHTML = gate(w); return }
     document.title = `${c.title}, ${w.title} | Kenrori`; ST._w = w;
     ls.set("st:" + wid, cid); const rs = readSet(wid); { const m = stMeta(wid), np = ch.filter(x => x.published).length; if (m && isFav("st", wid)) { m.n = Math.max(m.n || 0, np); m.s = m.n; ls.set("stm:" + wid, JSON.stringify(m)); navBadge() } } if (!rs.includes(cid)) { rs.push(cid); ls.set("str:" + wid, JSON.stringify(rs)) }
-    const L = ch.filter(x => x.published || x.id === cid), i = L.findIndex(x => x.id === cid), base = `#st/${esc(wid)}`, prv = L[i - 1], nx = L[i + 1];
+    const L = volOrder(ch.filter(x => x.published || x.id === cid)), i = L.findIndex(x => x.id === cid), base = `#st/${esc(wid)}`, prv = L[i - 1], nx = L[i + 1];
     RDKEY = d => { const t = L[i + d]; if (t) location.hash = `#st/${wid}/${t.id}` };
     const B = isK(c.content) ? kBody(c.content) : rbody(c.content), op = x => `<option value="${esc(x.id)}" ${x.id === cid ? "selected" : ""}>${esc(x.title)}</option>`;
     const opts = L.some(x => (x.vol || "").trim()) ? (() => { const g = new Map(); L.forEach(x => { const v = (x.vol || "").trim() || "Chương lẻ"; if (!g.has(v)) g.set(v, []); g.get(v).push(x) }); return [...g].map(([v, a]) => `<optgroup label="${esc(v)}">${a.map(op).join("")}</optgroup>`).join("") })() : L.map(op).join("");
@@ -255,7 +261,7 @@
 <section class="endc"><div class="endr">${prv ? `<a class="btn" href="${base}/${esc(prv.id)}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${esc(nx.id)}"><span>Chương tiếp theo</span><b>${esc(nx.title)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Hãy quay lại sau để đọc chương mới</b></div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a><a href="#tg/${esc(w.author_id)}">Truyện khác của ${esc(aName(w))}</a>${me && me.id !== w.author_id ? `<a href="javascript:void 0" onclick="ST.report('${esc(wid)}','${esc(cid)}')">Báo cáo vi phạm</a>` : ""}</div></section>
 <button class="fab" id="rsb" title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-expanded="false" onclick="rsToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><div class="rsp" id="rsp" hidden data-kind="novel"></div>`;    if (window.KGP && c.published) KGP.read({ key: `st/${wid}/${cid}`, series: `st/${wid}`, genres: w.genres || [] });
     if (B.k && $("#rd")) { kAdapt($("#rd")); $("#rd").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } }) }
-    if (window.BM && $("#rd") && !B.gal) BM.init("st/" + wid, cid, $("#rd"));
+    if (window.BM && $("#rd") && !B.gal) { BM.init("st/" + wid, cid, $("#rd")); BM.ui("st/" + wid, cid, c.title, `#st/${wid}/${cid}`) }
     if (window.TTS && $("#rd") && !B.gal) TTS.attach({ root: $("#rd"), title: c.title, series: w.title, next: nx ? `#st/${wid}/${nx.id}` : "" });
     if (c.published && (DATA.site.cmt || "anon") === "anon") { const bx = document.createElement("section"); $("#rsb").before(bx); CMT.mount(bx, "st/" + cid) }
   }
