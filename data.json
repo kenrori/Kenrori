@@ -4201,6 +4201,90 @@
      "vol": "Quyển 4 : Thủy tinh linh thệ ước",
      "file": "novels/zero-no-tsukaima/c39_mxdg4rqe.txt",
      "words": 2113
+    },
+    {
+     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 1",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c40_mxdg8bga.txt",
+     "words": 5288
+    },
+    {
+     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 2",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c41_mxdg8bgc.txt",
+     "words": 5453
+    },
+    {
+     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 3",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c42_mxdg8bi2.txt",
+     "words": 3770
+    },
+    {
+     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 4",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c43_mxdg8bjg.txt",
+     "words": 5923
+    },
+    {
+     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 1",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c44_mxdg8bky.txt",
+     "words": 5697
+    },
+    {
+     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 2",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c45_mxdg8bmj.txt",
+     "words": 3765
+    },
+    {
+     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 3",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c46_mxdg8bmk.txt",
+     "words": 3605
+    },
+    {
+     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 4",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c47_mxdg8bpb.txt",
+     "words": 1140
+    },
+    {
+     "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 1",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c48_mxdg8bpb.txt",
+     "words": 4317
+    },
+    {
+     "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 2",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c49_mxdg8bqo.txt",
+     "words": 4275
+    },
+    {
+     "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 3",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c50_mxdg8bt8.txt",
+     "words": 4948
+    },
+    {
+     "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 4",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c51_mxdg8bt9.txt",
+     "words": 6844
     }
    ],
    "title": "Zero No Tsukaima",
@@ -17158,5 +17242,5 @@
    "cloud": false
   }
  },
- "rev": 1796658584822
+ "rev": 1796658750744
 }
