@@ -43,7 +43,10 @@ const TRH = { keep3: "giữ -senpai, -sama, -chan khi mang sắc thái; bỏ -sa
   /* ----- Gọi dịch vụ AI (giống trang quản trị) ----- */
 class PvErr extends Error { constructor(m, st) { super(m); this.st = st } }
 const NOX = new Set(); // dịch vụ không nhận tham số tăng tốc
+let LASTU = null; // số token của lần gọi gần nhất, nếu dịch vụ có báo
+const uOf = j => { if (!j) return null; const g = j.usageMetadata; if (g) return { i: g.promptTokenCount || 0, o: (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) }; const u = j.usage || (j.message && j.message.usage); if (u) return { i: u.prompt_tokens ?? u.input_tokens ?? 0, o: u.completion_tokens ?? u.output_tokens ?? 0 }; return null };
 async function callOne(p, prompt, o = {}) {
+  LASTU = null;
   const sys = o.sys || "", stream = !!o.onDelta, xk = p.type + "|" + p.model, extra = !NOX.has(xk); let url, headers = { "Content-Type": "application/json" }, body, pick, dpick, hasX = false;
   if (p.type === "gemini") {
     url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`; headers["x-goog-api-key"] = p.key;
@@ -57,7 +60,7 @@ async function callOne(p, prompt, o = {}) {
   } else {
     url = (p.type === "openai" ? "https://api.openai.com/v1" : p.type === "openrouter" ? "https://openrouter.ai/api/v1" : p.type === "groq" ? PV.groq.url : p.url) + "/chat/completions";
     if (p.key) headers.Authorization = "Bearer " + p.key; if (p.type === "openrouter") headers["X-Title"] = "Kenrori";
-    body = { model: p.model, messages: [...(sys ? [{ role: "system", content: sys }] : []), { role: "user", content: prompt }] }; if (p.type !== "openai") body.temperature = 0.4; if (stream) body.stream = true;
+    body = { model: p.model, messages: [...(sys ? [{ role: "system", content: sys }] : []), { role: "user", content: prompt }] }; if (p.type !== "openai") body.temperature = 0.4; if (stream) { body.stream = true; if (p.type === "openai" || p.type === "openrouter") body.stream_options = { include_usage: true } }
     if (extra && p.type === "openai" && /^(gpt-5|gpt-6|o\d)/.test(p.model)) { body.reasoning_effort = "low"; hasX = true }
     pick = j => j.choices?.[0]?.message?.content || ""; dpick = j => j.choices?.[0]?.delta?.content || "";
   }
@@ -73,18 +76,34 @@ async function callOne(p, prompt, o = {}) {
   }
   let t = "";
   if (stream && r.body) {
-    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ""; const U = { i: 0, o: 0 };
     try {
       for (;;) {
         arm(90000); const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let n;
-        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { continue } if (j.error) throw new PvErr(j.error.message || "Dịch vụ báo lỗi giữa chừng", -2); const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
+        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { continue } if (j.error) throw new PvErr(j.error.message || "Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
       }
     } catch (e) { clearTimeout(tm); if (e instanceof PvErr) throw e; if (ac.signal.aborted) throw new PvErr("Dịch vụ ngừng trả chữ quá 90 giây, đã dừng", -3); throw new PvErr("Mất kết nối giữa chừng", 0) }
-  } else { const j = await r.json().catch(() => null); if (!j && ac.signal.aborted) { clearTimeout(tm); throw late() } t = pick(j || {}) }
+    if (U.i || U.o) LASTU = U;
+  } else { const j = await r.json().catch(() => null); if (!j && ac.signal.aborted) { clearTimeout(tm); throw late() } t = pick(j || {}); LASTU = uOf(j) }
   clearTimeout(tm);
   t = String(t || "").trim(); if (!t) throw new PvErr("Không trả về nội dung (có thể bị bộ lọc nội dung chặn)", -1);
   return t;
 }
+
+/* ----- Ước tính token và chi phí -----
+   Giá USD cho 1 triệu token (gửi đi, nhận về), gói trả phí của Gemini API. Model không có trong bảng thì chỉ báo số token. */
+const PRICE = m => { m = String(m || "").replace(/^(models|google)\//, ""); const intro = Date.now() < Date.UTC(2027, 0, 1);
+  if (/^gemini-3\.[678]-flash$/.test(m)) return intro ? [0.75, 3.75] : [1.5, 7.5]; // giá ưu đãi tới hết 31/12/2026
+  if (/^gemini-3\.5-flash-lite/.test(m)) return [0.30, 2.50];
+  if (/^gemini-2\.5-flash-lite/.test(m)) return [0.10, 0.40];
+  if (/^gemini-2\.5-flash/.test(m)) return [0.30, 2.50];
+  if (/:free$|^openrouter\/free$/.test(m)) return [0, 0];
+  return null };
+const tokOf = s => { const c = (String(s).match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/g) || []).length; return Math.ceil(c + (String(s).length - c) / 4) };
+const viTok = n => Math.ceil(n / 3.2); // tiếng Việt: khoảng 3,2 ký tự một token
+const VRAT = { "tiếng Nhật": 1.9, "tiếng Trung": 2.6, "tiếng Hàn": 1.6, "tiếng Anh": 1.15 }; // bản dịch dài gấp mấy lần bản gốc (tính theo ký tự)
+const fmtTok = n => n >= 10000 ? (Math.round(n / 1000)).toLocaleString("vi-VN") + " nghìn" : n.toLocaleString("vi-VN");
+const fmtUsd = u => u < 0.01 ? "chưa tới 0,01 USD (dưới 300đ)" : `khoảng ${u.toLocaleString("vi-VN", { maximumFractionDigits: u < 1 ? 3 : 2 })} USD (≈ ${(Math.round(u * 26000 / 100) * 100).toLocaleString("vi-VN")}đ)`; // tỷ giá làm tròn 26.000đ
 
   /* ----- Lời dặn cho AI ----- */
   const LANGS = [["auto", "Tự nhận"], ["tiếng Nhật", "Tiếng Nhật"], ["tiếng Trung", "Tiếng Trung"], ["tiếng Anh", "Tiếng Anh"], ["tiếng Hàn", "Tiếng Hàn"]];
@@ -122,6 +141,10 @@ Chỉ trả về bản dịch đã sửa, không giải thích, không đánh d�
   // Chia văn bản dài thành nhiều phần theo đoạn (mỗi phần khoảng 2.500 ký tự)
   const chunks = (t, max = 2500) => { const P = t.replace(/\r/g, "").split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean), out = []; let cur = ""; for (const p of P) { if (cur && (cur + "\n\n" + p).length > max) { out.push(cur); cur = "" } cur = cur ? cur + "\n\n" + p : p; if (cur.length > max * 1.6) { out.push(cur); cur = "" } } if (cur) out.push(cur); return out };
 
+  // Đếm token cho một đoạn văn: mỗi phần gửi kèm lời dặn + đoạn nối của phần trước; biên tập lần 2 gửi thêm bản gốc + bản nháp
+  const estTok = (text, src, sys, rev, think) => { const C = chunks(text), r = VRAT[src] || 1.4, sT = viTok(sys.length), s2 = rev ? viTok(revOf(sys).length) : 0; let i = 0, o = 0;
+    C.forEach((c, k) => { const ot = viTok(c.length * r); i += sT + tokOf(c) + 30 + (k ? tokOf(C[k - 1].slice(-500)) + viTok(700) : 0); o += ot; if (rev) { i += s2 + tokOf(c) + ot + 20; o += ot } });
+    if (think) o = Math.round(o * 1.15); return { i, o, n: C.length } };
   /* ----- Dịch nhanh trên máy (Translator API của Chrome/Edge bản mới) ----- */
   const fastOk = () => typeof self.Translator === "function" || (self.Translator && typeof self.Translator.create === "function");
   async function fastTr(text, src, onP) {
@@ -158,7 +181,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
 
 <div class="tdxbk" id="kd_bk" hidden></div>
 <div class="tdxg"><div class="tdxc"><div class="tdxch"><b>Bản gốc</b><span class="tdxchr"><small id="kd_n"></small><label class="btn sm" for="kd_file" title="Nhận .txt, .epub, .docx. Có thể kéo thả file vào ô bên dưới.">Nhập từ file</label><input type="file" id="kd_file" accept=".txt,.epub,.docx,text/plain,application/epub+zip" hidden></span></div><small class="tdxl tdxfm" id="kd_fm"></small><textarea id="kd_in" placeholder="Dán chữ cần dịch vào đây, hoặc kéo thả file .txt, .epub, .docx vào ô này..." spellcheck="false"></textarea>
-<div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button><label class="tdxrv" title="Sau khi dịch, AI đọc lại bản dịch cùng bản gốc để sửa chỗ dịch sai, sót ý, xưng hô lệch, câu cứng và lỗi chính tả. Lâu và tốn lượt gấp đôi."><input type="checkbox" id="kd_rev"> Biên tập lại lần 2 <small>(hay hơn, gấp đôi lượt)</small></label><small class="tdxkb">Ctrl + Enter để dịch</small></div></div>
+<div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button><label class="tdxrv" title="Sau khi dịch, AI đọc lại bản dịch cùng bản gốc để sửa chỗ dịch sai, sót ý, xưng hô lệch, câu cứng và lỗi chính tả. Lâu và tốn lượt gấp đôi."><input type="checkbox" id="kd_rev"> Biên tập lại lần 2 <small>(hay hơn, gấp đôi lượt)</small></label><small class="tdxkb">Ctrl + Enter để dịch</small></div><p class="tdxest" id="kd_est" aria-live="polite" hidden></p></div>
 <div class="tdxc"><div class="tdxch"><b>Bản dịch</b><small id="kd_p" role="status" aria-live="polite"></small></div><div class="tdxpb" id="kd_pb" hidden><i></i></div><textarea id="kd_out" placeholder="Bản dịch hiện ở đây. Sửa thoải mái trước khi chép."></textarea>
 <div class="tdxa"><button type="button" class="btn" id="kd_cp">Sao chép</button><span class="tdxdl"><select id="kd_dlf" class="tdxfmt" aria-label="Định dạng tải về"><option value="txt">.txt</option><option value="epub">.epub</option><option value="docx">.docx (Word)</option><option value="pdf">.pdf</option></select><button type="button" class="btn" id="kd_dl">Tải về</button></span><button type="button" class="btn" id="kd_vcb">Soát chính tả</button></div></div></div>
 <div class="tdxv" id="kd_vc" hidden></div>
@@ -172,8 +195,23 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     $("#kd_gl").value = LS.get("kd_gl") || ""; $("#kd_gl").oninput = () => { LS.set("kd_gl", $("#kd_gl").value); st.gl = !!$("#kd_gl").value.trim(); sv() };
     $("#kd_style").value = st.style || ""; $("#kd_style").oninput = () => { st.style = $("#kd_style").value; sv() };
     const hon = () => { const s = $("#kd_src").value; $("#kd_honw").hidden = !(s === "tiếng Nhật" || (s === "auto" && /[぀-ヿ]/.test(inp.value))) };
-    const cnt = () => { const n = inp.value.length; $("#kd_n").textContent = n ? `${n.toLocaleString("vi-VN")} ký tự` : ""; hon() };
+    const cnt = () => { const n = inp.value.length; $("#kd_n").textContent = n ? `${n.toLocaleString("vi-VN")} ký tự` : ""; hon(); estSoon() };
+    /* Ước tính trước khi dịch: số token và chi phí theo model đang chọn */
+    // Dùng model của khóa đã lưu (là model sẽ chạy thật); chưa lưu khóa thì lấy model đang chọn trong ô
+    const curModel = () => admin ? "" : ((myProv() || {}).model || ($("#kd_model") && $("#kd_model").value.trim()) || "");
+    const curType = () => admin ? "" : ((myProv() || {}).type || ($("#kd_type") && $("#kd_type").value) || "");
+    const optSys = src => sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: $("#kd_dlg").value === "dash", hon: $("#kd_hon").value, style: $("#kd_style").value.trim() });
+    const estOf = text => { const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value, m = curModel(); return { ...estTok(text, src, optSys(src), $("#kd_rev").checked, /gemini-3/.test(m)), m, ty: curType() } };
+    const costLine = (e, pre) => { const pr = PRICE(e.m), free = e.ty === "gemini" || e.ty === "groq";
+      if (pr && !pr[0] && !pr[1]) return `${pre}model miễn phí, không mất tiền.`;
+      if (!pr) return admin ? `${pre}chi phí tùy dịch vụ AI đang cài.` : `${pre}chưa có bảng giá cho model này${free ? "; gói miễn phí thì không mất tiền" : ""}.`;
+      const usd = e.i / 1e6 * pr[0] + e.o / 1e6 * pr[1]; return `${pre}${free ? "gói miễn phí thì không mất tiền (chỉ tính vào hạn mức); nếu khóa đã bật trả phí thì " : ""}${fmtUsd(usd)}.` };
+    let estT = 0; const estSoon = () => { clearTimeout(estT); estT = setTimeout(upEst, 350) };
+    function upEst() { const b = $("#kd_est"), t = inp.value.trim(); if (!b) return; if (!t) { b.hidden = true; return } b.hidden = false;
+      if ($("#kd_eng") && $("#kd_eng").value === "fast") { b.innerHTML = "<b>Dịch nhanh trên máy</b> không dùng AI nên không tốn token."; return }
+      const e = estOf(t); b.innerHTML = `<b>Ước tính:</b> khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về${e.n > 1 ? ` (${e.n} phần)` : ""}${$("#kd_rev").checked ? ", đã tính biên tập lần 2" : ""}. ${costLine(e, "Chi phí: ")}` }
     inp.addEventListener("input", cnt); cnt();
+    ["kd_src", "kd_genre", "kd_dlg", "kd_hon", "kd_rev", "kd_eng", "kd_type", "kd_msel", "kd_model", "kd_gl", "kd_style"].forEach(id => { const x = $("#" + id); if (x) { x.addEventListener("change", estSoon); x.addEventListener("input", estSoon) } });
     if (o.setGl) o.setGl(t => { $("#kd_gl").value = t; LS.set("kd_gl", t) });
     // khóa AI của người dùng (trang chính)
     if (!admin) {
@@ -183,27 +221,31 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
       ml(); $("#kd_msel").onchange = e => { const v = e.target.value; if (v === "_") { $("#kd_model").hidden = false; $("#kd_model").focus() } else { $("#kd_model").value = v; $("#kd_model").hidden = true } };
       $("#kd_type").onchange = () => { $("#kd_model").value = PV[$("#kd_type").value].m; ml() };
       $("#kd_save").onclick = async () => { const p = { type: $("#kd_type").value, model: $("#kd_model").value.trim() || PV[$("#kd_type").value].m, key: $("#kd_key").value.trim() }, m = $("#kd_kmsg"); if (!p.key) { m.textContent = "Hãy dán khóa trước."; return }
-        const sv = $("#kd_save"); sv.disabled = true; m.textContent = "Đang thử khóa (tối đa 40 giây)..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!", { timeout: 40000 }); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { if (e.st === -3) { LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e2) {} $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false; m.textContent = "Đã lưu khóa nhưng chưa thử được: " + e.message } else m.textContent = "Chưa dùng được: " + e.message } finally { sv.disabled = false } };
+        const sv = $("#kd_save"); sv.disabled = true; m.textContent = "Đang thử khóa (tối đa 40 giây)..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!", { timeout: 40000 }); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; estSoon(); $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { if (e.st === -3) { LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e2) {} $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false; m.textContent = "Đã lưu khóa nhưng chưa thử được: " + e.message } else m.textContent = "Chưa dùng được: " + e.message } finally { sv.disabled = false } };
       $("#kd_del").onclick = () => { LS.set("kd_prov", null); try { sessionStorage.removeItem("kd_prov") } catch (e) {} $("#kd_key").value = ""; $("#kd_ks").textContent = "chưa có"; $("#kd_kmsg").textContent = "Đã xóa khóa khỏi máy này."; $("#kd_del").hidden = true };
     }
     const ai = o.ai || (async (prompt, q) => { const p = myProv(); if (!p) { const d = $("#kd_set"); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }) } throw new Error("Hãy dán khóa AI ở mục Khóa AI của bạn (Gemini có gói miễn phí), hoặc chọn Dịch nhanh trên máy.") } return callOne(p, prompt, q) });
     const busy = on => { $("#kd_go").disabled = on; $("#kd_stop").hidden = !on; $("#kd_clr").disabled = on };
     $("#kd_go").onclick = () => runTr();
+    // Số token thật mà dịch vụ báo về (Gemini, Claude, OpenAI, OpenRouter có báo; dịch vụ khác thì bỏ qua)
+    let USED = { i: 0, o: 0, k: 0 }; const addU = () => { if (LASTU) { USED.i += LASTU.i; USED.o += LASTU.o; USED.k++ } LASTU = null };
+    const usedTxt = () => { if (!USED.k) return ""; const pr = admin ? null : PRICE(curModel()); return ` Đã dùng ${fmtTok(USED.i)} token gửi đi, ${fmtTok(USED.o)} token nhận về${pr && (pr[0] || pr[1]) ? `, nếu trả phí thì ${fmtUsd(USED.i / 1e6 * pr[0] + USED.o / 1e6 * pr[1])}` : ""}.` };
     async function runTr(quiet) {
       const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return false }
       const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true); out.value = "";
       try {
         if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
+        if (!BATCH) USED = { i: 0, o: 0, k: 0 };
         const sys = sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: $("#kd_dlg").value === "dash", hon: $("#kd_hon").value, style: $("#kd_style").value.trim() }), C = chunks(text), done = [], rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
         for (let i = 0; i < C.length; i++) {
           if (STOP) break; prog((BK && CUR >= 0 && BATCH ? `Chương ${BATCH}: ` : "") + (C.length > 1 ? `đang dịch phần ${i + 1}/${C.length}...` : "đang dịch...")); pbar((PBN + i / C.length) / PBT);
           const ctx = i ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${C[i - 1].slice(-500)}\n[Đã dịch] …${(done[i - 1] || "").slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
-          let live = ""; let t = clean(await ai(ctx + C[i], { sys, onDelta: d => { live += d; out.value = [...done, live].join("\n\n") } }));
+          let live = ""; let t = clean(await ai(ctx + C[i], { sys, onDelta: d => { live += d; out.value = [...done, live].join("\n\n") } })); addU();
           if (rev && !STOP) { prog(C.length > 1 ? `Đang biên tập lại phần ${i + 1}/${C.length}...` : "Đang biên tập lại..."); let l2 = "";
-            try { const t2 = clean(await ai(`BẢN GỐC:\n${C[i]}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 += d; out.value = [...done, l2].join("\n\n") } })); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
+            try { const t2 = clean(await ai(`BẢN GỐC:\n${C[i]}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 += d; out.value = [...done, l2].join("\n\n") } })); addU(); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
           done.push(t); out.value = done.join("\n\n");
         }
-        prog(STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự.`); if (!STOP && !quiet) vcRun(true);
+        prog((STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự.`) + usedTxt()); if (!STOP && !quiet) vcRun(true);
         return !STOP;
       } catch (e) { prog("Lỗi: " + e.message); if (quiet) throw e; return false } finally { busy(false); if (!BATCH) pbar(null); keepW() }
     }
@@ -266,7 +308,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
     }
     const bkDraw = () => { const b = $("#kd_bk"); if (!BK) { b.hidden = true; return } b.hidden = false; keepW();
       const C = BK.chapters, sel = C.filter(c => c.on).length, done = C.filter(c => c.out).length;
-      b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small></div>
+      b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small>${(() => { const L = C.filter(c => c.on && !c.out); if (!L.length || ($("#kd_eng") && $("#kd_eng").value === "fast")) return ""; const e = estOf(L.map(c => c.text).join("\n\n")); return `<small class="tdxl tdxbe">Dịch ${L.length} chương chưa dịch: khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} nhận về. ${costLine(e, "")}</small>` })()}</div>
 <span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng</button></span></div>
 <ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>` };
     const view = i => { CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
@@ -294,12 +336,12 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
       if (k === "go") {
         const L = C.filter(c => c.on && !c.out); if (!L.length) { prog("Các chương đã chọn đều đã dịch. Muốn dịch lại chương nào thì bấm tên chương rồi bấm Dịch."); return }
         const eng = $("#kd_eng") && $("#kd_eng").value === "fast";
-        if (!eng && L.length > 15 && !confirm(`Dịch ${L.length} chương sẽ dùng khá nhiều lượt của khóa AI${$("#kd_rev").checked ? " (gấp đôi vì đang bật Biên tập lại lần 2)" : ""}. Gói Gemini miễn phí có giới hạn lượt mỗi ngày, hết lượt thì web dừng và giữ lại các chương đã dịch. Tiếp tục?`)) return;
-        STOP = false; BATCH = "0/" + L.length;
+        if (!eng && L.length > 15) { const e = estOf(L.map(c => c.text).join("\n\n")); e.n = L.reduce((a, c) => a + chunks(c.text).length, 0); if (!confirm(`Dịch ${L.length} chương: ước tính khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về, tức khoảng ${e.n * ($("#kd_rev").checked ? 2 : 1)} lượt gọi AI. ${costLine(e, "Chi phí: ").replace(/<[^>]+>/g, "")}\nGói Gemini miễn phí có giới hạn lượt mỗi ngày, hết lượt thì web dừng và giữ lại các chương đã dịch. Tiếp tục?`)) return }
+        STOP = false; BATCH = "0/" + L.length; USED = { i: 0, o: 0, k: 0 };
         try { if (!eng && L.some(c => !c.tt)) { prog("Đang dịch tên các chương..."); try { await tTitles(L.filter(c => !c.tt)) } catch (x) { if (x.st === 0) throw x } }
           for (let n = 0; n < L.length; n++) { if (STOP) break; const c = L[n], i = C.indexOf(c); CUR = i; BATCH = `${n + 1}/${L.length}`; PBN = n; PBT = L.length; inp.value = c.text; out.value = ""; cnt(); bkDraw();
             const ok = await runTr(true); if (!ok) break; c.out = out.value; bkDraw() }
-          prog(STOP ? `Đã dừng. Đã dịch ${C.filter(c => c.out).length}/${C.length} chương.` : `Xong ${L.length} chương. Bấm "Tải bản dịch" để lưu về máy.`);
+          prog((STOP ? `Đã dừng. Đã dịch ${C.filter(c => c.out).length}/${C.length} chương.` : `Xong ${L.length} chương. Bấm "Tải bản dịch" để lưu về máy.`) + usedTxt());
         } catch (x) { prog(`Dừng ở chương ${BATCH}: ${x.message}. Các chương đã dịch vẫn còn, bấm Dịch lại để làm tiếp.`) } finally { BATCH = ""; PBN = 0; PBT = 1; pbar(null); bkDraw() }
       } });
     /* Soát chính tả: bộ soát trên máy (nhanh, miễn phí) + soát thêm bằng AI */
@@ -364,6 +406,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxdl{display:inline-flex;gap:0;align-items:stretch}.tdxdl .tdxfmt{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px 0 0 8px;padding:0 8px;font:inherit;font-size:.85rem;border-right:0}.tdxdl .btn{border-radius:0 8px 8px 0}
 .tdxbs{font-size:.78rem;font-weight:700;color:#2fb67c;min-width:52px;text-align:right}.tdxdec{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;border:0!important;padding:0!important}
 .tdxrv{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.86rem;margin:0 0 0 4px}.tdxkb{opacity:.65;font-size:.8rem}
+.tdxest{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ac) 8%,transparent);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);font-size:.84rem;line-height:1.55;color:var(--mu)}.tdxest b{color:var(--tx)}.tdxbe{display:block;margin-top:2px}.tdxch{flex-wrap:wrap;row-gap:2px}.tdxch>b{white-space:nowrap}#kd_p{flex:1 1 220px;text-align:right}
 .tdxchr{display:flex;align-items:center;gap:10px}.tdxchr .btn.sm{padding:5px 10px;font-size:.82rem;cursor:pointer;margin:0}.tdxfm:empty{display:none}.tdxfm{margin-top:-4px}
 .tdxpb{height:3px;border-radius:3px;background:var(--s1);overflow:hidden;margin-top:-4px}.tdxpb[hidden]{display:none}.tdxpb i{display:block;height:100%;width:2%;background:var(--ac);transition:width .4s}
 .tdx textarea.tdxdrop{outline:2px dashed var(--ac);outline-offset:-6px;background:color-mix(in srgb,var(--ac) 8%,var(--s1))}
