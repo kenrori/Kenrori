@@ -4124,6 +4124,83 @@
      "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
      "file": "novels/zero-no-tsukaima/c28_mxdeljqo.txt",
      "words": 7735
+    },
+    {
+     "t": "Lời Mở Đầu",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c29_mxdg4rf2.txt",
+     "words": 2579
+    },
+    {
+     "t": "Chương 1 : Thánh Nữ",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c30_mxdg4rf3.txt",
+     "words": 5538
+    },
+    {
+     "t": "Chương 2 : Saito Đi Mua Sắm Tại Thành Phố Nơi Cậu Dành Chiến Thắng",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c31_mxdg4rgp.txt",
+     "words": 8797
+    },
+    {
+     "t": "Chương 3 : Bộ Đồng Phục Thủy Thủ Và Sự Ghen Tị Của Louise",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c32_mxdg4ri2.txt",
+     "words": 8003
+    },
+    {
+     "t": "Chương 4 : Bí Mật Của Tabitha",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c33_mxdg4rkn.txt",
+     "words": 4442
+    },
+    {
+     "t": "Chương 5 : Sức Mạnh Của Tình Dược",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c34_mxdg4rm1.txt",
+     "words": 5228
+    },
+    {
+     "t": "Chương 6 : Thủy Tinh Linh",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c35_mxdg4rng.txt",
+     "words": 4555
+    },
+    {
+     "t": "Chương 7 : Chiếc Nhẫn Andvari",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c36_mxdg4rnh.txt",
+     "words": 2614
+    },
+    {
+     "t": "Chương 8 : Tái Hội Cùng Kẻ Giả Mạo",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c37_mxdg4rou.txt",
+     "words": 3637
+    },
+    {
+     "t": "Chương 9 : Đối Mặt Với Bi Thương",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c38_mxdg4rov.txt",
+     "words": 5251
+    },
+    {
+     "t": "Lời Kết",
+     "date": "2026-12-07",
+     "vol": "Quyển 4 : Thủy tinh linh thệ ước",
+     "file": "novels/zero-no-tsukaima/c39_mxdg4rqe.txt",
+     "words": 2113
     }
    ],
    "title": "Zero No Tsukaima",
@@ -17081,5 +17158,5 @@
    "cloud": false
   }
  },
- "rev": 1796656838609
+ "rev": 1796658584822
 }
