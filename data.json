@@ -4054,6 +4054,76 @@
      "vol": "Quyển 2 : Cơn gió xứ Albion",
      "file": "novels/zero-no-tsukaima/c17_mxdbiojf.txt",
      "words": 7396
+    },
+    {
+     "t": "Chương 1 : Hệ Thống Zero",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c19_mxdeljej.txt",
+     "words": 6757
+    },
+    {
+     "t": "Chương 2 : Nỗi Tương Tư Của Louise",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c20_mxdelji5.txt",
+     "words": 7236
+    },
+    {
+     "t": "Chương 3: Sách Cầu Nguyện Của Thủy Tổ",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c21_mxdeljjk.txt",
+     "words": 3853
+    },
+    {
+     "t": "Chương 4 : Tam Giác Tình Yêu",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c22_mxdeljky.txt",
+     "words": 6404
+    },
+    {
+     "t": "Chương 5 : Công Xưởng Và Hoàng Cung",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c23_mxdeljme.txt",
+     "words": 2055
+    },
+    {
+     "t": "Chương 6 : Truy Tìm Kho Báu",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c24_mxdeljmf.txt",
+     "words": 3546
+    },
+    {
+     "t": "Chương 7 : Vũ Y Của Rồng",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c25_mxdeljnx.txt",
+     "words": 2261
+    },
+    {
+     "t": "Chương 8 : Phòng Thí Nghiệm Của Colbert",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c26_mxdeljp9.txt",
+     "words": 3819
+    },
+    {
+     "t": "Chương 9 : Tuyên Chiến Bố Cáo",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c27_mxdeljqn.txt",
+     "words": 3416
+    },
+    {
+     "t": "Chương 10 : Hư Vô",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c28_mxdeljqo.txt",
+     "words": 7735
     }
    ],
    "title": "Zero No Tsukaima",
@@ -17011,5 +17081,5 @@
    "cloud": false
   }
  },
- "rev": 1796652233991
+ "rev": 1796656009599
 }
