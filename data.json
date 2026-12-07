@@ -4087,7 +4087,8 @@
    "format": "Light Novel",
    "cover": "images/zero-no-tsukaima-bia.jpg",
    "vc": {
-    "Tập 1": "images/zero-no-tsukaima-tap-1-mwxgllzl.jpg"
+    "Tập 1": "images/zero-no-tsukaima-tap-1-mwxgllzl.jpg",
+    "Quyển 2 : Cơn gió xứ Albion": "images/zero-no-tsukaima-quyen-2-con-gio-xu-albion-mxdc428u.jpg"
    },
    "country": "",
    "age": ""
@@ -17003,5 +17004,5 @@
    "cloud": false
   }
  },
- "rev": 1796651641065
+ "rev": 1796651833722
 }
