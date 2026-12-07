@@ -4052,7 +4052,8 @@
    "title": "Zero No Tsukaima",
    "orig": "ゼロの使い魔",
    "alts": [
-    "Linh thú của Zero"
+    "Linh thú của Zero",
+    "Sử ma của Zero"
    ],
    "artist": "Eiji Usatsuka",
    "author": "Noboru Yamaguchi",
@@ -4087,7 +4088,9 @@
    "cover": "images/zero-no-tsukaima-bia.jpg",
    "vc": {
     "Tập 1": "images/zero-no-tsukaima-tap-1-mwxgllzl.jpg"
-   }
+   },
+   "country": "",
+   "age": ""
   },
   {
    "slug": "youkoso-jitsuryoku-shijou-shugi",
@@ -17000,5 +17003,5 @@
    "cloud": false
   }
  },
- "rev": 1796650835494
+ "rev": 1796651641065
 }
