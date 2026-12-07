@@ -11916,6 +11916,62 @@
      "vol": "Tập 5",
      "file": "novels/magika-no-kenshi-to-shoukan-maou/c38_mx3u8ojj.txt",
      "words": 910
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c39_mxdv2187.txt",
+     "words": 0
+    },
+    {
+     "t": "Chương 1: Đến Bãi Biển Của Vùng Đất Trù Phú",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c40_mxdv21ar.txt",
+     "words": 15763
+    },
+    {
+     "t": "Chương 2: Nhiệm Vụ Đột Nhập ~Thâm Nhập Lãnh Thổ Kẻ Địch~",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c41_mxdv21ci.txt",
+     "words": 32282
+    },
+    {
+     "t": "Chương 3: Cánh Cổng Hang Động Thiên Nham ~Mô Phỏng Tình Yêu~",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c42_mxdv21do.txt",
+     "words": 11943
+    },
+    {
+     "t": "Chương 4: Sự Giáng Lâm Của Hậu Duệ Thần Linh",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c43_mxdv21fw.txt",
+     "words": 14620
+    },
+    {
+     "t": "Chương 5: Va Chạm Chính Diện ~Chiến Tranh Ma Thuật・Sekigahara~",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c44_mxdv21fz.txt",
+     "words": 15130
+    },
+    {
+     "t": "Lời Kết - Quần Đảo Hỗn Loạn",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c45_mxdv21h9.txt",
+     "words": 4594
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-07",
+     "vol": "Tập 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c46_mxdv21ha.txt",
+     "words": 823
     }
    ],
    "title": "Magika No Kenshi To Shoukan Maou",
@@ -17381,5 +17437,5 @@
    "cloud": false
   }
  },
- "rev": 1796679434855
+ "rev": 1796683652101
 }
