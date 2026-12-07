@@ -4341,6 +4341,83 @@
      "vol": "Quyển 6 : Ruby chuộc tội",
      "file": "novels/zero-no-tsukaima/c59_mxdgc20y.txt",
      "words": 9398
+    },
+    {
+     "t": "Chương 1 : Sự Chênh Lệch Trong Nhận Thức Của Hai Người",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c60_mxdgkahn.txt",
+     "words": 5630
+    },
+    {
+     "t": "Chương 2 : Nàng Tiên",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c61_mxdgkahp.txt",
+     "words": 7330
+    },
+    {
+     "t": "Chương 3 : Thần Quan Romalia",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c62_mxdgkahr.txt",
+     "words": 8382
+    },
+    {
+     "t": "Chương 4 : Thư Ký Và Hoàng Đế",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c63_mxdgkahs.txt",
+     "words": 4055
+    },
+    {
+     "t": "Chương 5 : Cố Đô South Gotha",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c64_mxdgkaht.txt",
+     "words": 5855
+    },
+    {
+     "t": "Chương 6 : Đình Chiến",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c65_mxdgkahu.txt",
+     "words": 7095
+    },
+    {
+     "t": "Chương 7 : Lý Do Chiến Đấu",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c66_mxdgkahv.txt",
+     "words": 7005
+    },
+    {
+     "t": "Chương 8 : Vua Xứ Gallia",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c67_mxdgkahw.txt",
+     "words": 3244
+    },
+    {
+     "t": "Chương 9 : Tháo Chạy",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c68_mxdgkahx.txt",
+     "words": 6088
+    },
+    {
+     "t": "Chương 10 : Nơi Trú Ngụ Của Lòng Dũng Cảm",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c69_mxdgkahy.txt",
+     "words": 4761
+    },
+    {
+     "t": "Lời Kết",
+     "date": "2026-12-07",
+     "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
+     "file": "novels/zero-no-tsukaima/c70_mxdgkahz.txt",
+     "words": 1008
     }
    ],
    "title": "Zero No Tsukaima",
@@ -17298,5 +17375,5 @@
    "cloud": false
   }
  },
- "rev": 1796659207925
+ "rev": 1796659309269
 }
