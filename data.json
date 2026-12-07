@@ -11972,6 +11972,62 @@
      "vol": "Tập 6",
      "file": "novels/magika-no-kenshi-to-shoukan-maou/c46_mxdv21ha.txt",
      "words": 823
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c47_mxdwj1tn.txt",
+     "words": 0
+    },
+    {
+     "t": "Chương 1 - Cơ Hội Cuối Cùng, Ngọn Lửa Chiến Tranh Chợt Tắt",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c48_mxdwj1x3.txt",
+     "words": 15265
+    },
+    {
+     "t": "Chương 2 - Nữ Tượng Cột Chống, Học Viện Kỵ Sĩ",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c49_mxdwj1yd.txt",
+     "words": 22801
+    },
+    {
+     "t": "Chương 3 - Phía Sau Hậu Trường",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c50_mxdwj22o.txt",
+     "words": 26255
+    },
+    {
+     "t": "Chương 4 - Góc Chết, Khoảng Tối Duy Nhất Trên Thế Giới",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c51_mxdwj25s.txt",
+     "words": 24857
+    },
+    {
+     "t": "Chương 5 - Bạo Chúa, Các Vị Vua",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c52_mxdwj25w.txt",
+     "words": 9988
+    },
+    {
+     "t": "Chương 7 - Đêm Của Trái Tim",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c53_mxdwj272.txt",
+     "words": 1737
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-07",
+     "vol": "Tập 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c54_mxdwj280.txt",
+     "words": 832
     }
    ],
    "title": "Magika No Kenshi To Shoukan Maou",
@@ -17473,5 +17529,5 @@
    "cloud": false
   }
  },
- "rev": 1796685722683
+ "rev": 1796686125080
 }
