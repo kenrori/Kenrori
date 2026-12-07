@@ -185,7 +185,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
 
 <div class="tdxbk" id="kd_bk" hidden></div>
 <div class="tdxg"><div class="tdxc"><div class="tdxch"><b>Bản gốc</b><span class="tdxchr"><small id="kd_n"></small><label class="btn sm" for="kd_file" title="Nhận .txt, .epub, .docx. Có thể kéo thả file vào ô bên dưới.">Nhập từ file</label><input type="file" id="kd_file" accept=".txt,.epub,.docx,text/plain,application/epub+zip" hidden></span></div><small class="tdxl tdxfm" id="kd_fm"></small><textarea id="kd_in" placeholder="Dán chữ cần dịch vào đây, hoặc kéo thả file .txt, .epub, .docx vào ô này..." spellcheck="false"></textarea>
-<div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button><label class="tdxrv" title="Sau khi dịch, AI đọc lại bản dịch cùng bản gốc để sửa chỗ dịch sai, sót ý, xưng hô lệch, câu cứng và lỗi chính tả. Lâu và tốn lượt gấp đôi."><input type="checkbox" id="kd_rev"> Biên tập lại lần 2 <small>(hay hơn, gấp đôi lượt)</small></label><small class="tdxkb">Ctrl + Enter để dịch</small></div><p class="tdxest" id="kd_est" aria-live="polite" hidden></p></div>
+<div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button><label class="tdxrv" title="Sau khi dịch, AI đọc lại bản dịch cùng bản gốc để sửa chỗ dịch sai, sót ý, xưng hô lệch, câu cứng và lỗi chính tả. Lâu và tốn lượt gấp đôi."><input type="checkbox" id="kd_rev"> Biên tập lại lần 2 <small>(hay hơn, gấp đôi lượt)</small></label><label class="tdxrv" title="Mặc định, đoạn nào đã dịch trước đó (cùng cài đặt) sẽ được dùng lại để tiết kiệm token. Chọn mục này để AI dịch mới toàn bộ."><input type="checkbox" id="kd_tmx"> Dịch lại cả đoạn đã dịch</label><small class="tdxkb">Ctrl + Enter để dịch</small></div><p class="tdxest" id="kd_est" aria-live="polite" hidden></p></div>
 <div class="tdxc"><div class="tdxch"><b>Bản dịch</b><small id="kd_p" role="status" aria-live="polite"></small></div><div class="tdxpb" id="kd_pb" hidden><i></i></div><textarea id="kd_out" placeholder="Bản dịch hiện ở đây. Sửa thoải mái trước khi chép."></textarea>
 <div class="tdxa"><button type="button" class="btn" id="kd_cp">Sao chép</button><span class="tdxdl"><select id="kd_dlf" class="tdxfmt" aria-label="Định dạng tải về"><option value="txt">.txt</option><option value="epub">.epub</option><option value="docx">.docx (Word)</option><option value="pdf">.pdf</option></select><button type="button" class="btn" id="kd_dl">Tải về</button></span><button type="button" class="btn" id="kd_vcb">Soát chính tả</button></div></div></div>
 <div class="tdxv" id="kd_vc" hidden></div>
@@ -205,7 +205,9 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     const curModel = () => admin ? "" : ((myProv() || {}).model || ($("#kd_model") && $("#kd_model").value.trim()) || "");
     const curType = () => admin ? "" : ((myProv() || {}).type || ($("#kd_type") && $("#kd_type").value) || "");
     const optSys = src => sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: $("#kd_dlg").value === "dash", hon: $("#kd_hon").value, style: $("#kd_style").value.trim() });
-    const estOf = text => { const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value, m = curModel(); return { ...estTok(text, src, optSys(src), $("#kd_rev").checked, /gemini-3/.test(m)), m, ty: curType() } };
+    // Phần chữ thật sự phải gửi đi: bỏ các đoạn đã có trong bộ nhớ đoạn đã dịch
+    const missOf = (text, src) => { if (!tmOn() || !TM.size) return { t: text, r: 0, n: 0 }; const kb = tmBase(optSys(src)), P = paras(text), M = P.filter(p => !TM.has(hsh(kb + "\n" + p))); return { t: M.join("\n\n"), r: P.length - M.length, n: P.length } };
+    const estOf = text => { const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value, m = curModel(), ms = missOf(text, src), e = ms.t ? estTok(ms.t, src, optSys(src), $("#kd_rev").checked, /gemini-3/.test(m)) : { i: 0, o: 0, n: 0 }; return { ...e, m, ty: curType(), r: ms.r, pn: ms.n } };
     const costLine = (e, pre) => { const pr = PRICE(e.m), free = e.ty === "gemini" || e.ty === "groq";
       if (pr && !pr[0] && !pr[1]) return `${pre}model miễn phí, không mất tiền.`;
       if (!pr) return admin ? `${pre}chi phí tùy dịch vụ AI đang cài.` : `${pre}chưa có bảng giá cho model này${free ? "; gói miễn phí thì không mất tiền" : ""}.`;
@@ -213,9 +215,10 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     let estT = 0; const estSoon = () => { clearTimeout(estT); estT = setTimeout(upEst, 350) };
     function upEst() { const b = $("#kd_est"), t = inp.value.trim(); if (!b) return; if (!t) { b.hidden = true; return } b.hidden = false;
       if ($("#kd_eng") && $("#kd_eng").value === "fast") { b.innerHTML = "<b>Dịch nhanh trên máy</b> không dùng AI nên không tốn token."; return }
-      const e = estOf(t); b.innerHTML = `<b>Ước tính:</b> khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về${e.n > 1 ? ` (${e.n} phần)` : ""}${$("#kd_rev").checked ? ", đã tính biên tập lần 2" : ""}. ${costLine(e, "Chi phí: ")}` }
+      const e = estOf(t); if (e.r && e.r === e.pn) { b.innerHTML = `<b>Cả ${e.pn} đoạn đều đã dịch trước đó</b> với cùng cài đặt, bấm Dịch sẽ lấy lại ngay, không tốn token. Muốn AI dịch mới thì chọn "Dịch lại cả đoạn đã dịch".`; return }
+      b.innerHTML = `<b>Ước tính:</b> khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về${e.n > 1 ? ` (${e.n} phần)` : ""}${$("#kd_rev").checked ? ", đã tính biên tập lần 2" : ""}.${e.r ? ` <b>Dùng lại ${e.r}/${e.pn} đoạn đã dịch</b>, chỉ gửi ${e.pn - e.r} đoạn mới hoặc đã sửa.` : ""} ${costLine(e, "Chi phí: ")}` }
     inp.addEventListener("input", cnt); cnt();
-    ["kd_src", "kd_genre", "kd_dlg", "kd_hon", "kd_rev", "kd_eng", "kd_type", "kd_msel", "kd_model", "kd_gl", "kd_style"].forEach(id => { const x = $("#" + id); if (x) { x.addEventListener("change", estSoon); x.addEventListener("input", estSoon) } });
+    ["kd_src", "kd_genre", "kd_dlg", "kd_hon", "kd_rev", "kd_tmx", "kd_eng", "kd_type", "kd_msel", "kd_model", "kd_gl", "kd_style"].forEach(id => { const x = $("#" + id); if (x) { x.addEventListener("change", estSoon); x.addEventListener("input", estSoon) } });
     if (o.setGl) o.setGl(t => { $("#kd_gl").value = t; LS.set("kd_gl", t) });
     // khóa AI của người dùng (trang chính)
     if (!admin) {
@@ -237,24 +240,50 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     // Số token thật mà dịch vụ báo về (Gemini, Claude, OpenAI, OpenRouter có báo; dịch vụ khác thì bỏ qua)
     let USED = { i: 0, o: 0, k: 0 }; const addU = () => { if (LASTU) { USED.i += LASTU.i; USED.o += LASTU.o; USED.k++ } LASTU = null };
     const usedTxt = () => { if (!USED.k) return ""; const pr = admin ? null : PRICE(curModel()); return ` Đã dùng ${fmtTok(USED.i)} token gửi đi, ${fmtTok(USED.o)} token nhận về${pr && (pr[0] || pr[1]) ? `, nếu trả phí thì ${fmtUsd(USED.i / 1e6 * pr[0] + USED.o / 1e6 * pr[1])}` : ""}.` };
+    /* Bộ nhớ đoạn đã dịch: mỗi đoạn gốc + cài đặt dịch (thể loại, bảng tên, văn phong, model, biên tập lần 2) -> bản dịch.
+       Dịch lại thì đoạn nào không đổi được lấy từ đây, chỉ gửi đoạn mới hoặc đã sửa. Lưu trên máy này (IndexedDB), tối đa 4.000 đoạn. */
+    const TMX = 4000; let TM = new Map(), tmT = 0, LAST = null;
+    const tmDb = (op, v) => new Promise(ok => { try { const r = indexedDB.open("kenrori-dich-tm", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onerror = () => ok(null);
+      r.onsuccess = () => { const tx = r.result.transaction("p", op === "get" ? "readonly" : "readwrite"), os = tx.objectStore("p"), q = op === "get" ? os.get("all") : op === "del" ? os.delete("all") : os.put(v, "all"); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null) } } catch (e) { ok(null) } });
+    const tmReady = tmDb("get").then(a => { if (Array.isArray(a)) TM = new Map(a); estSoon() });
+    const tmSave = () => { clearTimeout(tmT); tmT = setTimeout(() => tmDb("put", [...TM]), 800) };
+    const tmSet = (k, v) => { TM.delete(k); TM.set(k, v); while (TM.size > TMX) TM.delete(TM.keys().next().value); tmSave() };
+    const hsh = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677) } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) };
+    const paras = t => t.replace(/\r/g, "").split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean);
+    const tmBase = sys => hsh(sys + "|" + (admin ? "admin" : curModel()) + "|" + ($("#kd_rev").checked ? 1 : 0));
+    const tmOn = () => !$("#kd_tmx") || !$("#kd_tmx").checked;
+    // Bạn sửa tay bản dịch rồi dịch lại: các đoạn đã sửa được ghi vào bộ nhớ, lần sau dùng bản đã sửa
+    const tmEdits = () => { if (!LAST || out.value === LAST.o) return; const op = paras(out.value); if (op.length !== LAST.v.length) return; op.forEach((x, i) => { if (x !== LAST.v[i] && LAST.k[i]) tmSet(LAST.k[i], x) }) };
     async function runTr(quiet) {
       const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return false }
-      const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true); out.value = "";
+      const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true);
       try {
-        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
+        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = ""; out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
         if (!BATCH) USED = { i: 0, o: 0, k: 0 };
-        const sys = sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: $("#kd_dlg").value === "dash", hon: $("#kd_hon").value, style: $("#kd_style").value.trim() }), C = chunks(text), done = [], rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
-        for (let i = 0; i < C.length; i++) {
-          if (STOP) break; prog((BK && CUR >= 0 && BATCH ? `Chương ${BATCH}: ` : "") + (C.length > 1 ? `đang dịch phần ${i + 1}/${C.length}...` : "đang dịch...")); pbar((PBN + i / C.length) / PBT);
-          const ctx = i ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${C[i - 1].slice(-500)}\n[Đã dịch] …${(done[i - 1] || "").slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
-          let live = ""; let t = clean(await ai(ctx + C[i], { sys, onDelta: d => { live += d; out.value = [...done, live].join("\n\n") } })); addU();
-          if (rev && !STOP) { prog(C.length > 1 ? `Đang biên tập lại phần ${i + 1}/${C.length}...` : "Đang biên tập lại..."); let l2 = "";
-            try { const t2 = clean(await ai(`BẢN GỐC:\n${C[i]}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 += d; out.value = [...done, l2].join("\n\n") } })); addU(); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
-          done.push(t); out.value = done.join("\n\n");
+        await tmReady; tmEdits(); out.value = "";
+        const sys = optSys(src), rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
+        const P = paras(text), kb = tmBase(sys), K = P.map(p => hsh(kb + "\n" + p)), use = tmOn(), V = P.map((p, i) => use && TM.has(K[i]) ? TM.get(K[i]) : null), reused = V.filter(x => x != null).length;
+        // Gom các đoạn chưa có bản dịch liền nhau thành từng nhóm, mỗi nhóm chia phần như cũ (khoảng 2.500 ký tự)
+        const jobs = []; for (let i = 0; i < P.length;) { if (V[i] != null) { i++; continue } let j = i; while (j < P.length && V[j] == null) j++; let at = i; for (const c of chunks(P.slice(i, j).join("\n\n"))) { const n = paras(c).length; jobs.push({ at, n, c }); at += n } i = j }
+        const show = (k, live) => { out.value = V.map((x, i) => x != null ? x : k != null && i === k ? live : null).filter(x => x != null).join("\n\n") };
+        const pre = BK && CUR >= 0 && BATCH ? `Chương ${BATCH}: ` : "", rs = reused ? `, dùng lại ${reused}/${P.length} đoạn đã dịch` : "";
+        show();
+        for (let q = 0; q < jobs.length; q++) {
+          if (STOP) break; const { at, n, c } = jobs[q]; prog(pre + (jobs.length > 1 ? `đang dịch phần ${q + 1}/${jobs.length}${rs}...` : `đang dịch${rs}...`)); pbar((PBN + q / jobs.length) / PBT);
+          const pv = V.slice(0, at).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
+          const ctx = at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-500)}\n[Đã dịch] …${pv.slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
+          let live = ""; let t = clean(await ai(ctx + c, { sys, onDelta: d => { live += d; show(at, live) } })); addU();
+          if (rev && !STOP) { prog(pre + (jobs.length > 1 ? `Đang biên tập lại phần ${q + 1}/${jobs.length}...` : "Đang biên tập lại...")); let l2 = "";
+            try { const t2 = clean(await ai(`BẢN GỐC:\n${c}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 += d; show(at, l2) } })); addU(); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
+          // Bản dịch đủ số đoạn thì ghi từng đoạn vào bộ nhớ; lệch số đoạn thì giữ nguyên cả phần, không ghi nhớ
+          const tp = paras(t); if (tp.length === n) tp.forEach((x, i) => { V[at + i] = x; tmSet(K[at + i], x) }); else { V[at] = t; for (let i = 1; i < n; i++) V[at + i] = "" }
+          show();
         }
-        prog((STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự.`) + usedTxt()); if (!STOP && !quiet) vcRun(true);
+        out.value = V.filter(x => x).join("\n\n");
+        { const v = [], k = []; V.forEach((x, i) => { if (!x) return; const xs = paras(x); xs.forEach(y => { v.push(y); k.push(xs.length === 1 ? K[i] : null) }) }); LAST = { o: out.value, v, k } }
+        prog((STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự${reused === P.length ? ". Cả bài đã dịch trước đó nên lấy lại ngay, không tốn token" : reused ? `. Dùng lại ${reused}/${P.length} đoạn đã dịch, chỉ gửi ${P.length - reused} đoạn` : ""}.`) + usedTxt()); if (!STOP && !quiet) vcRun(true);
         return !STOP;
-      } catch (e) { prog("Lỗi: " + e.message); if (quiet) throw e; return false } finally { busy(false); if (!BATCH) pbar(null); keepW() }
+      } catch (e) { prog("Lỗi: " + e.message); if (quiet) throw e; return false } finally { busy(false); if (!BATCH) pbar(null); keepW(); estSoon() }
     }
     /* ---------- Nhập file, chia chương, dịch hàng loạt ---------- */
     let BK = null, CUR = -1, BATCH = "", PBN = 0, PBT = 1;
@@ -318,7 +347,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
       b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small>${(() => { const L = C.filter(c => c.on && !c.out); if (!L.length || ($("#kd_eng") && $("#kd_eng").value === "fast")) return ""; const e = estOf(L.map(c => c.text).join("\n\n")); return `<small class="tdxl tdxbe">Dịch ${L.length} chương chưa dịch: khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} nhận về. ${costLine(e, "")}</small>` })()}</div>
 <span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng</button></span></div>
 <ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>` };
-    const view = i => { CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
+    const view = i => { LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
     out.addEventListener("input", () => { if (BK && CUR >= 0 && BK.chapters[CUR].out != null && inp.value === BK.chapters[CUR].text) BK.chapters[CUR].out = out.value });
     $("#kd_file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadFile(f) };
     ["dragover", "dragenter"].forEach(ev => inp.addEventListener(ev, e => { if ([...(e.dataTransfer.types || [])].includes("Files")) { e.preventDefault(); inp.classList.add("tdxdrop") } }));
@@ -384,7 +413,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
         const gl = $("#kd_gl"); gl.value = (gl.value.trim() ? gl.value.trim() + "\n" : "") + add.join("\n"); gl.dispatchEvent(new Event("input")); m.textContent = `Đã thêm ${add.length} tên. Xem lại và sửa cho đúng ý bạn trước khi dịch.` }
       catch (x) { m.textContent = "Lỗi: " + x.message } finally { b.disabled = false } };
     $("#kd_stop").onclick = () => { STOP = true; prog("Đang dừng sau phần hiện tại...") };
-    $("#kd_clr").onclick = () => { inp.value = ""; out.value = ""; prog(""); cnt(); keepW(); inp.focus() };
+    $("#kd_clr").onclick = () => { LAST = null; inp.value = ""; out.value = ""; prog(""); cnt(); keepW(); inp.focus() };
     inp.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!$("#kd_go").disabled) runTr() } });
     // số tên trong bảng tên
     const glc = () => { const n = glOf($("#kd_gl").value).length; $("#kd_glc").textContent = n ? `${n} tên` : "giữ tên nhân vật nhất quán" }; $("#kd_gl").addEventListener("input", glc); glc();
