@@ -12105,6 +12105,42 @@
    "sched": "",
    "format": "Light Novel",
    "cover": "images/scp-foundation-iris-through-the-looking-glass-bia-mx66uaoq.jpg"
+  },
+  {
+   "slug": "osananajimi-wa-sasoeba-itsu-de-mo-dekiru-kankei",
+   "chapters": [],
+   "title": "Osananajimi Wa Sasoeba Itsu De Mo Dekiru Kankei",
+   "orig": "幼なじみは誘えばいつでもデキる関係",
+   "alts": [
+    "My Childhood Friend Is Always Down Whenever I Make a Move"
+   ],
+   "artist": "Unasaka",
+   "author": "Kagami Yuu",
+   "country": "",
+   "age": "",
+   "status": "Sắp ra mắt",
+   "genres": [
+    "Lãng mạn",
+    "Harem",
+    "Học đường",
+    "Hài hước",
+    "Romance",
+    "Ecchi",
+    "Comedy",
+    "Slice of Life"
+   ],
+   "desc": "",
+   "src": "",
+   "team": [
+    {
+     "r": "",
+     "n": "Kenrori"
+    }
+   ],
+   "prog": "",
+   "sched": "",
+   "format": "Light Novel",
+   "cover": "images/osananajimi-wa-sasoeba-itsu-de-mo-dekiru-kankei-bia-mxdwaf9r.jpg"
   }
  ],
  "manga": [
@@ -17437,5 +17473,5 @@
    "cloud": false
   }
  },
- "rev": 1796683652101
+ "rev": 1796685722683
 }
