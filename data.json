@@ -3991,6 +3991,62 @@
      "vol": "Tập 1",
      "file": "novels/zero-no-tsukaima/c9_mx1xma4z.txt",
      "words": 10276
+    },
+    {
+     "t": "Chương 1 : Bí Mật Con Thuyền Nhỏ",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c10_mxdbio3o.txt",
+     "words": 5411
+    },
+    {
+     "t": "Chương 2 : Nỗi Sầu Muộn Của Vương Nữ",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c11_mxdbio83.txt",
+     "words": 7095
+    },
+    {
+     "t": "Chương 3 : Lời Thỉnh Cầu Từ Cô Bạn Thuở Nhỏ",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c12_mxdbiobp.txt",
+     "words": 4899
+    },
+    {
+     "t": "Chương 5 : Ngày Nghỉ Chờ Đến Khi Rời Cảng",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c13_mxdbiode.txt",
+     "words": 7723
+    },
+    {
+     "t": "Chương 6 : Bạch Quốc",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c14_mxdbioew.txt",
+     "words": 5386
+    },
+    {
+     "t": "Chương 7 : Vương Tử Của Vong Quốc",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c15_mxdbiog6.txt",
+     "words": 2897
+    },
+    {
+     "t": "Chương 8 : Đêm Trước Trận Chiến Tại Newcastle",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c16_mxdbiog7.txt",
+     "words": 5310
+    },
+    {
+     "t": "Chương 9 : Quyết Chiến",
+     "date": "2026-12-07",
+     "vol": "Quyển 2 : Cơn gió xứ Albion",
+     "file": "novels/zero-no-tsukaima/c17_mxdbiojf.txt",
+     "words": 7396
     }
    ],
    "title": "Zero No Tsukaima",
@@ -16944,5 +17000,5 @@
    "cloud": false
   }
  },
- "rev": 1796295455927
+ "rev": 1796650835494
 }
