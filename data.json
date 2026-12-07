@@ -4047,6 +4047,12 @@
      "vol": "Quyển 2 : Cơn gió xứ Albion",
      "file": "novels/zero-no-tsukaima/c17_mxdbiojf.txt",
      "words": 7396
+    },
+    {
+     "t": "Chương 4 : Thành Phố Cảng La Rochelle",
+     "date": "2026-12-07",
+     "file": "novels/zero-no-tsukaima/c18_mxdcbzvq.txt",
+     "words": 7588
     }
    ],
    "title": "Zero No Tsukaima",
@@ -17004,5 +17010,5 @@
    "cloud": false
   }
  },
- "rev": 1796651833722
+ "rev": 1796652203907
 }
