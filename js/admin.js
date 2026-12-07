@@ -1201,7 +1201,7 @@ $("#t_notes").addEventListener("input", () => { if (trSlug) ls.set("nt:" + trSlu
 /* ----- Nhiều dịch vụ AI ----- */
 const PV = {
   gemini: { n: "Gemini", m: "gemini-3.6-flash", h: "(lấy tại aistudio.google.com/apikey)" },
-  anthropic: { n: "Claude", m: "claude-sonnet-5-5", h: "(lấy tại console.anthropic.com)" },
+  anthropic: { n: "Claude", m: "claude-sonnet-5-5", h: "(lấy tại platform.claude.com)" },
   openai: { n: "OpenAI", m: "gpt-6-luna", h: "(lấy tại platform.openai.com)" },
   groq: { n: "Groq", m: "openai/gpt-oss-120b", h: "(lấy tại console.groq.com)", url: "https://api.groq.com/openai/v1" },
   openrouter: { n: "OpenRouter", m: "openrouter/free", h: "(lấy tại openrouter.ai/keys)" },
@@ -1263,7 +1263,7 @@ async function pvFetchUI() {
     st.className = "pvmst ok"; st.innerHTML = `Key hợp lệ, có ${L.length} model. Chọn model rồi bấm <b>Lưu dịch vụ</b>. <button type="button" class="lnk" id="pv_mtype">Gõ tên khác</button>`;
   } catch (e) { if (q !== pvMQ) return; sel.hidden = true; $("#pv_model").hidden = false; st.className = "pvmst err"; st.textContent = e.message }
 }
-const pvTypeUI = () => { const t = $("#pv_type").value; $("#pv_msel").hidden = true; $("#pv_model").hidden = false; $("#pv_mst").textContent = ""; $("#pv_model").value = PV[t].m; $("#pv_models").innerHTML = (PVM[t] || []).map(([id, d]) => `<option value="${esc(id)}">${esc(d)}</option>`).join(""); $("#pv_free").textContent = PVF[t] || ""; $("#pv_model").placeholder = t === "custom" ? "deepseek-chat, llama3.1..." : ""; $("#pv_urlw").hidden = t !== "custom"; $("#pv_hint").textContent = PV[t].h };
+const pvTypeUI = () => { const t = $("#pv_type").value; $("#pv_msel").hidden = true; $("#pv_model").hidden = false; $("#pv_mst").textContent = ""; $("#pv_model").value = PV[t].m; $("#pv_models").innerHTML = (PVM[t] || []).map(([id, d]) => `<option value="${esc(id)}">${esc(d)}</option>`).join(""); { const hw = window.KDICH && KDICH.howHtml ? KDICH.howHtml(t, true) : ""; const f = $("#pv_free"); if (hw) { f.innerHTML = hw; f.classList.add("tdxhow") } else { f.textContent = PVF[t] || ""; f.classList.remove("tdxhow") } } $("#pv_model").placeholder = t === "custom" ? "deepseek-chat, llama3.1..." : ""; $("#pv_urlw").hidden = t !== "custom"; $("#pv_hint").textContent = PV[t].h };
 $("#pv_type").onchange = () => { pvTypeUI(); pvFetchUI() }; pvTypeUI();
 $("#pv_key").addEventListener("input", () => { $("#pv_msg").textContent = ""; clearTimeout(pvMT); pvMT = setTimeout(pvFetchUI, 700) });
 $("#pv_key").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#pv_add").click() } });
