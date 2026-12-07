@@ -3913,7 +3913,7 @@
     {
      "t": "Minh Họa",
      "date": "2026-11-26",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "pages": [
       "novels/zero-no-tsukaima/c1_mwxgfzf2/001.webp",
       "novels/zero-no-tsukaima/c1_mwxgfzf2/002.webp",
@@ -3939,56 +3939,56 @@
     {
      "t": "Chương 1: Tôi Là Sử Ma",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c2_mx1xma4q.txt",
      "words": 7704
     },
     {
      "t": "Chương 2: Louise Zero",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c3_mx1xma4s.txt",
      "words": 5484
     },
     {
      "t": "Chương 3: Huyền Thoại",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c4_mx1xma4t.txt",
      "words": 11376
     },
     {
      "t": "Chương 4: Gandálfr - Chương 1 : Một Ngày Làm Sử Ma",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c5_mx1xma4v.txt",
      "words": 6346
     },
     {
      "t": "Chương 5: Gandálfr - Chương 2 : Kirche Nóng Bỏng",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c6_mx1xma4w.txt",
      "words": 5088
     },
     {
      "t": "Chương 6: Gandálfr - Chương 3 : Tiệm Buôn Vũ Khí Ở Tristain",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c7_mx1xma4x.txt",
      "words": 6032
     },
     {
      "t": "Chương 7: Gandálfr - Chương 4 : Fouquet Đất Vụn",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c8_mx1xma4y.txt",
      "words": 4433
     },
     {
      "t": "Chương 8: Gandálfr - Chương 5 : Quyền Trượng Hủy Diệt",
      "date": "2026-11-29",
-     "vol": "Tập 1",
+     "vol": "Quyển 1: Sử Ma của Zero",
      "file": "novels/zero-no-tsukaima/c9_mx1xma4z.txt",
      "words": 10276
     },
@@ -4164,8 +4164,8 @@
    "format": "Light Novel",
    "cover": "images/zero-no-tsukaima-bia.jpg",
    "vc": {
-    "Tập 1": "images/zero-no-tsukaima-tap-1-mwxgllzl.jpg",
-    "Quyển 2 : Cơn gió xứ Albion": "images/zero-no-tsukaima-quyen-2-con-gio-xu-albion-mxdc428u.jpg"
+    "Quyển 2 : Cơn gió xứ Albion": "images/zero-no-tsukaima-quyen-2-con-gio-xu-albion-mxdc428u.jpg",
+    "Quyển 1: Sử Ma của Zero": "images/zero-no-tsukaima-tap-1-mwxgllzl.jpg"
    },
    "country": "",
    "age": ""
@@ -17081,5 +17081,5 @@
    "cloud": false
   }
  },
- "rev": 1796656009599
+ "rev": 1796656838609
 }
