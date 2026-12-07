@@ -3993,34 +3993,6 @@
      "words": 10276
     },
     {
-     "t": "Chương 5 : Ngọn Lửa Hai Mươi Năm Về Trước",
-     "date": "2026-12-07",
-     "vol": "Quyển 1: Sử Ma của Zero",
-     "file": "novels/zero-no-tsukaima/c56_mxdgc1u8.txt",
-     "words": 4102
-    },
-    {
-     "t": "Chương 6 : Xuất Kích",
-     "date": "2026-12-07",
-     "vol": "Quyển 1: Sử Ma của Zero",
-     "file": "novels/zero-no-tsukaima/c57_mxdgc1u9.txt",
-     "words": 8540
-    },
-    {
-     "t": "Chương 7 : Ảo Ảnh Ở Dartanelles",
-     "date": "2026-12-07",
-     "vol": "Quyển 1: Sử Ma của Zero",
-     "file": "novels/zero-no-tsukaima/c58_mxdgc20w.txt",
-     "words": 6360
-    },
-    {
-     "t": "Chương 8 : Ngọn Lửa Chuộc Tội",
-     "date": "2026-12-07",
-     "vol": "Quyển 1: Sử Ma của Zero",
-     "file": "novels/zero-no-tsukaima/c59_mxdgc20y.txt",
-     "words": 9398
-    },
-    {
      "t": "Chương 1 : Bí Mật Con Thuyền Nhỏ",
      "date": "2026-12-07",
      "vol": "Quyển 2 : Cơn gió xứ Albion",
@@ -4112,6 +4084,13 @@
      "words": 6404
     },
     {
+     "t": "Chương 4 : Trung Đội Trưởng Guiche Và Sĩ Quan Dự Bị Malicorne",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c55_mxdgc1u7.txt",
+     "words": 4639
+    },
+    {
      "t": "Chương 5 : Công Xưởng Và Hoàng Cung",
      "date": "2026-12-07",
      "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
@@ -4152,13 +4131,6 @@
      "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
      "file": "novels/zero-no-tsukaima/c28_mxdeljqo.txt",
      "words": 7735
-    },
-    {
-     "t": "Chương 4 : Trung Đội Trưởng Guiche Và Sĩ Quan Dự Bị Malicorne",
-     "date": "2026-12-07",
-     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
-     "file": "novels/zero-no-tsukaima/c55_mxdgc1u7.txt",
-     "words": 4639
     },
     {
      "t": "Lời Mở Đầu",
@@ -4245,53 +4217,11 @@
      "words": 5288
     },
     {
-     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 2",
-     "date": "2026-12-07",
-     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
-     "file": "novels/zero-no-tsukaima/c41_mxdg8bgc.txt",
-     "words": 5453
-    },
-    {
-     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 3",
-     "date": "2026-12-07",
-     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
-     "file": "novels/zero-no-tsukaima/c42_mxdg8bi2.txt",
-     "words": 3770
-    },
-    {
-     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 4",
-     "date": "2026-12-07",
-     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
-     "file": "novels/zero-no-tsukaima/c43_mxdg8bjg.txt",
-     "words": 5923
-    },
-    {
      "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 1",
      "date": "2026-12-07",
      "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
      "file": "novels/zero-no-tsukaima/c44_mxdg8bky.txt",
      "words": 5697
-    },
-    {
-     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 2",
-     "date": "2026-12-07",
-     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
-     "file": "novels/zero-no-tsukaima/c45_mxdg8bmj.txt",
-     "words": 3765
-    },
-    {
-     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 3",
-     "date": "2026-12-07",
-     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
-     "file": "novels/zero-no-tsukaima/c46_mxdg8bmk.txt",
-     "words": 3605
-    },
-    {
-     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 4",
-     "date": "2026-12-07",
-     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
-     "file": "novels/zero-no-tsukaima/c47_mxdg8bpb.txt",
-     "words": 1140
     },
     {
      "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 1",
@@ -4301,6 +4231,20 @@
      "words": 4317
     },
     {
+     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 2",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c41_mxdg8bgc.txt",
+     "words": 5453
+    },
+    {
+     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 2",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c45_mxdg8bmj.txt",
+     "words": 3765
+    },
+    {
      "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 2",
      "date": "2026-12-07",
      "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
@@ -4308,11 +4252,39 @@
      "words": 4275
     },
     {
+     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 3",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c42_mxdg8bi2.txt",
+     "words": 3770
+    },
+    {
+     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 3",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c46_mxdg8bmk.txt",
+     "words": 3605
+    },
+    {
      "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 3",
      "date": "2026-12-07",
      "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
      "file": "novels/zero-no-tsukaima/c50_mxdg8bt8.txt",
      "words": 4948
+    },
+    {
+     "t": "Tập 1 : Quán Trọ 『Nàng Tiên Quyến Rũ』 - Chương 4",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c43_mxdg8bjg.txt",
+     "words": 5923
+    },
+    {
+     "t": "Tập 2 : Khi Ngọn Lửa Gặp Gỡ, Khi Cơn Gió Kết Bạn - Chương 4",
+     "date": "2026-12-07",
+     "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
+     "file": "novels/zero-no-tsukaima/c47_mxdg8bpb.txt",
+     "words": 1140
     },
     {
      "t": "Tập 3 : Ngày Nghỉ Tại Tristania - Chương 4",
@@ -4341,6 +4313,34 @@
      "vol": "Quyển 6 : Ruby chuộc tội",
      "file": "novels/zero-no-tsukaima/c54_mxdgc1my.txt",
      "words": 7658
+    },
+    {
+     "t": "Chương 5 : Ngọn Lửa Hai Mươi Năm Về Trước",
+     "date": "2026-12-07",
+     "vol": "Quyển 6 : Ruby chuộc tội",
+     "file": "novels/zero-no-tsukaima/c56_mxdgc1u8.txt",
+     "words": 4102
+    },
+    {
+     "t": "Chương 6 : Xuất Kích",
+     "date": "2026-12-07",
+     "vol": "Quyển 6 : Ruby chuộc tội",
+     "file": "novels/zero-no-tsukaima/c57_mxdgc1u9.txt",
+     "words": 8540
+    },
+    {
+     "t": "Chương 7 : Ảo Ảnh Ở Dartanelles",
+     "date": "2026-12-07",
+     "vol": "Quyển 6 : Ruby chuộc tội",
+     "file": "novels/zero-no-tsukaima/c58_mxdgc20w.txt",
+     "words": 6360
+    },
+    {
+     "t": "Chương 8 : Ngọn Lửa Chuộc Tội",
+     "date": "2026-12-07",
+     "vol": "Quyển 6 : Ruby chuộc tội",
+     "file": "novels/zero-no-tsukaima/c59_mxdgc20y.txt",
+     "words": 9398
     }
    ],
    "title": "Zero No Tsukaima",
@@ -17298,5 +17298,5 @@
    "cloud": false
   }
  },
- "rev": 1796658925245
+ "rev": 1796659207925
 }
