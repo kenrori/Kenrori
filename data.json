@@ -3993,6 +3993,34 @@
      "words": 10276
     },
     {
+     "t": "Chương 5 : Ngọn Lửa Hai Mươi Năm Về Trước",
+     "date": "2026-12-07",
+     "vol": "Quyển 1: Sử Ma của Zero",
+     "file": "novels/zero-no-tsukaima/c56_mxdgc1u8.txt",
+     "words": 4102
+    },
+    {
+     "t": "Chương 6 : Xuất Kích",
+     "date": "2026-12-07",
+     "vol": "Quyển 1: Sử Ma của Zero",
+     "file": "novels/zero-no-tsukaima/c57_mxdgc1u9.txt",
+     "words": 8540
+    },
+    {
+     "t": "Chương 7 : Ảo Ảnh Ở Dartanelles",
+     "date": "2026-12-07",
+     "vol": "Quyển 1: Sử Ma của Zero",
+     "file": "novels/zero-no-tsukaima/c58_mxdgc20w.txt",
+     "words": 6360
+    },
+    {
+     "t": "Chương 8 : Ngọn Lửa Chuộc Tội",
+     "date": "2026-12-07",
+     "vol": "Quyển 1: Sử Ma của Zero",
+     "file": "novels/zero-no-tsukaima/c59_mxdgc20y.txt",
+     "words": 9398
+    },
+    {
      "t": "Chương 1 : Bí Mật Con Thuyền Nhỏ",
      "date": "2026-12-07",
      "vol": "Quyển 2 : Cơn gió xứ Albion",
@@ -4124,6 +4152,13 @@
      "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
      "file": "novels/zero-no-tsukaima/c28_mxdeljqo.txt",
      "words": 7735
+    },
+    {
+     "t": "Chương 4 : Trung Đội Trưởng Guiche Và Sĩ Quan Dự Bị Malicorne",
+     "date": "2026-12-07",
+     "vol": "Quyển 3 : Sách cầu nguyện của Thủy tổ",
+     "file": "novels/zero-no-tsukaima/c55_mxdgc1u7.txt",
+     "words": 4639
     },
     {
      "t": "Lời Mở Đầu",
@@ -4285,6 +4320,27 @@
      "vol": "Quyển 5 : Ngày nghỉ tại Tristania",
      "file": "novels/zero-no-tsukaima/c51_mxdg8bt9.txt",
      "words": 6844
+    },
+    {
+     "t": "Chương 1 : Về Thăm Nhà",
+     "date": "2026-12-07",
+     "vol": "Quyển 6 : Ruby chuộc tội",
+     "file": "novels/zero-no-tsukaima/c52_mxdgc1mv.txt",
+     "words": 6723
+    },
+    {
+     "t": "Chương 2 : Cattleya",
+     "date": "2026-12-07",
+     "vol": "Quyển 6 : Ruby chuộc tội",
+     "file": "novels/zero-no-tsukaima/c53_mxdgc1mx.txt",
+     "words": 7402
+    },
+    {
+     "t": "Chương 3 : Công Tước La Vallière",
+     "date": "2026-12-07",
+     "vol": "Quyển 6 : Ruby chuộc tội",
+     "file": "novels/zero-no-tsukaima/c54_mxdgc1my.txt",
+     "words": 7658
     }
    ],
    "title": "Zero No Tsukaima",
@@ -17242,5 +17298,5 @@
    "cloud": false
   }
  },
- "rev": 1796658750744
+ "rev": 1796658925245
 }
