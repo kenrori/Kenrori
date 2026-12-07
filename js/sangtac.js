@@ -1797,7 +1797,11 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
       out += m[1] ? `<img class="cms" src="${esc(m[1])}" alt="Nhãn dán" loading="lazy">` : `<img class="cmg" src="${esc(m[2])}" alt="GIF" loading="lazy">`;
     }
     out += esc(t.slice(last)); txt += t.slice(last);
-    return { html: out.replace(/\n{3,}/g, "\n\n"), big: !n && txt.trim().length > 0 && BIG.test(txt.trim()) };
+    // Dòng bắt đầu bằng "> " là câu trích từ truyện: hiện thành khung trích dẫn
+    const L = out.replace(/\n{3,}/g, "\n\n").split("\n"), R = []; let q = null;
+    L.forEach(l => { if (/^&gt; ?/.test(l)) { (q = q || []).push(l.replace(/^&gt; ?/, "")); return } if (q) { R.push(`<blockquote class="cmq">${q.join("\n")}</blockquote>`); q = null; if (!l.trim()) return } R.push(l) });
+    if (q) R.push(`<blockquote class="cmq">${q.join("\n")}</blockquote>`);
+    return { html: R.reduce((a, l, i) => a + (i && !R[i - 1].startsWith("<blockquote") ? "\n" : "") + l, ""), big: !n && !/^\s*>/m.test(txt) && txt.trim().length > 0 && BIG.test(txt.trim()) };
   }
   // Đổi link GIF người dùng dán thành link chuẩn (chỉ nhận GIPHY, Tenor)
   function gifUrl(u) {
@@ -1851,14 +1855,34 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
       if (r.exp > 0) { if (window.KGP && KGP.refresh) KGP.refresh(); return `${ok}, +${r.exp} kinh nghiệm (${r.today}/${r.daily} lượt hôm nay)` }
       return ok + ". " + ({ short: `Bình luận từ ${r.min_chars} chữ trở lên mới được cộng kinh nghiệm.`, spam: "Bình luận lặp ký tự không được cộng kinh nghiệm.", dup: "Bình luận giống bình luận trước của bạn nên không được cộng kinh nghiệm.", cooldown: `Mỗi ${r.cooldown} giây chỉ được cộng kinh nghiệm một lần.`, daily: `Hôm nay bạn đã nhận đủ ${r.daily} lượt kinh nghiệm từ bình luận.`, thread: "Mỗi chương chỉ được cộng kinh nghiệm 2 lần một ngày.", own: "Bình luận ở truyện của chính mình không được cộng kinh nghiệm.", self: "Tự trả lời bình luận của mình không được cộng kinh nghiệm." }[r.reason] || "") } catch (e) { return ok }
   }
+  /* Bôi đen một câu trong chương đang đọc: hiện nút "Trích vào bình luận" */
+  (() => { let pop = null, tm = 0; const coarse = matchMedia("(pointer:coarse)").matches;
+    const hide = () => { if (pop) pop.hidden = true };
+    const selT = () => { const s = getSelection(), rd = document.getElementById("rd"); if (!s || s.isCollapsed || !s.rangeCount || !rd || !rd.contains(s.anchorNode) || !rd.contains(s.focusNode)) return ""; return s.toString().replace(/\s+/g, " ").trim() };
+    const quote = () => { let t = selT(); if (!t) return hide(); if (t.length > 300) t = t.slice(0, 297).replace(/\s+\S*$/, "") + "…";
+      const box = document.querySelector(".cmw[data-th]"), ta = box && box.querySelector("form.cmf:not(.cmf2) textarea[name=b]");
+      getSelection().removeAllRanges(); hide();
+      if (!ta) { try { navigator.clipboard.writeText(`"${t}"`); toast("Đã chép câu này, dán vào khung bình luận nhé") } catch (e) {} return }
+      ta.value = (ta.value.trim() ? ta.value.trimEnd() + "\n\n" : "") + "> " + t + "\n\n"; ta.dispatchEvent(new Event("input", { bubbles: true }));
+      box.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (!me) { ss.set("cmq", JSON.stringify({ th: box.dataset.th, q: ta.value })); toast("Đã giữ câu trích. Đăng nhập xong quay lại chương này là câu vẫn còn trong ô bình luận"); return }
+      setTimeout(() => { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length) }, 350) };
+    const show = () => { const t = selT(); if (t.length < 2) return hide();
+      if (!pop) { pop = document.createElement("button"); pop.type = "button"; pop.className = "qpop"; pop.innerHTML = ic('<path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/>') + "<span>Trích vào bình luận</span>"; pop.addEventListener("mousedown", e => e.preventDefault()); pop.onclick = quote; document.body.appendChild(pop) }
+      pop.hidden = false; const r = getSelection().getRangeAt(0).getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+      const below = coarse || r.top < 80, y = below ? r.bottom + 12 : r.top - h - 10; pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px"; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px" };
+    document.addEventListener("selectionchange", () => { clearTimeout(tm); tm = setTimeout(show, coarse ? 450 : 200) });
+    let raf = 0; addEventListener("scroll", () => { if (!pop || pop.hidden || raf) return; raf = requestAnimationFrame(() => { raf = 0; show() }) }, { passive: true }); addEventListener("hashchange", hide); // cuộn trang thì nút đi theo câu đang chọn
+  })();
   window.CMT = {
     enabled: sbOk,
     mount(box, thread, title) {
-      box.classList.add("cmw"); box.innerHTML = `<div class="sh"><h2>${esc(title || "Bình luận")} <span class="cmn"></span></h2></div><div class="cmlog"><p>Đăng nhập để bình luận và nhận kinh nghiệm Tu luyện.</p><a class="btn pri" href="#viet/dang-nhap">Đăng nhập hoặc tạo tài khoản</a></div>${cForm(false)}<div class="cml"><p class="mu">Đang tải bình luận...</p></div><div class="acts cmmw"><button type="button" class="btn" data-cmore hidden>Xem thêm bình luận</button></div>`;
+      box.classList.add("cmw"); box.dataset.th = thread; box.innerHTML = `<div class="sh"><h2>${esc(title || "Bình luận")} <span class="cmn"></span></h2></div><div class="cmlog"><p>Đăng nhập để bình luận và nhận kinh nghiệm Tu luyện.</p><a class="btn pri" href="#viet/dang-nhap">Đăng nhập hoặc tạo tài khoản</a></div>${cForm(false)}<div class="cml"><p class="mu">Đang tải bình luận...</p></div><div class="acts cmmw"><button type="button" class="btn" data-cmore hidden>Xem thêm bình luận</button></div>`;
       let page = 0, last = 0, gt = null;
       const nameOf = () => (prof && prof.display_name) || ls.get("cmtName") || "";
       const isMd = () => isMod() || !!modPw();
       box.querySelectorAll('input[name="n"]').forEach(i => i.value = nameOf());
+      try { const q = JSON.parse(ss.get("cmq") || "null"); if (q && q.th === thread) { box.querySelector("form.cmf textarea").value = q.q; ss.del("cmq") } } catch (e) {} // câu trích còn giữ từ trước khi đăng nhập
       const gate = () => { box.classList.toggle("cmno", !me); box.classList.toggle("cmin", !!me) };
       const draw = async more => {
         await init(); if (!box.isConnected) return; gate();
@@ -2346,6 +2370,8 @@ em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:
 .cmc{flex:1;min-width:0}.cmh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:28px}.cmh>a,.cmh>b{line-height:1.3}.cmh .klvb{line-height:1.5}.cmh>.kt{flex:none;max-width:100%}.cmh time{color:var(--mu);font-size:.8rem}
 .cmu{font-style:normal;font-size:.7rem;font-weight:700;background:var(--acs);color:var(--ac);padding:1px 7px;border-radius:999px}.cmx2{background:#d9363622;color:#d93636}
 .cmt{margin:3px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.cmt.big{font-size:2.1rem;line-height:1.25}
+.cmq{margin:4px 0 6px;padding:6px 12px;border-left:3px solid var(--ac);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--ac) 7%,transparent);color:var(--mu);font-style:italic;white-space:pre-wrap}.cmq+br{display:none}
+.qpop{position:fixed;z-index:90;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:var(--tx);color:var(--bg);font:600 .86rem/1 inherit;box-shadow:0 6px 20px -6px #0008;cursor:pointer}.qpop[hidden]{display:none}.qpop .i{width:16px;height:16px}.qpop:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .cmg{display:block;max-width:min(260px,100%);max-height:220px;border-radius:8px;margin:6px 0;background:var(--s1)}.cms{display:inline-block;width:80px;height:80px;object-fit:contain;vertical-align:bottom;margin:2px 2px 2px 0}
 .cma{display:flex;gap:14px;flex-wrap:wrap}.cma button{border:0;background:none;padding:4px 0;color:var(--mu);font-weight:600;font-size:.84rem;cursor:pointer}.cma button:hover{color:var(--ac)}
 .cmrs{display:flex;flex-direction:column;gap:14px;margin-top:10px}.cmrs .cav{width:28px;height:28px;font-size:.8rem}.cmrf .cmf{margin-top:10px}
