@@ -250,6 +250,29 @@
   const chGroups = ch => { if (!ch.some(c => (c.vol || "").trim())) return [{ k: "all", kind: "all", L: ch }]; const lead = [], tail = [], G = new Map(); let seen = false;
     ch.forEach(c => { const v = (c.vol || "").trim(); if (!v) (seen ? tail : lead).push(c); else { seen = true; if (!G.has(v)) G.set(v, []); G.get(v).push(c) } });
     return [...(lead.length ? [{ k: "lead", kind: "lead", L: lead }] : []), ...[...G].map(([v, L]) => ({ k: "v:" + v, kind: "vol", v, L })), ...(tail.length ? [{ k: "tail", kind: "tail", L: tail }] : [])] };
+  /* ---------- Tự sắp xếp chương theo số trong tên ---------- */
+  const HANS = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+  const hanNum = s => { if (/^\d+$/.test(s)) return +s; let t = 0, n = 0; for (const c of s) { if (c in HANS) n = HANS[c]; else { const u = { 十: 10, 百: 100, 千: 1000 }[c]; if (!u) return NaN; t += (n || 1) * u; n = 0 } } return t + n };
+  const VWORD = { một: 1, hai: 2, ba: 3, bốn: 4, tư: 4, năm: 5, sáu: 6, bảy: 7, tám: 8, chín: 9, mười: 10 };
+  const fw = s => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
+  // Trả về [nhóm, số, số phụ]: nhóm 0 mở đầu, 1 chương có số, 2 ngoại truyện, 3 lời bạt; null = không nhận ra, giữ nguyên chỗ
+  const chKey = title => { const t = fw(String(title || "")).toLowerCase().trim(); let m;
+    const sub = r => { const x = t.slice(r).match(/(?:phần|part|kỳ|\(|-\s*)\s*(\d+)/); return x ? +x[1] : 0 };
+    if (/^(lời mở đầu|mở đầu|mở màn|tiền truyện|khai mạc|prologue|序章|序幕|序言|プロローグ)/.test(t)) return [0, 0, 0];
+    if ((m = t.match(/^(?:ngoại truyện|phiên ngoại|extra|side ?story|番外|外传|外伝)\s*(\d+)?/))) return [2, m[1] ? +m[1] : 9e9, m[1] ? sub(m[0].length) : 0];
+    if (/^(lời bạt|hậu ký|lời cuối|vĩ thanh|epilogue|afterword|终章|終章|后记|後記|あとがき|エピローグ)/.test(t)) return [3, 0, 0];
+    if ((m = t.match(/^(?:chương|chapter|chap\.?|ch\.?|hồi|tiết|episode|ep\.?|tập truyện|#)\s*(\d+(?:[.,]\d+)?)/))) return [1, +m[1].replace(",", "."), sub(m[0].length)];
+    if ((m = t.match(/^第\s*([0-9一二三四五六七八九十百千零〇两]+)\s*[章话話节節回幕]/))) { const n = hanNum(m[1]); if (!isNaN(n)) return [1, n, sub(m[0].length)] }
+    if ((m = t.match(/^(?:chương|hồi)\s+(một|hai|ba|bốn|tư|năm|sáu|bảy|tám|chín|mười)\b/))) return [1, VWORD[m[1]], 0];
+    if ((m = t.match(/^(\d+(?:\.\d+)?)(?=[\s.:\-)]|$)/))) return [1, +m[1], sub(m[0].length)];
+    return null };
+  const volKey = v => { const m = fw(String(v || "")).toLowerCase().match(/(?:tập|quyển|vol\.?|volume|book|phần|卷|第)\s*(\d+)/); return m ? +m[1] : null };
+  // Sắp các mục có khóa vào đúng những ô mà chúng đang chiếm; mục không có khóa đứng yên
+  const slotSort = (L, key, cmp) => { const K = L.map(key), idx = L.map((_, i) => i).filter(i => K[i] != null), S = idx.map(i => [L[i], K[i], i]).sort((a, b) => cmp(a[1], b[1]) || a[2] - b[2]), R = L.slice(); idx.forEach((i, j) => R[i] = S[j][0]); return R };
+  const autoOrder = ch => { const Gs = chGroups(ch); if (Gs[0].kind === "all") return slotSort(ch, c => chKey(c.title), cmpK);
+    const lead = Gs.filter(g => g.kind === "lead"), tail = Gs.filter(g => g.kind === "tail"), vols = slotSort(Gs.filter(g => g.kind === "vol"), g => volKey(g.v), (a, b) => a - b);
+    return [...lead, ...vols, ...tail].flatMap(g => slotSort(g.L, c => chKey(c.title), cmpK)) };
+  const cmpK = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
   const chList = (id, ch) => { const Gs = chGroups(ch), grp = Gs[0].kind !== "all"; let open = {}; try { open = JSON.parse(ls.get("stvo:" + id) || "{}") } catch (e) {}
     const lastVol = [...Gs].reverse().find(g => g.kind === "vol"); let n = 0;
     const row = (c, L, i, kind) => { n++; const pv = L[i - 1], nx = L[i + 1];
@@ -438,7 +461,7 @@ ${FAN ? `<label>Loại truyện</label><div class="seg wkd" role="radiogroup" ar
 <label class="ck wedok" id="w_okw" ${w.visibility === "published" ? "hidden" : ""}><input type="checkbox" id="w_ok"><span>Tôi xác nhận đây là truyện do tôi tự viết (đồng nhân thì đã ghi đúng nguyên tác) và tuân thủ <a class="al" href="#noi-quy" target="_blank">nội quy</a></span></label>
 <p class="aerr" id="w_err" role="alert"></p><div class="blpa${id ? "" : " one"}"><button class="btn pri" id="w_save">${id ? "Lưu thay đổi" : "Tạo truyện"}</button>${id ? `<a class="btn" href="#st/${esc(id)}">Xem truyện</a>` : ""}</div></div></aside>
 ${id ? `<div class="wedr"><div class="blsc wedc"><div class="wedh"><h3>Chương <small>${ch.length}</small></h3><a class="btn sm pri" href="#viet/c/${esc(id)}/moi">${ic(I.plus)}Thêm chương</a></div>${ch.length ? `${chList(id, ch)}
-<details class="stvd"><summary>Chia chương vào tập</summary><p class="mu">Gán một dãy chương vào cùng một tập. Để trống tên tập nếu muốn bỏ các chương đó ra khỏi tập.</p><div class="stg4"><div><label for="v_n">Tên tập</label><input id="v_n" list="w_vl" maxlength="100" placeholder="Tập 1"></div><div><label for="v_a">Từ chương số</label><input id="v_a" type="number" min="1" max="${ch.length}" value="1"></div><div><label for="v_b">Đến chương số</label><input id="v_b" type="number" min="1" max="${ch.length}" value="${ch.length}"></div><div><button class="btn" id="v_go">Gán tập</button></div></div></details>
+<details class="stvd" id="so_box"><summary>Tự sắp xếp lại chương</summary><p class="mu">Xếp lại theo số trong tên chương (Chương 12, Chapter 12, 第12章…), trong từng tập, và xếp các tập theo số tập. Mở đầu lên đầu, Ngoại truyện và Lời bạt xuống cuối tập. Chương không có số (ví dụ NHÂN VẬT) giữ nguyên chỗ. Xem trước rồi mới áp dụng.</p><div class="soa"><button class="btn" id="so_pv" type="button">Xem trước</button>${ss.get("soundo:" + id) ? '<button class="btn" id="so_un" type="button">Hoàn tác lần sắp xếp trước</button>' : ""}</div><div id="so_out"></div></details><details class="stvd"><summary>Chia chương vào tập</summary><p class="mu">Gán một dãy chương vào cùng một tập. Để trống tên tập nếu muốn bỏ các chương đó ra khỏi tập.</p><div class="stg4"><div><label for="v_n">Tên tập</label><input id="v_n" list="w_vl" maxlength="100" placeholder="Tập 1"></div><div><label for="v_a">Từ chương số</label><input id="v_a" type="number" min="1" max="${ch.length}" value="1"></div><div><label for="v_b">Đến chương số</label><input id="v_b" type="number" min="1" max="${ch.length}" value="${ch.length}"></div><div><button class="btn" id="v_go">Gán tập</button></div></div></details>
 <details class="stvd frd"><summary>Tìm và thay trong cả bộ <small class="mu">đổi tên nhân vật, sửa một từ viết sai ở mọi chương</small></summary>
 <div class="frg"><div><label for="fr_f">Tìm</label><input id="fr_f" maxlength="200" placeholder="Ví dụ: Tạ Vân Trầm"></div><div><label for="fr_r">Thay bằng</label><input id="fr_r" maxlength="200" placeholder="Để trống nếu muốn xóa chữ đó"></div></div>
 <div class="fro"><label><input type="checkbox" id="fr_w" checked> Chỉ thay nguyên từ <small class="mu">(tìm "An" không đụng tới "Anh")</small></label><label><input type="checkbox" id="fr_c"> Phân biệt chữ hoa, chữ thường</label><label><input type="checkbox" id="fr_t" checked> Thay cả trong tên chương</label><label><input type="checkbox" id="fr_s"> Thay cả trong tóm tắt truyện</label></div>
@@ -460,6 +483,8 @@ ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).
       const tab = t => { G.dataset.tab = t; ss.set("wedt", t); tb.querySelectorAll("button").forEach(b => { const on = b.dataset.t === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on) }) };
       tb.onclick = e => { const b = e.target.closest("[data-t]"); if (b) { tab(b.dataset.t); scrollTo(0, 0) } };
       tab(["ch", "info", "tool"].includes(ss.get("wedt")) ? ss.get("wedt") : "ch");
+      if ($("#so_box") && ch.length > 1) { const h = $(".wedc .wedh"), bt = document.createElement("button"); bt.type = "button"; bt.className = "btn sm"; bt.textContent = "Tự sắp xếp"; bt.title = "Xếp lại chương theo số trong tên, xem trước rồi mới áp dụng";
+        if (h) { h.insertBefore(bt, h.lastElementChild); bt.onclick = () => { tab("tool"); $("#so_box").open = true; $("#so_pv").click(); $("#so_box").scrollIntoView({ block: "start", behavior: "smooth" }) } } }
       document.querySelectorAll(".stvg").forEach(d => d.addEventListener("toggle", () => { let o = {}; try { o = JSON.parse(ls.get("stvo:" + id) || "{}") } catch (e) {} o[d.dataset.g] = d.open; ls.set("stvo:" + id, JSON.stringify(o)) }));
     }
     if (id) {
@@ -482,6 +507,17 @@ ${id ? `<datalist id="w_vl">${volsOf(ch).map(v => `<option value="${esc(v)}">`).
         } catch (x) { toast(viMsg(x)); b.disabled = false; b.innerHTML = `${ic(I.img)}Chọn ảnh và đăng` }
       };
       if (ch.length) frInit(id);
+      if ($("#so_pv")) $("#so_pv").onclick = () => { const cur = chGroups(ch).flatMap(g => g.L), nw = autoOrder(ch), mv = nw.filter((c, i) => cur[i] !== c).length, box = $("#so_out");
+        if (!mv) { box.innerHTML = '<p class="sook">Thứ tự chương đã đúng, không cần đổi gì.</p>'; return }
+        const unk = ch.filter(c => !chKey(c.title)).length;
+        box.innerHTML = `<p class="mu"><b>Sẽ đổi chỗ ${mv} chương.</b>${unk ? ` ${unk} chương không có số trong tên được giữ nguyên chỗ.` : ""} Chương có nhãn màu là chương bị dời.</p><ol class="sol">${nw.map((c, i) => { const o = cur.indexOf(c); return `<li${o !== i ? ' class="mv"' : ""}><span class="stn">${i + 1}</span><span>${(c.vol || "").trim() ? `<em class="vtag">${esc(c.vol.trim())}</em>` : ""}${esc(c.title)}</span>${o !== i ? `<small>trước đây ở vị trí ${o + 1}</small>` : ""}</li>` }).join("")}</ol><div class="soa"><button class="btn pri" id="so_ok" type="button">Áp dụng thứ tự mới</button><button class="btn" id="so_no" type="button">Hủy</button></div>`;
+        $("#so_no").onclick = () => box.innerHTML = "";
+        $("#so_ok").onclick = async e => { const b = e.target; b.disabled = true; const old = ch.map(c => [c.id, c.ord || 0]), ch2 = nw.map((c, i) => [c, i + 1]).filter(([c, o]) => (c.ord || 0) !== o); let k = 0;
+          for (const [c, o] of ch2) { b.textContent = `Đang lưu ${++k}/${ch2.length}...`; const { error } = await sb.from("chapters").update({ ord: o }).eq("id", c.id); if (error) { b.disabled = false; b.textContent = "Áp dụng thứ tự mới"; return toast(viMsg(error)) } }
+          ss.set("soundo:" + id, JSON.stringify(old)); toast(`Đã sắp xếp lại ${mv} chương`); route() } };
+      if ($("#so_un")) $("#so_un").onclick = async e => { let old = []; try { old = JSON.parse(ss.get("soundo:" + id) || "[]") } catch (x) {} if (!old.length || !confirm("Trả các chương về thứ tự trước lần sắp xếp vừa rồi?")) return; e.target.disabled = true;
+        for (const [cid, o] of old) { const c = ch.find(x => x.id === cid); if (c && (c.ord || 0) !== o) { const { error } = await sb.from("chapters").update({ ord: o }).eq("id", cid); if (error) { e.target.disabled = false; return toast(viMsg(error)) } } }
+        ss.del("soundo:" + id); toast("Đã trả về thứ tự cũ"); route() };
       if (ch.length) $("#v_go").onclick = async e => {
         const a = Math.max(1, +$("#v_a").value || 1), z = Math.min(ch.length, +$("#v_b").value || ch.length), vol = $("#v_n").value.trim();
         if (a > z) return toast("Số chương bắt đầu phải nhỏ hơn số chương kết thúc");
@@ -2100,6 +2136,7 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .stvga{display:flex;gap:6px;flex:none}.stvga .btn{background:var(--s1)}.stvg>.stl{padding:0 10px 10px}.stvh{margin:0 14px 10px;font-size:.84rem;color:var(--mu)}
 .stvr{display:flex;flex-direction:column;gap:6px;padding:10px 14px;margin:0 10px 8px;border-radius:10px;background:var(--s1);border:1px dashed var(--ac)}.stvr label{font-size:.85rem;font-weight:600}.stvr>div{display:flex;gap:8px;flex-wrap:wrap}.stvr input{flex:1;min-width:180px}.stvr small{font-size:.78rem}
 .stl>.stvr{margin:0}
+.wedc>.wedh>.btn.sm:not(.pri){margin-left:auto;margin-right:8px}.soa{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sook{color:#1f8a5b;font-weight:600;margin:8px 0}.sol{list-style:none;margin:8px 0;padding:0;max-height:420px;overflow:auto;display:grid;gap:4px;border:1px solid var(--bd);border-radius:10px;padding:6px}.sol li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;font-size:.9rem}.sol li span:nth-child(2){flex:1;min-width:0}.sol li.mv{background:color-mix(in srgb,var(--ac) 10%,transparent)}.sol li small{color:var(--ac);font-size:.78rem;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.stvg>summary::before{transition:none}}
 @media(max-width:600px){.wed .stvg .stli{grid-template-columns:22px repeat(5,auto) 1fr}.wed .stvg.nov .stli{grid-template-columns:22px repeat(6,auto) 1fr}.wed .stvg.nov .stli .btn[disabled]{display:none}.wed .stvg .stli .btn{white-space:nowrap}.stvg>.stl{padding:0 6px 6px}.stvg>summary{flex-wrap:wrap}.stvga{width:100%;padding-left:20px}.stvga .btn{flex:1;justify-content:center}}
 .wed #w_ill>p.mu{margin:0 0 4px;font-size:.88rem;line-height:1.6}
