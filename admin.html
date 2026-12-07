@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261207f">
+<link rel="stylesheet" href="css/admin.css?v=20261207g">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -173,7 +173,7 @@
 <label class="ck"><input type="checkbox" id="i_cz" checked> Nén ảnh minh họa trong file trước khi đăng</label></details>
 <div class="acts"><button type="button" id="i_go">Đọc và chia chương</button></div>
 <div id="i_res" hidden><h4 id="i_sum"></h4><p class="mu" id="i_note"></p>
-<div class="acts" style="margin-top:6px"><button type="button" class="sec sm" id="i_all">Chọn tất cả</button><button type="button" class="sec sm" id="i_none">Bỏ chọn tất cả</button><button type="button" class="sec sm" id="i_sort" title="Minh họa, Mở đầu, Chương 1, 2, 3..., Vĩ thanh, Lời bạt">Sắp xếp</button><button type="button" class="sec sm" id="i_vc" title="Tìm lỗi chính tả trong các chương vừa nhập">Soát chính tả</button><span class="isv"><input id="i_bulk" list="i_vols" placeholder="Tên tập"><datalist id="i_vols"></datalist><button type="button" class="sec sm" id="i_bulkgo">Gán tập cho mục đã chọn</button></span></div>
+<div class="acts" style="margin-top:6px"><button type="button" class="sec sm" id="i_all">Chọn tất cả</button><button type="button" class="sec sm" id="i_none">Bỏ chọn tất cả</button><button type="button" class="sec sm" id="i_sort" title="Minh họa, Mở đầu, Chương 1, 2, 3..., Vĩ thanh, Lời bạt">Sắp xếp</button><button type="button" class="sec sm" id="i_mrg" title="Nối các phần đã chọn thành một chương (khi web chia nhầm)">Gộp mục đã chọn</button><button type="button" class="sec sm" id="i_vc" title="Tìm lỗi chính tả trong các chương vừa nhập">Soát chính tả</button><span class="isv"><input id="i_bulk" list="i_vols" placeholder="Tên tập"><datalist id="i_vols"></datalist><button type="button" class="sec sm" id="i_bulkgo">Gán tập cho mục đã chọn</button></span></div>
 <div class="itr"><div class="itrh"><b>Dịch cả tập bằng AI</b><span class="mu" id="i_trsum"></span></div>
 <p class="mu">Dịch lần lượt các chương đã chọn bằng dịch vụ AI trong mục Dịch chương, dùng chung bảng tên riêng và ghi chú của bộ. Ảnh minh họa giữ nguyên chỗ. Dịch xong vẫn xem và sửa từng chương trước khi đăng.</p>
 <div class="g2"><div><label for="i_tsrc">Ngôn ngữ gốc</label><select id="i_tsrc"></select></div><div><label for="i_tgen">Thể loại</label><select id="i_tgen"></select></div></div>
@@ -328,10 +328,10 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/dich.js?v=20261207f"></script>
-<script src="js/vncheck.js?v=20261207f"></script>
-<script src="js/admin.js?v=20261207f"></script>
-<script src="js/game.js?v=20261207f"></script>
-<script src="js/admin-game.js?v=20261207f"></script>
+<script src="js/dich.js?v=20261207g"></script>
+<script src="js/vncheck.js?v=20261207g"></script>
+<script src="js/admin.js?v=20261207g"></script>
+<script src="js/game.js?v=20261207g"></script>
+<script src="js/admin-game.js?v=20261207g"></script>
 </body>
 </html>
