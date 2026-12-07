@@ -27,6 +27,7 @@ const HOW = {
   anthropic: ["Trả phí, cần thẻ", ['Mở <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a> (trang cũ console.anthropic.com tự chuyển tới đây) và đăng ký.', 'Vào <b>Settings › Billing</b>, thêm thẻ tín dụng hoặc thẻ ghi nợ và nạp tiền trước. Khóa chỉ chạy khi tài khoản còn tiền.', 'Vào <b>API keys › Create Key</b>, chép khóa (bắt đầu bằng <code>sk-ant-</code>) ngay vì khóa chỉ hiện một lần.'], "Văn mượt và hiểu ngữ cảnh tốt nhất, nhưng đắt hơn Gemini. Muốn rẻ thì chọn Haiku. Tiền nạp hết hạn sau một năm và không hoàn lại."],
   openai: ["Trả phí, cần thẻ", ['Mở <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a> và đăng nhập.', 'Vào <b>Billing</b>, thêm thẻ và nạp tiền trước (tối thiểu 5 USD). Mục tự nạp thêm (auto-reload) bật sẵn, tắt đi nếu không muốn bị trừ tiền tự động.', 'Vào <b>API keys › Create new secret key</b>, chép khóa (bắt đầu bằng <code>sk-</code>) ngay vì khóa chỉ hiện một lần.'], "Tiền nạp không hoàn lại và có hạn dùng (thường một năm; nạp tại Nhật từ 13/11/2026 chỉ còn 180 ngày)."]
 };
+const howHtml = (k, adm) => { const h = HOW[k]; if (!h) return ""; const fx = x => adm ? x.replace(/ô Khóa ở trên/g, "ô API key bên dưới").replace(/ô Khóa/g, "ô API key").replace(/Lưu và thử khóa/g, "Lưu dịch vụ").replace(/, chọn Dịch vụ là Groq/g, "") : x; return fx(`<p class="tdxhh"><b>Cách lấy khóa ${esc(PV[k].n)}</b><em class="${/miễn phí/i.test(h[0]) ? "fr" : "pd"}">${h[0]}</em></p><ol>${h[1].map(x => `<li>${x}</li>`).join("")}</ol><p class="tdxl">${h[2]}</p><p class="tdxl tdxwarn">Không gửi khóa cho người khác. Ai có khóa là dùng được lượt (và tiền) của bạn. Lộ khóa thì vào trang trên xóa khóa cũ, tạo khóa mới.</p>`) };
 const TRG = {
   auto: ["Tự nhận theo nội dung", "Tự nhận thể loại: bối cảnh cổ đại phương Đông dùng Hán Việt vừa phải; hiện đại hoặc phương Tây dùng thuần Việt."],
   ln: ["Light novel học đường, romcom, đời thường", "Thuần Việt, giọng trẻ trung, câu ngắn, nhịp nhanh, đọc như truyện teen Việt viết hay. Giữ chất châm chọc (tsukkomi) của lời kể. Cảm thán tự nhiên (Hả?, Ơ…, Thôi xong, Trời ạ), không phiên âm kiểu \"Ehh\". Xưng hô gợi ý: bạn bè tớ/cậu hoặc tôi/cậu; bạn thân con trai tao/mày hoặc tôi/ông; người yêu anh/em; hậu bối với senpai em/anh(chị); thầy cô thầy(cô)/em; người kể ngôi thứ nhất thường xưng tôi."],
@@ -228,7 +229,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
         S.value = inL ? cur : "_"; $("#kd_model").hidden = inL };
       ml(); $("#kd_msel").onchange = e => { const v = e.target.value; if (v === "_") { $("#kd_model").hidden = false; $("#kd_model").focus() } else { $("#kd_model").value = v; $("#kd_model").hidden = true } };
       const how = () => { const k = $("#kd_type").value, h = HOW[k], b = $("#kd_how"); if (!b) return; if (!h) { b.hidden = true; return } b.hidden = false;
-        b.innerHTML = `<p class="tdxhh"><b>Cách lấy khóa ${esc(PV[k].n)}</b><em class="${/^Miễn phí|miễn phí/.test(h[0]) ? "fr" : "pd"}">${h[0]}</em></p><ol>${h[1].map(x => `<li>${x}</li>`).join("")}</ol><p class="tdxl">${h[2]}</p><p class="tdxl tdxwarn">Không gửi khóa cho người khác. Ai có khóa là dùng được lượt (và tiền) của bạn. Lộ khóa thì vào trang trên xóa khóa cũ, tạo khóa mới.</p>` };
+        b.innerHTML = howHtml(k) };
       how();
       $("#kd_type").onchange = () => { $("#kd_model").value = PV[$("#kd_type").value].m; ml(); how() };
       $("#kd_save").onclick = async () => { const p = { type: $("#kd_type").value, model: $("#kd_model").value.trim() || PV[$("#kd_type").value].m, key: $("#kd_key").value.trim() }, m = $("#kd_kmsg"); if (!p.key) { m.textContent = "Hãy dán khóa trước."; return }
@@ -484,5 +485,5 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxd .btn{background:var(--bg);border:1px solid var(--line,rgba(127,127,127,.3))}.tdxgp{margin-top:8px}.tdxai{background:var(--s1);border-radius:10px;padding:10px 12px}
 @media(max-width:760px){.tdxkb{display:none}.tdxk{grid-template-columns:minmax(0,1fr)!important}.tdx select,.tdx input:not([type=checkbox]){max-width:100%}.tdxg{grid-template-columns:1fr}.tdxc textarea{min-height:200px}.tdxk{grid-template-columns:1fr}.tdxo label{flex:1 1 140px}.tdxo select{min-width:0;width:100%}}`;
   document.head.appendChild(css);
-  window.KDICH = { mount, sysOf, callOne, PV };
+  window.KDICH = { mount, sysOf, callOne, PV, howHtml };
 })();
