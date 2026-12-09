@@ -303,7 +303,7 @@ function kdOpen() {
     ai: (prompt, q) => gem(prompt, q), aiHint: on ? `Đang dùng ${on} dịch vụ AI đã cài ở mục Dịch chương (Cài đặt dịch tự động). Dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp.` : 'Chưa bật dịch vụ AI nào. Mở một bộ › Dịch chương mới › Cài đặt dịch tự động để thêm khóa (Gemini có gói miễn phí).',
     glPick: `<label class="tdxst">Lấy bảng tên của một bộ<select id="kd_glser"><option value="">Chọn bộ truyện</option>${data.novels.map(s => canEd(s) ? `<option value="${esc(s.slug)}">${esc(s.title)}</option>` : "").join("")}</select></label>`,
     setGl: f => { setGl = f } });
-  el.querySelectorAll("button.btn:not(.pri)").forEach(b => b.classList.add("sec")); const gd = el.querySelector(".tdxd"); if (gd) gd.open = true;
+  { const sec = () => el.querySelectorAll("button.btn:not(.pri):not(.sec)").forEach(b => b.classList.add("sec")); sec(); new MutationObserver(sec).observe(el, { childList: true, subtree: true }) } const gd = el.querySelector(".tdxd"); if (gd) gd.open = true;
   const sel = $("#kd_glser"); if (sel) sel.onchange = async () => { if (!sel.value) return; try { if (!Object.keys(GL).length) GL = await glFetch() } catch (e) {} const t = GL[sel.value] || ls.get("gl:" + sel.value) || ""; if (setGl) setGl(t); log(t ? "✅ Đã lấy bảng tên của bộ này." : "Bộ này chưa có bảng tên.") };
 }
 
@@ -2676,10 +2676,21 @@ function ttApply(id, f) {
   const dl = Math.abs(before.split("\n").length - after.split("\n").length);
   ttMsg(id, `Đã xử lý${dl ? `, bớt ${dl} dòng` : ""}.`, true);
 }
+// Rà soát văn phong trong trang sửa chương (khung chung KDICH.rvMount ở js/dich.js, dùng gem() nên tự chuyển dịch vụ khi lỗi)
+const ttRV = {};
+function ttRv(id, w, b) { const ta = $("#" + id); if (!ttRV[id]) { if (!window.KDICH || !KDICH.rvMount) return ttMsg(id, "Chưa tải được công cụ rà soát, tải lại trang rồi thử lại.");
+    const sl = ttSlug(id), s = data.novels.find(x => x.slug === sl) || {}, gn = (s.genres || []).join(" ").toLowerCase(), box = document.createElement("div"); box.className = "ttrvw"; w.after(box);
+    ttRV[id] = KDICH.rvMount(box, { what: "chương", genre: /tu tiên|tiên hiệp|kiếm hiệp|võ thuật|cổ đại|huyền huyễn|cung đấu|wuxia|xianxia/.test(gn) ? "tienhiep" : /isekai|fantasy|dị giới|chuyển sinh/.test(gn) ? "isekai" : /đô thị|ngôn tình|hiện đại/.test(gn) ? "dothi" : /học đường|slice|hài hước|romcom|đời thường|school/.test(gn) ? "ln" : "auto",
+      getText: () => ta.value, setText: v => { ta.value = v; ta.dispatchEvent(new Event("input", { bubbles: true })) }, skip: l => /^\[img:/i.test(l) || /^\[\^\d+\]:/.test(l) || /^([*\-–—=~·•]\s*){3,}$/.test(l),
+      gl: () => (sl && (ls.get("gl:" + sl) || GL[sl])) || "", ai: (p, q) => gem(p, q), cost: () => PROV.some(p => p.on) ? "Chi phí: tùy dịch vụ AI đang bật ở Cài đặt dịch tự động (dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp)." : '<b>Chưa bật dịch vụ AI nào.</b> Mở một bộ › Dịch chương mới › Cài đặt dịch tự động để thêm khóa (Gemini có gói miễn phí).',
+      onClose: () => b.setAttribute("aria-expanded", "false") });
+    const sec = () => box.querySelectorAll("button.btn:not(.pri):not(.sec)").forEach(x => x.classList.add("sec")); sec(); new MutationObserver(sec).observe(box, { childList: true, subtree: true }) } // nút phụ theo kiểu trang quản trị
+  if (!ta.value.trim() && !ttRV[id].on) return ttMsg(id, "Chưa có nội dung để rà soát.");
+  const on = ttRV[id].toggle(); b.setAttribute("aria-expanded", on) }
 function ttBar(id) {
   const ta = $("#" + id); if (!ta || $(`#tt_${id}`)) return;
   const w = document.createElement("div"); w.className = "ttb"; w.id = "tt_" + id;
-  w.innerHTML = `${Object.entries(TTF).map(([k, v]) => `<button type="button" class="sec sm" data-tt="${k}" title="${esc(v.h)}">${esc(v.t)}</button>`).join("")}<button type="button" class="sec sm" data-tt="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="sec sm" data-tt="fn" aria-expanded="false" title="Thêm lời giải thích cho một từ hoặc câu. Người đọc thấy số nhỏ, bấm vào để đọc, giống Hako">Chú thích</button><button type="button" class="sec sm" data-tt="vc" aria-expanded="false" title="Tìm từ viết sai, đặt dấu sai chỗ, lỗi dấu câu. Chạy ngay trên máy, không cần mạng">Soát chính tả</button><button type="button" class="sm lnk ttu" hidden>Hoàn tác</button><small class="mu ttm" aria-live="polite"></small>
+  w.innerHTML = `${Object.entries(TTF).map(([k, v]) => `<button type="button" class="sec sm" data-tt="${k}" title="${esc(v.h)}">${esc(v.t)}</button>`).join("")}<button type="button" class="sec sm" data-tt="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="sec sm" data-tt="fn" aria-expanded="false" title="Thêm lời giải thích cho một từ hoặc câu. Người đọc thấy số nhỏ, bấm vào để đọc, giống Hako">Chú thích</button><button type="button" class="sec sm" data-tt="vc" aria-expanded="false" title="Tìm từ viết sai, đặt dấu sai chỗ, lỗi dấu câu. Chạy ngay trên máy, không cần mạng">Soát chính tả</button><button type="button" class="sec sm" data-tt="rv" aria-expanded="false" title="AI đề xuất cách viết hay hơn, bạn duyệt từng đoạn. Dùng các dịch vụ AI đã cài ở Cài đặt dịch tự động">Rà soát văn phong</button><button type="button" class="sm lnk ttu" hidden>Hoàn tác</button><small class="mu ttm" aria-live="polite"></small>
 <div class="ttrp" hidden><label for="ttp_${id}">Mỗi dòng một cặp <code>từ cũ = từ mới</code>, ví dụ đổi tên nhân vật. Bảng này được nhớ riêng cho từng bộ trên máy này.</label><textarea id="ttp_${id}" rows="4" placeholder="Kazuto = Kirito&#10;Asuna-san = chị Asuna"></textarea><div class="acts"><button type="button" class="sm" data-tt="rpgo">Thay trong chương này</button></div></div><div class="ttfn" hidden><p class="fnsel"></p><label for="ttf_${id}">Lời giải thích</label><textarea id="ttf_${id}" rows="2" placeholder="Ví dụ: Senpai: cách gọi người học khóa trên hoặc vào làm trước mình"></textarea><div class="acts"><button type="button" class="sm" data-tt="fnadd">Thêm chú thích</button><button type="button" class="sec sm" data-tt="fncancel" hidden>Thôi sửa</button></div><div class="fnl"></div></div><div class="scp" hidden aria-live="polite"></div>`;
   ta.before(w);
   w.onclick = e => {
@@ -2688,6 +2699,7 @@ function ttBar(id) {
     const k = b.dataset.tt;
     if (TTF[k]) return ttApply(id, TTF[k].fn);
     if (k && k.startsWith("fn")) return fnAct(id, k, b);
+    if (k === "rv") return ttRv(id, w, b);
     if (k === "vc") { const p = w.querySelector(".scp"); if (p.hidden) vcOpen(id); else { p.hidden = true; b.setAttribute("aria-expanded", "false") } return }
     if (k === "rp") { const p = w.querySelector(".ttrp"), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", open); if (open) { const sl = ttSlug(id); $(`#ttp_${id}`).value = (sl && ls.get("tt:" + sl)) || ""; $(`#ttp_${id}`).focus() } return }
     if (k === "rpgo") {
