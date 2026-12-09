@@ -109,6 +109,43 @@ const VRAT = { "tiếng Nhật": 1.9, "tiếng Trung": 2.6, "tiếng Hàn": 1.6,
 const fmtTok = n => n >= 10000 ? (Math.round(n / 1000)).toLocaleString("vi-VN") + " nghìn" : n.toLocaleString("vi-VN");
 const fmtUsd = u => u < 0.01 ? "chưa tới 0,01 USD (dưới 300đ)" : `khoảng ${u.toLocaleString("vi-VN", { maximumFractionDigits: u < 1 ? 3 : 2 })} USD (≈ ${(Math.round(u * 26000 / 100) * 100).toLocaleString("vi-VN")}đ)`; // tỷ giá làm tròn 26.000đ
 
+  /* ----- Rà soát văn phong: AI đề xuất, người dùng duyệt từng đoạn (dùng chung cho Công cụ dịch, Sáng tác, quản trị) ----- */
+  const RVL = { light: "Nhẹ tay", polish: "Trau chuốt", note: "Chỉ góp ý" };
+  function rvSys(o) { const g = TRG[o.genre] || TRG.auto, gl = glOf(o.gl);
+    const rules = o.lv === "note" ? `MỨC: CHỈ GÓP Ý. Không viết lại. Chỉ chỉ ra những đoạn có vấn đề rõ ràng về văn phong: câu vụng, lặp từ, câu quá dài, câu đọc như văn dịch, xưng hô lệch, dùng từ sai sắc thái${o.hasSrc ? ", dịch sai hoặc thiếu nghĩa so với bản gốc" : ""}. Đoạn ổn thì bỏ qua.
+TRẢ LỜI: mỗi góp ý một dòng, dạng "[số đoạn] Vấn đề: … | Gợi ý: …". Gợi ý nên kèm câu sửa mẫu ngắn. Không có góp ý nào thì trả về đúng một dòng: KHÔNG CÓ.`
+      : `MỨC: ${o.lv === "polish" ? "TRAU CHUỐT. Viết lại cho mượt, nhịp câu tự nhiên, dùng từ đắt và giàu hình ảnh hơn, nhưng không hoa mỹ quá tay và không đổi giọng nhân vật." : "NHẸ TAY. Chỉ sửa chỗ thật sự cần: câu vụng, lặp từ, dấu câu, chính tả, câu đọc như văn dịch, đại từ thừa. Câu đã ổn thì chép lại nguyên văn."}
+TRẢ LỜI: mỗi đoạn đúng một dòng, bắt đầu bằng [số đoạn], đủ tất cả các đoạn và đúng thứ tự, kể cả đoạn không cần sửa (chép lại nguyên văn). Không giải thích, không thêm dòng nào khác.`;
+    return `Bạn là biên tập viên văn học tiếng Việt. Bạn rà soát văn phong các đoạn truyện được đánh số [1], [2]…
+QUY TẮC BẮT BUỘC
+- Giữ nguyên nội dung và tình tiết: không thêm chi tiết, không bỏ ý, không đổi kết quả của cảnh.
+- Giữ nguyên tên riêng, cách xưng hô giữa các nhân vật, giọng riêng của từng nhân vật.
+- Không gộp, không tách đoạn: số đoạn trả về phải đúng bằng số đoạn nhận vào.
+- Giữ kiểu dấu lời thoại đang dùng (ngoặc kép hay gạch ngang).
+${o.hasSrc ? "- Có BẢN GỐC đi kèm, cùng số đoạn: dùng để kiểm tra nghĩa. Bản dịch sai hoặc thiếu nghĩa thì sửa cho đúng bản gốc, nhưng vẫn viết như văn Việt.\n" : ""}
+THỂ LOẠI VÀ VĂN PHONG HƯỚNG TỚI: ${g[1]}${o.style ? "\nYÊU CẦU THÊM: " + o.style : ""}${o.sample ? "\nVĂN MẪU (bắt chước nhịp câu, độ dài câu, cách dùng từ của đoạn này; không chép nội dung của nó):\n<<<\n" + String(o.sample).slice(0, 2500) + "\n>>>" : ""}
+${gl.length ? "\nBẢNG TÊN RIÊNG, PHẢI GIỮ ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}
+${rules}`;
+  }
+  // Chạy rà soát: Q = các đoạn cần rà, P = bản gốc cùng số đoạn (hoặc null). Trả về [{s: đề xuất, n: góp ý, e: lỗi}]
+  async function rvRun({ Q, P, o, ai, prog, stopped, onUse }) { const R = Q.map(() => ({})), G = []; let cur = [], len = 0;
+    Q.forEach((q, i) => { if (cur.length && len + q.length > 1800) { G.push(cur); cur = []; len = 0 } cur.push(i); len += q.length }); if (cur.length) G.push(cur);
+    const sys = rvSys({ ...o, hasSrc: !!P });
+    for (let k = 0; k < G.length; k++) { if (stopped()) break; const I = G[k]; prog(k, G.length);
+      const msg = (P ? "BẢN GỐC (chỉ để đối chiếu nghĩa):\n" + I.map(i => `[${i + 1}] ${P[i]}`).join("\n") + "\n\n" : "") + (o.lv === "note" ? "CÁC ĐOẠN CẦN GÓP Ý:\n" : "CÁC ĐOẠN CẦN RÀ SOÁT:\n") + I.map(i => `[${i + 1}] ${Q[i]}`).join("\n");
+      try { const t = String(await ai(msg, { sys }) || ""); if (onUse) onUse(); const M = {}; let last = null;
+        t.replace(/\r/g, "").split("\n").forEach(l => { const m = l.match(/^\s*\[(\d+)\]\s?(.*)$/); if (m) { last = +m[1] - 1; M[last] = (M[last] ? M[last] + " " : "") + m[2].trim() } else if (last != null && l.trim() && !/^```/.test(l)) M[last] += " " + l.trim() });
+        I.forEach(i => { if (o.lv === "note") { if (M[i]) R[i].n = M[i] } else if (M[i] && M[i].trim()) R[i].s = M[i].trim(); else R[i].e = "AI bỏ sót đoạn này, giữ nguyên" });
+      } catch (e) { if (e.st === 0) throw e; I.forEach(i => R[i].e = "AI không rà được đoạn này" + (e.message ? ": " + String(e.message).slice(0, 120) : "")) }
+    }
+    return R;
+  }
+  // So khác nhau theo từ, để tô chữ bị bỏ và chữ được thêm
+  function wdiff(a, b) { const A = a.split(/(\s+)/), B = b.split(/(\s+)/), n = A.length, m = B.length; if (n * m > 400000) return [esc(a), esc(b)];
+    const D = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) D[i][j] = A[i] === B[j] ? D[i + 1][j + 1] + 1 : Math.max(D[i + 1][j], D[i][j + 1]);
+    let i = 0, j = 0, L = "", Rr = ""; while (i < n || j < m) { if (i < n && j < m && A[i] === B[j]) { L += esc(A[i]); Rr += esc(B[j]); i++; j++ } else if (j < m && (i >= n || D[i][j + 1] >= D[i + 1][j])) { Rr += /^\s+$/.test(B[j]) ? B[j] : `<ins>${esc(B[j])}</ins>`; j++ } else { L += /^\s+$/.test(A[i]) ? A[i] : `<del>${esc(A[i])}</del>`; i++ } }
+    return [L.replace(/<\/del>(\s*)<del>/g, "$1"), Rr.replace(/<\/ins>(\s*)<ins>/g, "$1")] }
+
   /* ----- Lời dặn cho AI ----- */
   const LANGS = [["auto", "Tự nhận"], ["tiếng Nhật", "Tiếng Nhật"], ["tiếng Trung", "Tiếng Trung"], ["tiếng Anh", "Tiếng Anh"], ["tiếng Hàn", "Tiếng Hàn"]];
   const detect = t => /[぀-ヿ]/.test(t) ? "tiếng Nhật" : /[가-힯]/.test(t) ? "tiếng Hàn" : /[一-鿿]/.test(t) ? "tiếng Trung" : "tiếng Anh";
@@ -188,9 +225,13 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
 <div class="tdxg"><div class="tdxc"><div class="tdxch"><b>Bản gốc</b><span class="tdxchr"><small id="kd_n"></small><label class="btn sm" for="kd_file" title="Nhận .txt, .epub, .docx. Có thể kéo thả file vào ô bên dưới.">Nhập từ file</label><input type="file" id="kd_file" accept=".txt,.epub,.docx,text/plain,application/epub+zip" hidden></span></div><small class="tdxl tdxfm" id="kd_fm"></small><textarea id="kd_in" placeholder="Dán chữ cần dịch vào đây, hoặc kéo thả file .txt, .epub, .docx vào ô này..." spellcheck="false"></textarea>
 <div class="tdxa"><button type="button" class="btn pri" id="kd_go">Dịch</button><button type="button" class="btn" id="kd_stop" hidden>Dừng</button><button type="button" class="btn" id="kd_clr">Xóa</button><label class="tdxrv" title="Sau khi dịch, AI đọc lại bản dịch cùng bản gốc để sửa chỗ dịch sai, sót ý, xưng hô lệch, câu cứng và lỗi chính tả. Lâu và tốn lượt gấp đôi."><input type="checkbox" id="kd_rev"> Biên tập lại lần 2 <small>(hay hơn, gấp đôi lượt)</small></label><label class="tdxrv" title="Mặc định, đoạn nào đã dịch trước đó (cùng cài đặt) sẽ được dùng lại để tiết kiệm token. Chọn mục này để AI dịch mới toàn bộ."><input type="checkbox" id="kd_tmx"> Dịch lại cả đoạn đã dịch</label><small class="tdxkb">Ctrl + Enter để dịch</small></div><p class="tdxest" id="kd_est" aria-live="polite" hidden></p></div>
 <div class="tdxc"><div class="tdxch"><b>Bản dịch</b><small id="kd_p" role="status" aria-live="polite"></small></div><div class="tdxpb" id="kd_pb" hidden><i></i></div><textarea id="kd_out" placeholder="Bản dịch hiện ở đây. Sửa thoải mái trước khi chép."></textarea>
-<div class="tdxa"><button type="button" class="btn" id="kd_cp">Sao chép</button><span class="tdxdl"><select id="kd_dlf" class="tdxfmt" aria-label="Định dạng tải về"><option value="txt">.txt</option><option value="epub">.epub</option><option value="docx">.docx (Word)</option><option value="pdf">.pdf</option></select><button type="button" class="btn" id="kd_dl">Tải về</button></span><button type="button" class="btn" id="kd_vcb">Soát chính tả</button><button type="button" class="btn" id="kd_sbsb" aria-expanded="false" aria-controls="kd_sbs">Xem song song</button></div></div></div>
+<div class="tdxa"><button type="button" class="btn" id="kd_cp">Sao chép</button><span class="tdxdl"><select id="kd_dlf" class="tdxfmt" aria-label="Định dạng tải về"><option value="txt">.txt</option><option value="epub">.epub</option><option value="docx">.docx (Word)</option><option value="pdf">.pdf</option></select><button type="button" class="btn" id="kd_dl">Tải về</button></span><button type="button" class="btn" id="kd_vcb">Soát chính tả</button><button type="button" class="btn" id="kd_sbsb" aria-expanded="false" aria-controls="kd_sbs">Xem song song</button><button type="button" class="btn" id="kd_rvb" aria-expanded="false" aria-controls="kd_rvw">Rà soát văn phong</button></div></div></div>
 <div class="tdxv" id="kd_vc" hidden></div>
 <div class="tdxs" id="kd_sbs" hidden></div>
+<div class="tdxs tdxrw" id="kd_rvw" hidden><div class="tdxsh"><div><b>Rà soát văn phong</b><small class="tdxl">AI đề xuất cách viết hay hơn cho bản dịch, bạn duyệt từng đoạn. Giữ nguyên nội dung, tên riêng và xưng hô. Văn phong hướng theo Thể loại và Yêu cầu thêm ở mục Tùy chọn phía trên.</small></div><span class="tdxa"><button type="button" class="btn" id="kd_rvx">Đóng</button></span></div>
+<div class="tdxrc"><label>Mức độ<select id="kd_rvl"><option value="light">Nhẹ tay: sửa câu vụng, lặp từ, câu dịch cứng</option><option value="polish">Trau chuốt: viết lại mượt và giàu hình ảnh hơn</option><option value="note">Chỉ góp ý: không sửa chữ nào, chỉ ra chỗ nên xem</option></select></label><label class="tdxrv"><input type="checkbox" id="kd_rvs" checked> Đối chiếu với bản gốc</label></div><p class="tdxl" id="kd_rvsi"></p>
+<details class="tdxrm"><summary>Văn mẫu (không bắt buộc)</summary><textarea id="kd_rvm" rows="4" placeholder="Dán 1–3 đoạn văn bạn thấy hay (của bạn hoặc một chương ưng ý). AI sẽ bắt chước nhịp câu và cách dùng từ, không chép nội dung."></textarea></details>
+<p class="tdxest" id="kd_rve" hidden></p><div class="tdxa"><button type="button" class="btn pri" id="kd_rvgo">Bắt đầu rà soát</button><button type="button" class="btn" id="kd_rvst" hidden>Dừng</button><small class="tdxl" id="kd_rvp" aria-live="polite"></small></div><div id="kd_rvr"></div></div>
 
 
 </div>`;
@@ -421,6 +462,39 @@ ${VL.length ? `<ol class="tdxvl">${VL.slice(0, 200).map((x, i) => `<li><span><de
     inp.addEventListener("input", sbsSoon); out.addEventListener("input", sbsSoon);
     const oset = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
     Object.defineProperty(out, "value", { get() { return oset.get.call(this) }, set(v) { oset.set.call(this, v); sbsSoon() } });
+    /* ---------- Rà soát văn phong ---------- */
+    let RV = null, RVSTOP = false, RVON = false; const rvOpt = () => ({ lv: $("#kd_rvl").value, genre: $("#kd_genre").value, gl: $("#kd_gl").value, style: $("#kd_style").value.trim(), sample: $("#kd_rvm").value.trim() });
+    const rvSrcOk = () => { const P = paras(inp.value), Q = paras(out.value); return P.length && P.length === Q.length };
+    const rvInfo = () => { const Q = paras(out.value), P = paras(inp.value), si = $("#kd_rvsi"), cb = $("#kd_rvs");
+      if (!P.length) { cb.checked = false; cb.disabled = true; si.textContent = "Không có bản gốc trong ô Bản gốc nên AI chỉ trau chuốt tiếng Việt, không kiểm được dịch đúng hay sai nghĩa." }
+      else if (P.length !== Q.length) { cb.checked = false; cb.disabled = true; si.textContent = `Bản gốc có ${P.length} đoạn, bản dịch có ${Q.length} đoạn nên không ghép đối chiếu được. AI chỉ trau chuốt tiếng Việt.` }
+      else { cb.disabled = false; si.textContent = cb.checked ? "AI đọc cả bản gốc để sửa luôn chỗ dịch sai hoặc thiếu nghĩa." : "Đã tắt đối chiếu: AI chỉ trau chuốt tiếng Việt." }
+      const e = $("#kd_rve"); if (!Q.length) { e.hidden = true; return } const src = cb.checked ? paras(inp.value).join("\n") : "", sy = rvSys({ ...rvOpt(), hasSrc: !!src }), nG = Math.max(1, Math.ceil(out.value.length / 1800));
+      const est = { i: nG * viTok(sy.length) + viTok(out.value.length) + (src ? tokOf(src) : 0), o: $("#kd_rvl").value === "note" ? Math.round(viTok(out.value.length) * .2) : viTok(out.value.length), m: curModel(), ty: curType() };
+      e.hidden = false; e.innerHTML = `<b>Ước tính:</b> ${Q.length} đoạn, khoảng ${fmtTok(est.i)} token gửi đi, ${fmtTok(est.o)} token nhận về. ${costLine(est, "Chi phí: ")}` };
+    const rvOpen = on => { RVON = on; $("#kd_rvw").hidden = !on; const b = $("#kd_rvb"); b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); if (on) { rvInfo(); $("#kd_rvw").scrollIntoView({ block: "start", behavior: "smooth" }) } };
+    $("#kd_rvb").onclick = () => { if (!out.value.trim()) { prog("Chưa có bản dịch để rà soát. Dán bản dịch vào ô Bản dịch hoặc dịch trước."); return } rvOpen(!RVON) };
+    $("#kd_rvx").onclick = () => rvOpen(false);
+    ["kd_rvl", "kd_rvs", "kd_rvm"].forEach(id => $("#" + id).addEventListener(id === "kd_rvm" ? "input" : "change", () => rvInfo()));
+    $("#kd_rvst").onclick = () => { RVSTOP = true; STOP = true };
+    const rvDraw = () => { const b = $("#kd_rvr"); if (!RV) { b.innerHTML = ""; return } const { Q, R, lv } = RV, A = RV.st;
+      if (lv === "note") { const N = R.map((r, i) => [r, i]).filter(([r]) => r.n || r.e);
+        b.innerHTML = `<p class="tdxl"><b>${N.filter(([r]) => r.n).length ? `AI góp ý ${N.filter(([r]) => r.n).length}/${Q.length} đoạn.` : "AI không thấy đoạn nào cần sửa."}</b> Bạn tự sửa trong ô Bản dịch hoặc khung Xem song song.</p><ol class="tdxsl">${N.map(([r, i]) => `<li class="${r.e ? "fl" : ""}"><span class="tdxsn">${i + 1}</span><div class="tdxsp">${esc(Q[i])}</div><div class="tdxrn">${r.e ? `<small class="tdxsf">${esc(r.e)}</small>` : esc(r.n).replace(/\s*\|\s*Gợi ý:/, "<br><b>Gợi ý:</b>").replace(/^Vấn đề:/, "<b>Vấn đề:</b>")}</div></li>`).join("")}</ol>`; return }
+      const C = R.map((r, i) => [r, i]).filter(([r, i]) => r.e || (r.s && r.s !== Q[i])), pend = C.filter(([r, i]) => !r.e && !A[i]).length;
+      const flag = (q, x) => { const k = x.length / Math.max(1, q.length); return k < .6 ? "Ngắn hơn bản cũ nhiều, xem có bị cắt ý không" : k > 1.7 ? "Dài hơn bản cũ nhiều, xem có bị thêm ý không" : "" };
+      b.innerHTML = `<div class="tdxsh"><div><b>AI đề xuất sửa ${C.filter(([r]) => !r.e).length}/${Q.length} đoạn</b><small class="tdxl">Chữ gạch là chữ bị bỏ, chữ tô màu là chữ AI thêm. Bấm Nhận để thay vào ô Bản dịch.${C.some(([r]) => r.e) ? " Đoạn AI không rà được vẫn giữ nguyên." : ""}</small></div>${pend ? `<span class="tdxa"><button type="button" class="btn pri" id="kd_rva">Nhận tất cả đoạn không cảnh báo</button><button type="button" class="btn" id="kd_rvn">Bỏ tất cả</button></span>` : ""}</div>
+<ol class="tdxsl">${C.map(([r, i]) => { if (r.e) return `<li class="fl"><span class="tdxsn">${i + 1}</span><div class="tdxsp">${esc(Q[i])}</div><div><small class="tdxsf">${esc(r.e)}</small></div></li>`; const [l, rr] = wdiff(Q[i], r.s), f = flag(Q[i], r.s), st = A[i];
+        return `<li class="${f ? "fl" : ""}${st ? " " + st : ""}" data-i="${i}"><span class="tdxsn">${i + 1}</span><div class="tdxsp tdxdf">${l}</div><div class="tdxsq">${f ? `<small class="tdxsf">${f}</small>` : ""}<div class="tdxdf tdxnw">${rr}</div><span class="tdxrb">${st === "ok" ? '<em class="okb">Đã nhận</em><button type="button" class="btn sm" data-a="undo">Hoàn tác</button>' : st === "no" ? '<em class="drf">Đã bỏ</em><button type="button" class="btn sm" data-a="undo">Xem lại</button>' : '<button type="button" class="btn sm pri" data-a="ok">Nhận</button><button type="button" class="btn sm" data-a="no">Bỏ</button>'}</span></div></li>` }).join("")}</ol>`;
+      const setP = (i, v) => { const cur = paras(out.value); if (cur.length !== Q.length) { prog("Bản dịch đã bị sửa số đoạn sau khi rà soát, hãy rà soát lại để khỏi thay nhầm đoạn."); return false } cur[i] = v; out.value = cur.join("\n\n"); out.dispatchEvent(new Event("input")); return true };
+      b.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const i = +x.closest("li").dataset.i, a = x.dataset.a;
+        if (a === "ok") { if (setP(i, R[i].s)) A[i] = "ok" } else if (a === "no") A[i] = "no"; else { if (A[i] === "ok" && !setP(i, Q[i])) return; delete A[i] } rvDraw() });
+      const ba = $("#kd_rva"); if (ba) ba.onclick = () => { const cur = paras(out.value); if (cur.length !== Q.length) return prog("Bản dịch đã bị sửa số đoạn sau khi rà soát, hãy rà soát lại."); let n = 0; C.forEach(([r, i]) => { if (!r.e && !A[i] && !flag(Q[i], r.s)) { cur[i] = r.s; A[i] = "ok"; n++ } }); out.value = cur.join("\n\n"); out.dispatchEvent(new Event("input")); rvDraw(); prog(`Đã nhận ${n} đoạn.`) };
+      const bn = $("#kd_rvn"); if (bn) bn.onclick = () => { C.forEach(([r, i]) => { if (!r.e && !A[i]) A[i] = "no" }); rvDraw() } };
+    $("#kd_rvgo").onclick = async () => { const Q = paras(out.value); if (!Q.length) return; const P = $("#kd_rvs").checked && rvSrcOk() ? paras(inp.value) : null, o = rvOpt();
+      RVSTOP = false; STOP = false; $("#kd_rvgo").disabled = true; $("#kd_rvst").hidden = false; busy(true); if (!BATCH) USED = { i: 0, o: 0, k: 0 }; const pp = $("#kd_rvp");
+      try { const R = await rvRun({ Q, P, o, ai, stopped: () => RVSTOP, onUse: addU, prog: (k, n) => { pp.textContent = n > 1 ? `Đang rà phần ${k + 1}/${n}...` : "Đang rà soát..."; pbar(k / n) } });
+        RV = { Q, R, lv: o.lv, st: {} }; rvDraw(); pp.textContent = (RVSTOP ? "Đã dừng, các đoạn chưa rà giữ nguyên." : `Xong (${RVL[o.lv]}).`) + usedTxt();
+      } catch (e) { pp.textContent = "Lỗi: " + e.message } finally { $("#kd_rvgo").disabled = false; $("#kd_rvst").hidden = true; busy(false); pbar(null) } };
     $("#kd_vc").addEventListener("click", async e => { const b = e.target.closest("[data-v]"); if (!b) return; const v = b.dataset.v;
       if (v === "x") { $("#kd_vc").hidden = true; return }
       if (v === "all") { out.value = VNC.applyAll(out.value, VL.filter(x => x.sure)); VL = await vcLocal(); vcDraw("Đã sửa các lỗi chắc chắn. " + (VL.length ? VL.length + " chỗ còn lại cần bạn xem." : "Không còn lỗi.")); return }
@@ -474,6 +548,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxrv{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.86rem;margin:0 0 0 4px}.tdxkb{opacity:.65;font-size:.8rem}
 .tdxhow{margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}.tdxhow ol{margin:6px 0 8px;padding-left:22px;display:grid;gap:4px;font-size:.9rem;line-height:1.55}.tdxhow a{color:var(--ac);text-decoration:underline}.tdxhow code{font-size:.85em;padding:0 4px;border-radius:4px;background:var(--s2)}.tdxhh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}.tdxhh em{font-style:normal;font-size:.76rem;font-weight:700;padding:1px 8px;border-radius:999px}.tdxhh em.fr{background:color-mix(in srgb,#2fb67c 18%,transparent);color:#1f8a5b}.tdxhh em.pd{background:color-mix(in srgb,#e0a030 20%,transparent);color:#a86b00}.tdxwarn{margin-top:4px;font-size:.82rem}
 .tdxs{border:1px solid var(--bd);border-radius:14px;padding:14px;background:var(--s1)}.tdxsh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}.tdxsh>div{display:flex;flex-direction:column;gap:2px;max-width:70ch}.tdxbad{color:#d4543b}.tdxsl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.tdxsl li{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid transparent}.tdxsl li[hidden]{display:none}.tdxsl li.fl{border-color:color-mix(in srgb,#e0a030 55%,transparent)}.tdxsn{color:var(--mu);font-size:.8rem;text-align:right;padding-top:3px;font-variant-numeric:tabular-nums}.tdxsp{white-space:pre-wrap;line-height:1.7;font-size:.95rem;color:var(--mu)}.tdxsq{display:flex;flex-direction:column;gap:4px}.tdxsq textarea{width:100%;min-height:0;resize:none;overflow:hidden;border:1px solid var(--bd);border-radius:8px;padding:6px 9px;font:inherit;font-size:.95rem;line-height:1.7;background:var(--s1);color:var(--tx)}.tdxsq textarea:focus{outline:2px solid var(--ac);outline-offset:0}.tdxsf{font-size:.76rem;font-weight:700;color:#a86b00}#kd_sbsb.on{background:var(--ac);color:var(--aci,#fff)}@media(max-width:700px){.tdxsl li{grid-template-columns:26px minmax(0,1fr)}.tdxsq{grid-column:2}}
+.tdxrc{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:4px 0}.tdxrc>label:first-child{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;flex:1 1 260px;min-width:0}.tdxrc select{width:100%;max-width:100%;min-width:0}.tdxrm{margin:8px 0}.tdxrm summary{cursor:pointer;font-size:.88rem;font-weight:600}.tdxrm textarea{width:100%;margin-top:6px}.tdxdf{white-space:pre-wrap;line-height:1.7;font-size:.95rem}.tdxdf del{color:#d4543b;text-decoration:line-through;text-decoration-thickness:1px;background:color-mix(in srgb,#d4543b 10%,transparent)}.tdxdf ins{text-decoration:none;color:var(--tx);background:color-mix(in srgb,#2fb67c 26%,transparent);border-radius:3px}.tdxnw{padding:6px 9px;border-radius:8px;background:var(--s1);border:1px solid var(--bd)}.tdxrb{display:flex;gap:6px;align-items:center;margin-top:4px}.tdxsl li.ok{opacity:.65}.tdxsl li.no{opacity:.45}.tdxrn{font-size:.9rem;line-height:1.6;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,#e0a030 10%,transparent)}#kd_rvb.on{background:var(--ac);color:var(--aci,#fff)}#kd_rvw{margin-top:12px}
 .tdxest{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ac) 8%,transparent);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);font-size:.84rem;line-height:1.55;color:var(--mu)}.tdxest b{color:var(--tx)}.tdxbe{display:block;margin-top:2px}.tdxch{flex-wrap:wrap;row-gap:2px}.tdxch>b{white-space:nowrap}#kd_p{flex:1 1 220px;text-align:right}
 .tdxchr{display:flex;align-items:center;gap:10px}.tdxchr .btn.sm{padding:5px 10px;font-size:.82rem;cursor:pointer;margin:0}.tdxfm:empty{display:none}.tdxfm{margin-top:-4px}
 .tdxpb{height:3px;border-radius:3px;background:var(--s1);overflow:hidden;margin-top:-4px}.tdxpb[hidden]{display:none}.tdxpb i{display:block;height:100%;width:2%;background:var(--ac);transition:width .4s}
@@ -488,5 +563,5 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxd .btn{background:var(--bg);border:1px solid var(--line,rgba(127,127,127,.3))}.tdxgp{margin-top:8px}.tdxai{background:var(--s1);border-radius:10px;padding:10px 12px}
 @media(max-width:760px){.tdxkb{display:none}.tdxk{grid-template-columns:minmax(0,1fr)!important}.tdx select,.tdx input:not([type=checkbox]){max-width:100%}.tdxg{grid-template-columns:1fr}.tdxc textarea{min-height:200px}.tdxk{grid-template-columns:1fr}.tdxo label{flex:1 1 140px}.tdxo select{min-width:0;width:100%}}`;
   document.head.appendChild(css);
-  window.KDICH = { mount, sysOf, callOne, PV, howHtml };
+  window.KDICH = { mount, sysOf, callOne, PV, howHtml, rvSys, rvRun, wdiff, RVL };
 })();
