@@ -263,6 +263,10 @@ ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd"
 <div class="tdxhow" id="kd_how" aria-live="polite"></div>
 <label class="tdxrem"><input type="checkbox" id="kd_rem"${LS.get("kd_prov") || !P0.key ? " checked" : ""}> Nhớ khóa trên máy này (bỏ chọn nếu đang dùng máy chung)</label>
 <div class="tdxa"><button type="button" class="btn" id="kd_save">Lưu và thử khóa</button><button type="button" class="btn" id="kd_del"${P0.key ? "" : " hidden"}>Xóa khóa</button><small id="kd_kmsg"></small></div></details>`}
+${admin ? "" : `<div class="tdxpj" id="kd_pjw"><div class="tdxpjr"><label class="tdxpjs">Đang dịch bộ<select id="kd_pj"></select></label><button type="button" class="btn" id="kd_pjn">+ Dự án mới</button><button type="button" class="btn" id="kd_pjq" aria-expanded="false" aria-controls="kd_pjx">Quản lý</button></div>
+<small class="tdxl" id="kd_pjm"></small>
+<div class="tdxpjf" id="kd_pjf" hidden><input id="kd_pji" maxlength="80" placeholder="Tên bộ truyện" aria-label="Tên dự án"><button type="button" class="btn pri" id="kd_pjok">Lưu</button><button type="button" class="btn" id="kd_pjno">Hủy</button></div>
+<div class="tdxpjx" id="kd_pjx" hidden><p class="tdxl">Mỗi dự án có bảng tên riêng, tùy chọn văn phong riêng, file truyện và bản dịch riêng. Tất cả lưu trên trình duyệt này. Muốn chuyển sang máy khác hoặc cất dự phòng thì Xuất ra file rồi Nhập ở máy kia.</p><div class="tdxa"><button type="button" class="btn" id="kd_pjr">Đổi tên</button><button type="button" class="btn" id="kd_pje1">Xuất bảng tên và tùy chọn</button><button type="button" class="btn" id="kd_pje2">Xuất cả bản dịch</button><label class="btn" for="kd_pjfile">Nhập file dự án</label><input type="file" id="kd_pjfile" accept=".json,application/json" hidden><button type="button" class="btn" id="kd_pjd">Xóa dự án này</button></div><small class="tdxl" id="kd_pjmsg" role="status" aria-live="polite"></small></div></div>`}
 <div class="tdxo"><label>Ngôn ngữ gốc<select id="kd_src">${LANGS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
 <label>Thể loại<select id="kd_genre">${Object.entries(TRG).map(([k, [n]]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label>
 <label>Lời thoại<select id="kd_dlg"><option value="q">Trong ngoặc kép "…"</option><option value="dash">Gạch đầu dòng –</option></select></label>
@@ -286,7 +290,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     // nhớ lựa chọn
     $("#kd_rev").checked = !!st.rev; $("#kd_rev").onchange = () => { st.rev = $("#kd_rev").checked; sv() };
     [["kd_src", "src"], ["kd_genre", "genre"], ["kd_dlg", "dlg"], ["kd_hon", "hon"], ["kd_eng", "eng"]].forEach(([id, k]) => { const x = $("#" + id); if (!x) return; if (st[k] && [...x.options].some(op => op.value === st[k])) x.value = st[k]; x.onchange = () => { st[k] = x.value; sv(); hon() } });
-    $("#kd_gl").value = LS.get("kd_gl") || ""; $("#kd_gl").oninput = () => { LS.set("kd_gl", $("#kd_gl").value); st.gl = !!$("#kd_gl").value.trim(); sv() };
+    $("#kd_gl").value = LS.get("kd_gl") || ""; $("#kd_gl").oninput = () => { LS.set("kd_gl", $("#kd_gl").value); st.gl = !!$("#kd_gl").value.trim(); sv(); keepW() };
     $("#kd_style").value = st.style || ""; $("#kd_style").oninput = () => { st.style = $("#kd_style").value; sv() };
     const hon = () => { const s = $("#kd_src").value; $("#kd_honw").hidden = !(s === "tiếng Nhật" || (s === "auto" && /[぀-ヿ]/.test(inp.value))) };
     const cnt = () => { const n = inp.value.length; $("#kd_n").textContent = n ? `${n.toLocaleString("vi-VN")} ký tự` : ""; hon(); estSoon() };
@@ -379,9 +383,9 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     let BK = null, CUR = -1, BATCH = "", PBN = 0, PBT = 1;
     const pbar = f => { const b = $("#kd_pb"); if (f == null) { b.hidden = true; return } b.hidden = false; b.firstChild.style.width = Math.max(2, Math.min(100, f * 100)).toFixed(1) + "%" };
     /* Lưu phiên làm việc: chữ đang dịch (localStorage) và cả bộ đã nhập (IndexedDB), tải lại trang không mất */
-    const idb = (op, v) => new Promise(ok => { try { const r = indexedDB.open("kenrori-dich", 1); r.onupgradeneeded = () => r.result.createObjectStore("w"); r.onerror = () => ok(null);
-      r.onsuccess = () => { const db = r.result, tx = db.transaction("w", op === "get" ? "readonly" : "readwrite"), os = tx.objectStore("w"), q = op === "get" ? os.get("bk") : op === "del" ? os.delete("bk") : os.put(v, "bk"); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null) } } catch (e) { ok(null) } });
-    let kt = 0; const keepW = () => { clearTimeout(kt); kt = setTimeout(() => { const w = { i: inp.value, o: out.value }; if (w.i.length + w.o.length < 400000) LS.set("kd_work", w.i || w.o ? JSON.stringify(w) : null); if (BK) idb("put", { BK, CUR }) }, 600) };
+    const idb = (op, v, key = "bk") => new Promise(ok => { try { const r = indexedDB.open("kenrori-dich", 1); r.onupgradeneeded = () => r.result.createObjectStore("w"); r.onerror = () => ok(null);
+      r.onsuccess = () => { const db = r.result, tx = db.transaction("w", op === "get" ? "readonly" : "readwrite"), os = tx.objectStore("w"), q = op === "get" ? os.get(key) : op === "del" ? os.delete(key) : os.put(v, key); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null) } } catch (e) { ok(null) } });
+    let kt = 0; const keepW = () => { clearTimeout(kt); kt = setTimeout(() => { const w = { i: inp.value, o: out.value }; if (w.i.length + w.o.length < 400000) LS.set("kd_work", w.i || w.o ? JSON.stringify(w) : null); if (BK) idb("put", { BK, CUR }); pjTouch() }, 600) };
     inp.addEventListener("input", keepW); out.addEventListener("input", keepW);
     const HRX = /^\s*(第\s*[0-9０-９一二三四五六七八九十百千零〇两]+\s*[章話话回节節幕]|(chương|chapter|chap\.?|ch\.|hồi|episode|ep\.)\s*[0-9０-９]+|プロローグ|エピローグ|序章|終章|终章|楔子|番外|幕間|閑話|Prologue|Epilogue|Interlude|Phần mở đầu|Lời bạt|Ngoại truyện|Lời mở đầu)/i;
     const decodeTxt = buf => { const tries = ["utf-8", "shift_jis", "gb18030", "euc-kr", "big5"]; let best = null, bad = 1e9;
@@ -447,7 +451,9 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
     ["dragleave", "drop"].forEach(ev => inp.addEventListener(ev, () => inp.classList.remove("tdxdrop")));
     inp.addEventListener("drop", e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); if (/\.(txt|epub|docx)$/i.test(f.name)) loadFile(f); else prog("Chỉ nhận file .txt, .epub, .docx.") });
     async function loadFile(f) { if (BATCH) { prog("Đang dịch hàng loạt, hãy dừng trước."); return } const m = $("#kd_fm"); m.textContent = "Đang đọc " + f.name + "...";
-      try { const r = await readBook(f); if (!r.chapters.length) throw new Error("Không thấy chữ nào trong file"); BK = { title: r.title, chapters: r.chapters.map(c => ({ ...c, on: true })) }; CUR = -1; bkDraw(); view(0); m.textContent = `Đã chia ${r.chapters.length} chương. Bấm tên chương để xem, kiểm tra cách chia trước khi dịch.` }
+      try { const r = await readBook(f); if (!r.chapters.length) throw new Error("Không thấy chữ nào trong file"); let note = "";
+        if (PJ && BK) { if (!await pjNew(r.title || "Bộ mới", { st: keepSt() })) { m.textContent = ""; return } note = ` Đã tạo dự án mới "${r.title || "Bộ mới"}" cho bộ này, dự án cũ cùng bảng tên vẫn giữ nguyên.` } else if (PJ) pjAutoName(r.title);
+        BK = { title: r.title, chapters: r.chapters.map(c => ({ ...c, on: true })) }; CUR = -1; bkDraw(); view(0); m.textContent = `Đã chia ${r.chapters.length} chương. Bấm tên chương để xem, kiểm tra cách chia trước khi dịch.${note}` }
       catch (x) { m.textContent = "Không đọc được file: " + x.message } }
     const tTitles = async L => { // dịch tên các chương một lần, giữ đúng số dòng
       const src = $("#kd_src").value === "auto" ? detect(L.map(c => c.text.slice(0, 300)).join("\n")) : $("#kd_src").value;
@@ -459,7 +465,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
       if (BATCH && !(b && b.dataset.b === "x")) { prog("Đang dịch hàng loạt. Bấm Dừng trước nếu muốn làm việc khác."); return }
       if (v) { view(+v.dataset.v); return }
       if (!b) return; const k = b.dataset.b, C = BK.chapters;
-      if (k === "x") { if (BATCH) STOP = true; BK = null; CUR = -1; bkDraw(); $("#kd_fm").textContent = ""; idb("del"); return }
+      if (k === "x") { if (BATCH) STOP = true; BK = null; CUR = -1; bkDraw(); $("#kd_fm").textContent = ""; idb("del"); pjTouch(); return }
       if (k === "all") { const on = C.some(c => !c.on); C.forEach(c => c.on = on); bkDraw(); return }
       if (k === "dl") { const f = $("#kd_bkf").value; LS.set("kd_fmt", f); exportAs(f, BK.title, C.filter(c => c.out).map(c => ({ t: c.tt || c.t, text: c.out }))); return }
       if (k === "go") {
@@ -542,8 +548,75 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
     // số tên trong bảng tên
     const glc = () => { const n = glOf($("#kd_gl").value).length; $("#kd_glc").textContent = n ? `${n} tên` : "giữ tên nhân vật nhất quán" }; $("#kd_gl").addEventListener("input", glc); glc();
     // mở lại phiên trước
+    /* ---------- Tủ dự án dịch: mỗi bộ một bảng tên, tùy chọn, file truyện và bản dịch riêng, nhớ trên máy này ---------- */
+    function pjL() { try { const a = JSON.parse(LS.get("kd_pjs") || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id) : [] } catch (e) { return [] } }
+    function pjSetL(a) { LS.set("kd_pjs", JSON.stringify(a)) }
+    function pjCur() { return LS.get("kd_pj") || "" }
+    function pjBusy() { if (BATCH || !$("#kd_stop").hidden) { pjMsg("Đang dịch, hãy bấm Dừng trước khi đổi dự án."); return true } return false }
+    function pjMsg(t) { const m = PJ && $("#kd_pjmsg"); if (!m) return; m.textContent = t || ""; if (t) { $("#kd_pjx").hidden = false; $("#kd_pjq").setAttribute("aria-expanded", true) } }
+    const PJ = !admin && !!$("#kd_pjw"), pjId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const keepSt = () => { const o = {}; ["src", "dlg", "hon", "eng", "rev"].forEach(k => { if (st[k] != null) o[k] = st[k] }); return o }; // thói quen chung mang sang dự án mới
+    const snap = () => ({ gl: $("#kd_gl").value, st: { ...st }, BK, CUR, w: { i: inp.value, o: out.value } });
+    const pjMeta = () => ({ g: glOf($("#kd_gl").value).length, d: BK ? BK.chapters.filter(c => c.out).length : 0, t: BK ? BK.chapters.length : 0 });
+    function pjDraw() { if (!PJ) return; const a = pjL(), cur = pjCur(), s = $("#kd_pj");
+      if (document.activeElement !== s) { s.textContent = ""; a.forEach(p => { const op = document.createElement("option"); op.value = p.id; op.textContent = p.name + (p.t ? ` (${p.d}/${p.t} chương)` : ""); s.appendChild(op) }); s.value = cur }
+      const p = a.find(x => x.id === cur) || {}; $("#kd_pjm").textContent = `${p.g ? p.g + " tên riêng" : "Chưa có tên riêng"}, ${p.t ? `đã dịch ${p.d}/${p.t} chương` : "chưa nhập file truyện"}. ${a.length > 1 ? `Tủ có ${a.length} dự án.` : "Dịch nhiều bộ thì bấm Dự án mới để mỗi bộ giữ bảng tên riêng."}`;
+      $("#kd_pjd").disabled = false }
+    function pjTouch() { if (!PJ) return; const a = pjL(), p = a.find(x => x.id === pjCur()); if (!p) return; Object.assign(p, pjMeta(), { at: Date.now() }); pjSetL(a); pjDraw() }
+    const pjAutoName = t => { const a = pjL(), p = a.find(x => x.id === pjCur()); if (p && t && /^Dự án (đầu tiên|mới)( \d+)?$/.test(p.name)) { p.name = String(t).slice(0, 80); pjSetL(a); pjDraw() } };
+    const pjApply = s => { s = s || {}; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, s.st || {}); st.gl = !!String(s.gl || "").trim(); sv();
+      [["kd_src", "src"], ["kd_genre", "genre"], ["kd_dlg", "dlg"], ["kd_hon", "hon"], ["kd_eng", "eng"]].forEach(([id, k]) => { const x = $("#" + id); if (!x) return; if (st[k] && [...x.options].some(op => op.value === st[k])) x.value = st[k]; else x.selectedIndex = 0 });
+      $("#kd_rev").checked = !!st.rev; $("#kd_style").value = st.style || ""; $("#kd_gl").value = s.gl || ""; LS.set("kd_gl", s.gl || null); $("#kd_gl").closest("details").open = st.gl;
+      if (!$("#kd_rvw").hidden) { RVW.toggle(); const b = $("#kd_rvb"); b.classList.remove("on"); b.setAttribute("aria-expanded", false) } $("#kd_vc").hidden = true;
+      LAST = null; BK = s.BK || null; CUR = BK && Number.isInteger(s.CUR) && s.CUR < BK.chapters.length ? s.CUR : -1; const w = s.w || {}; inp.value = w.i || ""; out.value = w.o || "";
+      LS.set("kd_work", w.i || w.o ? JSON.stringify({ i: w.i || "", o: w.o || "" }) : null); if (BK) idb("put", { BK, CUR }); else idb("del");
+      bkDraw(); cnt(); glc(); prog(""); $("#kd_fm").textContent = BK ? `Bộ "${BK.title}": đã dịch ${BK.chapters.filter(c => c.out).length}/${BK.chapters.length} chương.` : "" };
+    async function pjGo(id) { if (pjBusy()) return false; const cur = pjCur(); if (id === cur) return true;
+      clearTimeout(kt); if (cur && pjL().some(x => x.id === cur)) { pjTouch(); await idb("put", snap(), "pj:" + cur) }
+      const s = await idb("get", null, "pj:" + id); LS.set("kd_pj", id); pjApply(s); pjTouch(); return true }
+    async function pjNew(name, s) { if (pjBusy()) return false; const id = pjId(), a = pjL(); a.push({ id, name: String(name).slice(0, 80), at: Date.now(), g: 0, d: 0, t: 0 }); pjSetL(a);
+      await idb("put", s || { st: keepSt() }, "pj:" + id); return pjGo(id) }
+    const pjSlug = t => String(t || "du-an").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "du-an";
+    const pjExport = full => { const s = snap(), p = pjL().find(x => x.id === pjCur()) || { name: "Dự án" }, d = { kenrori_dich: 1, name: p.name, gl: s.gl, st: s.st };
+      if (full) { d.BK = s.BK; d.CUR = s.CUR; d.w = s.w }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })); a.download = pjSlug(p.name) + (full ? "-day-du" : "-bang-ten") + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      pjMsg(full ? "Đã xuất file dự án kèm file truyện và bản dịch." : "Đã xuất bảng tên và tùy chọn. File nhẹ, gửi bạn cùng nhóm dịch cũng được.") };
+    const pjImport = async f => { let d; try { if (f.size > 80e6) throw 0; d = JSON.parse(await f.text()) } catch (e) { d = null }
+      if (!d || typeof d !== "object" || d.kenrori_dich !== 1) { pjMsg("File này không phải file dự án xuất từ công cụ dịch."); return }
+      const S = d.st && typeof d.st === "object" ? d.st : {}, c = { gl: typeof d.gl === "string" ? d.gl.slice(0, 300000) : "", st: { rev: !!S.rev }, BK: null, CUR: -1, w: null };
+      ["src", "genre", "dlg", "hon", "eng", "style"].forEach(k => { if (typeof S[k] === "string") c.st[k] = S[k].slice(0, 600) });
+      if (d.BK && Array.isArray(d.BK.chapters)) { const C = d.BK.chapters.filter(x => x && typeof x.text === "string").map(x => { const o = { t: String(x.t || "Chương"), text: x.text, on: x.on !== false }; if (typeof x.out === "string") o.out = x.out; if (typeof x.tt === "string") o.tt = x.tt; return o });
+        if (C.length) { c.BK = { title: String(d.BK.title || d.name || "Bộ truyện").slice(0, 200), chapters: C }; c.CUR = Number.isInteger(d.CUR) && d.CUR < C.length ? d.CUR : -1 } }
+      if (d.w && typeof d.w === "object") c.w = { i: String(d.w.i || ""), o: String(d.w.o || "") };
+      let name = String(d.name || "Dự án nhập").trim().slice(0, 80) || "Dự án nhập"; if (pjL().some(x => x.name === name)) name += " (bản nhập)";
+      if (await pjNew(name, c)) pjMsg(`Đã nhập "${name}": ${glOf(c.gl).length} tên riêng${c.BK ? `, ${c.BK.chapters.length} chương` : ""}.`) };
+    if (PJ) {
+      let mode = ""; const form = on => { $("#kd_pjf").hidden = !on; if (on) { const i = $("#kd_pji"); i.value = mode === "ren" ? (pjL().find(x => x.id === pjCur()) || {}).name || "" : ""; i.focus(); i.select() } };
+      $("#kd_pj").onchange = async e => { const id = e.target.value; e.target.blur(); if (!await pjGo(id)) e.target.value = pjCur(); pjDraw() };
+      $("#kd_pjn").onclick = () => { mode = "new"; form(true) };
+      $("#kd_pjr").onclick = () => { mode = "ren"; form(true) };
+      $("#kd_pjno").onclick = () => form(false);
+      $("#kd_pjok").onclick = async () => { const n = $("#kd_pji").value.trim(); if (!n) { $("#kd_pji").focus(); return } form(false);
+        if (mode === "ren") { const a = pjL(), p = a.find(x => x.id === pjCur()); if (p) { p.name = n; pjSetL(a); pjDraw(); pjMsg("Đã đổi tên.") } return }
+        if (await pjNew(n)) { pjMsg(""); $("#kd_fm").textContent = `Đã tạo dự án "${n}". Bảng tên đang trống, nhập file truyện hoặc dán chữ để bắt đầu.` } };
+      $("#kd_pji").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#kd_pjok").click() } else if (e.key === "Escape") form(false) };
+      $("#kd_pjq").onclick = () => { const x = $("#kd_pjx"); x.hidden = !x.hidden; $("#kd_pjq").setAttribute("aria-expanded", !x.hidden); if (x.hidden) pjMsg("") };
+      $("#kd_pje1").onclick = () => pjExport(false); $("#kd_pje2").onclick = () => pjExport(true);
+      $("#kd_pjfile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) pjImport(f) };
+      let dt = 0; $("#kd_pjd").onclick = async () => { const b = $("#kd_pjd"); if (pjBusy()) return;
+        if (!dt) { b.textContent = "Bấm lần nữa để xóa hẳn"; b.classList.add("warn"); dt = setTimeout(() => { dt = 0; b.textContent = "Xóa dự án này"; b.classList.remove("warn") }, 4000); return }
+        clearTimeout(dt); dt = 0; b.textContent = "Xóa dự án này"; b.classList.remove("warn");
+        const cur = pjCur(), a = pjL(), old = (a.find(x => x.id === cur) || {}).name, rest = a.filter(x => x.id !== cur); idb("del", null, "pj:" + cur); clearTimeout(kt);
+        if (rest.length) { pjSetL(rest); LS.set("kd_pj", null); await pjGo(rest[rest.length - 1].id) }
+        else { const id = pjId(); pjSetL([{ id, name: "Dự án mới", at: Date.now(), g: 0, d: 0, t: 0 }]); LS.set("kd_pj", id); pjApply({ st: keepSt() }); pjTouch() }
+        pjMsg(`Đã xóa dự án "${old}".`) };
+    }
+    const pjInit = () => { if (!PJ) return; const a = pjL();
+      if (!a.length) { const id = pjId(); pjSetL([{ id, name: (BK && BK.title) || "Dự án đầu tiên", at: Date.now(), ...pjMeta() }]); LS.set("kd_pj", id) }
+      else if (!a.some(x => x.id === pjCur())) LS.set("kd_pj", a[a.length - 1].id);
+      pjTouch() };
     (async () => { try { const w = JSON.parse(LS.get("kd_work") || "null"); if (w && !inp.value && !out.value) { inp.value = w.i || ""; out.value = w.o || ""; cnt() } } catch (e) {}
-      const r = await idb("get"); if (r && r.BK && !BK) { BK = r.BK; CUR = r.CUR; bkDraw(); $("#kd_fm").textContent = `Đã mở lại bộ "${BK.title}" từ lần trước (đã dịch ${BK.chapters.filter(c => c.out).length}/${BK.chapters.length} chương).` } })();
+      const r = await idb("get"); if (r && r.BK && !BK) { BK = r.BK; CUR = r.CUR; bkDraw(); $("#kd_fm").textContent = `Đã mở lại bộ "${BK.title}" từ lần trước (đã dịch ${BK.chapters.filter(c => c.out).length}/${BK.chapters.length} chương).` } pjInit() })();
     $("#kd_cp").onclick = async () => { if (!out.value) return; try { await navigator.clipboard.writeText(out.value); prog("Đã sao chép bản dịch.") } catch (e) { out.select(); document.execCommand("copy"); prog("Đã sao chép bản dịch.") } };
     $("#kd_dl").onclick = () => { if (!out.value.trim()) { prog("Chưa có bản dịch để tải."); return } const f = $("#kd_dlf").value; LS.set("kd_fmt", f);
       const c = BK && CUR >= 0 ? BK.chapters[CUR] : null, first = out.value.trim().split("\n")[0].trim(), t = c ? (c.tt || c.t) : (first.length <= 60 ? first : "Bản dịch");
@@ -581,6 +654,10 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxd textarea{width:100%;margin-top:8px}.tdxst{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:.84rem;color:var(--mu)}
 .tdxk{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:10px;margin:10px 0 8px}.tdxk label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mu);margin:0}.tdxk [hidden]{display:none!important}.tdxk label select+input{margin-top:6px}.tdxrem{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:0 0 10px}
 .tdxd .btn{background:var(--bg);border:1px solid var(--line,rgba(127,127,127,.3))}.tdxgp{margin-top:8px}.tdxai{background:var(--s1);border-radius:10px;padding:10px 12px}
+.tdxpj{border:1px solid color-mix(in srgb,var(--ac) 30%,var(--bd));border-left:4px solid var(--ac);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--ac) 5%,var(--s1))}
+.tdxpjr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.tdxpjr .btn{margin:0}.tdxpjs{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;color:var(--mu);margin:0;flex:1 1 240px;min-width:0}.tdxpjs select{width:100%;font-weight:700;background:var(--bg)}
+.tdxpjf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tdxpjf[hidden],.tdxpjx[hidden]{display:none}.tdxpjf input{flex:1 1 220px;min-width:0;background:var(--bg)}.tdxpjf .btn{margin:0}
+.tdxpjx{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed var(--bd)}.tdxpjx label.btn{cursor:pointer}.tdxpjx .btn{background:var(--bg);border:1px solid var(--line,rgba(127,127,127,.3))}.tdxpjx .btn.warn{border-color:#e5484d;color:#e5484d}#kd_pjmsg:empty{display:none}
 @media(max-width:760px){.tdxkb{display:none}.tdxk{grid-template-columns:minmax(0,1fr)!important}.tdx select,.tdx input:not([type=checkbox]){max-width:100%}.tdxg{grid-template-columns:1fr}.tdxc textarea{min-height:200px}.tdxk{grid-template-columns:1fr}.tdxo label{flex:1 1 140px}.tdxo select{min-width:0;width:100%}}`;
   document.head.appendChild(css);
   window.KDICH = { mount, sysOf, callOne, PV, howHtml, rvSys, rvRun, wdiff, RVL, rvMount, myKey };
