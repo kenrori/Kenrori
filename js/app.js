@@ -528,8 +528,7 @@ const P = {
     const soon = allS().filter(({ s }) => !s.chapters.length || STC(s.status) === "soon").sort((x, y) => x.s.title.localeCompare(y.s.title, "vi")), fin = allS().filter(({ s }) => s.chapters.length && STC(s.status) === "done").sort(byU).slice(0, 18);
     const cat = f => allS().filter(({ k, s }) => fKey(k, s) === f && s.chapters.length).sort((x, y) => latest(y.s).localeCompare(latest(x.s))).slice(0, 18);
     const tabs = [["all", "Tất cả"], ["ln", "Light Novel"], ["wn", "Web Novel"], ["manga", "Manga"]].filter(([f]) => f === "all" || cat(f).length);
-    return heroHtml()
-      + libSec(rd, fl)
+    return (matchMedia("(max-width:760px)").matches ? libSec(rd, fl) + heroHtml() : heroHtml() + libSec(rd, fl))
       + `<section class="sec"><div class="sh"><h2>Mới cập nhật</h2>${tabs.length > 2 ? `<div class="utabs lutabs" role="tablist">${tabs.map(([f, l]) => `<button role="tab" data-f="${f}" class="${f === lt ? "on" : ""}" onclick="luTab('${f}')">${l}</button>`).join("")}</div>` : ""}</div><div id="lu">${latestUpdates(tabs.some(([f]) => f === lt) ? lt : "all")}</div></section>`
       + schedSec()
       + fmtTabs(FMTS.map(([f, l, h, c, d]) => [f, l, h, c, d, cat(f)]).filter(x => x[5].length))
@@ -597,12 +596,14 @@ function cdVoice(T, tc, V) {
   const pbtn = P.ok() && (e === "web" || cur === "web:piper") ? (P.ready() ? '<button type="button" class="btn sm" id="cd_prm">Xóa giọng đã tải</button>' : `<button type="button" class="btn sm" id="cd_pdl"${P.busy() ? " disabled" : ""}>Tải trước (${P.mb} MB)</button>`) : "";
   return `<div class="cdr"><span class="cdl"><b>Giọng đọc</b><small>Đang dùng: ${now}</small></span><div class="cdx"><div class="cdvo"><select id="cd_vo" aria-label="Giọng đọc">${opts}</select><button type="button" class="btn sm" id="cd_try">Nghe thử</button>${pbtn}</div><p class="cdst" id="cd_pst" role="status" aria-live="polite"></p></div></div>${warn}`;
 }
+function mobilePerfApply() { document.documentElement.dataset.mobilePerf = ls.get("mobilePerf") || "balanced"; }
 function cdDraw() {
   const m = $("#cdm"); if (!m) return; const T = window.TTS, tc = T ? T.cfg() : {}, V = T ? T.voices() : [], cur = T && T.pick(), kk = (DATA.site.kiku || {}).on !== false;
   const row = (t, d, ctl) => `<div class="cdr"><span class="cdl"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span><div class="cdx">${ctl}</div></div>`;
   const stp = (k, v, u) => `<div class="stp"><button type="button" data-st="${k}" data-d="-1" aria-label="Giảm">−</button><b>${v}${u}</b><button type="button" data-st="${k}" data-d="1" aria-label="Tăng">+</button></div>`;
   m.innerHTML = `<section class="cdc" id="cd-giao-dien"><h2>Giao diện</h2>
 <div class="cdthm" role="radiogroup" aria-label="Bộ màu">${THEMES.map(([id, name, , , c]) => `<button type="button" role="radio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("")}</div>
+${row("Hiệu năng thiết bị", "Lite giảm hiệu ứng và tải trước; không giảm chất lượng ảnh.", `<select id="cd_perf" aria-label="Hiệu năng thiết bị">${[["lite","Lite"],["balanced","Cân bằng"],["full","Đầy đủ"]].map(([v,l]) => `<option value="${v}"${(ls.get("mobilePerf") || "balanced") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`)}
 ${cdSw("cd_rm", ls.get("rm") === "1", "Giảm hiệu ứng chuyển động", "Tắt các hiệu ứng động của khung, danh hiệu, ảnh chạy. Hợp với máy yếu hoặc người dễ chóng mặt.")}</section>
 <section class="cdc" id="cd-doc"><h2>Đọc truyện</h2><div class="cdpv"><p class="cdpvl">Xem trước</p><div class="rd novel ${RS.ff} ${RS.bg}" id="cdpr"><p>Gió đầu đông lùa qua khe cửa, mang theo mùi giấy cũ của thư viện. Cô gái khẽ lật trang, ánh đèn vàng hắt lên những dòng chữ đã phai màu.</p></div></div>
 ${row("Cỡ chữ", "", stp("fs", RS.fs, "px"))}${row("Giãn dòng", "", stp("lh", RS.lh, ""))}${row("Kiểu chữ", "", cdSeg("ff", [["lora", "Lora"], ["merri", "Merriweather"], ["sans", "Không chân"], ["serif", "Noto Serif"], ["bfort", "Beaufort"]], RS.ff))}
@@ -637,13 +638,14 @@ function cdInit(sub) {
     else if (t.id === "cd_pdl") { t.disabled = true; TTS.piper.get().then(() => { if (TTS.piper.ready()) { cdKeep(); toast("Đã tải xong giọng đọc, nghe được cả khi mất mạng") } else t.disabled = false }); return }
     else if (t.id === "cd_prm") { if (!confirm("Xóa giọng của web đã tải trong máy này? Lần sau dùng sẽ phải tải lại.")) return; TTS.piper.remove().then(() => { cdKeep(); toast("Đã xóa giọng đã tải") }); return }
     else if (t.id === "cd_clr") { if (!confirm("Xóa chỗ đọc dở và danh sách chương đã đọc trên máy này?")) return; Object.keys(localStorage).filter(k => /^(novel|manga|webnovel|st):|^(t|r|bm):/.test(k)).forEach(k => localStorage.removeItem(k)); toast("Đã xóa lịch sử đọc trên máy này"); return }
-    else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "mm"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
+    else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "mm", "mobilePerf"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
     cdKeep();
   });
   m.addEventListener("change", e => { const t = e.target, T = window.TTS;
     const map = { cd_tts: "on", cd_next: "next", cd_follow: "follow", cd_title: "title", cd_fn: "fn" };
     if (map[t.id] && T) { T.set(map[t.id], t.checked); if (t.id === "cd_tts") { const sb = m.querySelector(".cdsub"); if (sb) sb.hidden = !t.checked } }
     else if (t.id === "cd_vo" && T) { T.set("voice", t.value); cdKeep() }
+    else if (t.id === "cd_perf") { ls.set("mobilePerf", t.value); mobilePerfApply() }
     else if (t.id === "cd_rm") { ls.set("rm", t.checked ? "1" : ""); root.classList.toggle("rm", t.checked) }
     else if (t.id === "cd_kk") { ls.set("kk_hide", t.checked ? "" : "1"); document.body.classList.toggle("kkoff", !t.checked) } });
   m.addEventListener("input", e => { const t = e.target, T = window.TTS; if (!T || !/^cd_(rate|pitch)$/.test(t.id)) return; const k = t.id.slice(3); T.set(k, +t.value); $("#" + t.id + "_v").textContent = (+t.value).toFixed(2).replace(/0$/, "").replace(".", ",") + (k === "rate" ? "x" : "") });
@@ -776,7 +778,7 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
     Q.querySelectorAll("button").forEach((b, k) => { b.classList.toggle("on", cur.includes(k)); b.classList.toggle("rd", k < cur[0]) });
     BM.page(key, i, last, N); $("#mrpp").disabled = pi <= 0 && i <= 0; $("#mrpn").disabled = last >= N - 1 && i >= n - 1;
   };
-  const pre = p => { for (const k of [p + 1, p + 2, p + 3]) if (pg[k]) new Image().src = pg[k] };
+  const pre = p => { const cn = navigator.connection; if (ls.get("mobilePerf") === "lite" || cn?.saveData || /^(slow-2g|2g)$/.test(cn?.effectiveType || "")) return; const count = ls.get("mobilePerf") === "full" ? 3 : 1; for (let k = p + 1; k <= p + count; k++) if (pg[k]) new Image().src = pg[k] };
   function draw() {
     if (C.mode === "strip") {
       V.innerHTML = `<div class="mrst">${pg.map((_, p) => img(p)).join("")}<div class="mrend">${endHtml()}</div></div>`;
@@ -855,6 +857,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
   if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
   const rd = $("#rd");
+  if (kind === "novel" && !isImgCh(c)) { const bar = document.createElement("nav"); bar.className = "mobile-reader-nav"; bar.setAttribute("aria-label", "Điều hướng chương"); bar.innerHTML = `<button type="button" ${i > 0 ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings>Aa</button><button type="button" ${nx ? "" : "disabled"} data-step="1">Sau ›</button>`; bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-settings")) rsToggle(); else goto(i + Number(b.dataset.step)); }; rd.after(bar); }
   if (isImgCh(c)) {
     rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy" decoding="async"></button>`).join("");
     LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
@@ -863,7 +866,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
     // Warm only the next local text chapter, after the current chapter is rendered.
     if (nx && nx.text == null && typeof nx.file === "string") {
       const connection = navigator.connection;
-      if (!connection?.saveData && !/^(slow-2g|2g)$/.test(connection?.effectiveType || "") && navigator.serviceWorker?.controller) {
+      if (ls.get("mobilePerf") !== "lite" && !connection?.saveData && !/^(slow-2g|2g)$/.test(connection?.effectiveType || "") && navigator.serviceWorker?.controller) {
         const warm = () => {
           if (!rd.isConnected || document.hidden) return;
           try {
@@ -1127,7 +1130,7 @@ $("#up").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 addEventListener("click", e => { const p = $("#rsp"), path = e.composedPath(); if (p && !p.hidden && !path.includes(p) && !path.includes($("#rsb"))) rsToggle(false) });
 addEventListener("keydown", e => { if (lbOpen()) { if (e.key === "Escape") lbClose(); else if (e.key === "ArrowRight") lbShow(LBI + 1); else if (e.key === "ArrowLeft") lbShow(LBI - 1); return } if (e.key === "Escape" && $("#rsp") && !$("#rsp").hidden) { rsToggle(false); return } if (!RDKEY || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return; if (e.key === "ArrowRight") RDKEY(1); else if (e.key === "ArrowLeft") RDKEY(-1) });
 addEventListener("hashchange", () => { $("#q").value = ""; route() });
-applyRS(); renderSide(); sideMode();
+mobilePerfApply(); applyRS(); renderSide(); sideMode();
 /* Phần Sáng tác, bình luận và Tu luyện chỉ tải khi đã kết nối Supabase.
    Lần sau ghé lại thì tải song song với data.json cho nhanh. */
 const EXTRAS = ["js/sangtac.js", "js/game.js", "js/tuluyen.js"], sbOn = () => /^https:\/\//.test((DATA.site.sb || {}).url || "") && !!(DATA.site.sb || {}).key;
