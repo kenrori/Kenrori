@@ -32,3 +32,34 @@ for (const width of [320, 390]) {
     await page.close();
   });
 }
+
+test('AI streaming and chapter persistence', async ({browser}) => {
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
+ const errors=[];let calls=0;
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>localStorage.setItem('kd_prov', JSON.stringify({type:'gemini',model:'gemini-2.5-flash',key:'fixture-key'})));
+ await page.route('**/*',route=>{
+  const req=route.request(), u=new URL(req.url());
+  if(u.hostname==='generativelanguage.googleapis.com'&&req.method()==='POST'){
+   calls++;
+   const s=x=>'data: '+JSON.stringify({candidates:[{content:{parts:[{text:x}]}}]})+'\n\n';
+   return route.fulfill({status:200,contentType:'text/event-stream',body:s('Xin chào')+s(' bạn')+'data: [DONE]\n\n'});
+  }
+  if(!['GET','HEAD'].includes(req.method()))return route.abort();
+  if(u.origin!=='http://127.0.0.1:8080')return route.abort();
+  if(u.pathname==='/data.json')return route.fulfill({contentType:'application/json',body:JSON.stringify(catalog)});
+  return route.continue();
+ });
+ await page.goto('http://127.0.0.1:8080/#dich',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#kd_in')).toBeVisible({timeout:30000});
+ await page.locator('#kd_file').setInputFiles({name:'Hai-chuong.txt',mimeType:'text/plain',buffer:Buffer.from('Chapter 1\nHello world\nChapter 2\nGoodbye world')});
+ await expect(page.locator('#kd_bk .tdxbl li')).toHaveCount(2);
+ await page.locator('#kd_go').click();
+ await expect(page.locator('#kd_out')).toHaveValue('Xin chào bạn',{timeout:30000});
+ await expect(page.locator('#kd_bk .tdxbl li').first()).toContainText('Đã dịch');
+ await page.locator('#kd_bk .tdxbl li').nth(1).locator('button').click();
+ await page.locator('#kd_bk .tdxbl li').first().locator('button').click();
+ await expect(page.locator('#kd_out')).toHaveValue('Xin chào bạn');
+ expect(calls).toBe(1);expect(errors).toEqual([]);
+ await page.close();
+});
