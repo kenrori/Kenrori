@@ -1504,7 +1504,7 @@ ${mile ? `<div class="sdmile">${ic(I.spark)}<span>Cột mốc mới: cả truy�
 <div class="blsc"><h3>Thông tin</h3><label for="p_n">Tên hiển thị</label><input id="p_n" maxlength="40" value="${esc(P.display_name || "")}">
 <label for="p_b">Giới thiệu bản thân <small id="p_bc">(hiện trên trang hồ sơ)</small></label><textarea id="p_b" maxlength="1000" rows="6" placeholder="Bạn thích đọc hoặc viết thể loại gì, lịch đăng chương, lời nhắn cho người đọc...">${esc(P.bio || "")}</textarea></div>
 <div class="blsc"><h3>Liên kết <small>Facebook, Discord, trang web... tối đa 6</small></h3><div id="pf_ls"></div><button type="button" class="btn sm" id="pf_ladd">${ic(I.plus)}Thêm liên kết</button></div></div>
-<aside class="bles"><div class="blsc blpub"><h3>Lưu thay đổi</h3><p class="mu">Tên, ảnh và giới thiệu hiện trên trang hồ sơ, cạnh bình luận và trên truyện bạn đăng.</p><p class="aerr" id="p_err" role="alert"></p><div class="blpa"><button class="btn pri" id="p_save">Lưu hồ sơ</button><a class="btn" href="#tg/${esc(me.id)}">Xem hồ sơ</a></div></div>
+<aside class="bles"><div class="blsc blpub"><h3>Lưu thay đổi</h3><small id="pf_status" class="pf-status" role="status" aria-live="polite">Chưa có thay đổi</small><p class="mu">Tên, ảnh và giới thiệu hiện trên trang hồ sơ, cạnh bình luận và trên truyện bạn đăng.</p><p class="aerr" id="p_err" role="alert"></p><div class="blpa"><button class="btn pri" id="p_save">Lưu hồ sơ</button><a class="btn" href="#tg/${esc(me.id)}">Xem hồ sơ</a></div></div>
 ${gOn ? `<div class="blsc"><h3>Trang trí hồ sơ</h3><p class="mu">Khung ảnh đại diện, màu tên, nền hồ sơ, biểu ngữ và danh hiệu lấy từ Tu luyện.</p><div class="acts pfq"><a class="btn sm" href="#kho-do">Kho đồ</a><a class="btn sm" href="#cua-hang">Cửa hàng</a></div></div>` : ""}
 <div class="blsc"><h3>Tài khoản</h3><div class="acts pfq"><a class="btn sm" href="#viet/doi-mat-khau">Đổi mật khẩu</a><button type="button" class="btn sm" onclick="ST.logout()">Đăng xuất</button></div></div></aside></div></section>`;
     const drawL = () => { $("#pf_ls").innerHTML = L.map(linkRow).join(""); $("#pf_ladd").hidden = L.length >= 6 };
@@ -1522,18 +1522,23 @@ ${gOn ? `<div class="blsc"><h3>Trang trí hồ sơ</h3><p class="mu">Khung ảnh
     $("#pf_adel").onclick = () => { st.av = null; st.avDel = true; $(".pfa .avs").textContent = [...($("#p_n").value.trim() || "?")][0]; $("#pf_adel").hidden = true };
     $("#pf_bdel").onclick = () => { st.bn = null; st.bnDel = true; $("#pf_bimg").hidden = true; $("#pf_bimg").removeAttribute("src"); $("#pf_bdel").hidden = true };
     $("#p_b").oninput = () => { const n = $("#p_b").value.length; $("#p_bc").textContent = n > 800 ? `(${n}/1000)` : "(hiện trên trang tác giả)" };
+    let profileDirty = false;
+    const markProfileDirty = () => { profileDirty = true; const state = $("#pf_status"); if (state) state.textContent = "Có thay đổi chưa lưu"; };
+    app.querySelector(".pfe").addEventListener("input", e => { if (e.target.closest("#p_n,#p_b,#pf_ls")) markProfileDirty() });
+    app.querySelector(".pfe").addEventListener("change", e => { if (e.target.closest("#pf_ls,#pf_ain,#pf_bin")) markProfileDirty() });
+    for (const id of ["pf_adel","pf_bdel","pf_aadj","pf_badj","pf_ladd"]) { const b = $("#"+id); if (b) b.addEventListener("click",markProfileDirty) }
     $("#p_save").onclick = async e => {
       const n = $("#p_n").value.trim(), er = m => $("#p_err").textContent = m; if (n.length < 2) return er("Tên hiển thị cần ít nhất 2 ký tự.");
       syncL(); const links = L.filter(l => l.u).map(l => ({ k: l.k, u: l.u })); const bad = links.find(l => !/^https:\/\/[^\s"<>]{3,300}$/.test(l.u)); if (bad) return er("Liên kết phải bắt đầu bằng https://, ví dụ https://facebook.com/ten-ban");
-      busy(e.currentTarget, true); er("");
+      busy(e.currentTarget, true); er(""); if ($("#pf_status")) $("#pf_status").textContent = "Đang lưu...";
       try {
         const row = { display_name: n, bio: $("#p_b").value.trim(), links }, old = { a: P.avatar_url, b: P.banner_url };
         if (st.av) row.avatar_url = await upImg(await shrinkImg(st.av, 400, 400), "avatar"); else if (st.avDel) row.avatar_url = null;
         if (st.bn) row.banner_url = await upImg(await shrinkImg(st.bn, 1500, 500), "banner"); else if (st.bnDel) row.banner_url = null;
         const { error } = await sb.from("profiles").update(row).eq("id", me.id); if (error) throw error;
         if ("avatar_url" in row && old.a) rmImg(old.a); if ("banner_url" in row && old.b) rmImg(old.b);
-        await loadProf(); authBtn(); toast("Đã lưu hồ sơ"); go("#tg/" + me.id);
-      } catch (x) { er(/column .* does not exist|schema cache/i.test(x.message || "") ? "Máy chủ chưa có chỗ lưu ảnh đại diện. Quản trị viên cần chạy lại file supabase-setup.sql mới." : viMsg(x)); busy(e.currentTarget, false) }
+        await loadProf(); authBtn(); profileDirty = false; if ($("#pf_status")) $("#pf_status").textContent = "Đã lưu"; toast("Đã lưu hồ sơ"); go("#tg/" + me.id);
+      } catch (x) { er(/column .* does not exist|schema cache/i.test(x.message || "") ? "Máy chủ chưa có chỗ lưu ảnh đại diện. Quản trị viên cần chạy lại file supabase-setup.sql mới." : viMsg(x)); busy(e.currentTarget, false); if ($("#pf_status")) $("#pf_status").textContent = "Lưu chưa thành công" }
     };
   }
 
@@ -2218,6 +2223,8 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .stf input#b_t.bltit{margin-top:0}
 .blpa.one{grid-template-columns:1fr}.stf .blsc h3+label{margin-top:0}.blsc>p.mu+.aerr:empty{display:none}.blsc .ck{font-size:.88rem}.wdz{border:1px solid color-mix(in srgb,#e5484d 30%,transparent)}.pfq{margin:0!important;gap:6px}
 .blem{display:flex;flex-direction:column;gap:14px}.blem>.blsc{padding:18px 20px}.ble .stcv{width:100%;max-width:220px;margin:0 auto}.ble .blsc .stchips{margin-bottom:4px}
+.pf-status{display:block;margin:0 0 8px;color:var(--mu);font-size:.82rem}
+@media(max-width:760px){.pfe .blpub{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:12;box-shadow:0 6px 28px #0005;border:1px solid var(--ac)}.pfe .blpub .btn{min-height:44px}.pfe .blpub p.mu{display:none}.pfe .blem>.blsc{padding:14px}.pfe .pfh{max-width:100%}.pfe .pfl{grid-template-columns:minmax(88px,110px) minmax(0,1fr) 38px}.pfe .pfl input{min-width:0}.pfe .pfx{gap:8px}}
 .pfe .pfm .pfh{margin:2px 0 62px}.pfe .pfm .pfx{margin-bottom:0}.pfe #pf_ls{margin-bottom:6px}.pfe .blsc textarea{resize:vertical}
 .ble .blsc input:not([type=checkbox]):not([type=file]):not([type=radio]),.ble .blsc textarea,.ble .blsc select{background:var(--bg)}.ble .blsc input:focus,.ble .blsc textarea:focus{background:var(--bg)}.ble .blsc .fc:not(.on){background:var(--bg)}.stli .btn{background:var(--bg)}.stli .btn:hover{background:var(--s2)}
 @media(max-width:980px){.bles .blpub{order:-1}}
