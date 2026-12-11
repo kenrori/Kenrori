@@ -19,7 +19,7 @@ const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) {} }, 
 const ADM = !!ls.get("cfg2");
 // Ảnh trang của chương: chương có r2 thì ảnh nằm ở kho Cloudflare R2 (địa chỉ trong cài đặt trang web), cùng đường dẫn như trên GitHub
 const pgList = c => { const L = c.pages || Array.from({ length: c.n || 0 }, (_, k) => c.dir + String(k + 1).padStart(c.pad || 2, "0") + "." + (c.ext || "jpg")); const b = c.r2 && DATA.site && DATA.site.r2; return b ? L.map(p => b.replace(/\/?$/, "/") + p) : L };
-const imgTag = s => s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+const imgTag = s => s ? `<img src="${esc(s)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : "";
 const ic = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I = {
   shield: '<path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
@@ -302,9 +302,9 @@ const tiOwn = d => d.own ?? !d.cat; // mục cũ (thời còn là "Dự án") l�
 const tiCat = d => d.cat || d.type || "Khác";
 const tiCard = (d, i) => {
   const links = (d.links || []).filter(l => /^https?:\/\//.test(l.url)), own = tiOwn(d), plat = d.plat || [];
-  const icon = d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${esc([...d.title][0] || "?")}'">` : esc([...d.title][0] || "?");
+  const icon = d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc([...d.title][0] || "?")}'">` : esc([...d.title][0] || "?");
   return `<article class="ti" data-c="${esc(tiCat(d))}" data-o="${own ? 1 : 0}" data-q="${esc([d.title, tiCat(d), d.desc, d.why, ...plat].join(" ").toLowerCase())}">
-${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
 <div class="tih"><span class="tiic" style="--h:${hue(d.title)}">${icon}</span><div class="tin"><h3>${esc(d.title)}</h3><div class="tim"><span class="ticat">${esc(tiCat(d))}</span>${d.price ? `<span class="tipr${/miễn phí/i.test(d.price) && !/có bản/i.test(d.price) ? " free" : ""}">${esc(d.price)}</span>` : ""}${own ? `<span class="tiown">Kenrori làm</span>` : ""}</div></div></div>
 ${plat.length ? `<p class="tipl">${plat.map(x => `<span>${esc(x)}</span>`).join("")}</p>` : ""}
 ${d.desc ? `<div class="tid md">${mdl(d.desc)}</div><button type="button" class="lnk timore" hidden>Xem thêm</button>` : ""}
@@ -329,7 +329,7 @@ function tiInit() {
   q.oninput = go; tiMore();
   $("#tibar").onclick = e => { const b = e.target.closest(".fpc"); if (!b) return; c = b.dataset.tc || ""; o = !!b.dataset.to; document.querySelectorAll("#tibar .fpc").forEach(x => x.classList.toggle("on", x === b)); go() };
 }
-const projCard = d => `<div class="card pj">${d.img ? `<img class="pi" src="${esc(d.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<h3>${esc(d.title)}</h3><div class="meta">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.type ? `<span class="pill">${esc(d.type)}</span>` : ""}${d.version ? `<span>v${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</div><p>${esc(d.desc)}</p><div class="acts">${(d.links || []).filter(l => /^https?:\/\//.test(l.url)).map((l, i) => `<a class="btn${i ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>${d.howto ? `<details><summary>Hướng dẫn sử dụng</summary><p class="sum">${esc(d.howto)}</p></details>` : ""}</div>`;
+const projCard = d => `<div class="card pj">${d.img ? `<img class="pi" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<h3>${esc(d.title)}</h3><div class="meta">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.type ? `<span class="pill">${esc(d.type)}</span>` : ""}${d.version ? `<span>v${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</div><p>${esc(d.desc)}</p><div class="acts">${(d.links || []).filter(l => /^https?:\/\//.test(l.url)).map((l, i) => `<a class="btn${i ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>${d.howto ? `<details><summary>Hướng dẫn sử dụng</summary><p class="sum">${esc(d.howto)}</p></details>` : ""}</div>`;
 const reading = (n = 8) => { const a = []; for (const { k, s } of allS()) { const l = ls.get(k + ":" + s.slug); if (l != null && s.chapters[+l]) a.push({ k, s, l: +l, t: +(ls.get("t:" + k + ":" + s.slug) || 0) }) } return a.sort((x, y) => y.t - x.t).slice(0, n) };
 const rdCard = r => { const n = r.s.chapters.length, nw = n - 1 - r.l, pct = Math.round(rdSet(r.k, r.s).length / n * 100); return `<div class="rcs"><a class="sc" href="#${r.k}/${r.s.slug}/${r.l}"><div class="cover" style="--h:${hue(r.s.title)}">${imgTag(r.s.cover)}<b>${esc(r.s.title)}</b>${nw > 0 ? `<i class="obi"><span>Chương mới</span><em>+${nw}</em></i>` : ""}</div><div class="ct">${esc(r.s.title)}</div><small><span>${esc(r.s.chapters[r.l].t)}</span></small><i class="pb"><i style="width:${pct}%"></i></i></a><button class="fg" title="Bỏ khỏi danh sách đang đọc" onclick="forget('${r.k}','${esc(r.s.slug)}')">✕</button></div>` };
 function forget(k, slug) { ["", "t:", "r:"].forEach(p => ls.del(p + k + ":" + slug)); route() }
@@ -393,7 +393,7 @@ function renderAnn() {
 const R = {
   tips: d => `<details class="it"><summary>${esc(d.title)} <span class="pill">${esc(d.game)}</span></summary><p>${esc(d.text)}</p>${imgTag(d.img)}</details>`,
   links: d => `<div class="card"><h3><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a></h3><p>${esc(d.desc)}</p><div class="acts">${(d.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div></div>`,
-  guides: d => `<details class="it"><summary>${esc(d.title)}</summary><p>${esc(d.text)}</p>${imgTag(d.img)}${d.embed ? `<iframe class="tool" src="${esc(d.embed)}" loading="lazy"></iframe>` : ""}</details>`,
+  guides: d => `<details class="it"><summary>${esc(d.title)}</summary><p>${esc(d.text)}</p>${imgTag(d.img)}${d.embed ? `<iframe class="tool" src="${esc(d.embed)}" loading="lazy" decoding="async"></iframe>` : ""}</details>`,
   videos: d => `<div class="card vd">` + (d.youtube ? `<button class="yt" style="background-image:url(&quot;https://i.ytimg.com/vi/${esc(d.youtube)}/hqdefault.jpg&quot;)" onclick="ytPlay(this,'${esc(d.youtube)}')" aria-label="Phát video ${esc(d.title)}"><span class="pl">${ic(I.play)}</span></button>` : `<video controls preload="none" src="${esc(d.mp4)}">${d.vtt ? `<track kind="subtitles" srclang="vi" label="Tiếng Việt" src="${esc(d.vtt)}" default>` : ""}</video>`) + `<h3>${esc(d.title)}</h3>${d.desc ? `<p>${esc(d.desc)}</p>` : ""}</div>`
 };
 function copyOut(b) { const o = $(".o", b.closest(".tb")); o.select(); navigator.clipboard?.writeText(o.value) }
@@ -692,7 +692,7 @@ ${relHtml(kind, s)}<div class="tpc"><div class="tpl"><div class="sh"><h2>Danh s�
       h = G.map(([v, a]) => {
         if (desc) a = [...a].reverse();
         const cv = vc[v] || (v !== "Chương lẻ" ? s.cover : ""), cut = !q && !allOpen && a.length > LIM;
-        return `<section class="vblk"><div class="vhd">${cv ? `<img class="vmini" src="${esc(cv)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<b>${esc(v)}</b><span>${a.length} chương</span></div><div class="vbd${cv ? "" : " nocv"}">${cv ? `<button class="vcv" style="--h:${hue((s._t0 || s.title) + v)}" data-src="${esc(cv)}" onclick="LBL=[this.dataset.src];lbShow(0)" aria-label="Xem bìa ${esc(v)}"><img src="${esc(cv)}" alt="Bìa ${esc(v)}" loading="lazy" onerror="this.remove()"></button>` : ""}<div class="vlw"><div class="vls${cut ? " cut" : ""}">${a.map(rowHtml).join("")}</div>${cut ? `<button class="vmore" data-n="${a.length - LIM}" onclick="const c=this.previousElementSibling.classList.toggle('cut');this.textContent=c?'Xem tiếp ('+this.dataset.n+' chương)':'Thu gọn';if(c)this.closest('.vblk').scrollIntoView({block:'nearest'})">Xem tiếp (${a.length - LIM} chương)</button>` : ""}</div></div></section>`;
+        return `<section class="vblk"><div class="vhd">${cv ? `<img class="vmini" src="${esc(cv)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<b>${esc(v)}</b><span>${a.length} chương</span></div><div class="vbd${cv ? "" : " nocv"}">${cv ? `<button class="vcv" style="--h:${hue((s._t0 || s.title) + v)}" data-src="${esc(cv)}" onclick="LBL=[this.dataset.src];lbShow(0)" aria-label="Xem bìa ${esc(v)}"><img src="${esc(cv)}" alt="Bìa ${esc(v)}" loading="lazy" decoding="async" onerror="this.remove()"></button>` : ""}<div class="vlw"><div class="vls${cut ? " cut" : ""}">${a.map(rowHtml).join("")}</div>${cut ? `<button class="vmore" data-n="${a.length - LIM}" onclick="const c=this.previousElementSibling.classList.toggle('cut');this.textContent=c?'Xem tiếp ('+this.dataset.n+' chương)':'Thu gọn';if(c)this.closest('.vblk').scrollIntoView({block:'nearest'})">Xem tiếp (${a.length - LIM} chương)</button>` : ""}</div></div></section>`;
       }).join("");
     }
     $("#cl").innerHTML = h || `<p class="empty">Không có chương nào khớp với từ khóa.</p>`;
@@ -769,7 +769,7 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
     $("#mrpin").classList.toggle("on", !!C.pin); $("#mrpin").setAttribute("aria-pressed", !!C.pin);
     mr.querySelectorAll(".mro").forEach(b => b.outerHTML = cyc(b.dataset.k)); mr.querySelectorAll(".mro").forEach(b => b.onclick = () => { const L = MRO[b.dataset.k], j = L.findIndex(([v]) => v === C[b.dataset.k]); C[b.dataset.k] = L[(j + 1) % L.length][0]; save(); apply(); draw() });
   };
-  const img = (p, cls = "") => `<img class="mrimg${cls}" src="${esc(pg[p])}" alt="Trang ${p + 1}" data-p="${p}" draggable="false"${C.mode === "strip" && Math.abs(p - pi) > 2 ? ' loading="lazy"' : ""}>`;
+  const img = (p, cls = "") => `<img class="mrimg${cls}" src="${esc(pg[p])}" alt="Trang ${p + 1}" data-p="${p}" draggable="false"${C.mode === "strip" && Math.abs(p - pi) > 2 ? ' loading="lazy" decoding="async"' : ""}>`;
   const mark = () => {
     const cur = C.mode === "double" ? spreads()[spOf(pi)] : [pi], last = cur[cur.length - 1];
     $("#mrn").textContent = `${cur.map(x => x + 1).join("–")} / ${N}`; PS.value = cur[0];
@@ -856,7 +856,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
   if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
   const rd = $("#rd");
   if (isImgCh(c)) {
-    rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy"></button>`).join("");
+    rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy" decoding="async"></button>`).join("");
     LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
   } else if (kind === "novel") {
     let t = c.text; if (t == null) { rd.textContent = "Đang tải chương..."; try { const r = await fetch(c.file); if (!r.ok) throw 0; t = await r.text() } catch (e) { rd.innerHTML = "<p>Không tải được chương. Hãy mở web qua GitHub Pages (không mở file trực tiếp từ máy).</p>"; return } }
@@ -865,7 +865,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
     for (const l of t.split(/\n+/).map(l => l.trim()).filter(Boolean)) { const m = FNDEF.exec(l); if (m) FN.set(m[1], (FN.has(m[1]) ? FN.get(m[1]) + " " : "") + m[2].trim()); else LN.push(l) }
     const fnBtn = k => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1); const n = ORD.get(k); return `<button type="button" class="fn" data-fn="${esc(k)}" aria-label="Chú thích ${n}" aria-expanded="false">${n}</button>` };
     const fnLine = l => { let h = "", last = 0; for (const m of l.matchAll(/(\S*?)((?:\[\^[\w-]{1,20}\])+)/g)) { const ks = [...m[2].matchAll(/\[\^([\w-]{1,20})\]/g)].map(x => x[1]); if (!ks.some(k => FN.has(k))) continue; h += esc(l.slice(last, m.index)) + `<span class="fnw">${esc(m[1])}${ks.map(k => FN.has(k) ? fnBtn(k) : esc(`[^${k}]`)).join("")}</span>`; last = m.index + m[0].length } return h + esc(l.slice(last)) };
-    rd.innerHTML = LN.map(l => { const m = IMR.exec(l); if (!m) return `<p>${FN.size ? fnLine(l) : esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
+    rd.innerHTML = LN.map(l => { const m = IMR.exec(l); if (!m) return `<p>${FN.size ? fnLine(l) : esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy" decoding="async"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
     if (FN.size) { FN.forEach((v, k) => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1) }); window.FNS = FN; const sec = document.createElement("section"); sec.className = "fns"; sec.id = "fns"; sec.setAttribute("aria-labelledby", "fnh"); sec.innerHTML = `<h2 id="fnh">Chú thích</h2><ol>${[...ORD].map(([k, n]) => `<li><button type="button" class="fnn" data-fnb="${esc(k)}" aria-label="Về chỗ có chú thích ${n}" title="Về chỗ có chú thích này">${n}</button><span>${fnText(FN.get(k))}</span></li>`).join("")}</ol>`; rd.after(sec) }
     if (window.TTS) TTS.attach({ root: rd, title: c.t, series: s.title, next: nx ? `${base}/${i + 1}` : "" });
     $("#meta").textContent += " · " + fmtN(c.words || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "").replace(/^\[\^[\w-]{1,20}\]:.*$/gm, "").replace(/\[\^[\w-]{1,20}\]/g, "")));
@@ -877,7 +877,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
       const step = d => { const x = pi + d; if (x < 0) goto(i - 1); else if (x >= pg.length) goto(i + 1); else { pi = x; show() } };
       $(".pgv").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); step(e.clientX < r.left + r.width / 2 ? -1 : 1) };
       RDKEY = step; if (pg.length) show();
-    } else rd.innerHTML = pg.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("");
+    } else rd.innerHTML = pg.map(u => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join("");
   }
   if (rd.isConnected && !$(".pgv")) { const u = isImgCh(c) ? "ảnh" : kind === "manga" ? "trang" : "đoạn"; BM.init(`${kind}/${s.slug}`, i, rd, u); BM.ui(`${kind}/${s.slug}`, i, c.t, `#${kind}/${s.slug}/${i}`, u) }
   if (window.KGP && rd.isConnected) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] });
