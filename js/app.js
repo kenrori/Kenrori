@@ -859,7 +859,21 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
     rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy" decoding="async"></button>`).join("");
     LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
   } else if (kind === "novel") {
-    let t = c.text; if (t == null) { rd.textContent = "Đang tải chương..."; try { const r = await fetch(c.file); if (!r.ok) throw 0; t = await r.text() } catch (e) { rd.innerHTML = "<p>Không tải được chương. Hãy mở web qua GitHub Pages (không mở file trực tiếp từ máy).</p>"; return } }
+    let t = c.text; if (t == null) { rd.textContent = "Đang tải chương..."; try { const r = await fetch(c.file); if (!r.ok) throw 0; t = await r.text(); if (!rd.isConnected) return } catch (e) { if (!rd.isConnected) return; rd.innerHTML = "<p>Không tải được chương. Hãy mở web qua GitHub Pages (không mở file trực tiếp từ máy).</p>"; return } }
+    // Warm only the next local text chapter, after the current chapter is rendered.
+    if (nx && nx.text == null && typeof nx.file === "string") {
+      const connection = navigator.connection;
+      if (!connection?.saveData && !/^(slow-2g|2g)$/.test(connection?.effectiveType || "") && navigator.serviceWorker?.controller) {
+        const warm = () => {
+          if (!rd.isConnected || document.hidden) return;
+          try {
+            const url = new URL(nx.file, location.href);
+            if (url.origin === location.origin && url.pathname.startsWith(new URL("./novels/", location.href).pathname) && /\.txt$/i.test(url.pathname)) fetch(url.href, { priority: "low" }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => {});
+          } catch (_) {}
+        };
+        if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
+      }
+    }
     const IL = [], IMR = /^\[img:\s*((?:novels|images)\/[\w./%-]+\.(?:webp|jpe?g|png|gif|avif)|https:\/\/[^\s|\]"'<>]+\.(?:webp|jpe?g|png|gif|avif)(?:\?[^\s|\]"'<>]*)?)\s*(?:\|\s*([^\]]*))?\]$/i;
     const FN = new Map(), ORD = new Map(), LN = [];
     for (const l of t.split(/\n+/).map(l => l.trim()).filter(Boolean)) { const m = FNDEF.exec(l); if (m) FN.set(m[1], (FN.has(m[1]) ? FN.get(m[1]) + " " : "") + m[2].trim()); else LN.push(l) }
