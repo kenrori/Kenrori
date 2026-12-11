@@ -528,7 +528,7 @@ const P = {
     const soon = allS().filter(({ s }) => !s.chapters.length || STC(s.status) === "soon").sort((x, y) => x.s.title.localeCompare(y.s.title, "vi")), fin = allS().filter(({ s }) => s.chapters.length && STC(s.status) === "done").sort(byU).slice(0, 18);
     const cat = f => allS().filter(({ k, s }) => fKey(k, s) === f && s.chapters.length).sort((x, y) => latest(y.s).localeCompare(latest(x.s))).slice(0, 18);
     const tabs = [["all", "Tất cả"], ["ln", "Light Novel"], ["wn", "Web Novel"], ["manga", "Manga"]].filter(([f]) => f === "all" || cat(f).length);
-    return (matchMedia("(max-width:760px)").matches ? libSec(rd, fl) + heroHtml() : heroHtml() + libSec(rd, fl))
+    return (matchMedia("(max-width:760px)").matches && (rd.length || fl.length) ? `<div class="mobile-first-library">${libSec(rd, fl)}</div>` + heroHtml() : heroHtml() + libSec(rd, fl))
       + `<section class="sec"><div class="sh"><h2>Mới cập nhật</h2>${tabs.length > 2 ? `<div class="utabs lutabs" role="tablist">${tabs.map(([f, l]) => `<button role="tab" data-f="${f}" class="${f === lt ? "on" : ""}" onclick="luTab('${f}')">${l}</button>`).join("")}</div>` : ""}</div><div id="lu">${latestUpdates(tabs.some(([f]) => f === lt) ? lt : "all")}</div></section>`
       + schedSec()
       + fmtTabs(FMTS.map(([f, l, h, c, d]) => [f, l, h, c, d, cat(f)]).filter(x => x[5].length))
@@ -857,7 +857,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
   if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
   const rd = $("#rd");
-  if (kind === "novel" && !isImgCh(c)) { const bar = document.createElement("nav"); bar.className = "mobile-reader-nav"; bar.setAttribute("aria-label", "Điều hướng chương"); bar.innerHTML = `<button type="button" ${i > 0 ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings>Aa</button><button type="button" ${nx ? "" : "disabled"} data-step="1">Sau ›</button>`; bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-settings")) rsToggle(); else goto(i + Number(b.dataset.step)); }; rd.after(bar); }
+  if (kind === "novel" && !isImgCh(c)) { const bar = document.createElement("nav"); bar.className = "mobile-reader-nav"; bar.setAttribute("aria-label", "Điều hướng chương"); bar.innerHTML = `<button type="button" ${i > 0 ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings aria-label="Tùy chỉnh đọc">Aa</button><button type="button" ${nx ? "" : "disabled"} data-step="1">Sau ›</button>`; bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-settings")) rsToggle(); else goto(i + Number(b.dataset.step)); }; rd.after(bar); document.body.classList.add("mobile-reader-tools"); }
   if (isImgCh(c)) {
     rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy" decoding="async"></button>`).join("");
     LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
@@ -868,7 +868,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
       const connection = navigator.connection;
       if (ls.get("mobilePerf") !== "lite" && !connection?.saveData && !/^(slow-2g|2g)$/.test(connection?.effectiveType || "") && navigator.serviceWorker?.controller) {
         const warm = () => {
-          if (!rd.isConnected || document.hidden) return;
+          if (!rd.isConnected || document.hidden || ls.get("mobilePerf") === "lite") return;
           try {
             const url = new URL(nx.file, location.href);
             if (url.origin === location.origin && url.pathname.startsWith(new URL("./novels/", location.href).pathname) && /\.txt$/i.test(url.pathname)) fetch(url.href, { priority: "low" }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => {});
@@ -890,7 +890,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
     const pg = pgList(c);
     if (ls.get("mm") === "page") {
       let pi = 0; { const b = BM.get(`${kind}/${s.slug}`); if (b && String(b.c) === String(i) && b.p > 0 && b.p < pg.length) { pi = b.p; toast(`Đã mở lại trang ${pi + 1}/${pg.length} bạn đọc dở`) } } rd.innerHTML = `<div class="pgv"><img id="pgimg" alt=""><div class="pgn"></div></div>`;
-      const show = () => { BM.page(`${kind}/${s.slug}`, i, pi, pg.length); $("#pgimg").src = pg[pi]; $(".pgn").textContent = `Trang ${pi + 1} / ${pg.length}`; if (pg[pi + 1]) new Image().src = pg[pi + 1]; scrollTo({ top: Math.max(0, rd.offsetTop - 120) }) };
+      const show = () => { BM.page(`${kind}/${s.slug}`, i, pi, pg.length); $("#pgimg").src = pg[pi]; $(".pgn").textContent = `Trang ${pi + 1} / ${pg.length}`; if (pg[pi + 1] && ls.get("mobilePerf") !== "lite" && !navigator.connection?.saveData && !/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType || "")) new Image().src = pg[pi + 1]; scrollTo({ top: Math.max(0, rd.offsetTop - 120) }) };
       const step = d => { const x = pi + d; if (x < 0) goto(i - 1); else if (x >= pg.length) goto(i + 1); else { pi = x; show() } };
       $(".pgv").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); step(e.clientX < r.left + r.width / 2 ? -1 : 1) };
       RDKEY = step; if (pg.length) show();
@@ -935,7 +935,7 @@ const FNP = (() => {
 /* ---------- Sidebar mode & top bar ---------- */
 let reading_ = false;
 function sideMode() { const ov = innerWidth < 1100 || reading_ || ls.get("sc") === "1"; document.body.classList.toggle("ov", ov); if (!ov) document.body.classList.remove("so") }
-function setClear() { document.body.classList.toggle("clear", !!$("#hero, .tpb") && scrollY < 40) }
+function setClear() { document.body.classList.toggle("clear", !!$("#hero, .tpb") && !$(".mobile-first-library") && scrollY < 40) }
 $("#hb").onclick = () => { if (innerWidth >= 1100 && !reading_) { ls.set("sc", ls.get("sc") === "1" ? "0" : "1"); sideMode() } else document.body.classList.toggle("so") };
 $("#sx").onclick = $("#scrim").onclick = () => document.body.classList.remove("so");
 addEventListener("resize", sideMode);
@@ -1030,7 +1030,7 @@ window.BM = BM;
 function route() {
   BM.off(); if (window.TTS) TTS.route();
   try { if (location.hash && !/^#(viet\/(dang-nhap|dang-ky|quen-mat-khau)|viet$|access_token|error)/.test(location.hash)) sessionStorage.setItem("klast", location.hash) } catch (e) {}
-  RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx"); if (window.KGP) KGP.stop();
+  RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx", "mobile-reader-tools"); if (window.KGP) KGP.stop();
   const [a, b, c] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (window.KGP && KGP.handles(a)) {
     reading_ = false; sideMode(); document.body.classList.remove("rdg");
