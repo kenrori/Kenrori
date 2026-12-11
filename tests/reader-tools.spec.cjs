@@ -87,15 +87,30 @@ const remaining = page => page.locator('#meta .reader-remaining');
 const mobileRemaining = page => page.locator('.mobile-reader-nav .reader-remaining');
 async function snapshot(page) { return page.evaluate(() => window.ReaderProgress.snapshot()); }
 
+async function settleIllustrations(page) {
+  // Lazy images change subsequent paragraph positions when their size becomes
+  // known. Visit and decode them before measuring a fixed prose target.
+  for (const illustration of await page.locator('#rd .rimg img').all()) {
+    if (!await illustration.evaluate(img => img.complete && img.naturalWidth > 0)) {
+      await illustration.scrollIntoViewIfNeeded();
+    }
+    await expect.poll(() => illustration.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await illustration.evaluate(img => img.decode());
+  }
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 async function scrollAtParagraph(page, index, fraction = 0) {
   // The public snapshot supplies the actual unobscured reading line. The expected
   // word/minute counts below come from the independent fixture, not module code.
+  await settleIllustrations(page);
   for (let i = 0; i < 2; i++) {
     await page.evaluate(({ index, fraction }) => {
       const p = document.querySelectorAll('#rd > p')[index];
       const r = p.getBoundingClientRect();
       const line = window.ReaderProgress.snapshot().readingLine;
-      scrollTo(0, scrollY + r.top + r.height * fraction - line);
+      // Two animation frames do not guarantee that a smooth scroll has ended.
+      scrollTo({ top: scrollY + r.top + r.height * fraction - line, behavior: 'instant' });
     }, { index, fraction });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   }
@@ -301,7 +316,7 @@ test('remaining time follows unequal paragraph lengths and increases when scroll
   await expect(mobileRemaining(page)).toHaveText('Còn khoảng 5 phút đọc');
   await scrollAtParagraph(page, 7);
   await expect(remaining(page)).toHaveText('Còn dưới 1 phút đọc');
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect(remaining(page)).toHaveText('Còn khoảng 8 phút đọc');
   await expect(mobileRemaining(page)).toHaveText('Còn khoảng 8 phút đọc');
 });
@@ -333,19 +348,13 @@ test('desktop keeps the remaining-time indicator visible while reading and in fo
 test('remaining time reaches completion only after the prose and resets on upward scroll', async ({ page }) => {
   await openChapter(page);
   await expect(remaining(page)).toHaveText('Còn khoảng 8 phút đọc');
-  // Loading the lazy illustration changes all following paragraph positions.
-  // Visit and decode it before measuring the final prose target.
-  const illustration = page.locator('#rd .rimg img');
-  await illustration.scrollIntoViewIfNeeded();
-  await expect.poll(() => illustration.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  await illustration.evaluate(img => img.decode());
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await settleIllustrations(page);
   await page.evaluate(() => {
     const paragraphs = document.querySelectorAll('#rd > p');
     const last = paragraphs[paragraphs.length - 1];
     const range = document.createRange();
     range.selectNodeContents(last);
-    scrollTo(0, scrollY + range.getBoundingClientRect().bottom);
+    scrollTo({ top: scrollY + range.getBoundingClientRect().bottom, behavior: 'instant' });
     range.detach();
   });
   await expect.poll(() => page.evaluate(() => {
@@ -359,7 +368,7 @@ test('remaining time reaches completion only after the prose and resets on upwar
   await expect(remaining(page)).toHaveText('Đã đến cuối chương');
   await expect(mobileRemaining(page)).toHaveText('Đã đến cuối chương');
   expect((await snapshot(page)).complete).toBe(true);
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect(remaining(page)).toHaveText('Còn khoảng 8 phút đọc');
   expect((await snapshot(page)).complete).toBe(false);
 });
@@ -368,27 +377,36 @@ test('remaining time recalculates after resizing the reader', async ({ page }) =
   await openChapter(page);
   await scrollAtParagraph(page, 4, 0.3);
   await page.setViewportSize({ width: 320, height: 700 });
-  await expect.poll(async () => {
-    const state = await snapshot(page);
-    const expected = await page.evaluate(counts => {
-      const line = window.ReaderProgress.snapshot().readingLine;
-      return [...document.querySelectorAll('#rd > p')].reduce((sum, p, i) => {
-        const range = document.createRange();
-        range.selectNodeContents(p);
-        const r = range.getBoundingClientRect();
-        range.detach();
-        return sum + counts[i] * Math.max(0, Math.min(1, (r.bottom - line) / r.height));
-      }, 0);
-    }, COUNTS);
-    return Math.abs(state.remainingWords - expected);
-  }).toBeLessThanOrEqual(1);
-  const state = await snapshot(page);
-  expect(Number.isFinite(state.remainingWords)).toBe(true);
-  expect(state.remainingWords).toBeGreaterThan(0);
-  expect(state.remainingWords).toBeLessThanOrEqual(state.totalWords);
-  const expected = state.remainingWords <= 220 ? 'Còn dưới 1 phút đọc' : `Còn khoảng ${Math.ceil(state.remainingWords / 220)} phút đọc`;
-  await expect(remaining(page)).toHaveText(expected);
-  await expect(mobileRemaining(page)).toHaveText(expected);
+  // Snapshot, independent geometry, and rendered labels must describe one frame;
+  // a later layout update can legitimately change a previously captured string.
+  await expect.poll(() => page.evaluate(counts => {
+    const state = window.ReaderProgress.snapshot();
+    if (!state) return { active: false };
+    const expectedWords = [...document.querySelectorAll('#rd > p')].reduce((sum, p, i) => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      const r = range.getBoundingClientRect();
+      range.detach();
+      return sum + counts[i] * Math.max(0, Math.min(1, (r.bottom - state.readingLine) / r.height));
+    }, 0);
+    const expectedText = state.remainingWords <= 220 ? 'Còn dưới 1 phút đọc' : `Còn khoảng ${Math.ceil(state.remainingWords / 220)} phút đọc`;
+    return {
+      active: true, totalWords: state.totalWords, viewportWidth: innerWidth,
+      validWords: Number.isFinite(state.remainingWords) && state.remainingWords > 0 && state.remainingWords <= state.totalWords,
+      geometryMatches: Math.abs(state.remainingWords - expectedWords) <= 1,
+      headerMatches: document.querySelector('#meta .reader-remaining').textContent === expectedText,
+      mobileMatches: document.querySelector('.mobile-reader-nav .reader-remaining').textContent === expectedText,
+      remainingWords: state.remainingWords, expectedWords, expectedText
+    };
+  }, COUNTS), { message: 'Resized progress and both labels match the current prose geometry' }).toMatchObject({
+    active: true, totalWords: 1760, viewportWidth: 320,
+    validWords: true, geometryMatches: true, headerMatches: true, mobileMatches: true
+  });
+  await expect(mobileRemaining(page)).toBeInViewport();
+  const bounds = await mobileRemaining(page).boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(321);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(701);
 });
 
 test('chapter navigation resets progress and quick search disposes the previous reader', async ({ page }) => {
