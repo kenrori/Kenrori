@@ -332,12 +332,30 @@ test('desktop keeps the remaining-time indicator visible while reading and in fo
 
 test('remaining time reaches completion only after the prose and resets on upward scroll', async ({ page }) => {
   await openChapter(page);
-  await expect(remaining(page)).not.toHaveText('Đã đến cuối chương');
+  await expect(remaining(page)).toHaveText('Còn khoảng 8 phút đọc');
+  // Loading the lazy illustration changes all following paragraph positions.
+  // Visit and decode it before measuring the final prose target.
+  const illustration = page.locator('#rd .rimg img');
+  await illustration.scrollIntoViewIfNeeded();
+  await expect.poll(() => illustration.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await illustration.evaluate(img => img.decode());
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.evaluate(() => {
     const paragraphs = document.querySelectorAll('#rd > p');
     const last = paragraphs[paragraphs.length - 1];
-    scrollTo(0, scrollY + last.getBoundingClientRect().bottom);
+    const range = document.createRange();
+    range.selectNodeContents(last);
+    scrollTo(0, scrollY + range.getBoundingClientRect().bottom);
+    range.detach();
   });
+  await expect.poll(() => page.evaluate(() => {
+    const paragraphs = document.querySelectorAll('#rd > p');
+    const range = document.createRange();
+    range.selectNodeContents(paragraphs[paragraphs.length - 1]);
+    const unreadPixels = range.getBoundingClientRect().bottom - window.ReaderProgress.snapshot().readingLine;
+    range.detach();
+    return unreadPixels;
+  }), { message: 'Final prose is above the unobscured reading line before expecting completion' }).toBeLessThanOrEqual(0);
   await expect(remaining(page)).toHaveText('Đã đến cuối chương');
   await expect(mobileRemaining(page)).toHaveText('Đã đến cuối chương');
   expect((await snapshot(page)).complete).toBe(true);
