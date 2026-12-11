@@ -393,7 +393,7 @@ function renderAnn() {
 const R = {
   tips: d => `<details class="it"><summary>${esc(d.title)} <span class="pill">${esc(d.game)}</span></summary><p>${esc(d.text)}</p>${imgTag(d.img)}</details>`,
   links: d => `<div class="card"><h3><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a></h3><p>${esc(d.desc)}</p><div class="acts">${(d.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div></div>`,
-  guides: d => `<details class="it"><summary>${esc(d.title)}</summary><p>${esc(d.text)}</p>${imgTag(d.img)}${d.embed ? `<iframe class="tool" src="${esc(d.embed)}" loading="lazy" decoding="async"></iframe>` : ""}</details>`,
+  guides: d => `<details class="it"><summary>${esc(d.title)}</summary><p>${esc(d.text)}</p>${imgTag(d.img)}${d.embed ? `<iframe class="tool" src="${esc(d.embed)}" loading="lazy"></iframe>` : ""}</details>`,
   videos: d => `<div class="card vd">` + (d.youtube ? `<button class="yt" style="background-image:url(&quot;https://i.ytimg.com/vi/${esc(d.youtube)}/hqdefault.jpg&quot;)" onclick="ytPlay(this,'${esc(d.youtube)}')" aria-label="Phát video ${esc(d.title)}"><span class="pl">${ic(I.play)}</span></button>` : `<video controls preload="none" src="${esc(d.mp4)}">${d.vtt ? `<track kind="subtitles" srclang="vi" label="Tiếng Việt" src="${esc(d.vtt)}" default>` : ""}</video>`) + `<h3>${esc(d.title)}</h3>${d.desc ? `<p>${esc(d.desc)}</p>` : ""}</div>`
 };
 function copyOut(b) { const o = $(".o", b.closest(".tb")); o.select(); navigator.clipboard?.writeText(o.value) }
@@ -1124,7 +1124,7 @@ let extrasP = null;
 const loadExtras = () => extrasP ??= Promise.all(EXTRAS.map(f => loadJs(f).catch(e => console.warn(e.message))));
 if (ls.get("kx")) loadExtras();
 (async () => {
-  try { const r = await fetch("data.json?v=" + Date.now()); if (r.ok) Object.assign(DATA, await r.json()) } catch (e) {}
+  try { const r = await fetch("data.json", { cache: "no-cache" }); if (r.ok) Object.assign(DATA, await r.json()) } catch (e) {}
   DATA.site ??= {}; DATA.projects ??= []; applyTcap(); if (window.KG && KG.addFonts) KG.addFonts(DATA.site.fonts);
   if (sbOn()) { ls.set("kx", "1"); await loadExtras() } else ls.del("kx");
   gcInit(); renderSide(); renderAnn(); if (window.ST) ST.initBtn();
