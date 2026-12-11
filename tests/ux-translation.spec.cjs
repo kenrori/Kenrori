@@ -4,7 +4,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'),
 catalog.site = { ...catalog.site, sb: {}, gc: '', kiku: { on: false } };
 for (const width of [320, 390]) {
   test('mobile translation tabs and advanced settings at '+width+'px', async ({browser}) => {
-    const page = await browser.newPage({viewport:{width,height:740},isMobile:true,hasTouch:true});
+    const page = await browser.newPage({viewport:{width,height:740},hasTouch:true});
     const errors = [], writes = [];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*', route => {
