@@ -218,7 +218,7 @@
         else if (k === "dl") { set("dlok", true); play() }
         else if (k === "rt") { const c = cfg(), i = RATES.indexOf(+c.rate); set("rate", RATES[(i + 1) % RATES.length]) }
         else if (k === "sl") sleepSet(SLEEPS[(SLEEPS.indexOf(SL) + 1) % SLEEPS.length]);
-        else if (k === "st") { location.hash = "#cai-dat/nghe" } }); watchDock() }
+        else if (k === "st" || k === "voice") { location.hash = "#cai-dat/nghe" } }); watchDock() }
     draw();
   }
   function draw(m) {
@@ -229,7 +229,7 @@
       : msg ? esc(msg) : `${playing ? "Đang đọc" : "Tạm dừng ở"} đoạn ${i + 1}/${n} · ${esc(engName(A.eng))}${noVi ? ' · <a href="#cai-dat/nghe">Máy chưa có giọng tiếng Việt</a>' : ""}`;
     B.innerHTML = `<div class="ttsp" style="--p:${dlPct >= 0 ? dlPct : pct}%"></div><div class="ttsm"><span class="ttst"><b>${esc(A.title || "Chương này")}</b><small>${sub}</small></span>
 <button type="button" class="ttsi" data-t="x" title="Tắt nghe truyện" aria-label="Tắt nghe truyện">${svg("x")}</button></div>
-${need ? `<div class="ttsc"><button type="button" class="btn ttsdl" data-t="dl">Tải giọng và nghe</button><button type="button" class="ttsch" data-t="st">Chọn giọng khác</button></div>` : `<div class="ttsc"><button type="button" class="ttsch" data-t="rt" title="Tốc độ đọc" aria-label="Tốc độ đọc ${c.rate} lần">${(+c.rate).toString().replace(".", ",")}x</button>
+${need ? `<div class="ttsc"><button type="button" class="btn ttsdl" data-t="dl">Tải giọng và nghe</button><button type="button" class="ttsch" data-t="st">Chọn giọng khác</button></div>` : `<div class="ttsc"><button type="button" class="ttsch ttsvoice" data-t="voice" title="Chọn giọng đọc" aria-label="Đổi giọng đọc">${esc(engName(A.eng))}</button><button type="button" class="ttsch" data-t="rt" title="Tốc độ đọc" aria-label="Tốc độ đọc ${c.rate} lần">${(+c.rate).toString().replace(".", ",")}x</button>
 <button type="button" class="ttsi" data-t="pv" title="Đoạn trước" aria-label="Đoạn trước">${svg("prev")}</button><button type="button" class="ttsi big" data-t="pp" title="${playing ? "Tạm dừng" : "Đọc tiếp"}" aria-label="${playing ? "Tạm dừng" : "Đọc tiếp"}">${svg(playing ? "pause" : "play")}</button><button type="button" class="ttsi" data-t="nx" title="Đoạn sau" aria-label="Đoạn sau">${svg("next")}</button>
 <button type="button" class="ttsch" data-t="sl" title="Hẹn giờ tắt" aria-label="Hẹn giờ tắt: ${left}">${esc(left)}</button><button type="button" class="ttsi sm" data-t="st" title="Cài đặt nghe truyện" aria-label="Cài đặt nghe truyện">${svg("gear")}</button></div>`}`;
     dockRefresh?.();
@@ -269,7 +269,7 @@ ${need ? `<div class="ttsc"><button type="button" class="btn ttsdl" data-t="dl">
 .ttsc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ttsi{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--tx);display:grid;place-items:center;cursor:pointer;flex:none}.ttsi:hover{background:var(--s1)}.ttsi svg{width:20px;height:20px;fill:currentColor}.ttsi[data-t=x] svg,.ttsi[data-t=st] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.ttsi[data-t=x]{width:32px;height:32px}.ttsi[data-t=x] svg{width:17px;height:17px}
 .ttsi.big{width:52px;height:52px;background:var(--ac);color:var(--aci,#fff);margin:0 4px}.ttsi.big:hover{background:var(--ach,var(--ac))}.ttsi.big svg{width:24px;height:24px}.ttsi.sm svg{width:19px;height:19px}
-.ttsch{flex:none;min-width:70px;height:32px;border-radius:999px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font:inherit;font-size:.8rem;font-weight:700;padding:0 10px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}.ttsch:hover{border-color:var(--ac)}
+.ttsvoice{max-width:145px;overflow:hidden;text-overflow:ellipsis}.ttsch{flex:none;min-width:70px;height:32px;border-radius:999px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font:inherit;font-size:.8rem;font-weight:700;padding:0 10px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}.ttsch:hover{border-color:var(--ac)}
 #ttsbar .ttsdl{height:36px;border-radius:999px;padding:0 16px;background:var(--ac);color:var(--aci,#fff);border:0;font-weight:700}
 #ttsbar button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .rd .tts-cur{background:color-mix(in srgb,var(--ac) 14%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--ac) 14%,transparent),10px 0 0 color-mix(in srgb,var(--ac) 14%,transparent),inset 3px 0 0 var(--ac);border-radius:4px}
