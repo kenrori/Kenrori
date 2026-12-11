@@ -64,6 +64,18 @@ test('offline versioned code resolves the canonical cached URL', async () => {
   assert.equal(await (await event.response).text(), 'cached app');
 });
 
+test('install precaches both reader modules for offline versioned requests', async () => {
+  const h = harness(async () => { throw new Error('offline'); });
+  let installed;
+  h.listeners.get('install')({ waitUntil(task) { installed = task; } });
+  await installed;
+  for (const name of ['reader-fullscreen.js', 'reader-progress.js']) {
+    const response = await h.dispatch(new Request(scope + 'js/' + name + '?v=next')).response;
+    assert.equal(response.status, 200, name);
+    assert.equal(await response.text(), 'precache', name);
+  }
+});
+
 test('online code updates cache and keeps response available to the page', async () => {
   const h = harness(async () => new Response('new version'));
   const response = await h.dispatch(new Request(scope + 'js/app.js?v=next')).response;

@@ -251,9 +251,10 @@ for (const viewport of [
   });
 }
 
-test('novel keeps reading estimate and treats chapter markup as literal text', async ({ page }) => {
+test('novel estimates remaining text and treats chapter markup as literal text', async ({ page }) => {
   await readNovel(page);
-  await expect(page.locator('#meta .reader-estimate')).toHaveText(' · Khoảng 2 phút đọc');
+  const minutes = Math.ceil(firstText.trim().split(/\s+/).length / 220);
+  await expect(page.locator('#meta .reader-estimate')).toHaveText(`Còn khoảng ${minutes} phút đọc`);
   await expect(page.locator('#meta')).toContainText('440 chữ');
   await expect(page.locator('#rd > p').first()).toHaveText(firstText.split('\n')[0]);
   await expect(page.locator('#rd b')).toHaveCount(0);
@@ -282,7 +283,8 @@ test('next, browser back/forward, and the library retain chapter and read-count 
   await expect(page.locator('.endc')).toContainText('Bạn đã đọc đến chương mới nhất');
 });
 
-test('focus mode hides chrome and resets on chapter navigation', async ({ page }) => {
+test('focus fallback hides chrome and resets on chapter navigation', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, get: () => false }));
   await readNovel(page);
   await page.locator('.mobile-reader-nav [data-focus]').tap();
   await expect(page.locator('body')).toHaveClass(/\breader-focus\b/);

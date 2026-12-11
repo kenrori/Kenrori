@@ -1032,9 +1032,21 @@ html[data-mobile-perf=lite] #bnav{backdrop-filter:none;-webkit-backdrop-filter:n
 /* Mobile QA: avoid hero overlap and keep reader controls within reach. */
 @media(max-width:760px){
  .mobile-first-library + .hero{margin-top:0}.mobile-first-library + .hero .hw{padding-top:18px}
- body.mobile-reader-tools .mobile-reader-nav{position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:44}
- body.mobile-reader-tools #rsb{display:none}body.mobile-reader-tools .rsp{bottom:calc(70px + env(safe-area-inset-bottom));max-height:65vh;overflow:auto}
- body.mobile-reader-tools .endc{margin-bottom:76px}
+ body.mobile-reader-tools .mobile-reader-nav{position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:44;flex-wrap:wrap;row-gap:4px}
+ body.mobile-reader-tools #rsb,body.mobile-reader-tools #fsb{display:none}body.mobile-reader-tools .rsp{bottom:calc(96px + env(safe-area-inset-bottom));max-height:65vh;overflow:auto}
+ body.mobile-reader-tools .endc{margin-bottom:102px}
 }
 
-@media(max-width:760px){body.reader-focus #top{display:none}body.reader-focus .rbar{display:none}body.reader-focus .mobile-reader-nav button[data-focus]{color:var(--ac)}.mobile-reader-nav button[data-focus],.mobile-reader-nav button[data-settings]{flex:0 0 44px}.reader-estimate{white-space:nowrap}}
+/* Native fullscreen and its fallback share an always-reachable exit control. */
+body.reader-focus #top,body.reader-focus .rbar{display:none}
+[data-focus][aria-pressed=true]{color:var(--ac)}
+#fsb{bottom:74px;font-size:1.5rem}
+#fsb[aria-pressed=true]{background:var(--ac);color:var(--aci)}
+.mrfs{font-size:1.4rem}
+.reader-estimate{white-space:nowrap}
+#meta .reader-remaining{display:block;margin-top:4px;font-size:.9em;color:var(--mu)}
+.reader-remaining{font-variant-numeric:tabular-nums}
+.reader-floating-time{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:39;padding:5px 12px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--mu);font-size:.8rem;pointer-events:none;box-shadow:0 2px 10px #0002}
+.reader-remaining[hidden]{display:none!important}
+.mobile-reader-nav .reader-remaining{flex:0 0 100%;text-align:center;font-size:.73rem;line-height:1.4;color:var(--mu)}
+@media(max-width:760px){.mobile-reader-nav button[data-focus],.mobile-reader-nav button[data-settings]{flex:0 0 44px}.reader-floating-time{display:none}}

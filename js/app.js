@@ -742,7 +742,7 @@ function mangaRead(kind, s, i, c, pg, base, repU) {
   const cyc = k => { const L = MRO[k], j = L.findIndex(([v]) => v === C[k]), [v, l] = L[j < 0 ? 0 : j]; return `<button type="button" class="mro" data-k="${k}" title="Bấm để đổi">${mri(k === "head" ? (v === "on" ? "head" : "headoff") : k === "prog" ? "prog" : v)}<span>${l}</span></button>` };
   document.body.classList.add("mrx");
   app.innerHTML = `<div class="mr" id="mr" tabindex="-1">
-<header class="mrh"><a class="mrb" href="${base}" title="Về trang truyện" aria-label="Về trang truyện">${mri("l")}</a><div class="mrt"><a href="${base}">${esc(s.title)}</a><span>${c.vol ? esc(c.vol) + " · " : ""}${esc(c.t)}</span></div><b class="mrn" id="mrn"></b><button type="button" class="mrk" id="mrk" aria-label="Mở bảng điều khiển" title="Bảng điều khiển (M)">${mri("menu")}</button></header>
+<header class="mrh"><a class="mrb" href="${base}" title="Về trang truyện" aria-label="Về trang truyện">${mri("l")}</a><div class="mrt"><a href="${base}">${esc(s.title)}</a><span>${c.vol ? esc(c.vol) + " · " : ""}${esc(c.t)}</span></div><b class="mrn" id="mrn"></b><button type="button" class="mri mrfs" data-focus aria-pressed="false" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button><button type="button" class="mrk" id="mrk" aria-label="Mở bảng điều khiển" title="Bảng điều khiển (M)">${mri("menu")}</button></header>
 <div class="mrw"><div class="mrv" id="mrv" aria-live="polite"></div><div class="mrq" id="mrq" role="navigation" aria-label="Các trang"></div></div>
 <button type="button" class="mrk mrkf" id="mrkf" aria-label="Mở bảng điều khiển" title="Bảng điều khiển (M)">${mri("menu")}</button>
 <aside class="mrp" id="mrp" aria-label="Bảng điều khiển đọc truyện">
@@ -751,6 +751,7 @@ function mangaRead(kind, s, i, c, pg, base, repU) {
 <div class="mrl">${mri("page")}<span>${c.vol ? esc(c.vol) + " · " : ""}${esc(c.t)}</span></div>
 <div class="mrsel"><button type="button" class="mra" id="mrpp" aria-label="Trang trước">${mri("l")}</button><label><small>Trang</small><select id="mrps" aria-label="Chọn trang"></select></label><button type="button" class="mra" id="mrpn" aria-label="Trang sau">${mri("r")}</button></div>
 <div class="mrsel"><button type="button" class="mra" id="mrcp" aria-label="Chương trước"${i > 0 ? "" : " disabled"}>${mri("l")}</button><label><small>Chương</small><select id="mrcs" aria-label="Chọn chương">${copts}</select></label><button type="button" class="mra" id="mrcn" aria-label="Chương sau"${i < n - 1 ? "" : " disabled"}>${mri("r")}</button></div>
+<button type="button" class="mrbtn" data-focus aria-pressed="false" aria-label="Toàn màn hình">⛶ <span data-fullscreen-label>Toàn màn hình</span></button>
 ${/^https?:\/\//.test(repU || "") ? `<a class="mrbtn" href="${esc(repU)}" target="_blank" rel="noopener">${mri("flag")}Báo lỗi chương</a>` : ""}
 <hr>
 ${cmtMode() === "anon" || (cmtMode() === "giscus" && (DATA.site.giscus || {}).repoId) ? `<button type="button" class="mrbtn" id="mrcm">${mri("chat")}Bình luận</button>` : ""}
@@ -843,6 +844,7 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
   const onR = () => { if (!mr.isConnected) return removeEventListener("resize", onR); apply() }; addEventListener("resize", onR);
   mangaDispose = () => { disposed = true; io?.disconnect(); io = null; clearTimeout(resumeTimer); cancelAnimationFrame(restoreFrame); removeEventListener("keydown", onKey); removeEventListener("resize", onR) };
   apply(); draw(); mr.focus({ preventScroll: true });
+  window.ReaderFullscreen?.attach({ root: mr, buttons: mr.querySelectorAll("[data-focus]"), notify: toast });
 }
 function mountCmt(box, term) { // gắn khung bình luận (ẩn danh hoặc giscus) vào một phần tử bất kỳ
   if (cmtMode() === "anon") return CMT.mount(box, term);
@@ -850,6 +852,40 @@ function mountCmt(box, term) { // gắn khung bình luận (ẩn danh hoặc gis
   const sc = document.createElement("script"); sc.src = "https://giscus.app/client.js";
   Object.entries({ "data-repo": G.repo, "data-repo-id": G.repoId, "data-category": G.category, "data-category-id": G.categoryId, "data-mapping": "specific", "data-term": term, "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0", "data-input-position": "top", "data-theme": "preferred_color_scheme", "data-lang": "vi", crossorigin: "anonymous" }).forEach(([k, v]) => sc.setAttribute(k, v));
   sc.async = true; box.appendChild(sc);
+}
+function stopReaderTools() {
+  window.ST?.stopReader?.();
+  window.ReaderProgress?.stop();
+  window.ReaderFullscreen?.stop();
+}
+function mountFullscreen(root, buttons = []) {
+  const desktop = document.createElement("button");
+  desktop.type = "button"; desktop.id = "fsb"; desktop.className = "fab reader-fullscreen";
+  desktop.setAttribute("data-focus", ""); desktop.setAttribute("aria-pressed", "false");
+  desktop.setAttribute("aria-label", "Toàn màn hình"); desktop.title = "Toàn màn hình"; desktop.textContent = "⛶";
+  app.appendChild(desktop);
+  window.ReaderFullscreen?.attach({ root, buttons: [...buttons, desktop], notify: toast });
+}
+function mountReaderTools({ root, previous, next, onStep }) {
+  const bar = document.createElement("nav"); bar.className = "mobile-reader-nav";
+  bar.setAttribute("aria-label", "Điều hướng chương");
+  bar.innerHTML = `<button type="button" ${previous ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings aria-label="Tùy chỉnh đọc" aria-controls="rsp" aria-expanded="false">Aa</button><button type="button" data-focus aria-pressed="false" aria-label="Toàn màn hình">⛶</button><button type="button" ${next ? "" : "disabled"} data-step="1">Sau ›</button>`;
+  bar.onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; if (b.hasAttribute("data-settings")) rsToggle(); else if (b.hasAttribute("data-step")) onStep(Number(b.dataset.step)); };
+  root.after(bar); document.body.classList.add("mobile-reader-tools");
+  mountFullscreen(root, [bar.querySelector("[data-focus]")]);
+  return bar;
+}
+function mountReadingTime(root) {
+  if (!root?.isConnected || !window.ReaderProgress) return;
+  const outputs = [];
+  for (const parent of [$("#meta"), $(".mobile-reader-nav")].filter(Boolean)) {
+    const output = document.createElement("span"); output.className = "reader-remaining" + (parent.id === "meta" ? " reader-estimate" : "");
+    output.title = "Ước tính từ phần văn bản còn lại, với tốc độ 220 từ/phút.";
+    parent.appendChild(output); outputs.push(output);
+  }
+  const floating = document.createElement("span"); floating.className = "reader-remaining reader-floating-time";
+  app.appendChild(floating); outputs.push(floating);
+  window.ReaderProgress.attach({ root, outputs });
 }
 async function read(kind, s, i) {
   const c = s.chapters[i]; if (!c) { location.hash = `#${kind}/${s.slug}`; return }
@@ -866,7 +902,8 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
   if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
   const rd = $("#rd");
-  if (kind === "novel" && !isImgCh(c)) { const bar = document.createElement("nav"); bar.className = "mobile-reader-nav"; bar.setAttribute("aria-label", "Điều hướng chương"); bar.innerHTML = `<button type="button" ${i > 0 ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings aria-label="Tùy chỉnh đọc" aria-controls="rsp" aria-expanded="false">Aa</button><button type="button" data-focus aria-pressed="false" aria-label="Chế độ tập trung">⛶</button><button type="button" ${nx ? "" : "disabled"} data-step="1">Sau ›</button>`; bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-focus")) { const on = document.body.classList.toggle("reader-focus"); b.setAttribute("aria-pressed", String(on)); } else if (b.hasAttribute("data-settings")) rsToggle(); else goto(i + Number(b.dataset.step)); }; rd.after(bar); document.body.classList.add("mobile-reader-tools"); }
+  if (kind === "novel" && !isImgCh(c)) mountReaderTools({ root: rd, previous: i > 0, next: !!nx, onStep: d => goto(i + d) });
+  else mountFullscreen(rd);
   if (isImgCh(c)) {
     rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy" decoding="async"></button>`).join("");
     LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
@@ -895,8 +932,8 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
     if (FN.size) { FN.forEach((v, k) => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1) }); window.FNS = FN; const sec = document.createElement("section"); sec.className = "fns"; sec.id = "fns"; sec.setAttribute("aria-labelledby", "fnh"); sec.innerHTML = `<h2 id="fnh">Chú thích</h2><ol>${[...ORD].map(([k, n]) => `<li><button type="button" class="fnn" data-fnb="${esc(k)}" aria-label="Về chỗ có chú thích ${n}" title="Về chỗ có chú thích này">${n}</button><span>${fnText(FN.get(k))}</span></li>`).join("")}</ol>`; rd.after(sec) }
     if (window.TTS) TTS.attach({ root: rd, title: c.t, series: s.title, next: nx ? `${base}/${i + 1}` : "" });
     const words = Number(c.words) || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "").replace(/^\[\^[\w-]{1,20}\]:.*$/gm, "").replace(/\[\^[\w-]{1,20}\]/g, ""));
-    const estimate = document.createElement("span"); estimate.className = "reader-estimate"; estimate.textContent = " · Khoảng " + Math.max(1, Math.ceil(words / 220)) + " phút đọc";
-    $("#meta").append(document.createTextNode(" · " + fmtN(words)), estimate);
+    $("#meta").append(document.createTextNode(" · " + fmtN(words)));
+    mountReadingTime(rd);
   } else {
     const pg = pgList(c);
     if (ls.get("mm") === "page") {
@@ -1042,8 +1079,10 @@ const BM = (() => {
   return { init, off, get, page, pct, ui, getM };
 })();
 window.BM = BM;
+let readerRouteVersion = 0;
 function route() {
-  BM.off(); stopManga(); if (window.TTS) TTS.route();
+  const renderVersion = ++readerRouteVersion, renderHash = location.hash;
+  BM.off(); stopReaderTools(); stopManga(); if (window.TTS) TTS.route();
   try { if (location.hash && !/^#(viet\/(dang-nhap|dang-ky|quen-mat-khau)|viet$|access_token|error)/.test(location.hash)) sessionStorage.setItem("klast", location.hash) } catch (e) {}
   RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx", "mobile-reader-tools", "reader-focus"); if (window.KGP) KGP.stop();
   const [a, b, c] = routeHash().split("/");
@@ -1059,7 +1098,7 @@ function route() {
     reading_ = a === "st" && !!c; sideMode(); document.body.classList.toggle("rdg", reading_);
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", (x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")) || (x.dataset.k === "blog" && a === "blog") || (a === "kiem-duyet" && x.dataset.k === (b === "tai-khoan" || b === "tu-luyen" ? "kiem-duyet/" + b : "kiem-duyet"))));
     scrollTo(0, 0); setClear();
-    ST.route().then(() => { scrollTo(0, 0); setClear(); shArrows(); gcCount() });
+    ST.route().then(() => { if (renderVersion !== readerRouteVersion || renderHash !== location.hash) return; scrollTo(0, 0); setClear(); shArrows(); gcCount() });
     return;
   }
   const s = b && ({ novel: DATA.novels, manga: DATA.manga }[a] || []).find(x => x.slug === b);
@@ -1083,7 +1122,8 @@ $("#q").addEventListener("input", e => {
   // Trình duyệt tự điền email đã lưu vào ô tìm kiếm (khi trang có ô mật khẩu): người dùng không gõ thì bỏ qua
   if (document.activeElement !== e.target) { e.target.value = ""; return }
   const f = e.target.value.trim().toLowerCase(); if (!f) return route();
-  BM.off(); stopManga(); if (window.TTS) TTS.route(); if (window.KGP) KGP.stop(); RDKEY = null;
+  readerRouteVersion++;
+  BM.off(); stopReaderTools(); stopManga(); if (window.TTS) TTS.route(); if (window.KGP) KGP.stop(); RDKEY = null;
   document.body.classList.remove("rdg", "mrx", "mobile-reader-tools", "reader-focus");
   clearInterval(HT); reading_ = false; sideMode();
   const m = d => JSON.stringify(d).toLowerCase().includes(f);
