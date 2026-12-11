@@ -358,7 +358,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
       const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return false }
       const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true);
       try {
-        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = ""; out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); if (!STOP && out.value.trim()) selectMobileTab("result"); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
+        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = ""; out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); if (!STOP && out.value.trim()) { saveCurrentChapter(); selectMobileTab("result") } prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
         if (!BATCH) USED = { i: 0, o: 0, k: 0 };
         await tmReady; tmEdits(); out.value = "";
         const sys = optSys(src), rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
@@ -372,16 +372,16 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
           if (STOP) break; const { at, n, c } = jobs[q]; prog(pre + (jobs.length > 1 ? `đang dịch phần ${q + 1}/${jobs.length}${rs}...` : `đang dịch${rs}...`)); pbar((PBN + q / jobs.length) / PBT);
           const pv = V.slice(0, at).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
           const ctx = at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-500)}\n[Đã dịch] …${pv.slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
-          let live = ""; let t = clean(await ai(ctx + c, { sys, onDelta: d => { live += d; show(at, live) } })); addU();
+          let live = ""; let t = clean(await ai(ctx + c, { sys, onDelta: d => { live = d; show(at, live) } })); addU();
           if (rev && !STOP) { prog(pre + (jobs.length > 1 ? `Đang biên tập lại phần ${q + 1}/${jobs.length}...` : "Đang biên tập lại...")); let l2 = "";
-            try { const t2 = clean(await ai(`BẢN GỐC:\n${c}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 += d; show(at, l2) } })); addU(); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
+            try { const t2 = clean(await ai(`BẢN GỐC:\n${c}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 = d; show(at, l2) } })); addU(); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
           // Bản dịch đủ số đoạn thì ghi từng đoạn vào bộ nhớ; lệch số đoạn thì giữ nguyên cả phần, không ghi nhớ
           const tp = paras(t); if (tp.length === n) tp.forEach((x, i) => { V[at + i] = x; tmSet(K[at + i], x) }); else { V[at] = t; for (let i = 1; i < n; i++) V[at + i] = "" }
           show();
         }
         out.value = V.filter(x => x).join("\n\n");
         { const v = [], k = []; V.forEach((x, i) => { if (!x) return; const xs = paras(x); xs.forEach(y => { v.push(y); k.push(xs.length === 1 ? K[i] : null) }) }); LAST = { o: out.value, v, k } }
-        if (!STOP && out.value.trim()) selectMobileTab("result");
+        if (!STOP && out.value.trim()) { saveCurrentChapter(); selectMobileTab("result") }
         prog((STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự${reused === P.length ? ". Cả bài đã dịch trước đó nên lấy lại ngay, không tốn token" : reused ? `. Dùng lại ${reused}/${P.length} đoạn đã dịch, chỉ gửi ${P.length - reused} đoạn` : ""}.`) + usedTxt()); if (!STOP && !quiet) vcRun(true);
         return !STOP;
       } catch (e) { prog("Lỗi: " + e.message); if (quiet) throw e; return false } finally { busy(false); if (!BATCH) pbar(null); keepW(); estSoon() }
@@ -451,6 +451,14 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
 <span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng</button></span></div>
 <ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>`;
       const ol = b.querySelector(".tdxbl"); if (ol) { ol.scrollTop = st0; const cur = BATCH && ol.querySelector("li.on"); if (cur && (cur.offsetTop < ol.scrollTop || cur.offsetTop + cur.offsetHeight > ol.scrollTop + ol.clientHeight)) ol.scrollTop = cur.offsetTop - ol.clientHeight / 3 } };
+    const saveCurrentChapter = () => {
+      if (STOP || BATCH || !BK || CUR < 0 || !out.value.trim()) return;
+      const c = BK.chapters[CUR];
+      if (!c || inp.value.trim() !== c.text.trim()) return;
+      c.out = out.value;
+      bkDraw();
+      keepW();
+    };
     const view = i => { LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
     out.addEventListener("input", () => { if (BK && CUR >= 0 && BK.chapters[CUR].out != null && inp.value === BK.chapters[CUR].text) BK.chapters[CUR].out = out.value });
     $("#kd_file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadFile(f) };
