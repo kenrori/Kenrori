@@ -18,21 +18,31 @@
 <linearGradient id="tlv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb8ff"/><stop offset=".5" stop-color="#ff2bff"/><stop offset="1" stop-color="#8a2be2"/></linearGradient>
 <clipPath id="tlcup"><path d="M15 7.5h18v9.5c0 6-4 11-9 11s-9-5-9-11z"/></clipPath><linearGradient id="tlf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff00ff"/><stop offset=".6" stop-color="#ffb3ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs></svg>`);
   async function client() { if (!sb) sb = await ST.client(); return sb }
-  async function rpc(fn, args) { await client(); const r = await sb.rpc(fn, args || {}); if (r.error) throw r.error; return r.data }
+  async function rpc(fn, args, valid) { await client(); if (valid && !valid()) throw new Error("Phiên đọc đã kết thúc."); const r = await sb.rpc(fn, args || {}); if (r.error) throw r.error; return r.data }
   const msg = e => { const m = String((e && (e.message || e.error_description)) || e || ""); return /function .* does not exist|schema cache|404/i.test(m) ? "Máy chủ chưa có hệ thống Tu luyện. Hãy chạy file tu-luyen.sql trong Supabase." : m || "Có lỗi xảy ra, hãy thử lại." };
   const me = () => window.ST && ST.me && ST.me();
 
   /* ---------- Trạng thái của tôi ---------- */
+  let authGeneration = 0, stateUser = null;
   async function boot() {
-    if (!on()) { chip(); return }
-    try { await client() } catch (e) { return }
-    if (!me()) { S = null; chip(); return }
-    try { S = await rpc("player_init"); KG.setDefault(S.cfg && S.cfg.fx_default); chip(); events(S.events || []) } catch (e) { S = null; chip() }
+    const generation = ++authGeneration;
+    const resetUser = uid => { if (stateUser !== uid) { if (TR && TR.uid !== uid) stop(false); S = null; ITEMS = null; ACH = null; warned = false; stateUser = uid; chip() } };
+    resetUser(me()?.id || null);
+    if (!on()) { stop(false); S = null; chip(); return }
+    try { await client() } catch (e) { if (generation === authGeneration) { S = null; chip() } return }
+    if (generation !== authGeneration) return;
+    const uid = me()?.id || null; resetUser(uid);
+    if (!uid) { stop(false); S = null; chip(); return }
+    try {
+      const st = await rpc("player_init", {}, () => generation === authGeneration && me()?.id === uid && on());
+      if (generation !== authGeneration || me()?.id !== uid || !on()) return;
+      S = st; KG.setDefault(S.cfg && S.cfg.fx_default); chip(); events(S.events || []);
+    } catch (e) { if (generation === authGeneration && me()?.id === uid) { S = null; chip() } }
   }
   function set(st) { if (!st) return; S = { ...(S || {}), ...st }; chip() }
   function chip() {
     let c = $("#kchip");
-    if (!on() || !S) { if (c) c.remove(); return }
+    if (!on() || !S || !me() || me().id !== stateUser) { if (c) c.remove(); return }
     if (!c) { c = document.createElement("a"); c.id = "kchip"; c.href = "#tu-luyen"; const ref = $("#stu"); if (!ref) return; ref.before(c) }
     const p = Math.min(100, (S.exp / Math.max(1, S.need)) * 100);
     c.title = `Cấp ${S.level}, ${n0(S.exp)}/${n0(S.need)} EXP, ${n0(S.stones)} ${cur()}`;
@@ -60,12 +70,17 @@
   /* ---------- Tính giờ đọc ---------- */
   const SID = (() => { try { let s = sessionStorage.getItem("ksid"); if (!s) { s = crypto.getRandomValues(new Uint32Array(3)).join("").slice(0, 24); sessionStorage.setItem("ksid", s) } return s } catch (e) { return String(Math.random()).slice(2, 18) + "x" } })();
   let TR = null, warned = false;
-  function prog() {
-    const rd = document.getElementById("rd"); if (!rd) return 0;
-    const pg = rd.querySelector(".pgn"); if (pg) { const m = /(\d+)\s*\/\s*(\d+)/.exec(pg.textContent); if (m) return +m[1] / +m[2] }
+  function prog(t = TR) {
+    const rd = t?.root; if (!rd || !rd.isConnected) return 0;
+    const pg = rd.querySelector(rd.id === "mr" ? "#mrn" : ".pgn");
+    // Manga dùng #mr thay vì #rd; trang đôi hiển thị "2–3 / 10".
+    if (pg) { const m = /(\d+)\s*\/\s*(\d+)\s*$/.exec(pg.textContent); return m && +m[2] > 0 ? Math.max(0, Math.min(1, +m[1] / +m[2])) : 0 }
+    if (rd.id === "mr") return 0;
     const r = rd.getBoundingClientRect(); if (r.height < 50) return 1;
     return Math.max(0, Math.min(1, (innerHeight - r.top) / r.height));
   }
+  const readingHere = t => !!(t && on() && me()?.id === t.uid && location.hash === t.hash &&
+    t.root.isConnected && document.getElementById(t.root.id) === t.root);
   // Chỉ tính thao tác thật của người dùng (chạm, bấm, gõ phím, lăn chuột, vuốt). Trang tự cuộn khi nghe truyện không tính.
   // Không thao tác quá AFK_MS (2 giờ) thì ngừng tính hẳn, kể cả khi đang nghe truyện tự chuyển chương.
   const AFK_MS = 2 * 60 * 60 * 1000; let LAST = Date.now();
@@ -74,24 +89,31 @@
   const afk = () => Date.now() - LAST > AFK_MS;
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => addEventListener(ev, e => { if (e.isTrusted) LAST = Date.now() }, { passive: true, capture: true }));
   async function send(final) {
-    if (!TR || !S) return; const t = TR; const p = Math.max(t.prog, prog()); t.prog = p;
+    if (!TR || !S || !on() || me()?.id !== TR.uid || stateUser !== TR.uid) return;
+    const t = TR, generation = authGeneration;
+    if (!final && !readingHere(t)) return;
+    const p = document.visibilityState === "visible" ? Math.max(t.prog, prog(t)) : t.prog; t.prog = p;
     if (afk()) { t.active = 0; t.acts = 0; return } // treo máy quá 2 giờ: không gửi, không tính
     if (t.active < (final ? 10 : 5)) return;
     // Đang nghe truyện (chưa quá 2 giờ kể từ lần thao tác cuối) thì coi như đang đọc
     const acts = t.acts || (window.TTS && TTS.playing ? 1 : 0);
     const body = { k: t.key, series: t.series, genres: t.genres, sid: SID, active: Math.min(t.active, 90), acts, prog: +p.toFixed(3), done: p >= .9 };
     t.active = 0; t.acts = 0;
-    try { const r = await rpc("reader_tick", body); if (r.other_tab) { if (!warned) { warned = true; pop(`<span class="kpi">${KG.icon("clock")}</span><div><b>Đang tính giờ ở tab khác</b><span>Mỗi lúc chỉ tính giờ đọc ở một tab.</span></div>`) } return } set(r); events(r.events) } catch (e) {}
+    try { const valid = () => generation === authGeneration && me()?.id === t.uid && stateUser === t.uid && on(); const r = await rpc("reader_tick", body, valid); if (!valid()) return; if (r.other_tab) { if (!warned) { warned = true; pop(`<span class="kpi">${KG.icon("clock")}</span><div><b>Đang tính giờ ở tab khác</b><span>Mỗi lúc chỉ tính giờ đọc ở một tab.</span></div>`) } return } set(r); events(r.events) } catch (e) {}
   }
   function read(o) {
+    if (!on() || !me()) { stop(false); return }
+    if (!o || !o.key) return;
+    const root = document.getElementById("rd") || document.getElementById("mr");
+    if (!root || !root.isConnected) return;
+    try { if (decodeURIComponent(location.hash.slice(1)) !== String(o.key)) return } catch (e) { return }
     stop();
-    if (!on() || !me() || !o || !o.key) return;
-    TR = { ...o, genres: (o.genres || []).slice(0, 20), active: 0, acts: Date.now() - LAST < 15000 ? 1 : 0, prog: 0, iv: null };
-    TR.iv = setInterval(() => { if (!TR) return; if (document.visibilityState === "visible" && !afk()) TR.active++; TR.prog = Math.max(TR.prog, prog()); if (TR.active >= 30) send() }, 1000);
+    const t = TR = { ...o, root, hash: location.hash, uid: me().id, genres: (o.genres || []).slice(0, 20), active: 0, acts: Date.now() - LAST < 15000 ? 1 : 0, prog: 0, iv: null };
+    t.iv = setInterval(() => { if (TR !== t) return; if (!readingHere(t)) { stop(false); return } if (document.visibilityState === "visible" && !afk()) { t.active++; t.prog = Math.max(t.prog, prog(t)) } if (t.active >= 30) send() }, 1000);
     addEventListener("keydown", act); addEventListener("pointerdown", act); addEventListener("wheel", onScroll, { passive: true }); addEventListener("touchmove", onScroll, { passive: true });
   }
-  function stop() {
-    if (!TR) return; send(true); clearInterval(TR.iv); TR = null;
+  function stop(flush = true) {
+    if (!TR) return; if (flush) send(true); clearInterval(TR.iv); TR = null;
     removeEventListener("keydown", act); removeEventListener("pointerdown", act); removeEventListener("wheel", onScroll); removeEventListener("touchmove", onScroll);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && TR) send(true) });
