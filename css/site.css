@@ -1013,3 +1013,18 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 #nv .nvq>summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 #nv .nvsp{height:1px;background:var(--bd);margin:12px 12px 8px}
 @media(prefers-reduced-motion:reduce){#nv .nvq>summary .i{transition:none}}
+
+/* Mobile 1.0-1.5: compact navigation, reader, library and cultivation. */
+.mobile-reader-nav{display:none}
+@media(max-width:760px){
+ .hero{min-height:0;height:auto}.hero .hw{padding-bottom:48px}.hero .hi p{-webkit-line-clamp:2}
+ #bnav a,.rbar select,.rbar button,.tva .btn,.libtabs button,.ktabs a,.mrsel button,.mrsel select{min-height:44px}
+ .srch input,#fq,#fpq,.rbar select{font-size:16px}
+ .mobile-reader-nav{display:flex;position:sticky;bottom:0;z-index:19;gap:8px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--bd)}
+ .mobile-reader-nav button{flex:1;min-height:44px;border:1px solid var(--bd);border-radius:9px;background:var(--s1);color:var(--tx);font:inherit}.mobile-reader-nav button:disabled{opacity:.4}
+ .lib2 .utabs,.ktabs{overflow-x:auto;scrollbar-width:none}.lib2 .utabs button{flex:none;min-height:44px}.tva .btn{display:inline-flex;align-items:center;justify-content:center}.tvx{width:36px;height:36px}.tvt{padding-right:36px}
+ .tl-card,.tl-stats,.tl-sc{min-width:0}.tl-bal{overflow-wrap:anywhere}.ktabs a{display:inline-flex;align-items:center}
+}
+html[data-mobile-perf=lite] .kt-fx,html[data-mobile-perf=lite] .kt-ring,html[data-mobile-perf=lite] .kf-dec,html[data-mobile-perf=lite] .kf-orb{display:none!important}
+html[data-mobile-perf=lite] .kt *,html[data-mobile-perf=lite] .kt,html[data-mobile-perf=lite] .kfr *,html[data-mobile-perf=lite] .kn{animation:none!important}
+html[data-mobile-perf=lite] #bnav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
