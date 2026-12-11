@@ -468,10 +468,10 @@
 
   /* ---------- Chế độ hiệu ứng và tạm dừng khi ra khỏi màn hình ---------- */
   const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
-  let DEF = "full";
+  let DEF = "full", FX = null;
   function fxMode(v) {
-    if (v) LS.set("ktfx", v);
-    const m = ok(LS.get("ktfx") || DEF, ["full", "simple", "off"], "full");
+    if (v) { FX = ok(v, ["full", "simple", "off"], "full"); LS.set("ktfx", FX) }
+    const m = ok(FX || LS.get("ktfx") || DEF, ["full", "simple", "off"], "full");
     document.documentElement.dataset.ktfx = m; return m;
   }
   const setDefault = v => { DEF = ok(v, ["full", "simple", "off"], "full"); fxMode() };

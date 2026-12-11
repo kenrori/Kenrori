@@ -170,21 +170,55 @@
   const ICO = { play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>', prev: '<path d="M6 5h2v14H6zM20 6v12l-9-6z"/>', next: '<path d="M16 5h2v14h-2zM4 6v12l9-6z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>', head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>' };
   const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
   const RATES = [.75, 1, 1.25, 1.5, 1.75, 2];
-  let B = null, msg = "";
+  let B = null, msg = "", dockCleanup = null, dockRefresh = null;
+  // Keep the player above the reader's mobile controls, including wrapped text
+  // and safe-area padding. The settings panel uses the player's measured top.
+  function watchDock() {
+    dockCleanup?.();
+    const player = B, body = document.body;
+    let frame = 0, nav = null, ended = false;
+    const style = (name, value) => { if (body.style.getPropertyValue(name) !== value) body.style.setProperty(name, value); };
+    const update = () => {
+      frame = 0;
+      if (ended || B !== player || !player.isConnected) return;
+      const next = document.querySelector(".mobile-reader-nav");
+      if (next !== nav) { if (nav) observer?.unobserve(nav); nav = next; if (nav) observer?.observe(nav); }
+      const height = nav && getComputedStyle(nav).position === "fixed" ? Math.ceil(nav.getBoundingClientRect().height) : 0;
+      style("--tts-reader-nav-height", Math.max(0, height) + "px");
+      style("--tts-settings-bottom", Math.ceil(Math.max(74, innerHeight - player.getBoundingClientRect().top + 12)) + "px");
+    };
+    const schedule = () => { if (!ended && !frame) frame = requestAnimationFrame(update); };
+    const observer = window.ResizeObserver ? new ResizeObserver(schedule) : null;
+    observer?.observe(player);
+    addEventListener("resize", schedule, { passive: true });
+    addEventListener("hashchange", schedule);
+    document.addEventListener("fullscreenchange", schedule);
+    window.visualViewport?.addEventListener("resize", schedule, { passive: true });
+    dockRefresh = schedule;
+    dockCleanup = () => {
+      ended = true; if (frame) cancelAnimationFrame(frame); observer?.disconnect();
+      removeEventListener("resize", schedule); removeEventListener("hashchange", schedule);
+      document.removeEventListener("fullscreenchange", schedule);
+      window.visualViewport?.removeEventListener("resize", schedule);
+      body.style.removeProperty("--tts-reader-nav-height"); body.style.removeProperty("--tts-settings-bottom");
+      dockCleanup = dockRefresh = null;
+    };
+    schedule();
+  }
   const media = on => { const M = navigator.mediaSession; if (!M) return; try {
     if (!on) { M.metadata = null; ["play", "pause", "previoustrack", "nexttrack"].forEach(a => M.setActionHandler(a, null)); return }
     if (window.MediaMetadata) M.metadata = new MediaMetadata({ title: A.title || "Nghe truyện", artist: A.series || "", album: document.title });
     M.setActionHandler("play", () => play()); M.setActionHandler("pause", () => pause()); M.setActionHandler("previoustrack", () => jump(-1)); M.setActionHandler("nexttrack", () => jump(1)) } catch (e) {} };
   function bar(show) {
     document.body.classList.toggle("ttson", !!show); media(show && A);
-    if (!show) { if (B) { B.remove(); B = null } return }
+    if (!show) { dockCleanup?.(); if (B) { B.remove(); B = null } return }
     if (!B) { B = document.createElement("div"); B.id = "ttsbar"; B.setAttribute("role", "region"); B.setAttribute("aria-label", "Nghe truyện"); document.body.appendChild(B);
       B.addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; const k = b.dataset.t;
         if (k === "pp") playing ? pause() : play(); else if (k === "pv") jump(-1); else if (k === "nx") jump(1); else if (k === "x") stop();
         else if (k === "dl") { set("dlok", true); play() }
         else if (k === "rt") { const c = cfg(), i = RATES.indexOf(+c.rate); set("rate", RATES[(i + 1) % RATES.length]) }
         else if (k === "sl") sleepSet(SLEEPS[(SLEEPS.indexOf(SL) + 1) % SLEEPS.length]);
-        else if (k === "st") { location.hash = "#cai-dat/nghe" } }) }
+        else if (k === "st") { location.hash = "#cai-dat/nghe" } }); watchDock() }
     draw();
   }
   function draw(m) {
@@ -198,6 +232,7 @@
 ${need ? `<div class="ttsc"><button type="button" class="btn ttsdl" data-t="dl">Tải giọng và nghe</button><button type="button" class="ttsch" data-t="st">Chọn giọng khác</button></div>` : `<div class="ttsc"><button type="button" class="ttsch" data-t="rt" title="Tốc độ đọc" aria-label="Tốc độ đọc ${c.rate} lần">${(+c.rate).toString().replace(".", ",")}x</button>
 <button type="button" class="ttsi" data-t="pv" title="Đoạn trước" aria-label="Đoạn trước">${svg("prev")}</button><button type="button" class="ttsi big" data-t="pp" title="${playing ? "Tạm dừng" : "Đọc tiếp"}" aria-label="${playing ? "Tạm dừng" : "Đọc tiếp"}">${svg(playing ? "pause" : "play")}</button><button type="button" class="ttsi" data-t="nx" title="Đoạn sau" aria-label="Đoạn sau">${svg("next")}</button>
 <button type="button" class="ttsch" data-t="sl" title="Hẹn giờ tắt" aria-label="Hẹn giờ tắt: ${left}">${esc(left)}</button><button type="button" class="ttsi sm" data-t="st" title="Cài đặt nghe truyện" aria-label="Cài đặt nghe truyện">${svg("gear")}</button></div>`}`;
+    dockRefresh?.();
     msg = m !== undefined && /chuyển|hết giờ|hết chương|đăng nhập|hết lượt|bận|lỗi|chặn|không/i.test(m) ? msg : dlPct >= 0 ? msg : "";
     try { if (navigator.mediaSession) navigator.mediaSession.playbackState = playing ? "playing" : "paused" } catch (e) {}
   }
@@ -228,19 +263,19 @@ ${need ? `<div class="ttsc"><button type="button" class="btn ttsdl" data-t="dl">
 
   const css = document.createElement("style"); css.textContent = `
 .ttsgo{margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 16px;background:var(--s1);color:var(--tx);border:1px solid var(--bd);font-weight:600}.ttsgo:hover{border-color:var(--ac);color:var(--ac)}.ttsgo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#ttsbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:58;width:min(560px,calc(100vw - 24px));background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--bd);border-radius:18px;box-shadow:0 18px 44px -16px #000c;overflow:hidden;padding:10px 12px 12px}
+#ttsbar{position:fixed;left:50%;bottom:calc(var(--tts-reader-nav-height,0px) + 14px);transform:translateX(-50%);z-index:58;width:min(560px,calc(100vw - 24px));background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--bd);border-radius:18px;box-shadow:0 18px 44px -16px #000c;overflow:hidden;padding:10px 12px 12px}
 .ttsp{position:absolute;left:0;top:0;height:3px;width:var(--p);background:var(--ac);transition:width .4s}
 .ttsm{display:flex;align-items:flex-start;gap:8px}.ttst{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35;padding:2px 4px 0}.ttst b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttst small{font-size:.78rem;color:var(--mu)}.ttst small a{color:var(--ac);text-decoration:underline}
-.ttsc{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+.ttsc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ttsi{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--tx);display:grid;place-items:center;cursor:pointer;flex:none}.ttsi:hover{background:var(--s1)}.ttsi svg{width:20px;height:20px;fill:currentColor}.ttsi[data-t=x] svg,.ttsi[data-t=st] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.ttsi[data-t=x]{width:32px;height:32px}.ttsi[data-t=x] svg{width:17px;height:17px}
 .ttsi.big{width:52px;height:52px;background:var(--ac);color:var(--aci,#fff);margin:0 4px}.ttsi.big:hover{background:var(--ach,var(--ac))}.ttsi.big svg{width:24px;height:24px}.ttsi.sm svg{width:19px;height:19px}
-.ttsch{min-width:70px;height:32px;border-radius:999px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font:inherit;font-size:.8rem;font-weight:700;padding:0 10px;cursor:pointer;font-variant-numeric:tabular-nums}.ttsch:hover{border-color:var(--ac)}
+.ttsch{flex:none;min-width:70px;height:32px;border-radius:999px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font:inherit;font-size:.8rem;font-weight:700;padding:0 10px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}.ttsch:hover{border-color:var(--ac)}
 #ttsbar .ttsdl{height:36px;border-radius:999px;padding:0 16px;background:var(--ac);color:var(--aci,#fff);border:0;font-weight:700}
 #ttsbar button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .rd .tts-cur{background:color-mix(in srgb,var(--ac) 14%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--ac) 14%,transparent),10px 0 0 color-mix(in srgb,var(--ac) 14%,transparent),inset 3px 0 0 var(--ac);border-radius:4px}
 .rh h1.tts-cur{color:var(--ac)}body.ttson .rd .tts-ok{cursor:pointer}body.ttson .rd .tts-ok:hover:not(.tts-cur){background:color-mix(in srgb,var(--tx) 5%,transparent)}
-body.ttson #app{padding-bottom:150px}body.ttson .fab,body.ttson #up{bottom:150px}body.ttson .rsp{bottom:206px}body.ttson .kk{bottom:136px}
-@media(max-width:600px){#ttsbar{bottom:8px;border-radius:16px;padding:8px 8px 10px}.ttsi{width:38px;height:38px}.ttsi.big{width:48px;height:48px}.ttsch{min-width:58px;padding:0 8px}}
+body.ttson #app{padding-bottom:150px}body.ttson .fab,body.ttson #up{bottom:150px}body.ttson .rsp{--rsp-bottom:var(--tts-settings-bottom,206px)}body.ttson .kk{bottom:136px}
+@media(max-width:600px){#ttsbar{bottom:calc(var(--tts-reader-nav-height,0px) + 8px);border-radius:16px;padding:8px 8px 10px}.ttsi{width:38px;height:38px}.ttsi.big{width:48px;height:48px}.ttsch{min-width:58px;padding:0 8px}}
 @media(prefers-reduced-motion:reduce){.ttsp{transition:none}}`;
   document.head.appendChild(css);
 

@@ -64,7 +64,10 @@
 1. Mở **[kenrori.github.io/Kenrori](https://kenrori.github.io/Kenrori/)**.
 2. Chọn một kệ ở thanh bên trái: Light Novel, Web Novel, Manga hoặc Sáng tác.
 3. Vào truyện, bấm **Đọc từ đầu** hoặc **Đọc tiếp**.
-4. Bấm biểu tượng bảng màu ở góc trên để chỉnh chữ và màu nền cho dễ đọc.
+4. Trong chương, bấm **Aa** trên điện thoại hoặc nút tùy chỉnh ở góc dưới trên máy tính để chỉnh chữ và màu nền.
+5. Bấm **⛶** để đọc toàn màn hình. Khi trình duyệt không hỗ trợ hoặc từ chối, web giữ chế độ tập trung với thanh điều khiển để bạn thoát. Bấm lại nút này hoặc dùng **Esc** để quay về giao diện thường.
+
+Truyện chữ hiển thị **thời gian đọc còn lại** dưới thông tin chương và trên thanh điều khiển điện thoại. Ước tính dùng phần văn bản còn lại ở vị trí cuộn hiện tại, với tốc độ 220 từ/phút; cuộn lên sẽ tăng thời gian còn lại. Minh họa, chú thích và bình luận không được tính vào số phút. Đây là ước tính theo vị trí đọc, không phải đồng hồ đo thời gian bạn đã đọc.
 
 ## Dành cho người viết và người dịch
 
