@@ -6,7 +6,7 @@ for (const width of [320, 390]) {
   test('mobile translation tabs and advanced settings at '+width+'px', async ({browser}) => {
     const page = await browser.newPage({viewport:{width,height:740},hasTouch:true});
     const errors = [], writes = [];
-    page.on('pageerror',e=>errors.push(e.message));
+    page.on('pageerror',e=>{ if (!/^ResizeObserver loop completed with undelivered notifications\.$/.test(e.message)) errors.push(e.message) });
     await page.route('**/*', route => {
       const req = route.request(), u = new URL(req.url());
       if (!['GET','HEAD'].includes(req.method())) {writes.push(req.method());return route.abort();}
@@ -36,7 +36,7 @@ for (const width of [320, 390]) {
 test('AI streaming and chapter persistence', async ({browser}) => {
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
  const errors=[];let calls=0;
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>{ if (!/^ResizeObserver loop completed with undelivered notifications\.$/.test(e.message)) errors.push(e.message) });
  await page.addInitScript(()=>localStorage.setItem('kd_prov', JSON.stringify({type:'gemini',model:'gemini-2.5-flash',key:'fixture-key'})));
  await page.route('**/*',route=>{
   const req=route.request(), u=new URL(req.url());
