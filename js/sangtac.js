@@ -287,8 +287,16 @@
       const hint = g.kind === "tail" ? '<p class="stvh">Các chương này không thuộc tập nào nên hiện ở cuối mục lục, sau tập cuối. Hợp với trang Nhân vật, Lời bạt. Bấm "Lên đầu" để đưa lên trước tập đầu tiên, hoặc "Tập" để đưa vào một tập.</p>' : g.kind === "lead" ? '<p class="stvh">Các chương này hiện ở đầu mục lục, trước tập đầu tiên. Bấm "Xuống cuối" để đưa xuống sau tập cuối.</p>' : "";
       return `<details class="stvg${g.kind === "vol" ? "" : " nov"}" data-g="${esc(g.k)}"${op ? " open" : ""}><summary><span class="stvgt"><b>${nm}</b><small>${g.L.length} chương, ${fmtN(w) || "0 chữ"}${dr ? `, ${dr} nháp` : ""}</small></span>${g.kind === "vol" ? `<span class="stvga"><button type="button" class="btn sm" onclick="event.preventDefault();ST.vRen('${esc(id)}',this)" data-v="${esc(g.v)}">Đổi tên</button><a class="btn sm" href="#viet/c/${esc(id)}/moi" onclick="ST.newIn(this.dataset.v)" data-v="${esc(g.v)}">${ic(I.plus)}Thêm chương</a></span>` : ""}</summary>${hint}<div class="stl">${g.L.map((c, i) => row(c, g.L, i, g.kind)).join("")}</div></details>` }).join("")}</div>` };
   /* ---------- Đọc chương ---------- */
+  let readerRequest = 0, readerRoute = 0;
+  function stopReader() { readerRequest++; readerRoute++ }
   async function pRead(wid, cid) {
-    const [{ data: w }, ch, { data: c, error }] = await Promise.all([sb.from("works").select("id,title,cover_url,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published" + (NOTE ? ",note" : "")).eq("id", cid).maybeSingle()]);
+    const request = ++readerRequest, target = app, marker = target.firstChild, hash = location.hash;
+    const current = () => request === readerRequest && target.isConnected && document.getElementById("app") === target && target.firstChild === marker && location.hash === hash;
+    let result;
+    try { result = await Promise.all([sb.from("works").select("id,title,cover_url,mature,genres,author_id,author:profiles(display_name)").eq("id", wid).maybeSingle(), getChapters(wid), sb.from("chapters").select("id,title,vol,content,words,updated_at,published" + (NOTE ? ",note" : "")).eq("id", cid).maybeSingle()]) }
+    catch (e) { if (current()) app.innerHTML = errBox(e); return }
+    if (!current()) return;
+    const [{ data: w }, ch, { data: c, error }] = result;
     if (error) { app.innerHTML = errBox(error); return } if (!w || !c) { app.innerHTML = notice("Không tìm thấy chương này."); return }
     if (gate(w)) { app.innerHTML = gate(w); return }
     document.title = `${c.title}, ${w.title} | Kenrori`; ST._w = w;
@@ -308,6 +316,10 @@
     if (B.k && $("#rd")) { kAdapt($("#rd")); $("#rd").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } }) }
     if (window.BM && $("#rd") && !B.gal) { BM.init("st/" + wid, cid, $("#rd")); BM.ui("st/" + wid, cid, c.title, `#st/${wid}/${cid}`) }
     if (window.TTS && $("#rd") && !B.gal) TTS.attach({ root: $("#rd"), title: c.title, series: w.title, next: nx ? `#st/${wid}/${nx.id}` : "" });
+    if (!B.gal && $("#rd")) {
+      if (typeof mountReaderTools === "function") mountReaderTools({ root: $("#rd"), previous: !!prv, next: !!nx, onStep: d => { const t = L[i + d]; if (t) location.hash = `#st/${wid}/${t.id}` } });
+      if (typeof mountReadingTime === "function") mountReadingTime($("#rd"));
+    }
     if (c.published && (DATA.site.cmt || "anon") === "anon") { const bx = document.createElement("section"); $("#rsb").before(bx); CMT.mount(bx, "st/" + cid) }
     if (NOTE && $("#lkb")) likeInit(wid, cid);
   }
@@ -1663,13 +1675,18 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
 
   /* ---------- Định tuyến ---------- */
   async function route() {
-    const parts = decodeURIComponent(location.hash.slice(1)).split("/"), a = parts[0];
+    stopReader();
+    const request = readerRoute, hash = location.hash, target = app;
+    const current = () => request === readerRoute && location.hash === hash && target.isConnected && document.getElementById("app") === target;
+    const parts = (typeof routeHash === "function" ? routeHash() : decodeURIComponent(hash.slice(1))).split("/"), a = parts[0];
     if (a === "noi-quy") return pRules();
     if (a === "blog" && !blogOn()) { document.title = "Blog | Kenrori"; app.innerHTML = notice("Khu Blog chưa được bật."); return }
     const stOnly = a === "sang-tac" || a === "st" || (a === "viet" && ["moi", "w", "c"].includes(parts[1]));
     if (!acct() || (stOnly && !enabled())) { document.title = "Sáng tác | Kenrori"; app.innerHTML = ADM ? `<section class="sec" style="max-width:640px"><h2>Khu Sáng tác chưa được bật</h2><p>Chỉ bạn (quản trị viên) thấy mục này. Người đọc sẽ thấy mục Sáng tác và nút đăng ký sau khi bạn làm xong. Bình luận ẩn danh không cần bật khu này.</p><ol style="line-height:1.8"><li>Chạy file supabase-setup.sql rồi binh-luan.sql trong SQL Editor của Supabase.</li><li>Vào <a class="al" href="admin.html">trang quản trị</a>, mục Cài đặt trang web, điền Project URL và Publishable key của Supabase, tích ô Bật khu Sáng tác, bấm Lưu cài đặt.</li><li>Đợi 1–2 phút rồi tải lại trang này bằng Ctrl+F5.</li></ol></section>` : notice("Khu Sáng tác chưa được bật."); return }
     app.innerHTML = '<p class="empty">Đang tải...</p>';
-    try { await init() } catch (e) { app.innerHTML = errBox(e); return }
+    const marker = target.firstChild;
+    try { await init() } catch (e) { if (current() && target.firstChild === marker) app.innerHTML = errBox(e); return }
+    if (!current() || target.firstChild !== marker) return;
     try {
       if (/^(access_token|error|type)=|&access_token=/.test(location.hash.slice(1))) return authCallback();
       if (a === "sang-tac") return await pList();
@@ -1688,7 +1705,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
         if (!enabled()) { location.replace(isMod() ? "#kiem-duyet" : DATA.site.game === true ? "#tu-luyen" : "#home"); return }
         return await pMine();
       }
-    } catch (e) { app.innerHTML = errBox(e) }
+    } catch (e) { if (current()) app.innerHTML = errBox(e) }
   }
   // Quay về từ link trong email (xác nhận tài khoản, đặt lại mật khẩu): chờ đăng nhập xong rồi đưa người dùng về trang đang xem trước đó
   async function authCallback() {
@@ -1730,7 +1747,7 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
   /* ---------- Hành động gọi từ nút ---------- */
   window.ST = {
     enabled, acct, kAdapt: el => kAdapt(el), trEdit: () => TRS.length, trSlugs: () => TRS, client: async () => { await init(); return sb }, me: () => me, prof: () => prof, modPw: () => modPw(), isMod: () => isMod(), isAdmin: () => isAdm(),
-    handles: a => ST_ROUTES.includes(a) || /^(access_token|error|type)=/.test(a || ""), route,
+    handles: a => ST_ROUTES.includes(a) || /^(access_token|error|type)=/.test(a || ""), route, stopReader,
     async homeShelf() {
       const el = $("#st_home"); if (!el) return; if (!enabled()) return el.remove();
       try { await init(); const { data } = await sb.from("works").select(WSEL).eq("visibility", "published").eq("hidden", false).order("updated_at", { ascending: false }).limit(18); if (!$("#st_home")) return; if (!(data || []).length) return el.remove(); el.outerHTML = shelfSec("Sáng tác mới", "sang-tac", data.map(wCard)); shArrows() } catch (e) { const x = $("#st_home"); if (x) x.remove() }

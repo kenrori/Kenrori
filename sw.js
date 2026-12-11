@@ -1,12 +1,12 @@
 /* Kenrori service worker: cài như ứng dụng và đọc lại chương đã mở khi mất mạng. */
-const SHELL = "kenrori-shell-v4", READ = "kenrori-read-v1", MAX_READ = 400;
-const SHELL_FILES = ["./", "./index.html", "./css/site.css", "./js/app.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/beaufort-medium.woff", "./fonts/beaufort-bold.woff"];
+const SHELL = "kenrori-shell-v6", READ = "kenrori-read-v1", MAX_READ = 400;
+const SHELL_FILES = ["./", "./index.html", "./css/site.css", "./js/app.js", "./js/reader-fullscreen.js", "./js/reader-progress.js", "./js/tts.js", "./data.json", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/beaufort-medium.woff", "./fonts/beaufort-bold.woff"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kenrori-") && k !== SHELL && k !== READ).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kenrori-shell-") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 async function trim() {
@@ -18,21 +18,25 @@ async function networkFirst(req, key, fallback) {
   const c = await caches.open(SHELL);
   try {
     const res = await fetch(req);
-    if (res.ok) await c.put(key, res.clone());
+    if (res.ok) { try { await c.put(key, res.clone()); } catch (_) { /* Cache quota must not break online reading. */ } }
     return res;
   } catch (e) {
     return (await c.match(key, { ignoreSearch: true })) || (fallback && (await c.match(fallback))) || Response.error();
   }
 }
 // Chương và ảnh: hiện ngay bản đã lưu, đồng thời tải bản mới ở nền.
-async function staleWhileRevalidate(e) {
-  const c = await caches.open(READ), hit = await c.match(e.request);
-  const net = fetch(e.request).then(async res => {
-    if (res.ok || res.type === "opaque") { await c.put(e.request, res.clone()); trim() }
+function staleWhileRevalidate(e) {
+  const task = readAndRefresh(e.request);
+  e.waitUntil(task.then(x => x.net).catch(() => {}));
+  return task.then(x => x.hit || x.net);
+}
+async function readAndRefresh(request) {
+  const c = await caches.open(READ), hit = await c.match(request);
+  const net = fetch(request).then(async res => {
+    if (res.ok || res.type === "opaque") { try { await c.put(request, res.clone()); await trim(); } catch (_) { /* Keep the network response even if storage is full. */ } }
     return res;
   }).catch(() => hit || Response.error());
-  if (hit) { e.waitUntil(net); return hit }
-  return net;
+  return { hit, net };
 }
 
 self.addEventListener("fetch", e => {

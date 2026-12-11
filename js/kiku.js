@@ -218,7 +218,20 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     addEventListener("click", e => { if (!open || mobile()) return; const p = e.composedPath(); if (!p.includes(panel) && !p.includes(root)) toggle(false) });
     let pt; addEventListener("scroll", () => { if (!mobile() || open) return; root.classList.add("peek"); clearTimeout(pt); pt = setTimeout(() => root.classList.remove("peek"), 900) }, { passive: true });
     document.body.classList.add("kk-on"); setMin(!!ls.get("kk_min"), true);
-    try { const h = ss.get("kk_log"); if (h) { log.innerHTML = h; HIST.push(...JSON.parse(ss.get("kk_hist") || "[]")) } } catch (e) {}
+    // Restore only structured text, never executable markup from session storage.
+    try {
+      const rows = JSON.parse(ss.get("kk_log_v2") || "[]");
+      if (Array.isArray(rows)) for (const row of rows.slice(-60)) {
+        if (!row || !["u", "b"].includes(row.r) || typeof row.t !== "string") continue;
+        const m = document.createElement("div");
+        m.className = "kk-m " + row.r;
+        m.textContent = row.t.slice(0, 12000);
+        log.appendChild(m);
+      }
+      const history = JSON.parse(ss.get("kk_hist") || "[]");
+      if (Array.isArray(history)) HIST.push(...history.filter(row => row && ["u", "b"].includes(row.r) && typeof row.t === "string").slice(-10).map(row => ({ r: row.r, t: row.t.slice(0, 400) })));
+      sessionStorage.removeItem("kk_log");
+    } catch (e) {}
     setChips(); greetLater();
   }
   function setMin(v, quiet) {
@@ -287,7 +300,11 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     scrollLog(); save(); return m;
   }
   const scrollLog = () => requestAnimationFrame(() => { log.scrollTop = log.scrollHeight });
-  const save = () => { ss.set("kk_log", log.innerHTML); ss.set("kk_hist", JSON.stringify(HIST.slice(-10))) };
+  const save = () => {
+    const rows = Array.from(log.children).filter(m => !m.classList.contains("kk-tyw")).slice(-60).map(m => ({ r: m.classList.contains("u") ? "u" : "b", t: m.innerText.slice(0, 12000) }));
+    ss.set("kk_log_v2", JSON.stringify(rows));
+    ss.set("kk_hist", JSON.stringify(HIST.slice(-10)));
+  };
   const P = t => `<p>${t}</p>`;
   function bot(r) {
     if (typeof r === "string") r = { h: r };

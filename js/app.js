@@ -19,7 +19,7 @@ const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) {} }, 
 const ADM = !!ls.get("cfg2");
 // Ảnh trang của chương: chương có r2 thì ảnh nằm ở kho Cloudflare R2 (địa chỉ trong cài đặt trang web), cùng đường dẫn như trên GitHub
 const pgList = c => { const L = c.pages || Array.from({ length: c.n || 0 }, (_, k) => c.dir + String(k + 1).padStart(c.pad || 2, "0") + "." + (c.ext || "jpg")); const b = c.r2 && DATA.site && DATA.site.r2; return b ? L.map(p => b.replace(/\/?$/, "/") + p) : L };
-const imgTag = s => s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+const imgTag = s => s ? `<img src="${esc(s)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : "";
 const ic = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I = {
   shield: '<path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
@@ -152,7 +152,8 @@ function bnav() {
   n.innerHTML = L.map(([k, i, l]) => `<a href="#${k}" data-k="${k}">${ic(I[i])}<span>${l}</span></a>`).join("") + `<a href="#" id="bnm" role="button" aria-label="Mở menu đầy đủ">${ic('<path d="M4 6h16M4 12h16M4 18h16"/>')}<span>Menu</span></a>`;
   document.body.classList.add("bnv"); bnavOn();
 }
-function bnavOn() { const n = $("#bnav"); if (!n) return; const a = decodeURIComponent(location.hash.slice(1)).split("/")[0] || "home", m = { k: "home", novels: "home", webnovel: "home", manga: "home" };
+function routeHash() { try { return decodeURIComponent(location.hash.slice(1)) } catch (_) { return "home" } }
+function bnavOn() { const n = $("#bnav"); if (!n) return; const a = routeHash().split("/")[0] || "home", m = { k: "home", novels: "home", webnovel: "home", manga: "home" };
   n.querySelectorAll("a[data-k]").forEach(x => { const on = x.dataset.k === a || (x.dataset.k === "home" && a === "home") || (x.dataset.k === "sang-tac" && ["st", "viet", "tg"].includes(a)); x.classList.toggle("on", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current") }) }
 
 /* Tìm chương: gõ số (vd 120) thì khớp đúng chương số 120 (Chương 120, Tiết 120, 第120章…), gõ chữ thì tìm trong tên và tên tập */
@@ -233,7 +234,7 @@ function ageYes(a) { ss2.set("age" + (a >= 18 ? 18 : 16), "1"); if (a >= 18) ss2
 const card = (k, s) => `<a class="sc" href="#${k}/${s.slug}"><div class="cover${ageOf(s).a >= 18 && !ageOk(18) ? " nsfw" : ""}" style="--h:${hue(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b>${ageBadge(s)}${obi(s)}</div><div class="ct" title="${esc(s.title)}${s.orig ? "\n" + esc(s.orig) : ""}">${esc(s.title)}</div><small>${stDot(s)}<span>${fmtOf(k, s)}</span></small></a>`;
 const gridOf = (k, a) => a.length ? `<div class="series">${byNew(a).map(s => card(k, s)).join("")}</div>` : EMPTY;
 const recent = n => { const a = []; for (const { k, s } of allS()) s.chapters.forEach((c, i) => a.push({ k, s, c, i })); return a.sort((x, y) => (y.c.date || "").localeCompare(x.c.date || "") || y.i - x.i).slice(0, n) };
-const rdSet = (k, s) => { try { return JSON.parse(ls.get("r:" + k + ":" + s.slug) || "[]") } catch (e) { return [] } };
+const rdSet = (k, s) => { try { const a = JSON.parse(ls.get("r:" + k + ":" + s.slug) || "[]"); return Array.isArray(a) ? [...new Set(a.filter(x => Number.isInteger(x) && x >= 0 && x < s.chapters.length))] : [] } catch (e) { return [] } };
 function latestUpdates(f = "all") {
   const m = new Map();
   for (const r of recent(400).filter(r => f === "all" || fKey(r.k, r.s) === f)) { const id = r.k + ":" + r.s.slug; if (!m.has(id)) m.set(id, { k: r.k, s: r.s, c: [] }); const g = m.get(id); if (g.c.length < 3) g.c.push(r) }
@@ -302,9 +303,9 @@ const tiOwn = d => d.own ?? !d.cat; // mục cũ (thời còn là "Dự án") l�
 const tiCat = d => d.cat || d.type || "Khác";
 const tiCard = (d, i) => {
   const links = (d.links || []).filter(l => /^https?:\/\//.test(l.url)), own = tiOwn(d), plat = d.plat || [];
-  const icon = d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${esc([...d.title][0] || "?")}'">` : esc([...d.title][0] || "?");
+  const icon = d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc([...d.title][0] || "?")}'">` : esc([...d.title][0] || "?");
   return `<article class="ti" data-c="${esc(tiCat(d))}" data-o="${own ? 1 : 0}" data-q="${esc([d.title, tiCat(d), d.desc, d.why, ...plat].join(" ").toLowerCase())}">
-${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
 <div class="tih"><span class="tiic" style="--h:${hue(d.title)}">${icon}</span><div class="tin"><h3>${esc(d.title)}</h3><div class="tim"><span class="ticat">${esc(tiCat(d))}</span>${d.price ? `<span class="tipr${/miễn phí/i.test(d.price) && !/có bản/i.test(d.price) ? " free" : ""}">${esc(d.price)}</span>` : ""}${own ? `<span class="tiown">Kenrori làm</span>` : ""}</div></div></div>
 ${plat.length ? `<p class="tipl">${plat.map(x => `<span>${esc(x)}</span>`).join("")}</p>` : ""}
 ${d.desc ? `<div class="tid md">${mdl(d.desc)}</div><button type="button" class="lnk timore" hidden>Xem thêm</button>` : ""}
@@ -329,12 +330,12 @@ function tiInit() {
   q.oninput = go; tiMore();
   $("#tibar").onclick = e => { const b = e.target.closest(".fpc"); if (!b) return; c = b.dataset.tc || ""; o = !!b.dataset.to; document.querySelectorAll("#tibar .fpc").forEach(x => x.classList.toggle("on", x === b)); go() };
 }
-const projCard = d => `<div class="card pj">${d.img ? `<img class="pi" src="${esc(d.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<h3>${esc(d.title)}</h3><div class="meta">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.type ? `<span class="pill">${esc(d.type)}</span>` : ""}${d.version ? `<span>v${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</div><p>${esc(d.desc)}</p><div class="acts">${(d.links || []).filter(l => /^https?:\/\//.test(l.url)).map((l, i) => `<a class="btn${i ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>${d.howto ? `<details><summary>Hướng dẫn sử dụng</summary><p class="sum">${esc(d.howto)}</p></details>` : ""}</div>`;
+const projCard = d => `<div class="card pj">${d.img ? `<img class="pi" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<h3>${esc(d.title)}</h3><div class="meta">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.type ? `<span class="pill">${esc(d.type)}</span>` : ""}${d.version ? `<span>v${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</div><p>${esc(d.desc)}</p><div class="acts">${(d.links || []).filter(l => /^https?:\/\//.test(l.url)).map((l, i) => `<a class="btn${i ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>${d.howto ? `<details><summary>Hướng dẫn sử dụng</summary><p class="sum">${esc(d.howto)}</p></details>` : ""}</div>`;
 const reading = (n = 8) => { const a = []; for (const { k, s } of allS()) { const l = ls.get(k + ":" + s.slug); if (l != null && s.chapters[+l]) a.push({ k, s, l: +l, t: +(ls.get("t:" + k + ":" + s.slug) || 0) }) } return a.sort((x, y) => y.t - x.t).slice(0, n) };
 const rdCard = r => { const n = r.s.chapters.length, nw = n - 1 - r.l, pct = Math.round(rdSet(r.k, r.s).length / n * 100); return `<div class="rcs"><a class="sc" href="#${r.k}/${r.s.slug}/${r.l}"><div class="cover" style="--h:${hue(r.s.title)}">${imgTag(r.s.cover)}<b>${esc(r.s.title)}</b>${nw > 0 ? `<i class="obi"><span>Chương mới</span><em>+${nw}</em></i>` : ""}</div><div class="ct">${esc(r.s.title)}</div><small><span>${esc(r.s.chapters[r.l].t)}</span></small><i class="pb"><i style="width:${pct}%"></i></i></a><button class="fg" title="Bỏ khỏi danh sách đang đọc" onclick="forget('${r.k}','${esc(r.s.slug)}')">✕</button></div>` };
 function forget(k, slug) { ["", "t:", "r:"].forEach(p => ls.del(p + k + ":" + slug)); route() }
 let RDKEY = null;
-const favs = () => { try { return JSON.parse(ls.get("favs") || "[]") } catch (e) { return [] } };
+const favs = () => { try { const a = JSON.parse(ls.get("favs") || "[]"); return Array.isArray(a) ? [...new Set(a.filter(x => typeof x === "string" && x.length))] : [] } catch (e) { return [] } };
 const isFav = (k, slug) => favs().includes(k + ":" + slug);
 const favLabel = on => on ? `${ic(I.check)}<span>Đang theo dõi</span>` : `${ic(I.bmark)}<span>Theo dõi</span>`;
 /* Theo dõi: ai cũng dùng được, lưu trên trình duyệt. "seen" = số chương lúc người đọc ghé trang bộ đó lần cuối */
@@ -528,8 +529,7 @@ const P = {
     const soon = allS().filter(({ s }) => !s.chapters.length || STC(s.status) === "soon").sort((x, y) => x.s.title.localeCompare(y.s.title, "vi")), fin = allS().filter(({ s }) => s.chapters.length && STC(s.status) === "done").sort(byU).slice(0, 18);
     const cat = f => allS().filter(({ k, s }) => fKey(k, s) === f && s.chapters.length).sort((x, y) => latest(y.s).localeCompare(latest(x.s))).slice(0, 18);
     const tabs = [["all", "Tất cả"], ["ln", "Light Novel"], ["wn", "Web Novel"], ["manga", "Manga"]].filter(([f]) => f === "all" || cat(f).length);
-    return heroHtml()
-      + libSec(rd, fl)
+    return (matchMedia("(max-width:760px)").matches && (rd.length || fl.length) ? `<div class="mobile-first-library">${libSec(rd, fl)}</div>` + heroHtml() : heroHtml() + libSec(rd, fl))
       + `<section class="sec"><div class="sh"><h2>Mới cập nhật</h2>${tabs.length > 2 ? `<div class="utabs lutabs" role="tablist">${tabs.map(([f, l]) => `<button role="tab" data-f="${f}" class="${f === lt ? "on" : ""}" onclick="luTab('${f}')">${l}</button>`).join("")}</div>` : ""}</div><div id="lu">${latestUpdates(tabs.some(([f]) => f === lt) ? lt : "all")}</div></section>`
       + schedSec()
       + fmtTabs(FMTS.map(([f, l, h, c, d]) => [f, l, h, c, d, cat(f)]).filter(x => x[5].length))
@@ -566,7 +566,7 @@ const P = {
 let RS = { fs: 18, lh: 1.9, ff: "lora", bg: "", w: "m" }; try { Object.assign(RS, JSON.parse(ls.get("rs") || "{}")) } catch (e) {}
 function applyRS() { const st = document.documentElement.style; st.setProperty("--fs", RS.fs + "px"); st.setProperty("--lh", RS.lh); st.setProperty("--rw", { n: "640px", m: "760px", w: "960px" }[RS.w] || "760px"); const r = $("#rd.novel"); if (r) r.className = `rd novel ${RS.ff} ${RS.bg}${r.classList.contains("kdx") ? " kdx kadp" : ""}`; if (r && r.classList.contains("kdx") && window.ST && ST.kAdapt) ST.kAdapt(r); ls.set("rs", JSON.stringify(RS)); rsPanel() }
 function rsetv(k, v) { RS[k] = v; applyRS() }
-function rsToggle(open) { const p = $("#rsp"), b = $("#rsb"); if (!p) return; const o = open ?? p.hidden; p.hidden = !o; b.setAttribute("aria-expanded", o); if (o) rsPanel() }
+function rsToggle(open) { const p = $("#rsp"); if (!p) return; const o = open ?? p.hidden; p.hidden = !o; document.querySelectorAll("#rsb, .mobile-reader-nav [data-settings]").forEach(b => b.setAttribute("aria-expanded", String(o))); if (o) rsPanel() }
 function rsPanel() {
   const p = $("#rsp"); if (!p || p.hidden) return;
   const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${RS[k] === v ? "on" : ""}" data-v="${v}" onclick="rsetv('${k}','${v}')">${l}</button>`).join("")}</div>`;
@@ -597,12 +597,14 @@ function cdVoice(T, tc, V) {
   const pbtn = P.ok() && (e === "web" || cur === "web:piper") ? (P.ready() ? '<button type="button" class="btn sm" id="cd_prm">Xóa giọng đã tải</button>' : `<button type="button" class="btn sm" id="cd_pdl"${P.busy() ? " disabled" : ""}>Tải trước (${P.mb} MB)</button>`) : "";
   return `<div class="cdr"><span class="cdl"><b>Giọng đọc</b><small>Đang dùng: ${now}</small></span><div class="cdx"><div class="cdvo"><select id="cd_vo" aria-label="Giọng đọc">${opts}</select><button type="button" class="btn sm" id="cd_try">Nghe thử</button>${pbtn}</div><p class="cdst" id="cd_pst" role="status" aria-live="polite"></p></div></div>${warn}`;
 }
+function mobilePerfApply() { document.documentElement.dataset.mobilePerf = ls.get("mobilePerf") || "balanced"; }
 function cdDraw() {
   const m = $("#cdm"); if (!m) return; const T = window.TTS, tc = T ? T.cfg() : {}, V = T ? T.voices() : [], cur = T && T.pick(), kk = (DATA.site.kiku || {}).on !== false;
   const row = (t, d, ctl) => `<div class="cdr"><span class="cdl"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span><div class="cdx">${ctl}</div></div>`;
   const stp = (k, v, u) => `<div class="stp"><button type="button" data-st="${k}" data-d="-1" aria-label="Giảm">−</button><b>${v}${u}</b><button type="button" data-st="${k}" data-d="1" aria-label="Tăng">+</button></div>`;
   m.innerHTML = `<section class="cdc" id="cd-giao-dien"><h2>Giao diện</h2>
 <div class="cdthm" role="radiogroup" aria-label="Bộ màu">${THEMES.map(([id, name, , , c]) => `<button type="button" role="radio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("")}</div>
+${row("Hiệu năng thiết bị", "Lite giảm hiệu ứng và tải trước; không giảm chất lượng ảnh.", `<select id="cd_perf" aria-label="Hiệu năng thiết bị">${[["lite","Lite"],["balanced","Cân bằng"],["full","Đầy đủ"]].map(([v,l]) => `<option value="${v}"${(ls.get("mobilePerf") || "balanced") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`)}
 ${cdSw("cd_rm", ls.get("rm") === "1", "Giảm hiệu ứng chuyển động", "Tắt các hiệu ứng động của khung, danh hiệu, ảnh chạy. Hợp với máy yếu hoặc người dễ chóng mặt.")}</section>
 <section class="cdc" id="cd-doc"><h2>Đọc truyện</h2><div class="cdpv"><p class="cdpvl">Xem trước</p><div class="rd novel ${RS.ff} ${RS.bg}" id="cdpr"><p>Gió đầu đông lùa qua khe cửa, mang theo mùi giấy cũ của thư viện. Cô gái khẽ lật trang, ánh đèn vàng hắt lên những dòng chữ đã phai màu.</p></div></div>
 ${row("Cỡ chữ", "", stp("fs", RS.fs, "px"))}${row("Giãn dòng", "", stp("lh", RS.lh, ""))}${row("Kiểu chữ", "", cdSeg("ff", [["lora", "Lora"], ["merri", "Merriweather"], ["sans", "Không chân"], ["serif", "Noto Serif"], ["bfort", "Beaufort"]], RS.ff))}
@@ -637,13 +639,14 @@ function cdInit(sub) {
     else if (t.id === "cd_pdl") { t.disabled = true; TTS.piper.get().then(() => { if (TTS.piper.ready()) { cdKeep(); toast("Đã tải xong giọng đọc, nghe được cả khi mất mạng") } else t.disabled = false }); return }
     else if (t.id === "cd_prm") { if (!confirm("Xóa giọng của web đã tải trong máy này? Lần sau dùng sẽ phải tải lại.")) return; TTS.piper.remove().then(() => { cdKeep(); toast("Đã xóa giọng đã tải") }); return }
     else if (t.id === "cd_clr") { if (!confirm("Xóa chỗ đọc dở và danh sách chương đã đọc trên máy này?")) return; Object.keys(localStorage).filter(k => /^(novel|manga|webnovel|st):|^(t|r|bm):/.test(k)).forEach(k => localStorage.removeItem(k)); toast("Đã xóa lịch sử đọc trên máy này"); return }
-    else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "mm"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
+    else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "mm", "mobilePerf"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
     cdKeep();
   });
   m.addEventListener("change", e => { const t = e.target, T = window.TTS;
     const map = { cd_tts: "on", cd_next: "next", cd_follow: "follow", cd_title: "title", cd_fn: "fn" };
     if (map[t.id] && T) { T.set(map[t.id], t.checked); if (t.id === "cd_tts") { const sb = m.querySelector(".cdsub"); if (sb) sb.hidden = !t.checked } }
     else if (t.id === "cd_vo" && T) { T.set("voice", t.value); cdKeep() }
+    else if (t.id === "cd_perf") { ls.set("mobilePerf", t.value); mobilePerfApply() }
     else if (t.id === "cd_rm") { ls.set("rm", t.checked ? "1" : ""); root.classList.toggle("rm", t.checked) }
     else if (t.id === "cd_kk") { ls.set("kk_hide", t.checked ? "" : "1"); document.body.classList.toggle("kkoff", !t.checked) } });
   m.addEventListener("input", e => { const t = e.target, T = window.TTS; if (!T || !/^cd_(rate|pitch)$/.test(t.id)) return; const k = t.id.slice(3); T.set(k, +t.value); $("#" + t.id + "_v").textContent = (+t.value).toFixed(2).replace(/0$/, "").replace(".", ",") + (k === "rate" ? "x" : "") });
@@ -692,7 +695,7 @@ ${relHtml(kind, s)}<div class="tpc"><div class="tpl"><div class="sh"><h2>Danh s�
       h = G.map(([v, a]) => {
         if (desc) a = [...a].reverse();
         const cv = vc[v] || (v !== "Chương lẻ" ? s.cover : ""), cut = !q && !allOpen && a.length > LIM;
-        return `<section class="vblk"><div class="vhd">${cv ? `<img class="vmini" src="${esc(cv)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<b>${esc(v)}</b><span>${a.length} chương</span></div><div class="vbd${cv ? "" : " nocv"}">${cv ? `<button class="vcv" style="--h:${hue((s._t0 || s.title) + v)}" data-src="${esc(cv)}" onclick="LBL=[this.dataset.src];lbShow(0)" aria-label="Xem bìa ${esc(v)}"><img src="${esc(cv)}" alt="Bìa ${esc(v)}" loading="lazy" onerror="this.remove()"></button>` : ""}<div class="vlw"><div class="vls${cut ? " cut" : ""}">${a.map(rowHtml).join("")}</div>${cut ? `<button class="vmore" data-n="${a.length - LIM}" onclick="const c=this.previousElementSibling.classList.toggle('cut');this.textContent=c?'Xem tiếp ('+this.dataset.n+' chương)':'Thu gọn';if(c)this.closest('.vblk').scrollIntoView({block:'nearest'})">Xem tiếp (${a.length - LIM} chương)</button>` : ""}</div></div></section>`;
+        return `<section class="vblk"><div class="vhd">${cv ? `<img class="vmini" src="${esc(cv)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<b>${esc(v)}</b><span>${a.length} chương</span></div><div class="vbd${cv ? "" : " nocv"}">${cv ? `<button class="vcv" style="--h:${hue((s._t0 || s.title) + v)}" data-src="${esc(cv)}" onclick="LBL=[this.dataset.src];lbShow(0)" aria-label="Xem bìa ${esc(v)}"><img src="${esc(cv)}" alt="Bìa ${esc(v)}" loading="lazy" decoding="async" onerror="this.remove()"></button>` : ""}<div class="vlw"><div class="vls${cut ? " cut" : ""}">${a.map(rowHtml).join("")}</div>${cut ? `<button class="vmore" data-n="${a.length - LIM}" onclick="const c=this.previousElementSibling.classList.toggle('cut');this.textContent=c?'Xem tiếp ('+this.dataset.n+' chương)':'Thu gọn';if(c)this.closest('.vblk').scrollIntoView({block:'nearest'})">Xem tiếp (${a.length - LIM} chương)</button>` : ""}</div></div></section>`;
       }).join("");
     }
     $("#cl").innerHTML = h || `<p class="empty">Không có chương nào khớp với từ khóa.</p>`;
@@ -729,14 +732,17 @@ function mrCfg() {
   for (const k of Object.keys(MRO)) if (!MRO[k].some(([v]) => v === o[k])) delete o[k];
   return { ...d, ...o };
 }
+let mangaDispose = null;
+function stopManga() { const dispose = mangaDispose; mangaDispose = null; if (dispose) dispose() }
 function mangaRead(kind, s, i, c, pg, base, repU) {
+  stopManga();
   const n = s.chapters.length, key = `${kind}/${s.slug}`, N = pg.length, C = mrCfg(), small = () => innerWidth < 800;
   const goto = j => { if (j >= 0 && j < n) location.hash = `${base}/${j}`; else if (j >= n) toast("Đây là chương mới nhất") };
   const team = (s.team || []).filter(t => t.n), copts = s.chapters.map((x, j) => `<option value="${j}"${j === i ? " selected" : ""}>${esc((x.vol ? x.vol + " · " : "") + x.t)}</option>`).join("");
   const cyc = k => { const L = MRO[k], j = L.findIndex(([v]) => v === C[k]), [v, l] = L[j < 0 ? 0 : j]; return `<button type="button" class="mro" data-k="${k}" title="Bấm để đổi">${mri(k === "head" ? (v === "on" ? "head" : "headoff") : k === "prog" ? "prog" : v)}<span>${l}</span></button>` };
   document.body.classList.add("mrx");
   app.innerHTML = `<div class="mr" id="mr" tabindex="-1">
-<header class="mrh"><a class="mrb" href="${base}" title="Về trang truyện" aria-label="Về trang truyện">${mri("l")}</a><div class="mrt"><a href="${base}">${esc(s.title)}</a><span>${c.vol ? esc(c.vol) + " · " : ""}${esc(c.t)}</span></div><b class="mrn" id="mrn"></b><button type="button" class="mrk" id="mrk" aria-label="Mở bảng điều khiển" title="Bảng điều khiển (M)">${mri("menu")}</button></header>
+<header class="mrh"><a class="mrb" href="${base}" title="Về trang truyện" aria-label="Về trang truyện">${mri("l")}</a><div class="mrt"><a href="${base}">${esc(s.title)}</a><span>${c.vol ? esc(c.vol) + " · " : ""}${esc(c.t)}</span></div><b class="mrn" id="mrn"></b><button type="button" class="mri mrfs" data-focus aria-pressed="false" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button><button type="button" class="mrk" id="mrk" aria-label="Mở bảng điều khiển" title="Bảng điều khiển (M)">${mri("menu")}</button></header>
 <div class="mrw"><div class="mrv" id="mrv" aria-live="polite"></div><div class="mrq" id="mrq" role="navigation" aria-label="Các trang"></div></div>
 <button type="button" class="mrk mrkf" id="mrkf" aria-label="Mở bảng điều khiển" title="Bảng điều khiển (M)">${mri("menu")}</button>
 <aside class="mrp" id="mrp" aria-label="Bảng điều khiển đọc truyện">
@@ -745,6 +751,7 @@ function mangaRead(kind, s, i, c, pg, base, repU) {
 <div class="mrl">${mri("page")}<span>${c.vol ? esc(c.vol) + " · " : ""}${esc(c.t)}</span></div>
 <div class="mrsel"><button type="button" class="mra" id="mrpp" aria-label="Trang trước">${mri("l")}</button><label><small>Trang</small><select id="mrps" aria-label="Chọn trang"></select></label><button type="button" class="mra" id="mrpn" aria-label="Trang sau">${mri("r")}</button></div>
 <div class="mrsel"><button type="button" class="mra" id="mrcp" aria-label="Chương trước"${i > 0 ? "" : " disabled"}>${mri("l")}</button><label><small>Chương</small><select id="mrcs" aria-label="Chọn chương">${copts}</select></label><button type="button" class="mra" id="mrcn" aria-label="Chương sau"${i < n - 1 ? "" : " disabled"}>${mri("r")}</button></div>
+<button type="button" class="mrbtn" data-focus aria-pressed="false" aria-label="Toàn màn hình">⛶ <span data-fullscreen-label>Toàn màn hình</span></button>
 ${/^https?:\/\//.test(repU || "") ? `<a class="mrbtn" href="${esc(repU)}" target="_blank" rel="noopener">${mri("flag")}Báo lỗi chương</a>` : ""}
 <hr>
 ${cmtMode() === "anon" || (cmtMode() === "giscus" && (DATA.site.giscus || {}).repoId) ? `<button type="button" class="mrbtn" id="mrcm">${mri("chat")}Bình luận</button>` : ""}
@@ -757,10 +764,10 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
 <aside class="mrc" id="mrc" hidden aria-label="Bình luận"><div class="mrc0"><b>Bình luận</b><button type="button" class="mri" id="mrcx" aria-label="Đóng bình luận">${mri("x")}</button></div><div class="mrcb" id="mrcb"></div></aside>
 </div>`;
   const mr = $("#mr"), V = $("#mrv"), Q = $("#mrq"), PS = $("#mrps");
-  let pi = 0, open = C.pin && !small();
+  let pi = 0, open = C.pin && !small(), restoreFrame = 0, resumeTimer = 0, disposed = false;
   let back = false; try { back = sessionStorage.getItem("mrlast") === "1"; sessionStorage.removeItem("mrlast") } catch (e) {}
   if (back) pi = N - 1; // lùi từ trang đầu chương sau: mở ở trang cuối
-  else { const b = BM.get(key); if (b && String(b.c) === String(i) && b.p > 0 && b.p < N) { pi = b.p; setTimeout(() => toast(`Đã mở lại trang ${pi + 1}/${N} bạn đọc dở`), 300) } }
+  else { const b = BM.get(key); if (b && String(b.c) === String(i) && b.p > 0 && b.p < N) { pi = b.p; resumeTimer = setTimeout(() => { if (!disposed && mr.isConnected) toast(`Đã mở lại trang ${pi + 1}/${N} bạn đọc dở`) }, 300) } }
   const spreads = () => { const L = [[0]]; for (let k = 1; k < N; k += 2) L.push(k + 1 < N ? [k, k + 1] : [k]); return L };
   const spOf = p => spreads().findIndex(a => a.includes(p));
   const save = () => { ls.set("mr", JSON.stringify(C)) };
@@ -769,18 +776,22 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
     $("#mrpin").classList.toggle("on", !!C.pin); $("#mrpin").setAttribute("aria-pressed", !!C.pin);
     mr.querySelectorAll(".mro").forEach(b => b.outerHTML = cyc(b.dataset.k)); mr.querySelectorAll(".mro").forEach(b => b.onclick = () => { const L = MRO[b.dataset.k], j = L.findIndex(([v]) => v === C[b.dataset.k]); C[b.dataset.k] = L[(j + 1) % L.length][0]; save(); apply(); draw() });
   };
-  const img = (p, cls = "") => `<img class="mrimg${cls}" src="${esc(pg[p])}" alt="Trang ${p + 1}" data-p="${p}" draggable="false"${C.mode === "strip" && Math.abs(p - pi) > 2 ? ' loading="lazy"' : ""}>`;
+  const img = (p, cls = "") => `<img class="mrimg${cls}" src="${esc(pg[p])}" alt="Trang ${p + 1}" data-p="${p}" draggable="false" decoding="async"${C.mode === "strip" && Math.abs(p - pi) > 2 ? ' loading="lazy"' : ""}>`;
   const mark = () => {
+    if (disposed || !mr.isConnected) return;
     const cur = C.mode === "double" ? spreads()[spOf(pi)] : [pi], last = cur[cur.length - 1];
     $("#mrn").textContent = `${cur.map(x => x + 1).join("–")} / ${N}`; PS.value = cur[0];
     Q.querySelectorAll("button").forEach((b, k) => { b.classList.toggle("on", cur.includes(k)); b.classList.toggle("rd", k < cur[0]) });
     BM.page(key, i, last, N); $("#mrpp").disabled = pi <= 0 && i <= 0; $("#mrpn").disabled = last >= N - 1 && i >= n - 1;
   };
-  const pre = p => { for (const k of [p + 1, p + 2, p + 3]) if (pg[k]) new Image().src = pg[k] };
+  const pre = p => { const cn = navigator.connection; if (ls.get("mobilePerf") === "lite" || cn?.saveData || /^(slow-2g|2g)$/.test(cn?.effectiveType || "")) return; const count = ls.get("mobilePerf") === "full" ? 3 : 1; for (let k = p + 1; k <= p + count; k++) if (pg[k]) new Image().src = pg[k] };
   function draw() {
+    if (disposed || !mr.isConnected) return;
+    cancelAnimationFrame(restoreFrame);
+    io?.disconnect();
     if (C.mode === "strip") {
       V.innerHTML = `<div class="mrst">${pg.map((_, p) => img(p)).join("")}<div class="mrend">${endHtml()}</div></div>`;
-      const t = V.querySelector(`[data-p="${pi}"]`); if (t && pi > 0) requestAnimationFrame(() => t.scrollIntoView({ block: "start" })); else V.scrollTop = 0;
+      const t = V.querySelector(`[data-p="${pi}"]`); if (t && pi > 0) restoreFrame = requestAnimationFrame(() => { if (!disposed && mr.isConnected) t.scrollIntoView({ block: "start" }) }); else V.scrollTop = 0;
       watchStrip();
     } else {
       const sp = C.mode === "double" ? spreads()[spOf(pi)] : [pi];
@@ -791,7 +802,7 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
   const endHtml = () => i < n - 1 ? `<p>Hết chương</p><button type="button" class="mrbtn pri" onclick="location.hash='${base}/${i + 1}'">Đọc chương tiếp: ${esc(s.chapters[i + 1].t)}</button>` : `<p>Bạn đã đọc tới chương mới nhất</p><a class="mrbtn" href="${base}">Về trang truyện</a>`;
   let io = null;
   function watchStrip() {
-    io?.disconnect(); io = new IntersectionObserver(E => { const vis = E.filter(e => e.isIntersecting).map(e => +e.target.dataset.p); if (!vis.length) return; const top = [...V.querySelectorAll(".mrimg")].find(el => el.getBoundingClientRect().bottom > V.getBoundingClientRect().top + 40); if (top) { pi = +top.dataset.p; mark() } }, { root: V, threshold: [0, .5] });
+    io?.disconnect(); io = new IntersectionObserver(E => { if (disposed || !mr.isConnected) return; const vis = E.filter(e => e.isIntersecting).map(e => +e.target.dataset.p); if (!vis.length) return; const top = [...V.querySelectorAll(".mrimg")].find(el => el.getBoundingClientRect().bottom > V.getBoundingClientRect().top + 40); if (top) { pi = +top.dataset.p; mark() } }, { root: V, threshold: [0, .5] });
     V.querySelectorAll(".mrimg").forEach(el => io.observe(el));
   }
   const prevCh = () => { if (i > 0) { try { sessionStorage.setItem("mrlast", "1") } catch (e) {} } goto(i - 1) };
@@ -831,7 +842,9 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
   };
   addEventListener("keydown", onKey);
   const onR = () => { if (!mr.isConnected) return removeEventListener("resize", onR); apply() }; addEventListener("resize", onR);
+  mangaDispose = () => { disposed = true; io?.disconnect(); io = null; clearTimeout(resumeTimer); cancelAnimationFrame(restoreFrame); removeEventListener("keydown", onKey); removeEventListener("resize", onR) };
   apply(); draw(); mr.focus({ preventScroll: true });
+  window.ReaderFullscreen?.attach({ root: mr, buttons: mr.querySelectorAll("[data-focus]"), notify: toast });
 }
 function mountCmt(box, term) { // gắn khung bình luận (ẩn danh hoặc giscus) vào một phần tử bất kỳ
   if (cmtMode() === "anon") return CMT.mount(box, term);
@@ -839,6 +852,40 @@ function mountCmt(box, term) { // gắn khung bình luận (ẩn danh hoặc gis
   const sc = document.createElement("script"); sc.src = "https://giscus.app/client.js";
   Object.entries({ "data-repo": G.repo, "data-repo-id": G.repoId, "data-category": G.category, "data-category-id": G.categoryId, "data-mapping": "specific", "data-term": term, "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0", "data-input-position": "top", "data-theme": "preferred_color_scheme", "data-lang": "vi", crossorigin: "anonymous" }).forEach(([k, v]) => sc.setAttribute(k, v));
   sc.async = true; box.appendChild(sc);
+}
+function stopReaderTools() {
+  window.ST?.stopReader?.();
+  window.ReaderProgress?.stop();
+  window.ReaderFullscreen?.stop();
+}
+function mountFullscreen(root, buttons = []) {
+  const desktop = document.createElement("button");
+  desktop.type = "button"; desktop.id = "fsb"; desktop.className = "fab reader-fullscreen";
+  desktop.setAttribute("data-focus", ""); desktop.setAttribute("aria-pressed", "false");
+  desktop.setAttribute("aria-label", "Toàn màn hình"); desktop.title = "Toàn màn hình"; desktop.textContent = "⛶";
+  app.appendChild(desktop);
+  window.ReaderFullscreen?.attach({ root, buttons: [...buttons, desktop], notify: toast });
+}
+function mountReaderTools({ root, previous, next, onStep }) {
+  const bar = document.createElement("nav"); bar.className = "mobile-reader-nav";
+  bar.setAttribute("aria-label", "Điều hướng chương");
+  bar.innerHTML = `<button type="button" ${previous ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings aria-label="Tùy chỉnh đọc" aria-controls="rsp" aria-expanded="false">Aa</button><button type="button" data-focus aria-pressed="false" aria-label="Toàn màn hình">⛶</button><button type="button" ${next ? "" : "disabled"} data-step="1">Sau ›</button>`;
+  bar.onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; if (b.hasAttribute("data-settings")) rsToggle(); else if (b.hasAttribute("data-step")) onStep(Number(b.dataset.step)); };
+  root.after(bar); document.body.classList.add("mobile-reader-tools");
+  mountFullscreen(root, [bar.querySelector("[data-focus]")]);
+  return bar;
+}
+function mountReadingTime(root) {
+  if (!root?.isConnected || !window.ReaderProgress) return;
+  const outputs = [];
+  for (const parent of [$("#meta"), $(".mobile-reader-nav")].filter(Boolean)) {
+    const output = document.createElement("span"); output.className = "reader-remaining" + (parent.id === "meta" ? " reader-estimate" : "");
+    output.title = "Ước tính từ phần văn bản còn lại, với tốc độ 220 từ/phút.";
+    parent.appendChild(output); outputs.push(output);
+  }
+  const floating = document.createElement("span"); floating.className = "reader-remaining reader-floating-time";
+  app.appendChild(floating); outputs.push(floating);
+  window.ReaderProgress.attach({ root, outputs });
 }
 async function read(kind, s, i) {
   const c = s.chapters[i]; if (!c) { location.hash = `#${kind}/${s.slug}`; return }
@@ -855,29 +902,47 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
   if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
   const rd = $("#rd");
+  if (kind === "novel" && !isImgCh(c)) mountReaderTools({ root: rd, previous: i > 0, next: !!nx, onStep: d => goto(i + d) });
+  else mountFullscreen(rd);
   if (isImgCh(c)) {
-    rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy"></button>`).join("");
+    rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy" decoding="async"></button>`).join("");
     LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
   } else if (kind === "novel") {
-    let t = c.text; if (t == null) { rd.textContent = "Đang tải chương..."; try { const r = await fetch(c.file); if (!r.ok) throw 0; t = await r.text() } catch (e) { rd.innerHTML = "<p>Không tải được chương. Hãy mở web qua GitHub Pages (không mở file trực tiếp từ máy).</p>"; return } }
+    let t = c.text; if (t == null) { rd.textContent = "Đang tải chương..."; try { const r = await fetch(c.file); if (!r.ok) throw 0; t = await r.text(); if (!rd.isConnected) return } catch (e) { if (!rd.isConnected) return; rd.innerHTML = "<p>Không tải được chương. Hãy mở web qua GitHub Pages (không mở file trực tiếp từ máy).</p>"; return } }
+    // Warm only the next local text chapter, after the current chapter is rendered.
+    if (nx && nx.text == null && typeof nx.file === "string") {
+      const connection = navigator.connection;
+      if (ls.get("mobilePerf") !== "lite" && !connection?.saveData && !/^(slow-2g|2g)$/.test(connection?.effectiveType || "") && navigator.serviceWorker?.controller) {
+        const warm = () => {
+          if (!rd.isConnected || document.hidden || ls.get("mobilePerf") === "lite") return;
+          try {
+            const url = new URL(nx.file, location.href);
+            if (url.origin === location.origin && url.pathname.startsWith(new URL("./novels/", location.href).pathname) && /\.txt$/i.test(url.pathname)) fetch(url.href, { priority: "low" }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => {});
+          } catch (_) {}
+        };
+        if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
+      }
+    }
     const IL = [], IMR = /^\[img:\s*((?:novels|images)\/[\w./%-]+\.(?:webp|jpe?g|png|gif|avif)|https:\/\/[^\s|\]"'<>]+\.(?:webp|jpe?g|png|gif|avif)(?:\?[^\s|\]"'<>]*)?)\s*(?:\|\s*([^\]]*))?\]$/i;
     const FN = new Map(), ORD = new Map(), LN = [];
     for (const l of t.split(/\n+/).map(l => l.trim()).filter(Boolean)) { const m = FNDEF.exec(l); if (m) FN.set(m[1], (FN.has(m[1]) ? FN.get(m[1]) + " " : "") + m[2].trim()); else LN.push(l) }
     const fnBtn = k => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1); const n = ORD.get(k); return `<button type="button" class="fn" data-fn="${esc(k)}" aria-label="Chú thích ${n}" aria-expanded="false">${n}</button>` };
     const fnLine = l => { let h = "", last = 0; for (const m of l.matchAll(/(\S*?)((?:\[\^[\w-]{1,20}\])+)/g)) { const ks = [...m[2].matchAll(/\[\^([\w-]{1,20})\]/g)].map(x => x[1]); if (!ks.some(k => FN.has(k))) continue; h += esc(l.slice(last, m.index)) + `<span class="fnw">${esc(m[1])}${ks.map(k => FN.has(k) ? fnBtn(k) : esc(`[^${k}]`)).join("")}</span>`; last = m.index + m[0].length } return h + esc(l.slice(last)) };
-    rd.innerHTML = LN.map(l => { const m = IMR.exec(l); if (!m) return `<p>${FN.size ? fnLine(l) : esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
+    rd.innerHTML = LN.map(l => { const m = IMR.exec(l); if (!m) return `<p>${FN.size ? fnLine(l) : esc(l)}</p>`; IL.push(m[1]); return `<figure class="rimg"><button type="button" onclick="LBL=RIMG;lbShow(${IL.length - 1})" aria-label="Phóng to ảnh minh họa"><img src="${esc(m[1])}" alt="${esc(m[2] || "Ảnh minh họa")}" loading="lazy" decoding="async"></button>${m[2] ? `<figcaption>${esc(m[2])}</figcaption>` : ""}</figure>` }).join(""); window.RIMG = IL;
     if (FN.size) { FN.forEach((v, k) => { if (!ORD.has(k)) ORD.set(k, ORD.size + 1) }); window.FNS = FN; const sec = document.createElement("section"); sec.className = "fns"; sec.id = "fns"; sec.setAttribute("aria-labelledby", "fnh"); sec.innerHTML = `<h2 id="fnh">Chú thích</h2><ol>${[...ORD].map(([k, n]) => `<li><button type="button" class="fnn" data-fnb="${esc(k)}" aria-label="Về chỗ có chú thích ${n}" title="Về chỗ có chú thích này">${n}</button><span>${fnText(FN.get(k))}</span></li>`).join("")}</ol>`; rd.after(sec) }
     if (window.TTS) TTS.attach({ root: rd, title: c.t, series: s.title, next: nx ? `${base}/${i + 1}` : "" });
-    $("#meta").textContent += " · " + fmtN(c.words || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "").replace(/^\[\^[\w-]{1,20}\]:.*$/gm, "").replace(/\[\^[\w-]{1,20}\]/g, "")));
+    const words = Number(c.words) || W(t.replace(/^\[img:[^\]\n]*\]$/gm, "").replace(/^\[\^[\w-]{1,20}\]:.*$/gm, "").replace(/\[\^[\w-]{1,20}\]/g, ""));
+    $("#meta").append(document.createTextNode(" · " + fmtN(words)));
+    mountReadingTime(rd);
   } else {
     const pg = pgList(c);
     if (ls.get("mm") === "page") {
       let pi = 0; { const b = BM.get(`${kind}/${s.slug}`); if (b && String(b.c) === String(i) && b.p > 0 && b.p < pg.length) { pi = b.p; toast(`Đã mở lại trang ${pi + 1}/${pg.length} bạn đọc dở`) } } rd.innerHTML = `<div class="pgv"><img id="pgimg" alt=""><div class="pgn"></div></div>`;
-      const show = () => { BM.page(`${kind}/${s.slug}`, i, pi, pg.length); $("#pgimg").src = pg[pi]; $(".pgn").textContent = `Trang ${pi + 1} / ${pg.length}`; if (pg[pi + 1]) new Image().src = pg[pi + 1]; scrollTo({ top: Math.max(0, rd.offsetTop - 120) }) };
+      const show = () => { BM.page(`${kind}/${s.slug}`, i, pi, pg.length); $("#pgimg").src = pg[pi]; $(".pgn").textContent = `Trang ${pi + 1} / ${pg.length}`; if (pg[pi + 1] && ls.get("mobilePerf") !== "lite" && !navigator.connection?.saveData && !/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType || "")) new Image().src = pg[pi + 1]; scrollTo({ top: Math.max(0, rd.offsetTop - 120) }) };
       const step = d => { const x = pi + d; if (x < 0) goto(i - 1); else if (x >= pg.length) goto(i + 1); else { pi = x; show() } };
       $(".pgv").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); step(e.clientX < r.left + r.width / 2 ? -1 : 1) };
       RDKEY = step; if (pg.length) show();
-    } else rd.innerHTML = pg.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("");
+    } else rd.innerHTML = pg.map(u => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join("");
   }
   if (rd.isConnected && !$(".pgv")) { const u = isImgCh(c) ? "ảnh" : kind === "manga" ? "trang" : "đoạn"; BM.init(`${kind}/${s.slug}`, i, rd, u); BM.ui(`${kind}/${s.slug}`, i, c.t, `#${kind}/${s.slug}/${i}`, u) }
   if (window.KGP && rd.isConnected) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] });
@@ -918,14 +983,14 @@ const FNP = (() => {
 /* ---------- Sidebar mode & top bar ---------- */
 let reading_ = false;
 function sideMode() { const ov = innerWidth < 1100 || reading_ || ls.get("sc") === "1"; document.body.classList.toggle("ov", ov); if (!ov) document.body.classList.remove("so") }
-function setClear() { document.body.classList.toggle("clear", !!$("#hero, .tpb") && scrollY < 40) }
+function setClear() { document.body.classList.toggle("clear", !!$("#hero, .tpb") && !$(".mobile-first-library") && scrollY < 40) }
 $("#hb").onclick = () => { if (innerWidth >= 1100 && !reading_) { ls.set("sc", ls.get("sc") === "1" ? "0" : "1"); sideMode() } else document.body.classList.toggle("so") };
 $("#sx").onclick = $("#scrim").onclick = () => document.body.classList.remove("so");
 addEventListener("resize", sideMode);
 
 /* ---------- Đánh dấu chỗ đọc: tự nhớ đoạn đang đọc của mỗi bộ, lần sau mở lại đúng chỗ ---------- */
 const BM = (() => {
-  let cur = null, T = 0;
+  let cur = null, T = 0, restoreTimer = 0;
   const K = k => "bm:" + k;
   const get = k => { try { return JSON.parse(ls.get(K(k)) || "null") } catch (e) { return null } };
   const top = () => { let h = $("#top") ? $("#top").offsetHeight : 56; const rb = $(".rbar"); if (rb && /sticky|fixed/.test(getComputedStyle(rb).position)) h += rb.offsetHeight; return h + 14 };
@@ -970,9 +1035,10 @@ const BM = (() => {
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach(e => addEventListener(e, manual, { passive: true }));
     // Vừa bấm "Tới dấu trang" từ chương khác: nhảy tới đúng đoạn đã đánh dấu
     let g = null; try { g = JSON.parse(sessionStorage.getItem("bmgo") || "null") } catch (e) {} sessionStorage.removeItem("bmgo");
-    if (g && g.k === key && String(g.c) === cur.c && g.p < rd.children.length) { setTimeout(() => { jump(g.p, unit); $("#bmbar")?.remove(); toast(`Đã tới dấu trang: ${unit} ${g.p + 1}`) }, 80); return }
+    const current = cur;
+    if (g && g.k === key && String(g.c) === cur.c && g.p < rd.children.length) { restoreTimer = setTimeout(() => { if (cur !== current || !rd.isConnected) return; jump(g.p, unit); $("#bmbar")?.remove(); toast(`Đã tới dấu trang: ${unit} ${g.p + 1}`) }, 80); return }
     const b = get(key);
-    if (auto() && b && String(b.c) === cur.c && b.p > 0 && b.p < rd.children.length) { cur.p = b.p; setTimeout(() => jump(b.p, unit), 80) }
+    if (auto() && b && String(b.c) === cur.c && b.p > 0 && b.p < rd.children.length) { cur.p = b.p; restoreTimer = setTimeout(() => { if (cur === current && rd.isConnected) jump(b.p, unit) }, 80) }
   }
   /* Dấu trang tự đặt: mỗi bộ một dấu, đặt ở đoạn đang đọc; gỡ được; bật tắt tự lưu chỗ đọc */
   const MK = k => "bmm:" + k, getM = k => { try { return JSON.parse(ls.get(MK(k)) || "null") } catch (e) { return null } };
@@ -982,7 +1048,9 @@ const BM = (() => {
     const btn = document.createElement("button"); btn.type = "button"; btn.id = "bmk"; btn.className = "btn ico bmk"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
     const paint = () => { const m = getM(key), here = m && String(m.c) === String(c); btn.innerHTML = BMI(!!m); btn.classList.toggle("on", !!here); btn.title = m ? "Dấu trang của bộ này" : "Đánh dấu chỗ đang đọc"; btn.setAttribute("aria-label", btn.title) };
     paint(); const sel = rb.querySelector("select"); (sel ? sel.nextSibling : null) ? rb.insertBefore(btn, sel.nextSibling) : rb.appendChild(btn);
-    const close = () => { $("#bmpop")?.remove(); btn.setAttribute("aria-expanded", "false"); removeEventListener("pointerdown", outside, true) }, outside = e => { if (!e.target.closest("#bmpop, #bmk")) close() };
+    let outsideTimer = 0;
+    const close = () => { clearTimeout(outsideTimer); $("#bmpop")?.remove(); btn.setAttribute("aria-expanded", "false"); removeEventListener("pointerdown", outside, true) }, outside = e => { if (!e.target.closest("#bmpop, #bmk")) close() };
+    cur.closeUI = close;
     const markHere = () => { const p = Math.min(Math.max(0, pos(cur.rd) ?? 0), cur.rd.children.length - 1); ls.set(MK(key), JSON.stringify({ c: String(c), p, n: cur.rd.children.length, title, href, t: Date.now() })); paint(); close(); toast(`Đã đánh dấu ${unit} ${p + 1} của "${title}"`) };
     btn.onclick = () => { if ($("#bmpop")) return close(); const m = getM(key), here = m && String(m.c) === String(c);
       const d = document.createElement("div"); d.id = "bmpop"; d.className = "bmpop"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Dấu trang");
@@ -990,7 +1058,7 @@ const BM = (() => {
 <button type="button" class="btn sm wide" data-b="mark">${BMI(0)}${m ? (here ? "Dời dấu trang tới chỗ đang đọc" : "Đặt dấu trang ở chương này") : "Đánh dấu chỗ đang đọc"}</button>
 <label class="bmpo"><input type="checkbox" data-b="auto"${auto() ? " checked" : ""}> Tự lưu chỗ đang đọc <small>Mở lại chương sẽ về đúng chỗ bạn dừng.</small></label>`;
       document.body.appendChild(d); const r = btn.getBoundingClientRect(); d.style.top = (r.bottom + 8) + "px"; d.style.left = Math.max(8, Math.min(r.right - d.offsetWidth, innerWidth - d.offsetWidth - 8)) + "px"; btn.setAttribute("aria-expanded", "true");
-      setTimeout(() => addEventListener("pointerdown", outside, true), 0);
+      outsideTimer = setTimeout(() => addEventListener("pointerdown", outside, true), 0);
       d.onclick = e => { const b = e.target.closest("[data-b]"); if (!b) return; const k = b.dataset.b;
         if (k === "mark") return markHere();
         if (k === "del") { ls.set(MK(key), null); paint(); close(); toast("Đã gỡ dấu trang"); return }
@@ -999,9 +1067,10 @@ const BM = (() => {
     };
   }
   function off() {
+    clearTimeout(restoreTimer); restoreTimer = 0;
     if (!cur) return; clearTimeout(T); if (cur.rd.isConnected) save();
     removeEventListener("scroll", onS); document.removeEventListener("visibilitychange", onV); removeEventListener("pagehide", save);
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(e => removeEventListener(e, manual)); cur = null; $("#bmbar")?.remove();
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(e => removeEventListener(e, manual)); cur.closeUI?.(); cur = null; $("#bmbar")?.remove();
   }
   // Chế độ lật từng trang của manga: lưu số trang thay cho vị trí cuộn
   const page = (key, c, p, n) => ls.set(K(key), JSON.stringify({ c: String(c), p: p >= n - 1 ? n : p, n, t: Date.now() }));
@@ -1010,11 +1079,13 @@ const BM = (() => {
   return { init, off, get, page, pct, ui, getM };
 })();
 window.BM = BM;
+let readerRouteVersion = 0;
 function route() {
-  BM.off(); if (window.TTS) TTS.route();
+  const renderVersion = ++readerRouteVersion, renderHash = location.hash;
+  BM.off(); stopReaderTools(); stopManga(); if (window.TTS) TTS.route();
   try { if (location.hash && !/^#(viet\/(dang-nhap|dang-ky|quen-mat-khau)|viet$|access_token|error)/.test(location.hash)) sessionStorage.setItem("klast", location.hash) } catch (e) {}
-  RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx"); if (window.KGP) KGP.stop();
-  const [a, b, c] = decodeURIComponent(location.hash.slice(1)).split("/");
+  RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx", "mobile-reader-tools", "reader-focus"); if (window.KGP) KGP.stop();
+  const [a, b, c] = routeHash().split("/");
   if (window.KGP && KGP.handles(a)) {
     reading_ = false; sideMode(); document.body.classList.remove("rdg");
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === "tu-luyen"));
@@ -1027,7 +1098,7 @@ function route() {
     reading_ = a === "st" && !!c; sideMode(); document.body.classList.toggle("rdg", reading_);
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", (x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")) || (x.dataset.k === "blog" && a === "blog") || (a === "kiem-duyet" && x.dataset.k === (b === "tai-khoan" || b === "tu-luyen" ? "kiem-duyet/" + b : "kiem-duyet"))));
     scrollTo(0, 0); setClear();
-    ST.route().then(() => { scrollTo(0, 0); setClear(); shArrows(); gcCount() });
+    ST.route().then(() => { if (renderVersion !== readerRouteVersion || renderHash !== location.hash) return; scrollTo(0, 0); setClear(); shArrows(); gcCount() });
     return;
   }
   const s = b && ({ novel: DATA.novels, manga: DATA.manga }[a] || []).find(x => x.slug === b);
@@ -1051,6 +1122,9 @@ $("#q").addEventListener("input", e => {
   // Trình duyệt tự điền email đã lưu vào ô tìm kiếm (khi trang có ô mật khẩu): người dùng không gõ thì bỏ qua
   if (document.activeElement !== e.target) { e.target.value = ""; return }
   const f = e.target.value.trim().toLowerCase(); if (!f) return route();
+  readerRouteVersion++;
+  BM.off(); stopReaderTools(); stopManga(); if (window.TTS) TTS.route(); if (window.KGP) KGP.stop(); RDKEY = null;
+  document.body.classList.remove("rdg", "mrx", "mobile-reader-tools", "reader-focus");
   clearInterval(HT); reading_ = false; sideMode();
   const m = d => JSON.stringify(d).toLowerCase().includes(f);
   const ss = allS().filter(x => m(x.s)).map(({ k, s }) => card(k, s)), pj = DATA.projects.filter(m).map(tiCard), oth = [...DATA.links.filter(m).map(R.links), ...(DATA.site.vid ? DATA.videos.filter(m).map(R.videos) : [])];
@@ -1096,12 +1170,24 @@ $("#th").onclick = e => { e.stopPropagation(); thOpen($("#thm").hidden) };
 $("#thm").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; const id = b.dataset.th; ls.set("skin", id); ls.set("theme", ""); thApply(id); thOpen(false); $("#th").focus() };
 $("#thm").onkeydown = e => { const B = [...$("#thm").querySelectorAll("button")], i = B.indexOf(document.activeElement); if (e.key === "Escape") { thOpen(false); $("#th").focus() } else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); B[(i + (e.key === "ArrowDown" ? 1 : B.length - 1)) % B.length].focus() } };
 document.addEventListener("click", e => { if (!$("#thm").hidden && !e.target.closest(".thw")) thOpen(false) });
-addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; $("#pg").style.width = (h > 0 ? scrollY / h * 100 : 0) + "%"; $("#pg").style.opacity = $("#rd") ? 1 : 0; $("#up").hidden = scrollY < 600; setClear() }, { passive: true });
+let scrollFrame = null;
+addEventListener("scroll", () => {
+  if (scrollFrame !== null) return;
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = null;
+    const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    const reading = !!$("#rd");
+    $("#pg").style.width = (h > 0 ? y / h * 100 : 0) + "%";
+    $("#pg").style.opacity = reading ? 1 : 0;
+    $("#up").hidden = y < 600;
+    setClear();
+  });
+}, { passive: true });
 $("#up").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
-addEventListener("click", e => { const p = $("#rsp"), path = e.composedPath(); if (p && !p.hidden && !path.includes(p) && !path.includes($("#rsb"))) rsToggle(false) });
+addEventListener("click", e => { const p = $("#rsp"), path = e.composedPath(); if (p && !p.hidden && !path.includes(p) && !path.some(n => n.matches?.("#rsb, .mobile-reader-nav [data-settings]"))) rsToggle(false) });
 addEventListener("keydown", e => { if (lbOpen()) { if (e.key === "Escape") lbClose(); else if (e.key === "ArrowRight") lbShow(LBI + 1); else if (e.key === "ArrowLeft") lbShow(LBI - 1); return } if (e.key === "Escape" && $("#rsp") && !$("#rsp").hidden) { rsToggle(false); return } if (!RDKEY || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return; if (e.key === "ArrowRight") RDKEY(1); else if (e.key === "ArrowLeft") RDKEY(-1) });
 addEventListener("hashchange", () => { $("#q").value = ""; route() });
-applyRS(); renderSide(); sideMode();
+mobilePerfApply(); applyRS(); renderSide(); sideMode();
 /* Phần Sáng tác, bình luận và Tu luyện chỉ tải khi đã kết nối Supabase.
    Lần sau ghé lại thì tải song song với data.json cho nhanh. */
 const EXTRAS = ["js/sangtac.js", "js/game.js", "js/tuluyen.js"], sbOn = () => /^https:\/\//.test((DATA.site.sb || {}).url || "") && !!(DATA.site.sb || {}).key;
@@ -1110,7 +1196,7 @@ let extrasP = null;
 const loadExtras = () => extrasP ??= Promise.all(EXTRAS.map(f => loadJs(f).catch(e => console.warn(e.message))));
 if (ls.get("kx")) loadExtras();
 (async () => {
-  try { const r = await fetch("data.json?v=" + Date.now()); if (r.ok) Object.assign(DATA, await r.json()) } catch (e) {}
+  try { const r = await fetch("data.json", { cache: "no-cache" }); if (r.ok) Object.assign(DATA, await r.json()) } catch (e) {}
   DATA.site ??= {}; DATA.projects ??= []; applyTcap(); if (window.KG && KG.addFonts) KG.addFonts(DATA.site.fonts);
   if (sbOn()) { ls.set("kx", "1"); await loadExtras() } else ls.del("kx");
   gcInit(); renderSide(); renderAnn(); if (window.ST) ST.initBtn();
