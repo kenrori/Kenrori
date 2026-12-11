@@ -1186,7 +1186,17 @@ addEventListener("scroll", () => {
 $("#up").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 addEventListener("click", e => { const p = $("#rsp"), path = e.composedPath(); if (p && !p.hidden && !path.includes(p) && !path.some(n => n.matches?.("#rsb, .mobile-reader-nav [data-settings]"))) rsToggle(false) });
 addEventListener("keydown", e => { if (lbOpen()) { if (e.key === "Escape") lbClose(); else if (e.key === "ArrowRight") lbShow(LBI + 1); else if (e.key === "ArrowLeft") lbShow(LBI - 1); return } if (e.key === "Escape" && $("#rsp") && !$("#rsp").hidden) { rsToggle(false); return } if (!RDKEY || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return; if (e.key === "ArrowRight") RDKEY(1); else if (e.key === "ArrowLeft") RDKEY(-1) });
-addEventListener("hashchange", () => { $("#q").value = ""; route() });
+addEventListener("hashchange", () => {
+  const guard = window.KENRORI_PROFILE_GUARD;
+  if (guard && location.hash !== guard.hash) {
+    if (!guard.canLeave()) {
+      history.replaceState(history.state, "", location.pathname + location.search + guard.hash);
+      return;
+    }
+    guard.dispose();
+  }
+  $("#q").value = ""; route()
+});
 mobilePerfApply(); applyRS(); renderSide(); sideMode();
 /* Phần Sáng tác, bình luận và Tu luyện chỉ tải khi đã kết nối Supabase.
    Lần sau ghé lại thì tải song song với data.json cho nhanh. */
