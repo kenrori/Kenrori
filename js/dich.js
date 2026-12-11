@@ -358,7 +358,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
       const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return false }
       const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true);
       try {
-        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = ""; out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
+        if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = ""; out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); if (!STOP && out.value.trim()) selectMobileTab("result"); prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
         if (!BATCH) USED = { i: 0, o: 0, k: 0 };
         await tmReady; tmEdits(); out.value = "";
         const sys = optSys(src), rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
