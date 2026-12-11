@@ -1513,19 +1513,29 @@ ${gOn ? `<div class="blsc"><h3>Trang trí hồ sơ</h3><p class="mu">Khung ảnh
     $("#pf_ladd").onclick = () => { syncL(); L.push({ k: "facebook", u: "" }); drawL(); document.querySelector("#pf_ls .pfl:last-child input").focus() };
     $("#pf_ls").onclick = e => { const b = e.target.closest("[data-lx]"); if (!b) return; syncL(); L.splice(+b.dataset.lx, 1); drawL() };
     const CR = { av: { r: 1, W: 400, H: 400, round: true, title: "Chỉnh ảnh đại diện" }, bn: { r: 3, W: 1500, H: 500, title: "Chỉnh ảnh bìa hồ sơ" } };
-    const pick = (inp, key, show) => inp.onchange = async () => { const f = inp.files[0]; inp.value = ""; if (!f) return; if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { $("#p_err").textContent = "Chỉ dùng ảnh JPG, PNG hoặc WebP."; return } const b = await cropImg(f, CR[key]); if (!b) return; st[key] = b; st[key + "Src"] = f; st[key + "Del"] = false; show(URL.createObjectURL(b)) };
+    const pick = (inp, key, show) => inp.onchange = async () => { const f = inp.files[0]; inp.value = ""; if (!f) return; if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { $("#p_err").textContent = "Chỉ dùng ảnh JPG, PNG hoặc WebP."; return } const b = await cropImg(f, CR[key]); if (!b) return; st[key] = b; st[key + "Src"] = f; st[key + "Del"] = false; markProfileDirty(); show(URL.createObjectURL(b)) };
     pick($("#pf_ain"), "av", u => { $(".pfa .avs").innerHTML = `<img src="${u}" alt="">`; $("#pf_adel").hidden = false; $("#pf_aadj").hidden = false });
     pick($("#pf_bin"), "bn", u => { const im = $("#pf_bimg"); im.src = u; im.hidden = false; $("#pf_bdel").hidden = false; $("#pf_badj").hidden = false });
-    const adj = (key, cur, show) => async () => { const src = st[key + "Src"] || cur; if (!src) return; const b = await cropImg(src, CR[key]); if (!b) return; st[key] = b; st[key + "Src"] = src; st[key + "Del"] = false; show(URL.createObjectURL(b)) };
+    const adj = (key, cur, show) => async () => { const src = st[key + "Src"] || cur; if (!src) return; const b = await cropImg(src, CR[key]); if (!b) return; st[key] = b; st[key + "Src"] = src; st[key + "Del"] = false; markProfileDirty(); show(URL.createObjectURL(b)) };
     $("#pf_aadj").onclick = adj("av", isCover(P.avatar_url) ? P.avatar_url : null, u => { $(".pfa .avs").innerHTML = `<img src="${u}" alt="">`; $("#pf_adel").hidden = false });
     $("#pf_badj").onclick = adj("bn", isCover(P.banner_url) ? P.banner_url : null, u => { const im = $("#pf_bimg"); im.src = u; im.hidden = false; $("#pf_bdel").hidden = false });
     $("#pf_adel").onclick = () => { st.av = null; st.avDel = true; $(".pfa .avs").textContent = [...($("#p_n").value.trim() || "?")][0]; $("#pf_adel").hidden = true };
     $("#pf_bdel").onclick = () => { st.bn = null; st.bnDel = true; $("#pf_bimg").hidden = true; $("#pf_bimg").removeAttribute("src"); $("#pf_bdel").hidden = true };
     $("#p_b").oninput = () => { const n = $("#p_b").value.length; $("#p_bc").textContent = n > 800 ? `(${n}/1000)` : "(hiện trên trang tác giả)" };
     let profileDirty = false;
+    const guard = {
+      hash: location.hash,
+      canLeave: () => !profileDirty || confirm("Hồ sơ có thay đổi chưa lưu. Rời trang và bỏ những thay đổi này?"),
+      dispose() { if (window.KENRORI_PROFILE_GUARD === guard) window.KENRORI_PROFILE_GUARD = null; removeEventListener("beforeunload", warnBeforeUnload) }
+    };
+    const warnBeforeUnload = e => { if (!profileDirty) return; e.preventDefault(); e.returnValue = "" };
+    if (window.KENRORI_PROFILE_GUARD) window.KENRORI_PROFILE_GUARD.dispose();
+    window.KENRORI_PROFILE_GUARD = guard;
+    addEventListener("beforeunload", warnBeforeUnload);
     const markProfileDirty = () => { profileDirty = true; const state = $("#pf_status"); if (state) state.textContent = "Có thay đổi chưa lưu"; };
     app.querySelector(".pfe").addEventListener("input", e => { if (e.target.closest("#p_n,#p_b,#pf_ls")) markProfileDirty() });
-    app.querySelector(".pfe").addEventListener("change", e => { if (e.target.closest("#pf_ls,#pf_ain,#pf_bin")) markProfileDirty() });
+    app.querySelector(".pfe").addEventListener("change", e => { if (e.target.closest("#pf_ls")) markProfileDirty() });
+    $("#pf_ls").addEventListener("click", e => { if (e.target.closest("[data-lx]")) markProfileDirty() });
     for (const id of ["pf_adel","pf_bdel","pf_aadj","pf_badj","pf_ladd"]) { const b = $("#"+id); if (b) b.addEventListener("click",markProfileDirty) }
     $("#p_save").onclick = async e => {
       const n = $("#p_n").value.trim(), er = m => $("#p_err").textContent = m; if (n.length < 2) return er("Tên hiển thị cần ít nhất 2 ký tự.");
