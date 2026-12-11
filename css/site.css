@@ -1028,3 +1028,11 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 html[data-mobile-perf=lite] .kt-fx,html[data-mobile-perf=lite] .kt-ring,html[data-mobile-perf=lite] .kf-dec,html[data-mobile-perf=lite] .kf-orb{display:none!important}
 html[data-mobile-perf=lite] .kt *,html[data-mobile-perf=lite] .kt,html[data-mobile-perf=lite] .kfr *,html[data-mobile-perf=lite] .kn{animation:none!important}
 html[data-mobile-perf=lite] #bnav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+
+/* Mobile QA: avoid hero overlap and keep reader controls within reach. */
+@media(max-width:760px){
+ .mobile-first-library + .hero{margin-top:0}.mobile-first-library + .hero .hw{padding-top:18px}
+ body.mobile-reader-tools .mobile-reader-nav{position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:44}
+ body.mobile-reader-tools #rsb{display:none}body.mobile-reader-tools .rsp{bottom:calc(70px + env(safe-area-inset-bottom));max-height:65vh;overflow:auto}
+ body.mobile-reader-tools .endc{margin-bottom:76px}
+}
