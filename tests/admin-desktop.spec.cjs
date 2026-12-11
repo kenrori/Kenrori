@@ -11,8 +11,9 @@ test('PC Admin 2.0 navigation finder filters without changing account permission
  await page.setViewportSize({width:1440,height:900});
  await page.goto(BASE,{waitUntil:'domcontentloaded'});
  const finder=page.locator('#admin-menu-search');
- await expect(finder).toBeVisible();
+ await expect(finder).toHaveCount(1);
  await page.evaluate(()=>{document.querySelector('#gate').hidden=true;document.querySelector('#app').hidden=false});
+ await expect(finder).toBeVisible();
  await expect(page.locator('#tabs button[data-k="ws"]')).toBeVisible();
  await finder.fill('bo truyen');
  await expect(page.locator('#tabs button[data-k="ws"]')).toBeVisible();
