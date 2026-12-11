@@ -210,6 +210,8 @@ for (const viewports of [
     // Exercise the production entry point and player; do not call TTS.play/attach.
     await page.getByRole('button', { name: 'Nghe chương này', exact: true }).tap();
     await expect(page.locator('#ttsbar')).toContainText(fixture.novels[0].chapters[1].t);
+    await expect(page.locator('#ttsbar [data-t="voice"]')).toBeVisible();
+    await expect(page.locator('#ttsbar [data-t="voice"]')).toHaveAttribute('aria-label', 'Đổi giọng đọc');
     await expect(page.locator('#ttsbar [data-t="pp"]')).toHaveAttribute('aria-label', 'Tạm dừng');
     await page.locator('#ttsbar [data-t="pp"]').tap();
     await expect(page.locator('#ttsbar [data-t="pp"]')).toHaveAttribute('aria-label', 'Đọc tiếp');
@@ -256,3 +258,12 @@ for (const viewports of [
     await expect(page.locator('.rh h1')).toHaveText(fixture.novels[0].chapters[1].t);
   });
 }
+
+test('voice shortcut opens listening settings without remote speech', async ({page}) => {
+  await openReader(page);
+  await page.getByRole('button', {name:'Nghe chương này',exact:true}).click();
+  await expect(page.locator('#ttsbar [data-t="voice"]')).toBeVisible();
+  await page.locator('#ttsbar [data-t="voice"]').click();
+  await expect(page).toHaveURL(/#cai-dat\/nghe$/);
+  expect(page.__mobileDeviceAudit.mutations).toEqual([]);
+});
