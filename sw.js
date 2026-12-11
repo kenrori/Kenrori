@@ -1,6 +1,6 @@
 /* Kenrori service worker: cài như ứng dụng và đọc lại chương đã mở khi mất mạng. */
-const SHELL = "kenrori-shell-v5", READ = "kenrori-read-v1", MAX_READ = 400;
-const SHELL_FILES = ["./", "./index.html", "./css/site.css", "./js/app.js", "./js/tts.js", "./data.json", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/beaufort-medium.woff", "./fonts/beaufort-bold.woff"];
+const SHELL = "kenrori-shell-v6", READ = "kenrori-read-v1", MAX_READ = 400;
+const SHELL_FILES = ["./", "./index.html", "./css/site.css", "./js/app.js", "./js/reader-fullscreen.js", "./js/reader-progress.js", "./js/tts.js", "./data.json", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/beaufort-medium.woff", "./fonts/beaufort-bold.woff"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)));
