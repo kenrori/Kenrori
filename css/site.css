@@ -1036,3 +1036,5 @@ html[data-mobile-perf=lite] #bnav{backdrop-filter:none;-webkit-backdrop-filter:n
  body.mobile-reader-tools #rsb{display:none}body.mobile-reader-tools .rsp{bottom:calc(70px + env(safe-area-inset-bottom));max-height:65vh;overflow:auto}
  body.mobile-reader-tools .endc{margin-bottom:76px}
 }
+
+@media(max-width:760px){body.reader-focus #top{display:none}body.reader-focus .rbar{display:none}body.reader-focus .mobile-reader-nav button[data-focus]{color:var(--ac)}.mobile-reader-nav button[data-focus],.mobile-reader-nav button[data-settings]{flex:0 0 44px}.reader-estimate{white-space:nowrap}}

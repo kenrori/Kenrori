@@ -771,7 +771,7 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
     $("#mrpin").classList.toggle("on", !!C.pin); $("#mrpin").setAttribute("aria-pressed", !!C.pin);
     mr.querySelectorAll(".mro").forEach(b => b.outerHTML = cyc(b.dataset.k)); mr.querySelectorAll(".mro").forEach(b => b.onclick = () => { const L = MRO[b.dataset.k], j = L.findIndex(([v]) => v === C[b.dataset.k]); C[b.dataset.k] = L[(j + 1) % L.length][0]; save(); apply(); draw() });
   };
-  const img = (p, cls = "") => `<img class="mrimg${cls}" src="${esc(pg[p])}" alt="Trang ${p + 1}" data-p="${p}" draggable="false"${C.mode === "strip" && Math.abs(p - pi) > 2 ? ' loading="lazy" decoding="async"' : ""}>`;
+  const img = (p, cls = "") => `<img class="mrimg${cls}" src="${esc(pg[p])}" alt="Trang ${p + 1}" data-p="${p}" draggable="false" decoding="async"${C.mode === "strip" && Math.abs(p - pi) > 2 ? ' loading="lazy"' : ""}>`;
   const mark = () => {
     const cur = C.mode === "double" ? spreads()[spOf(pi)] : [pi], last = cur[cur.length - 1];
     $("#mrn").textContent = `${cur.map(x => x + 1).join("–")} / ${N}`; PS.value = cur[0];
@@ -780,6 +780,7 @@ ${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}
   };
   const pre = p => { const cn = navigator.connection; if (ls.get("mobilePerf") === "lite" || cn?.saveData || /^(slow-2g|2g)$/.test(cn?.effectiveType || "")) return; const count = ls.get("mobilePerf") === "full" ? 3 : 1; for (let k = p + 1; k <= p + count; k++) if (pg[k]) new Image().src = pg[k] };
   function draw() {
+    io?.disconnect();
     if (C.mode === "strip") {
       V.innerHTML = `<div class="mrst">${pg.map((_, p) => img(p)).join("")}<div class="mrend">${endHtml()}</div></div>`;
       const t = V.querySelector(`[data-p="${pi}"]`); if (t && pi > 0) requestAnimationFrame(() => t.scrollIntoView({ block: "start" })); else V.scrollTop = 0;
@@ -857,7 +858,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
   if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
   const rd = $("#rd");
-  if (kind === "novel" && !isImgCh(c)) { const bar = document.createElement("nav"); bar.className = "mobile-reader-nav"; bar.setAttribute("aria-label", "Điều hướng chương"); bar.innerHTML = `<button type="button" ${i > 0 ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings aria-label="Tùy chỉnh đọc">Aa</button><button type="button" ${nx ? "" : "disabled"} data-step="1">Sau ›</button>`; bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-settings")) rsToggle(); else goto(i + Number(b.dataset.step)); }; rd.after(bar); document.body.classList.add("mobile-reader-tools"); }
+  if (kind === "novel" && !isImgCh(c)) { const bar = document.createElement("nav"); bar.className = "mobile-reader-nav"; bar.setAttribute("aria-label", "Điều hướng chương"); bar.innerHTML = `<button type="button" ${i > 0 ? "" : "disabled"} data-step="-1">‹ Trước</button><button type="button" data-settings aria-label="Tùy chỉnh đọc">Aa</button><button type="button" data-focus aria-pressed="false" aria-label="Chế độ tập trung">⛶</button><button type="button" ${nx ? "" : "disabled"} data-step="1">Sau ›</button>`; bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-focus")) { const on = document.body.classList.toggle("reader-focus"); b.setAttribute("aria-pressed", String(on)); } else if (b.hasAttribute("data-settings")) rsToggle(); else goto(i + Number(b.dataset.step)); }; rd.after(bar); document.body.classList.add("mobile-reader-tools"); }
   if (isImgCh(c)) {
     rd.innerHTML = pgList(c).map((u, j) => `<button class="gi" onclick="lbShow(${j})" aria-label="Xem ảnh ${j + 1}"><img src="${esc(u)}" alt="Ảnh minh họa ${j + 1}" loading="lazy" decoding="async"></button>`).join("");
     LBL = pgList(c); $("#meta").textContent += " · " + c.pages.length + " ảnh";
@@ -877,6 +878,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
         if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
       }
     }
+    const estimate = document.createElement("span"); estimate.className = "reader-estimate"; const minutes = Math.max(1, Math.ceil((Number(c.words) || W(t)) / 220)); estimate.textContent = " · Khoảng " + minutes + " phút đọc"; $("#meta").append(estimate);
     const IL = [], IMR = /^\[img:\s*((?:novels|images)\/[\w./%-]+\.(?:webp|jpe?g|png|gif|avif)|https:\/\/[^\s|\]"'<>]+\.(?:webp|jpe?g|png|gif|avif)(?:\?[^\s|\]"'<>]*)?)\s*(?:\|\s*([^\]]*))?\]$/i;
     const FN = new Map(), ORD = new Map(), LN = [];
     for (const l of t.split(/\n+/).map(l => l.trim()).filter(Boolean)) { const m = FNDEF.exec(l); if (m) FN.set(m[1], (FN.has(m[1]) ? FN.get(m[1]) + " " : "") + m[2].trim()); else LN.push(l) }
@@ -1030,7 +1032,7 @@ window.BM = BM;
 function route() {
   BM.off(); if (window.TTS) TTS.route();
   try { if (location.hash && !/^#(viet\/(dang-nhap|dang-ky|quen-mat-khau)|viet$|access_token|error)/.test(location.hash)) sessionStorage.setItem("klast", location.hash) } catch (e) {}
-  RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx", "mobile-reader-tools"); if (window.KGP) KGP.stop();
+  RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx", "mobile-reader-tools", "reader-focus"); if (window.KGP) KGP.stop();
   const [a, b, c] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (window.KGP && KGP.handles(a)) {
     reading_ = false; sideMode(); document.body.classList.remove("rdg");
