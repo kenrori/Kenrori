@@ -222,7 +222,8 @@ a.al{color:var(--ac);font-weight:600}a.al:hover{text-decoration:underline}
 .fab{position:fixed;right:18px;bottom:18px;z-index:45;width:46px;height:46px;border-radius:50%;border:0;background:var(--tx);color:var(--bg);display:grid;place-items:center;box-shadow:0 6px 18px #0004}
 .fab:hover,.fab[aria-expanded=true]{background:var(--ac);color:var(--aci)}
 body.rdg #up{right:74px}
-.rsp{position:fixed;right:18px;bottom:74px;z-index:46;width:min(300px,calc(100vw - 36px));background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px 16px;box-shadow:0 14px 40px #0004}
+.rsp{--rsp-bottom:74px;position:fixed;right:18px;bottom:var(--rsp-bottom);z-index:59;width:min(300px,calc(100vw - 36px));max-height:calc(100vh - var(--rsp-bottom) - 12px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px 16px;box-shadow:0 14px 40px #0004}
+@supports(height:100dvh){.rsp{max-height:calc(100dvh - var(--rsp-bottom) - 12px)}}
 .rsh{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}.rsh .x{border:0;background:none;color:var(--mu);font-size:1rem;padding:4px 6px;border-radius:6px}.rsh .x:hover{background:var(--s1)}
 .rsp label{display:block;font-size:.8rem;font-weight:600;color:var(--mu);margin:12px 0 6px}
 .seg{display:flex;background:var(--s1);border-radius:8px;padding:3px;gap:2px}.seg button{flex:1;border:0;background:none;border-radius:6px;padding:6px 4px;font-size:.85rem;font-weight:600;color:var(--tx)}.seg button.on{background:var(--bg);box-shadow:0 1px 4px #0002;color:var(--ac)}
@@ -1033,7 +1034,7 @@ html[data-mobile-perf=lite] #bnav{backdrop-filter:none;-webkit-backdrop-filter:n
 @media(max-width:760px){
  .mobile-first-library + .hero{margin-top:0}.mobile-first-library + .hero .hw{padding-top:18px}
  body.mobile-reader-tools .mobile-reader-nav{position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:44;flex-wrap:wrap;row-gap:4px}
- body.mobile-reader-tools #rsb,body.mobile-reader-tools #fsb{display:none}body.mobile-reader-tools .rsp{bottom:calc(96px + env(safe-area-inset-bottom));max-height:65vh;overflow:auto}
+ body.mobile-reader-tools #rsb,body.mobile-reader-tools #fsb{display:none}body.mobile-reader-tools .rsp{--rsp-bottom:calc(96px + env(safe-area-inset-bottom))}
  body.mobile-reader-tools .endc{margin-bottom:102px}
 }
 
