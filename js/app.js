@@ -1110,7 +1110,19 @@ $("#th").onclick = e => { e.stopPropagation(); thOpen($("#thm").hidden) };
 $("#thm").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; const id = b.dataset.th; ls.set("skin", id); ls.set("theme", ""); thApply(id); thOpen(false); $("#th").focus() };
 $("#thm").onkeydown = e => { const B = [...$("#thm").querySelectorAll("button")], i = B.indexOf(document.activeElement); if (e.key === "Escape") { thOpen(false); $("#th").focus() } else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); B[(i + (e.key === "ArrowDown" ? 1 : B.length - 1)) % B.length].focus() } };
 document.addEventListener("click", e => { if (!$("#thm").hidden && !e.target.closest(".thw")) thOpen(false) });
-addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; $("#pg").style.width = (h > 0 ? scrollY / h * 100 : 0) + "%"; $("#pg").style.opacity = $("#rd") ? 1 : 0; $("#up").hidden = scrollY < 600; setClear() }, { passive: true });
+let scrollFrame = null;
+addEventListener("scroll", () => {
+  if (scrollFrame !== null) return;
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = null;
+    const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    const reading = !!$("#rd");
+    $("#pg").style.width = (h > 0 ? y / h * 100 : 0) + "%";
+    $("#pg").style.opacity = reading ? 1 : 0;
+    $("#up").hidden = y < 600;
+    setClear();
+  });
+}, { passive: true });
 $("#up").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 addEventListener("click", e => { const p = $("#rsp"), path = e.composedPath(); if (p && !p.hidden && !path.includes(p) && !path.includes($("#rsb"))) rsToggle(false) });
 addEventListener("keydown", e => { if (lbOpen()) { if (e.key === "Escape") lbClose(); else if (e.key === "ArrowRight") lbShow(LBI + 1); else if (e.key === "ArrowLeft") lbShow(LBI - 1); return } if (e.key === "Escape" && $("#rsp") && !$("#rsp").hidden) { rsToggle(false); return } if (!RDKEY || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return; if (e.key === "ArrowRight") RDKEY(1); else if (e.key === "ArrowLeft") RDKEY(-1) });
