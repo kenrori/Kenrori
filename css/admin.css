@@ -606,3 +606,50 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 }
 @media(max-width:360px){.qa{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#tabs,.admin-mobile-backdrop{transition:none!important}}
+
+/* Admin Mobile 2.0 — navigation drawer and touch-friendly editing */
+.admin-mobile-menu,.admin-mobile-backdrop,.admin-mobile-drawer-head,.admin-mobile-search{display:none}
+@media(max-width:900px){
+  #nav{min-height:58px;gap:10px;padding:8px 12px;background:var(--bg)}
+  #nav .brand{display:none}
+  .admin-mobile-menu{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:42px;margin:0;padding:8px 14px;border:1px solid var(--bd);border-radius:11px;background:var(--s1);color:var(--tx)}
+  .admin-mobile-menu .i{width:20px;height:20px}
+  #nav .nfoot{margin-left:auto}
+  #nav .nfoot a,#nav .nfoot button{min-width:42px;min-height:42px;justify-content:center}
+  #nav #tabs{position:fixed;z-index:42;top:0;left:0;bottom:0;width:min(330px,88vw);max-width:none;min-width:0;background:var(--bg);box-shadow:12px 0 40px #0004;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;overscroll-behavior:contain;gap:3px;padding:15px 12px calc(24px + env(safe-area-inset-bottom));transform:translateX(-110%);visibility:hidden;pointer-events:none;transition:transform .22s ease,visibility .22s ease}
+  #app.admin-mobile-open #nav #tabs{transform:translateX(0);visibility:visible;pointer-events:auto}
+  .admin-mobile-drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 4px 13px;font-size:1.04rem}
+  .admin-mobile-close{display:grid;place-items:center;min-width:42px;min-height:42px;margin:0;border-radius:10px;background:var(--s1);color:var(--tx);font-size:1.1rem}
+  .admin-mobile-search{display:block;padding:0 3px 12px}
+  .admin-mobile-search label{font-size:.82rem;color:var(--mu);margin:0 0 5px}
+  #admin-mobile-filter{border:1px solid var(--bd);border-radius:10px;background:var(--s1);min-height:44px}
+  .admin-mobile-empty{color:var(--mu);font-size:.85rem;margin:9px 3px}
+  #tabs .tg{display:block;padding:15px 9px 6px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--mu)}
+  #tabs button[data-k]{display:flex;width:100%;justify-content:flex-start;min-height:44px;margin:0;padding:11px 12px;white-space:normal;text-align:left;border-radius:10px}
+  #tabs button[data-k][hidden]{display:none!important}
+  #tabs .admin-mobile-filtered{display:none!important}
+  .admin-mobile-backdrop{display:none;position:fixed;inset:0;z-index:38;background:#0009;border:0;border-radius:0;margin:0;padding:0;width:100%;height:100%;cursor:pointer}
+  #app.admin-mobile-open .admin-mobile-backdrop{display:block}
+  #app.admin-mobile-open #nav{z-index:40}
+  .ph{min-width:0;margin-bottom:14px}
+  #ptitle{font-size:1.45rem}
+  .admin-page-lead{font-size:.82rem}
+  .wstop{flex-wrap:wrap;gap:10px}
+  .wstop input{flex:1 1 100%;min-height:44px}
+  .wstop button{min-height:44px}
+  .wsf .chip{min-height:42px;padding:9px 13px}
+  .qa button{min-height:52px}
+  .acts button,.acts .sbtn,.acts a{min-height:42px}
+  input,select,textarea{font-size:16px}
+  .panel{max-width:100%;min-width:0}
+}
+@media(max-width:420px){
+  main{padding:16px 12px 90px}
+  #nav{padding:7px 10px}
+  .stats{gap:8px}
+  .stat{padding:12px;min-width:0}
+  .stat b{font-size:1.22rem}
+  .qa{gap:8px}
+  .qa button{font-size:.84rem;padding:11px}
+}
+@media(prefers-reduced-motion:reduce){#nav #tabs{transition:none}}
