@@ -565,6 +565,7 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 @media(max-width:900px){
  #app{min-width:0}
  #nav{min-height:58px;padding:7px 12px;gap:10px;background:var(--bg);box-shadow:0 3px 14px #0000000d}
+ #app.admin-mobile-open #nav{z-index:40}
  .admin-mobile-menu{display:inline-flex;align-items:center;gap:9px;margin:0;padding:9px 13px;min-height:44px;background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-radius:11px;flex:none}
  .admin-mobile-menu svg{width:20px;height:20px}
  .admin-mobile-menu[aria-expanded="true"]{background:var(--acs);color:var(--ac)}
