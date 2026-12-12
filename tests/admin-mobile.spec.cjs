@@ -19,6 +19,8 @@ for(const width of [320,390,768]){
   await trigger.click();
   await expect(trigger).toHaveAttribute('aria-expanded','true');
   await expect(app).toHaveClass(/admin-mobile-open/);
+  await expect(input).toBeVisible();
+  await input.click();
   await expect(input).toBeFocused();
   await expect(page.locator('#tabs button[data-k="ws"]')).toBeVisible();
   await input.fill('bo truyen');
