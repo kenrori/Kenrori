@@ -34,7 +34,7 @@
   function open(){
     if(!mobile()||app.hidden)return;
     app.classList.add("admin-mobile-open");opener.setAttribute("aria-expanded","true");opener.setAttribute("aria-label","Đóng menu quản trị");
-    input.focus({preventScroll:true});
+    requestAnimationFrame(()=>{ if(app.classList.contains("admin-mobile-open") && mobile()) input.focus({preventScroll:true}) });
   }
   function close(focus=false){
     const had=app.classList.contains("admin-mobile-open");
