@@ -34,7 +34,7 @@
   function open(){
     if(!mobile()||app.hidden)return;
     app.classList.add("admin-mobile-open");opener.setAttribute("aria-expanded","true");opener.setAttribute("aria-label","Đóng menu quản trị");
-    requestAnimationFrame(()=>{ if(app.classList.contains("admin-mobile-open") && mobile()) input.focus({preventScroll:true}) });
+    // Do not open the virtual keyboard automatically; navigation buttons remain the primary action.
   }
   function close(focus=false){
     const had=app.classList.contains("admin-mobile-open");
