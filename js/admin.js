@@ -227,24 +227,47 @@ async function connect(c, after) {
     fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcLoad(); r2Load(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
   });
 }
+/* ----- Nhớ đăng nhập: PIN được mã hóa bằng một khóa không xuất ra được (giữ trong IndexedDB của trình duyệt),
+   nên tải lại trang không phải nhập PIN nữa. Bản sao dữ liệu trình duyệt không đọc được PIN; hết 7 ngày hoặc bấm Đăng xuất là xóa. ----- */
+const KEEP_MS = 7 * 864e5;
+const kdb = () => new Promise((ok, no) => { const r = indexedDB.open("kadm", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
+const kdo = async (mode, f) => { const db = await kdb(); return new Promise((ok, no) => { const t = db.transaction("k", mode), q = f(t.objectStore("k")); t.oncomplete = () => { db.close(); ok(q && q.result) }; t.onerror = () => { db.close(); no(t.error) } }) };
+async function keepSet(pin, kind) {
+  try { const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(pin)));
+    await kdo("readwrite", st => st.put(key, "pin")); ls.set("admkeep", JSON.stringify({ kind, iv: toB(iv), ct: toB(ct), exp: Date.now() + KEEP_MS })) } catch (e) { }
+}
+async function keepGet(kind) {
+  try { const o = JSON.parse(ls.get("admkeep") || "null"); if (!o || o.kind !== kind) return null; if (!(o.exp > Date.now())) { keepDel(); return null }
+    const key = await kdo("readonly", st => st.get("pin")); if (!key) return null;
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB(o.iv) }, key, fromB(o.ct))) } catch (e) { keepDel(); return null }
+}
+function keepDel() { ls.del("admkeep"); kdo("readwrite", st => st.delete("pin")).catch(() => { }) }
+const keepKind = () => { try { return (JSON.parse(ls.get("admkeep") || "null") || {}).kind || "" } catch (e) { return "" } };
+
 let sealed = null; try { sealed = JSON.parse(ls.get("cfg2") || "null") } catch (e) {}
 const oldCfg = ls.get("cfg"); if (oldCfg) { try { const c = JSON.parse(oldCfg); $("#g_u").value = c.u; $("#g_r").value = c.r; $("#g_b").value = c.b; $("#g_t").value = c.t } catch (e) {} ls.del("cfg") }
 if (!sealed) { $("#setup").open = false; $("#setup").before($("#acct")) } // máy của Quản trị viên: đưa cách đăng nhập bằng tài khoản web lên đầu
 if (sealed) { $("#login").hidden = false; $("#setup").hidden = true; $("#g_u").value = sealed.u; $("#g_r").value = sealed.r; $("#g_b").value = sealed.b; log("Nhập mã PIN để đăng nhập.") }
-$("#l_go").onclick = async () => {
-  try { needHttps(); let t; try { t = await unseal($("#l_pin").value, sealed) } catch (e) { throw new Error("Sai mã PIN") } sessionPin = $("#l_pin").value; await connect({ u: sealed.u, r: sealed.r, b: sealed.b, t }) } catch (e) { log("❌ " + e.message) }
-};
+async function ghLogin(pin, keep) {
+  needHttps(); let t; try { t = await unseal(pin, sealed) } catch (e) { throw new Error("Sai mã PIN") } sessionPin = pin; await connect({ u: sealed.u, r: sealed.r, b: sealed.b, t });
+  if (keep) await keepSet(pin, "gh"); else if (keep === false) keepDel() }
+$("#l_go").onclick = async () => { try { await ghLogin($("#l_pin").value, $("#l_keep").checked) } catch (e) { log("❌ " + e.message) } };
+// Tải lại trang: đã nhớ đăng nhập thì vào thẳng, không hỏi PIN
+if (sealed && keepKind() === "gh") (async () => { const pin = await keepGet("gh"); if (!pin) return; log("Đang đăng nhập lại..."); try { await ghLogin(pin) } catch (e) { keepDel(); log("Nhập mã PIN để đăng nhập.") } })();
 $("#l_pin").addEventListener("keydown", e => { if (e.key === "Enter") $("#l_go").click() });
-$("#l_new").onclick = () => { $("#login").hidden = true; $("#setup").hidden = false; $("#setup").open = true; log("Nhập lại thông tin và đặt PIN mới.") };
+$("#l_new").onclick = () => { keepDel(); $("#login").hidden = true; $("#setup").hidden = false; $("#setup").open = true; log("Nhập lại thông tin và đặt PIN mới.") };
 $("#g_go").onclick = async () => {
   try {
     needHttps(); const c = { u: $("#g_u").value.trim(), r: $("#g_r").value.trim(), b: $("#g_b").value.trim() || "main", t: $("#g_t").value.trim() }, pin = $("#g_p").value;
     if (!c.u || !c.r || !c.t) throw new Error("Hãy điền đủ tên người dùng, repo và token"); if (pin.length < 6) throw new Error("PIN cần ít nhất 6 ký tự");
     sessionPin = pin; await connect(c, async () => { ls.set("cfg2", JSON.stringify({ u: c.u, r: c.r, b: c.b, ...await seal(pin, c.t) })) });
+    if ($("#g_keep").checked) await keepSet(pin, "gh"); else keepDel();
   } catch (e) { log("❌ " + e.message) }
 };
-$("#l_out").onclick = () => location.reload();
+$("#l_out").onclick = () => { keepDel(); location.reload() };
 /* ----- Quản trị viên đăng nhập bằng tài khoản web: đi qua hàm "gh" trên Supabase, không cần mã GitHub ----- */
+let AUTO = false;
 $("#a_go").onclick = async () => {
   const say = m => { $("#a_msg").innerHTML = m }, B = $("#a_go"); B.disabled = true; say("Đang kiểm tra tài khoản...");
   try {
@@ -270,10 +293,15 @@ $("#a_go").onclick = async () => {
       try { const pin = $("#a_pin").value; if (pin.length < 6) throw new Error("PIN cần ít nhất 6 ký tự");
         if (M) { try { await unseal(pin, M) } catch (e) { throw new Error("Sai mã PIN") } } else ls.set(mk, JSON.stringify(await seal(pin, "ok")));
         sessionPin = pin; await connect({ acct: true, uid: session.user.id, u: j.u, r: j.r, b: j.b, sb, fn, key: S.key, who: j.who || pf.display_name || "", only: Array.isArray(j.only) ? new Set(j.only) : null });
-      } catch (e) { say("❌ " + esc(e.message)) } };
+        if ($("#a_keep").checked) await keepSet(pin, mk); else keepDel();
+      } catch (e) { if (AUTO) { AUTO = false; keepDel(); $("#a_pin").value = ""; say("Nhập mã PIN để vào trang quản trị.") } else say("❌ " + esc(e.message)) } };
     $("#a_pin").onkeydown = e => { if (e.key === "Enter") $("#a_ok").click() };
+    // Tải lại trang: đã nhớ đăng nhập cho tài khoản này thì vào thẳng
+    if (M && keepKind() === mk) { const pin = await keepGet(mk); if (pin) { AUTO = true; $("#a_pin").value = pin; say("Đang đăng nhập lại..."); $("#a_ok").click() } }
   } catch (e) { say("❌ " + esc(e.message)); B.disabled = false }
 };
+
+if (!sealed && keepKind().startsWith("acct2:")) $("#a_go").click(); // nhớ đăng nhập bằng tài khoản web: tự kiểm tra tài khoản rồi vào thẳng
 
 const NI = {
   game: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', gacha: '<rect x="7" y="3" width="13" height="17" rx="2"/><path d="M4 6.5v12A2.5 2.5 0 0 0 6.5 21H15"/><path d="m13.5 8 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>', genre: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
