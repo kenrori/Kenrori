@@ -276,7 +276,7 @@ $("#a_go").onclick = async () => {
 };
 
 const NI = {
-  game: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', genre: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  game: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', gacha: '<rect x="7" y="3" width="13" height="17" rx="2"/><path d="M4 6.5v12A2.5 2.5 0 0 0 6.5 21H15"/><path d="m13.5 8 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>', genre: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   ws: '<path d="M4 19V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14M9 19V8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v11M14.5 7.5l2.9-.8a1 1 0 0 1 1.2.7l2.9 10.7M3 19h18"/>',
   dash: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   series: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5zM20 19v3H6"/>', chap: '<path d="M12 5v14M5 12h14"/>',
@@ -287,12 +287,12 @@ const NI = {
   man: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'
 };
-const TABS = [["dash", "Tổng quan"], ["ws", "Bộ truyện"], ["dich", "Công cụ dịch"], ["—", "Nội dung khác"], ["genre", "Thể loại"], ["proj", "Tiện ích"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý nội dung"]];
+const TABS = [["dash", "Tổng quan"], ["ws", "Bộ truyện"], ["dich", "Công cụ dịch"], ["—", "Nội dung khác"], ["genre", "Thể loại"], ["proj", "Tiện ích"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["gacha", "Gacha"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý nội dung"]];
 const PT = { edit: "Sửa chương", vol: "Tập và bìa tập", series: "Bộ truyện", chap: "Thêm chương", tr: "Dịch chương", imp: "Nhập từ file" };
 /* Các trang chỉ mở được từ bên trong một bộ (không có trên menu) */
 const HID = ["series", "chap", "tr", "imp"];
 $("#tabs").innerHTML = TABS.map(([k, l]) => k === "—" ? `<div class="tg">${l}</div>` : `<button type="button" data-k="${k}"><svg class="i" viewBox="0 0 24 24">${NI[k]}</svg>${l}</button>`).join("");
-const tab = k => { if (k !== "ws") wsPark(); $("#retbar").hidden = !(RET === "ws" && k !== "ws" && WS.k); if (!$("#retbar").hidden) $("#ret_go span").textContent = data[WS.k]?.[WS.i]?.title || ""; document.querySelector("main").classList.toggle("wide", ["tr", "dash", "game", "genre", "dich"].includes(k)); $("#ptitle").textContent = PT[k] || (TABS.find(x => x[0] === k) || [])[1] || ""; scrollTo(0, 0); [...TABS.map(x => x[0]).filter(x => x !== "—"), "edit", "vol", ...HID].forEach(t => $("#p-" + t).classList.toggle("on", t === k)); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.k === (HID.includes(k) ? "ws" : k))); if ($("#p-chap").classList.contains("inws")) $("#p-chap").classList.add("on") };
+const tab = k => { if (k !== "ws") wsPark(); $("#retbar").hidden = !(RET === "ws" && k !== "ws" && WS.k); if (!$("#retbar").hidden) $("#ret_go span").textContent = data[WS.k]?.[WS.i]?.title || ""; document.querySelector("main").classList.toggle("wide", ["tr", "dash", "game", "gacha", "genre", "dich"].includes(k)); $("#ptitle").textContent = PT[k] || (TABS.find(x => x[0] === k) || [])[1] || ""; scrollTo(0, 0); [...TABS.map(x => x[0]).filter(x => x !== "—"), "edit", "vol", ...HID].forEach(t => $("#p-" + t).classList.toggle("on", t === k)); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.k === (HID.includes(k) ? "ws" : k))); if ($("#p-chap").classList.contains("inws")) $("#p-chap").classList.add("on") };
 let RET = null; const WS = { k: null, i: -1, W: null, dirty: false, f: "all", open: null, last: null };
 $("#tabs").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; if (WS.dirty && !confirm("Bỏ các thay đổi chưa lưu ở trang Bộ truyện?")) return; WS.dirty = false; RET = null; tab(b.dataset.k); if (b.dataset.k === "ws") wsHome(); if (b.dataset.k === "hist") histOpen(); if (b.dataset.k === "dich") kdOpen() }; tab("dash");
 /* Công cụ dịch nhanh (dùng chung với trang chính, file js/dich.js): dùng các dịch vụ AI đã cài ở mục Dịch chương */

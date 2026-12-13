@@ -383,8 +383,8 @@ ${tryOn(it)}${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).j
   /* ---------- Khối Tu luyện trên trang hồ sơ ---------- */
   async function profile(uid, box, page) {
     if (!on() || !box) return;
-    let P; try { P = await rpc("player_profile", { uid }) } catch (e) { box.remove(); return }
-    if (!P) { box.remove(); return }
+    let P; try { P = await rpc("player_profile", { uid }) } catch (e) { box.replaceChildren(); return } // để trống, Gacha có thể thêm thẻ vào
+    if (!P) { box.replaceChildren(); return }
     CARDS[uid] = P; const eq = P.eq || {}, p = Math.min(100, (P.exp || 0) / Math.max(1, P.need) * 100);
     if (page && P.bg) page.className += " kprof " + KG.bgStyle(P.bg).split('"')[0], page.setAttribute("style", KG.bgStyle(P.bg).split('style="')[1] || "");
     if (P.banner_item && page) { const b = page.querySelector(".tgb"); if (b && !b.querySelector("img")) b.innerHTML = `<div class="kbnr ${KG.bgStyle(P.banner_item)}"></div>` } // ảnh bìa tự tải lên được ưu tiên hơn Biểu ngữ
