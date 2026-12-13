@@ -361,7 +361,8 @@ ${L.length ? `<div class="tgl">${L.map(l => `<a class="btn sm" href="${esc(l.u)}
   }
 
   /* ---------- Góc tác giả: đăng nhập, đăng ký ---------- */
-  const afterWriter = async uid => { const pg = $(".tgp"); if (!pg) return; try { if (window.KGP && KGP.on()) await KGP.profile(uid, $("#tg_game"), pg); else { const x = $("#tg_game"); if (x) x.remove() } } catch { }
+  const afterWriter = async uid => { const pg = $(".tgp"); if (!pg) return; try { if (window.KGP && KGP.on()) await KGP.profile(uid, $("#tg_game"), pg); else { const x = $("#tg_game"); if (x) x.replaceChildren() } } catch { }
+    try { const gs = $("#tg_game"); if (gs && window.KGC) await KGC.profileCard(uid, gs); if (gs && !gs.children.length) gs.remove() } catch { }
     if (!$("#tg_game")) pg.classList.add("tgng"); const j = pg.querySelector(".tgj"); if (j) j.remove() };
   function pAuth(mode) {
     document.title = "Góc tác giả | Kenrori";
@@ -1586,6 +1587,7 @@ ${adm && gTab() ? '<li><b>Thẻ "Tu luyện"</b> (chỉ Quản trị viên): s�
     const src = await r.text();
     window.KGA_SITE = true;
     window.KGA_RPC = async (act, a) => { const x = await sb.rpc("game_admin", { p: modPw() || null, act, a }); if (x.error) throw new Error(/game_admin|schema cache|Could not find/i.test(x.error.message || "") ? "Máy chủ chưa có hệ thống Tu luyện: chủ web cần chạy file tu-luyen.sql trong Supabase." : viMsg(x.error)); return x.data };
+    window.KGA_GC = async (act, a) => { const x = await sb.rpc("gc_admin", { p: modPw() || null, act, a }); if (x.error) throw new Error(/gc_admin|schema cache|Could not find/i.test(x.error.message || "") ? "Máy chủ chưa có hệ thống Gacha: chủ web cần chạy file suu-tam.sql trong Supabase." : viMsg(x.error)); return x.data };
     const noSave = async () => { throw new Error("Phần này chỉ chủ web chỉnh được, trong trang quản trị.") };
     new Function("data", "log", "run", "save", "put", "rid", src)({ site: DATA.site, novels: [], manga: [] }, kgaLog, kgaRun, noSave, kgaPut, () => Date.now().toString(36));
     if (!window.KGAME) throw new Error("Không mở được màn hình Tu luyện.");

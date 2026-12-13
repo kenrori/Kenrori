@@ -22,6 +22,7 @@ const pgList = c => { const L = c.pages || Array.from({ length: c.n || 0 }, (_, 
 const imgTag = s => s ? `<img src="${esc(s)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : "";
 const ic = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I = {
+  cards: '<rect x="7" y="3" width="13" height="17" rx="2"/><path d="M4 6.5v12A2.5 2.5 0 0 0 6.5 21H15"/><path d="m13.5 8 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>',
   shield: '<path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', bmark: '<path d="M6 3h12v18l-6-4.5L6 21z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   trans: '<path d="M4 5h8M8 3v2M10 5c-1 4-3.5 7-6 8.5M6 9c1 2 3 3.5 5 4.5M13 21l4-9 4 9M14.5 18h5"/>',
@@ -44,7 +45,7 @@ DATA.site ??= {};
 const KEY = { novel: "novels", manga: "manga" }, app = $("#app"), EMPTY = '<p class="empty">Chưa có nội dung.</p>';
 const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"],
   ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
-  ["—", "", "Cộng đồng"], ["tu-luyen", "crown", "Tu luyện"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"], ["dich", "trans", "Công cụ dịch"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"],
+  ["—", "", "Cộng đồng"], ["tu-luyen", "crown", "Tu luyện"], ["gacha", "cards", "Gacha"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"], ["dich", "trans", "Công cụ dịch"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"],
   ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"], ["kiem-duyet/tu-luyen", "gem", "Cửa hàng và Tu luyện"],
   ["~", "", ""], ["cai-dat", "gear", "Cài đặt"]]; // Cửa hàng, Kho đồ, Bảng xếp hạng nằm ở thẻ trong trang Tu luyện
 function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t) } t.textContent = m; t.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500) }
@@ -138,7 +139,7 @@ function gcCount() { if (!window.goatcounter) return; const path = location.path
 function setTitle(a, b, c, s) {
   let t = "";
   if (s) t = c !== undefined && s.chapters[+c] ? `${s.chapters[+c].t}, ${s.title}` : s.title;
-  else if (a === "tac-gia") t = b || ""; else if (a === "tim-kiem" && b === "g") t = "Thể loại " + (c || ""); else { const n = NAV.find(x => x[0] === (a === "projects" || a === "tools" ? "tien-ich" : a)); if (n && a !== "home") t = n[2] }
+  else if (a === "tac-gia") t = b || ""; else if (a === "gacha" || a === "suu-tam") t = "Gacha"; else if (a === "tim-kiem" && b === "g") t = "Thể loại " + (c || ""); else { const n = NAV.find(x => x[0] === (a === "projects" || a === "tools" ? "tien-ich" : a)); if (n && a !== "home") t = n[2] }
   document.title = t ? `${t} | Kenrori` : "Kenrori";
 }
 /* Thanh điều hướng ở đáy màn hình (chỉ trên điện thoại): 4 mục hay dùng + nút mở menu đầy đủ */
@@ -162,7 +163,7 @@ function chMatch(q) { q = String(q || "").trim().toLowerCase(); if (!q) return (
 function renderSide() {
   const cnt = { novels: DATA.novels.filter(x => !isWN(x)).length, webnovel: DATA.novels.filter(isWN).length, manga: DATA.manga.length }, cur = (document.querySelector("#nv a.on") || {}).dataset?.k;
   const gOn = window.KGP ? !!KGP.on() : DATA.site.game === true && sbOn(), GK = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang"];
-  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (k !== "kiem-duyet/tu-luyen" || (DATA.site.game === true && !!(window.ST && ST.isAdmin && ST.isAdmin()))) && (gOn || !GK.includes(k))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—" && L[j + 1][0] !== "~")).reduce((h, [k, icn, l], j, L) => {
+  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "sang-tac" || (window.ST && ST.enabled())) && (k !== "blog" || (window.ST && ST.blogOn && ST.blogOn())) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (k !== "gacha" || !!(DATA.site.sb && /^https:\/\//.test(DATA.site.sb.url || "") && DATA.site.sb.key)) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (k !== "kiem-duyet/tu-luyen" || (DATA.site.game === true && !!(window.ST && ST.isAdmin && ST.isAdmin()))) && (gOn || !GK.includes(k))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—" && L[j + 1][0] !== "~")).reduce((h, [k, icn, l], j, L) => {
     if (h.q && (k === "—" || k === "~")) { h.s += "</details>"; h.q = false }
     if (k === "~") h.s += '<div class="nvsp" aria-hidden="true"></div>';
     else if (k === "—" && l === "Quản lý") { const op = ls.get("nvq") === "1" || /^#kiem-duyet/.test(location.hash); h.s += `<details class="nvq"${op ? " open" : ""}><summary class="sg">${l}${ic('<path d="m6 9 6 6 6-6"/>')}</summary>`; h.q = true }
@@ -907,7 +908,7 @@ async function read(kind, s, i) {
 <header class="rh"><a class="rs" href="${base}">${esc(s.title)}</a>${c.vol ? `<div class="rv">${esc(c.vol)}</div>` : ""}<h1>${esc(c.t)}</h1><p id="meta">${fmtD(c.date)}</p></header>${nav}<article id="rd" class="rd ${isImgCh(c) ? "gal" : kind} ${kind === "novel" && !isImgCh(c) ? RS.ff + " " + RS.bg : ""}"></article>${endc}
 ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-expanded="false" onclick="rsToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
-  if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); return } }
+  if (kind === "manga" && !isImgCh(c)) { const pg = pgList(c); if (pg.length) { mangaRead(kind, s, i, c, pg, base, repU); if (window.KGP) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] }); if (window.KGC) KGC.read(`${kind}/${s.slug}/${i}`); return } }
   const rd = $("#rd");
   if (kind === "novel" && !isImgCh(c)) mountReaderTools({ root: rd, previous: i > 0, next: !!nx, onStep: d => goto(i + d) });
   else mountFullscreen(rd);
@@ -954,6 +955,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
   }
   if (rd.isConnected && !$(".pgv")) { const u = isImgCh(c) ? "ảnh" : kind === "manga" ? "trang" : "đoạn"; BM.init(`${kind}/${s.slug}`, i, rd, u); BM.ui(`${kind}/${s.slug}`, i, c.t, `#${kind}/${s.slug}/${i}`, u) }
   if (window.KGP && rd.isConnected) KGP.read({ key: `${kind}/${s.slug}/${i}`, series: `${kind}/${s.slug}`, genres: s.genres || [] });
+  if (window.KGC && rd.isConnected) KGC.read(`${kind}/${s.slug}/${i}`);
   if (cmtMode() === "anon" && rd.isConnected) { const bx = document.createElement("section"); app.appendChild(bx); CMT.mount(bx, `${kind}/${s.slug}/${c.ck || c.file || (c.pages && c.pages[0]) || c.t}`) }
   const G = DATA.site.giscus;
   if (cmtMode() === "giscus" && G && G.repo && G.repoId && G.category && G.categoryId && rd.isConnected) {
@@ -1106,6 +1108,14 @@ function route() {
   try { if (location.hash && !/^#(viet\/(dang-nhap|dang-ky|quen-mat-khau)|viet$|access_token|error)/.test(location.hash)) sessionStorage.setItem("klast", location.hash) } catch (e) {}
   RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx", "mobile-reader-tools", "reader-focus"); if (window.KGP) KGP.stop();
   const [a, b, c] = routeHash().split("/");
+  if (a === "gacha" || a === "suu-tam") { // Gacha chạy độc lập với Tu luyện (js/gacha.js)
+    reading_ = false; sideMode(); document.body.classList.remove("rdg");
+    document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === "gacha"));
+    scrollTo(0, 0); setClear(); setTitle(a);
+    if (!window.KGC) { app.innerHTML = `<section class="sec"><p class="empty">${sbOn() ? "Chưa tải được file js/gacha.js. Hãy tải thư mục js lên GitHub rồi tải lại trang." : "Gacha cần bật tài khoản người đọc (Supabase) trước."}</p></section>`; return }
+    KGC.route(a, b).then(() => setClear());
+    return;
+  }
   if (window.KGP && KGP.handles(a)) {
     reading_ = false; sideMode(); document.body.classList.remove("rdg");
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === "tu-luyen"));
@@ -1220,7 +1230,7 @@ addEventListener("hashchange", () => {
 mobilePerfApply(); applyRS(); renderSide(); sideMode();
 /* Phần Sáng tác, bình luận và Tu luyện chỉ tải khi đã kết nối Supabase.
    Lần sau ghé lại thì tải song song với data.json cho nhanh. */
-const EXTRAS = ["js/sangtac.js", "js/game.js", "js/tuluyen.js"], sbOn = () => /^https:\/\//.test((DATA.site.sb || {}).url || "") && !!(DATA.site.sb || {}).key;
+const EXTRAS = ["js/sangtac.js", "js/game.js", "js/tuluyen.js", "js/gacha.js"], sbOn = () => /^https:\/\//.test((DATA.site.sb || {}).url || "") && !!(DATA.site.sb || {}).key;
 const loadJs = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + (VER ? "?v=" + VER : ""); s.async = false; s.onload = ok; s.onerror = () => no(new Error("Không tải được " + src)); document.body.appendChild(s) });
 let extrasP = null;
 const loadExtras = () => extrasP ??= Promise.all(EXTRAS.map(f => loadJs(f).catch(e => console.warn(e.message))));
