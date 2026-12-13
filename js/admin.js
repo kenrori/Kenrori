@@ -161,9 +161,9 @@ function issues() {
   return out;
 }
 function issuesHtml() {
-  const L = issues(); if (!L.length) return `<h4>Việc cần sửa</h4><p class="mu isok">Mọi bộ truyện đều đủ thông tin. Không có gì cần sửa.</p>`;
+  const L = issues(); if (!L.length) return `<h4 id="d_iss">Việc cần sửa</h4><p class="mu isok">Mọi bộ truyện đều đủ thông tin. Không có gì cần sửa.</p>`;
   const row = ({ k, i, s, P }) => { const ch = P.find(p => p[1] != null); return `<div class="li isr">${thumb(s)}<span class="lt">${esc(s.title)}<span class="isc">${P.map(([t]) => `<em>${esc(t)}</em>`).join("")}</span></span><span class="isa"><button type="button" class="sec sm" onclick="goSer('${k}',${i})">Sửa bộ</button>${ch ? `<button type="button" class="sec sm" onclick="goEdit('${k}',${i},${ch[1]})">Mở chương</button>` : ""}</span></div>` };
-  return `<h4>Việc cần sửa <span class="cnt">${L.length} bộ</span></h4><div class="lst">${L.slice(0, 6).map(row).join("")}</div>${L.length > 6 ? `<details class="ismore"><summary>Xem thêm ${L.length - 6} bộ</summary><div class="lst">${L.slice(6).map(row).join("")}</div></details>` : ""}`;
+  return `<h4 id="d_iss">Việc cần sửa <span class="cnt">${L.length} bộ</span></h4><div class="lst">${L.slice(0, 6).map(row).join("")}</div>${L.length > 6 ? `<details class="ismore"><summary>Xem thêm ${L.length - 6} bộ</summary><div class="lst">${L.slice(6).map(row).join("")}</div></details>` : ""}`;
 }
 /* ===== Lưu nháp khung Thêm chương (chương chữ) trên máy này ===== */
 const chdKey = () => "chd:" + $("#c_ser").value;
@@ -287,7 +287,7 @@ const NI = {
   man: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'
 };
-const TABS = [["dash", "Tổng quan"], ["—", "Truyện"], ["ws", "Bộ truyện"], ["genre", "Thể loại"], ["—", "Game và công cụ"], ["proj", "Tiện ích"], ["dich", "Công cụ dịch"], ["—", "Khác"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý"]];
+const TABS = [["dash", "Tổng quan"], ["ws", "Bộ truyện"], ["dich", "Công cụ dịch"], ["—", "Nội dung khác"], ["genre", "Thể loại"], ["proj", "Tiện ích"], ["link", "Liên kết"], ["vid", "Video"], ["—", "Hệ thống"], ["game", "Tu luyện"], ["site", "Cài đặt trang web"], ["hist", "Dung lượng và lịch sử"], ["man", "Quản lý nội dung"]];
 const PT = { edit: "Sửa chương", vol: "Tập và bìa tập", series: "Bộ truyện", chap: "Thêm chương", tr: "Dịch chương", imp: "Nhập từ file" };
 /* Các trang chỉ mở được từ bên trong một bộ (không có trên menu) */
 const HID = ["series", "chap", "tr", "imp"];
@@ -300,7 +300,7 @@ function kdOpen() {
   const el = $("#kdich"); if (!el || el.dataset.on || !window.KDICH) return; el.dataset.on = "1"; let setGl = null;
   const on = PROV.filter(p => p.on).length;
   KDICH.mount(el, { title: "", lead: "Dịch nhanh một đoạn bất kỳ (tin tức, lời tác giả, đoạn truyện chưa muốn đăng) mà không cần tạo chương. Muốn dịch và đăng thành chương thì dùng Dịch chương mới trong từng bộ.",
-    ai: (prompt, q) => gem(prompt, q), aiHint: on ? `Đang dùng ${on} dịch vụ AI đã cài ở mục Dịch chương (Cài đặt dịch tự động). Dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp.` : 'Chưa bật dịch vụ AI nào. Mở một bộ › Dịch chương mới › Cài đặt dịch tự động để thêm khóa (Gemini có gói miễn phí).',
+    ai: (prompt, q) => gem(prompt, q), aiHint: on ? `Đang dùng ${on} dịch vụ AI đã cài ở nút AI góc trên. Dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp.` : 'Chưa bật dịch vụ AI nào. Bấm nút AI ở góc trên để thêm khóa (Gemini có gói miễn phí).',
     glPick: `<label class="tdxst">Lấy bảng tên của một bộ<select id="kd_glser"><option value="">Chọn bộ truyện</option>${data.novels.map(s => canEd(s) ? `<option value="${esc(s.slug)}">${esc(s.title)}</option>` : "").join("")}</select></label>`,
     setGl: f => { setGl = f } });
   { const sec = () => el.querySelectorAll("button.btn:not(.pri):not(.sec)").forEach(b => b.classList.add("sec")); sec(); new MutationObserver(sec).observe(el, { childList: true, subtree: true }) } const gd = el.querySelector(".tdxd"); if (gd) gd.open = true;
@@ -701,7 +701,7 @@ function wsDraw() {
   const s = wsS(); if (!s) return wsHome();
   if (!WS.dirty || !WS.W) WS.W = s.chapters.map(c => ({ ...c, _o: c }));
   const W = WS.W, k = WS.k, kind = k === "manga" ? "manga" : "novel", vs = [...new Set(W.map(wsVol).filter(Boolean))];
-  $("#ptitle").textContent = "Bộ truyện"; $("#ws_t").textContent = s.title;
+  $("#ptitle").textContent = s.title; $("#ws_t").textContent = s.title;
   $("#ws_m").textContent = `${k === "manga" ? "Manga" : s.format || "Light Novel"}, ${s.status || "Đang dịch"}, ${s.chapters.length} chương${vs.length ? ", " + vs.length + " tập" : ""}`;
   $("#ws_cvw").style.setProperty("--h", hueOf(s.title)); $("#ws_cv").src = imgSrc(s.cover); $("#ws_web").href = `index.html#${kind}/${s.slug}`; $("#ws_imp").hidden = k === "manga"; $("#ws_vc").hidden = $("#ws_fnb").hidden = k === "manga"; if (k === "manga") $("#ws_vcbox").hidden = true; $("#ws_tr").hidden = k === "manga"; $("#ws_mb").hidden = k !== "manga"; if (k !== "manga") $("#ws_mbox").hidden = true;
   const runs = []; W.forEach((c, j) => { const v = wsVol(c), r = runs[runs.length - 1]; if (r && r.v === v) r.js.push(j); else runs.push({ v, js: [j] }) });
@@ -943,7 +943,7 @@ function impTrSync() { // dùng chung cài đặt và bảng tên với mục D�
   if ($("#i_ser").value !== "" && $("#t_ser").value !== $("#i_ser").value && data.novels[+$("#i_ser").value]) { $("#t_ser").value = $("#i_ser").value; trSer() }
   for (const [a, b] of [["i_tsrc", "t_src"], ["i_tgen", "t_genre"]]) { if (!$("#" + a).options.length) $("#" + a).innerHTML = $("#" + b).innerHTML; $("#" + a).value = $("#" + b).value }
   const n = trGl().length, on = PROV.filter(p => p.on).length;
-  $("#i_trsum").textContent = on ? `${n ? `Bảng tên của bộ có ${n} tên. ` : "Bộ này chưa có bảng tên, sẽ tự tạo khi dịch. "}Đang bật ${on} dịch vụ AI.` : "Chưa bật dịch vụ AI nào: vào mục Dịch chương, mở Cài đặt dịch tự động để thêm key.";
+  $("#i_trsum").textContent = on ? `${n ? `Bảng tên của bộ có ${n} tên. ` : "Bộ này chưa có bảng tên, sẽ tự tạo khi dịch. "}Đang bật ${on} dịch vụ AI.` : "Chưa bật dịch vụ AI nào. Bấm Cài đặt dịch vụ AI (hoặc nút AI ở góc trên) để thêm key.";
   $("#i_tundo").hidden = !IMP.some(x => x.orig);
 }
 [["i_tsrc", "t_src"], ["i_tgen", "t_genre"]].forEach(([a, b]) => $("#" + a).addEventListener("change", () => { $("#" + b).value = $("#" + a).value; $("#" + b).dispatchEvent(new Event("change")) }));
@@ -1000,7 +1000,7 @@ async function impTrOne(x, n, N, t0) {
 }
 $("#i_tgo").onclick = async () => {
   if (impTrOn) return; impTrSync();
-  if (!PROV.some(p => p.on)) return log("❌ Chưa bật dịch vụ AI nào. Vào mục Dịch chương, mở Cài đặt dịch tự động để thêm key (Gemini có gói miễn phí).");
+  if (!PROV.some(p => p.on)) return log("❌ Chưa bật dịch vụ AI nào. Bấm nút AI ở góc trên để thêm key (Gemini có gói miễn phí).");
   const L = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && x.type === "text" && !x.tr);
   if (!L.length) return log(IMP.some(x => x.tr) ? "Các chương đã chọn đều đã dịch xong." : "Hãy chọn ít nhất một chương chữ để dịch.");
   const fast = $("#t_mode").value === "fast", chars = L.reduce((a, [x]) => a + x.body.filter(l => !IMGM.test(l)).join("").length, 0);
@@ -1230,6 +1230,7 @@ async function trLoadKey() {
 }
 function pvRender() {
   $("#pv_list").innerHTML = PROV.map((p, i) => `<div class="li"><input type="checkbox" data-pon="${i}" ${p.on ? "checked" : ""} title="Bật hoặc tắt dịch vụ này"><span class="lt">${i + 1}. ${esc(pvName(p))} <em>${p.key ? "key …" + esc(p.key.slice(-4)) : "không có key"}${p.url ? ", " + esc(p.url) : ""}</em></span><span class="pvs" id="pvs${i}"></span><button type="button" class="sec sm" data-pmod="${i}" title="Chọn model khác cho dịch vụ này">Đổi model</button><button type="button" class="sec sm" data-pkey="${i}" title="Dán key mới cho dịch vụ này">Đổi key</button><button type="button" class="sec sm" data-pt="${i}">Kiểm tra</button><button type="button" class="sec sm" data-pm="${i}|-1" title="Ưu tiên lên"${i ? "" : " disabled"}>↑</button><button type="button" class="sec sm" data-pm="${i}|1" title="Ưu tiên xuống"${i < PROV.length - 1 ? "" : " disabled"}>↓</button><button type="button" class="dng sm" data-px="${i}">Xóa</button></div>`).join("") || '<p class="mu">Chưa có dịch vụ nào. Thêm ít nhất một dịch vụ bên dưới để dùng dịch tự động.</p>';
+  if (window.aiChip) aiChip();
 }
 /* Lấy danh sách model thật mà key này dùng được */
 const PVX = /(embed|aqa|imagen|veo|tts|image|audio|realtime|transcribe|whisper|moderation|guard|orpheus|playai|search|computer-use|robotics|live|dall-e|davinci|babbage|instruct|codex|sora)/i;
@@ -1341,7 +1342,7 @@ async function callOne(p, prompt, o = {}) {
 }
 async function gem(prompt, o = {}) {
   const L = PROV.map((p, i) => [p, i]).filter(([p]) => p.on);
-  if (!L.length) throw new Error("Chưa có dịch vụ AI nào đang bật. Mở Cài đặt dịch tự động để thêm.");
+  if (!L.length) throw new Error("Chưa có dịch vụ AI nào đang bật. Bấm nút AI ở góc trên để thêm.");
   const errs = new Map();
   for (let round = 0; round < 3; round++) {
     for (const [p, i] of L) {
@@ -1609,15 +1610,19 @@ ${rec.length ? `<h4>Chương mới đăng</h4><div class="lst">${rec.slice(0, 8)
   const drafts = []; try { for (let x = 0; x < localStorage.length; x++) { const key = localStorage.key(x); if (!key.startsWith("dr:")) continue; const d = JSON.parse(localStorage.getItem(key) || "{}"); if ((d.i || "").trim() || (d.o || "").trim()) drafts.push({ s: data.novels.find(n => n.slug === key.slice(3)), slug: key.slice(3), d }) } } catch (e) {}
   const qa = [["series", "Thêm bộ truyện mới", "$('#ws_new').click()"], ["chap", "Đăng chương", "tab('ws');wsHome('chap')"], ["tr", "Dịch chương mới", "tab('ws');wsHome('tr')"], ["man", "Quản lý nội dung", "tab('man')"]];
   const bw = bkDays() == null || bkDays() > 7;
-  el.innerHTML = `<div class="dgrid"><div class="dmain">${bw ? `<div class="bkwarn"><b>${bkDays() == null ? "Chưa có bản sao lưu" : `Đã ${bkDays()} ngày chưa sao lưu`}</b><span>Chương và ảnh chỉ đang nằm trên GitHub. Tải bản sao lưu để giữ một bản trên máy.</span><button type="button" onclick="backupDl()">Sao lưu ngay</button></div>` : ""}${szBanner()}<div class="stats"><div class="stat"><b>${data.novels.filter(s => s.format !== "Web Novel").length}</b><span>Light Novel</span></div><div class="stat"><b>${data.novels.filter(s => s.format === "Web Novel").length}</b><span>Web Novel</span></div><div class="stat"><b>${data.manga.length}</b><span>Manga</span></div><div class="stat"><b>${nch.toLocaleString("vi-VN")}</b><span>Chương đã đăng</span></div><div class="stat"><b>${nw.toLocaleString("vi-VN")}</b><span>Chữ đã dịch</span></div></div>
+  const nIss = issues().length, wk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), nNew = rec.filter(r => (r.c.date || "") >= wk).length, bd = bkDays();
+  const tile = (n, l, sub, cls, go) => `<button type="button" class="dtile ${cls}" onclick="${go}"><b>${n}</b><span>${l}</span><small>${sub}</small></button>`;
+  const tiles = `<div class="dtiles">${tile(nIss, "Bộ cần sửa", nIss ? "thiếu thông tin hoặc trùng tên chương" : "mọi bộ đều ổn", nIss ? "bad" : "okk", "dGo('d_iss')")}${tile(drafts.length, "Bản dịch dở", drafts.length ? "đang lưu trên máy này" : "không có bản nháp", drafts.length ? "warn" : "okk", drafts.length ? "dGo('d_dr')" : "tab('ws');wsHome('tr')")}${tile(bd == null ? "Chưa" : bd, bd == null ? "sao lưu lần nào" : "ngày chưa sao lưu", bw ? "bấm để tải bản sao lưu" : "đã sao lưu gần đây", bw ? "bad" : "okk", "backupDl()")}${tile(nNew, "Chương mới", "đăng trong 7 ngày qua", "info", "dGo('d_new')")}</div>`;
+  el.innerHTML = `<div class="dgrid"><div class="dmain">${tiles}${szBanner()}<h4>Kho truyện</h4><div class="stats"><div class="stat"><b>${data.novels.filter(s => s.format !== "Web Novel").length}</b><span>Light Novel</span></div><div class="stat"><b>${data.novels.filter(s => s.format === "Web Novel").length}</b><span>Web Novel</span></div><div class="stat"><b>${data.manga.length}</b><span>Manga</span></div><div class="stat"><b>${nch.toLocaleString("vi-VN")}</b><span>Chương đã đăng</span></div><div class="stat"><b>${nw.toLocaleString("vi-VN")}</b><span>Chữ đã dịch</span></div></div>
 <h4>Làm nhanh</h4><div class="qa">${qa.map(([k, l, x]) => `<button type="button" onclick="${x}"><svg class="i" viewBox="0 0 24 24">${NI[k]}</svg>${l}</button>`).join("")}</div>
 ${issuesHtml()}
 <h4>Bảo trì</h4><div id="dsz" class="dsz">${szMini()}</div><p class="bkln">${bkLine()} "Tải bản sao lưu" lưu thông tin các bộ và bảng tên riêng. "Tải toàn bộ kho" tải cả nội dung chương và ảnh từ GitHub.</p><div class="acts" style="margin-top:8px"><button type="button" onclick="backupDl()">Tải bản sao lưu</button><button type="button" class="sec" onclick="bkRepoZip()" title="Tải cả chương và ảnh, dùng khi cần dựng lại web từ đầu">Tải toàn bộ kho (chương và ảnh)</button><button type="button" class="sec" onclick="$('#bk_in').click()">Khôi phục từ bản sao lưu</button><button type="button" class="sec" onclick="regenShare()">Tạo lại trang chia sẻ cho tất cả bộ</button>${/^[a-z0-9-]+$/i.test(data.site?.gc || "") ? `<a class="btnl" href="https://${data.site.gc}.goatcounter.com" target="_blank" rel="noopener">Xem thống kê lượt xem</a>` : ""}</div><p class="mu" style="margin-top:6px">Nên tải bản sao lưu trước những thay đổi lớn như gộp thể loại hay gỡ bộ truyện.</p><p class="mu" style="margin-top:6px">Trang chia sẻ giúp link từng bộ hiện đúng bìa, tên và tóm tắt khi dán lên Discord, Facebook. Bộ mới hoặc vừa sửa được tạo tự động; nút này dùng cho các bộ đăng từ trước.</p>
-${drafts.length ? `<h4>Bản dịch đang dở trên máy này</h4><div class="lst">${drafts.map(({ s, slug, d }) => `<div class="li"><span class="lt">${esc(s ? s.title : slug)}${d.t ? ` <em>${esc(d.t)}</em>` : ""}</span><small>${(d.o || "").trim() ? d.o.trim().split(/\s+/).length.toLocaleString("vi-VN") + " chữ" : "chưa dịch"}</small><button type="button" class="sec sm" onclick="openDraft('${esc(slug)}')">Mở</button></div>`).join("")}</div>` : ""}
-<h4>Chương mới đăng</h4>${rec.length ? `<div class="lst">${rec.slice(0, 8).map(r => `<div class="li">${thumb(r.s)}<span class="lt">${esc(r.s.title)} <em>${r.c.vol ? esc(r.c.vol) + ", " : ""}${esc(r.c.t)}</em></span><small>${r.c.date || ""}</small><button type="button" class="sec sm" onclick="goEdit('${r.k}',${r.i},${r.j})">Sửa</button></div>`).join("")}</div>` : '<p class="mu">Chưa có chương nào. Tạo bộ truyện rồi đăng chương đầu tiên.</p>'}</div>
+${drafts.length ? `<h4 id="d_dr">Bản dịch đang dở trên máy này</h4><div class="lst">${drafts.map(({ s, slug, d }) => `<div class="li"><span class="lt">${esc(s ? s.title : slug)}${d.t ? ` <em>${esc(d.t)}</em>` : ""}</span><small>${(d.o || "").trim() ? d.o.trim().split(/\s+/).length.toLocaleString("vi-VN") + " chữ" : "chưa dịch"}</small><button type="button" class="sec sm" onclick="openDraft('${esc(slug)}')">Mở</button></div>`).join("")}</div>` : ""}
+<h4 id="d_new">Chương mới đăng</h4>${rec.length ? `<div class="lst">${rec.slice(0, 8).map(r => `<div class="li">${thumb(r.s)}<span class="lt">${esc(r.s.title)} <em>${r.c.vol ? esc(r.c.vol) + ", " : ""}${esc(r.c.t)}</em></span><small>${r.c.date || ""}</small><button type="button" class="sec sm" onclick="goEdit('${r.k}',${r.i},${r.j})">Sửa</button></div>`).join("")}</div>` : '<p class="mu">Chưa có chương nào. Tạo bộ truyện rồi đăng chương đầu tiên.</p>'}</div>
 <aside class="stp" id="stp" aria-label="Khu Sáng tác"></aside></div>`;
   stPanel(); szPeek();
 }
+function dGo(id) { const e = document.getElementById(id); if (!e) return; e.scrollIntoView({ behavior: "smooth", block: "start" }); e.classList.remove("dflash"); void e.offsetWidth; e.classList.add("dflash") }
 /* ===== Bảng Khu Sáng tác bên phải trang Tổng quan ===== */
 let STP = null;
 async function stPanel(force) {
@@ -2682,7 +2687,7 @@ function ttRv(id, w, b) { const ta = $("#" + id); if (!ttRV[id]) { if (!window.K
     const sl = ttSlug(id), s = data.novels.find(x => x.slug === sl) || {}, gn = (s.genres || []).join(" ").toLowerCase(), box = document.createElement("div"); box.className = "ttrvw"; w.after(box);
     ttRV[id] = KDICH.rvMount(box, { what: "chương", genre: /tu tiên|tiên hiệp|kiếm hiệp|võ thuật|cổ đại|huyền huyễn|cung đấu|wuxia|xianxia/.test(gn) ? "tienhiep" : /isekai|fantasy|dị giới|chuyển sinh/.test(gn) ? "isekai" : /đô thị|ngôn tình|hiện đại/.test(gn) ? "dothi" : /học đường|slice|hài hước|romcom|đời thường|school/.test(gn) ? "ln" : "auto",
       getText: () => ta.value, setText: v => { ta.value = v; ta.dispatchEvent(new Event("input", { bubbles: true })) }, skip: l => /^\[img:/i.test(l) || /^\[\^\d+\]:/.test(l) || /^([*\-–—=~·•]\s*){3,}$/.test(l),
-      gl: () => (sl && (ls.get("gl:" + sl) || GL[sl])) || "", ai: (p, q) => gem(p, q), cost: () => PROV.some(p => p.on) ? "Chi phí: tùy dịch vụ AI đang bật ở Cài đặt dịch tự động (dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp)." : '<b>Chưa bật dịch vụ AI nào.</b> Mở một bộ › Dịch chương mới › Cài đặt dịch tự động để thêm khóa (Gemini có gói miễn phí).',
+      gl: () => (sl && (ls.get("gl:" + sl) || GL[sl])) || "", ai: (p, q) => gem(p, q), cost: () => PROV.some(p => p.on) ? "Chi phí: tùy dịch vụ AI đang bật (nút AI ở góc trên) (dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp)." : '<b>Chưa bật dịch vụ AI nào.</b> Bấm nút AI ở góc trên để thêm khóa (Gemini có gói miễn phí).',
       onClose: () => b.setAttribute("aria-expanded", "false") });
     const sec = () => box.querySelectorAll("button.btn:not(.pri):not(.sec)").forEach(x => x.classList.add("sec")); sec(); new MutationObserver(sec).observe(box, { childList: true, subtree: true }) } // nút phụ theo kiểu trang quản trị
   if (!ta.value.trim() && !ttRV[id].on) return ttMsg(id, "Chưa có nội dung để rà soát.");
@@ -2690,7 +2695,7 @@ function ttRv(id, w, b) { const ta = $("#" + id); if (!ttRV[id]) { if (!window.K
 function ttBar(id) {
   const ta = $("#" + id); if (!ta || $(`#tt_${id}`)) return;
   const w = document.createElement("div"); w.className = "ttb"; w.id = "tt_" + id;
-  w.innerHTML = `${Object.entries(TTF).map(([k, v]) => `<button type="button" class="sec sm" data-tt="${k}" title="${esc(v.h)}">${esc(v.t)}</button>`).join("")}<button type="button" class="sec sm" data-tt="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="sec sm" data-tt="fn" aria-expanded="false" title="Thêm lời giải thích cho một từ hoặc câu. Người đọc thấy số nhỏ, bấm vào để đọc, giống Hako">Chú thích</button><button type="button" class="sec sm" data-tt="vc" aria-expanded="false" title="Tìm từ viết sai, đặt dấu sai chỗ, lỗi dấu câu. Chạy ngay trên máy, không cần mạng">Soát chính tả</button><button type="button" class="sec sm" data-tt="rv" aria-expanded="false" title="AI đề xuất cách viết hay hơn, bạn duyệt từng đoạn. Dùng các dịch vụ AI đã cài ở Cài đặt dịch tự động">Rà soát văn phong</button><button type="button" class="sm lnk ttu" hidden>Hoàn tác</button><small class="mu ttm" aria-live="polite"></small>
+  w.innerHTML = `${Object.entries(TTF).map(([k, v]) => `<button type="button" class="sec sm" data-tt="${k}" title="${esc(v.h)}">${esc(v.t)}</button>`).join("")}<button type="button" class="sec sm" data-tt="rp" aria-expanded="false">Tìm và thay</button><button type="button" class="sec sm" data-tt="fn" aria-expanded="false" title="Thêm lời giải thích cho một từ hoặc câu. Người đọc thấy số nhỏ, bấm vào để đọc, giống Hako">Chú thích</button><button type="button" class="sec sm" data-tt="vc" aria-expanded="false" title="Tìm từ viết sai, đặt dấu sai chỗ, lỗi dấu câu. Chạy ngay trên máy, không cần mạng">Soát chính tả</button><button type="button" class="sec sm" data-tt="rv" aria-expanded="false" title="AI đề xuất cách viết hay hơn, bạn duyệt từng đoạn. Dùng các dịch vụ AI đã cài ở nút AI góc trên">Rà soát văn phong</button><button type="button" class="sm lnk ttu" hidden>Hoàn tác</button><small class="mu ttm" aria-live="polite"></small>
 <div class="ttrp" hidden><label for="ttp_${id}">Mỗi dòng một cặp <code>từ cũ = từ mới</code>, ví dụ đổi tên nhân vật. Bảng này được nhớ riêng cho từng bộ trên máy này.</label><textarea id="ttp_${id}" rows="4" placeholder="Kazuto = Kirito&#10;Asuna-san = chị Asuna"></textarea><div class="acts"><button type="button" class="sm" data-tt="rpgo">Thay trong chương này</button></div></div><div class="ttfn" hidden><p class="fnsel"></p><label for="ttf_${id}">Lời giải thích</label><textarea id="ttf_${id}" rows="2" placeholder="Ví dụ: Senpai: cách gọi người học khóa trên hoặc vào làm trước mình"></textarea><div class="acts"><button type="button" class="sm" data-tt="fnadd">Thêm chú thích</button><button type="button" class="sec sm" data-tt="fncancel" hidden>Thôi sửa</button></div><div class="fnl"></div></div><div class="scp" hidden aria-live="polite"></div>`;
   ta.before(w);
   w.onclick = e => {
@@ -2814,7 +2819,7 @@ function vcFix(id, L, pick) {
 }
 async function vcAI(id) {
   const st = vcSt(id), ta = $("#" + id); if (st.busy) { st.stop = true; st.msg = "Đang dừng sau phần hiện tại..."; return vcDraw(id) }
-  if (!PROV.some(q => q.on)) { st.msg = "Chưa bật dịch vụ AI nào. Vào mục Dịch chương, mở Cài đặt dịch tự động để thêm key (Gemini có gói miễn phí)."; return vcDraw(id) }
+  if (!PROV.some(q => q.on)) { st.msg = "Chưa bật dịch vụ AI nào. Bấm nút AI ở góc trên để thêm key (Gemini có gói miễn phí)."; return vcDraw(id) }
   const parts = []; let cur = ""; for (const l of ta.value.split("\n")) { if (/^\s*\[img:[^\]]*\]\s*$/i.test(l)) continue; if (cur && cur.length + l.length > 2500) { parts.push(cur); cur = "" } cur += l + "\n" } if (cur.trim()) parts.push(cur);
   if (!parts.length) return; st.busy = true; st.stop = false; let found = 0, k = 0;
   try { for (; k < parts.length && !st.stop; k++) { st.msg = `AI đang soát phần ${k + 1}/${parts.length}...`; vcDraw(id); const r = await gem(VNC.aiPrompt(parts[k].trim())); for (const x of VNC.aiParse(r, parts[k])) if (!st.ai.some(a => a.w.toLowerCase() === x.w.toLowerCase())) { st.ai.push({ w: x.w.toLowerCase(), f: x.f[0].toLowerCase() === x.f[0] ? x.f[0] : x.f[0][0].toLowerCase() + x.f[0].slice(1), m: x.m }); found++ } }
