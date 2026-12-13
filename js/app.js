@@ -566,16 +566,20 @@ const P = {
     return sec(`Thể loại: ${esc(g)}`, "the-loai", items.length ? `<div class="series">${items.join("")}</div>` : EMPTY);
   },
 };
-let RS = { fs: 18, lh: 1.9, ff: "lora", bg: "", w: "m" }; try { Object.assign(RS, JSON.parse(ls.get("rs") || "{}")) } catch (e) {}
+let RS = { fs: 18, lh: 1.9, ff: "lora", bg: "", w: "m", dq: "" }; try { Object.assign(RS, JSON.parse(ls.get("rs") || "{}")) } catch (e) {}
 function applyRS() { const st = document.documentElement.style; st.setProperty("--fs", RS.fs + "px"); st.setProperty("--lh", RS.lh); st.setProperty("--rw", { n: "640px", m: "760px", w: "960px" }[RS.w] || "760px"); const r = $("#rd.novel"); if (r) r.className = `rd novel ${RS.ff} ${RS.bg}${r.classList.contains("kdx") ? " kdx kadp" : ""}`; if (r && r.classList.contains("kdx") && window.ST && ST.kAdapt) ST.kAdapt(r); ls.set("rs", JSON.stringify(RS)); rsPanel() }
-function rsetv(k, v) { RS[k] = v; applyRS() }
+function rsetv(k, v) { if (k === "dq") return rsDq(v); RS[k] = v; applyRS() }
+// Dấu lời thoại: "vn" đổi 「」『』 sang “ ” ‘ ’ ngay trên trang, chữ gốc của chương không đổi
+const DQV = x => x.replace(/「/g, "“").replace(/」/g, "”").replace(/『/g, "‘").replace(/』/g, "’");
+function dqApply(root) { if (!root || RS.dq !== "vn") return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (/[「」『』]/.test(n.nodeValue)) n.nodeValue = DQV(n.nodeValue) } }
+function rsDq(v) { const was = RS.dq; RS.dq = v; applyRS(); if (v === "vn") dqApply($("#rd.novel")); else if (was === "vn") { const y = scrollY; route(); setTimeout(() => scrollTo(0, y), 350) } }
 function rsToggle(open) { const p = $("#rsp"); if (!p) return; const o = open ?? p.hidden; p.hidden = !o; document.querySelectorAll("#rsb, .mobile-reader-nav [data-settings]").forEach(b => b.setAttribute("aria-expanded", String(o))); if (o) rsPanel() }
 function rsPanel() {
   const p = $("#rsp"); if (!p || p.hidden) return;
   const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${RS[k] === v ? "on" : ""}" data-v="${v}" onclick="rsetv('${k}','${v}')">${l}</button>`).join("")}</div>`;
   const step = (k, val, unit) => `<div class="stp"><button onclick="rset('${k}',-1)" aria-label="Giảm">−</button><b>${val}${unit}</b><button onclick="rset('${k}',1)" aria-label="Tăng">+</button></div>`;
   p.innerHTML = `<div class="rsh"><b>Tùy chỉnh đọc</b><button class="x" onclick="rsToggle(false)" aria-label="Đóng">✕</button></div>` + (p.dataset.kind === "novel"
-    ? `<label>Cỡ chữ</label>${step("fs", RS.fs, "px")}<label>Giãn dòng</label>${step("lh", RS.lh, "")}<label>Kiểu chữ</label>${seg("ff", [["lora", "Lora"], ["merri", "Merriweather"], ["sans", "Không chân"], ["serif", "Noto Serif"], ["bfort", "Beaufort"]])}<label>Màu nền</label>${seg("bg", [["", "Mặc định"], ["sepia", "Giấy cũ"], ["night", "Đen"]])}<label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`
+    ? `<label>Cỡ chữ</label>${step("fs", RS.fs, "px")}<label>Giãn dòng</label>${step("lh", RS.lh, "")}<label>Kiểu chữ</label>${seg("ff", [["lora", "Lora"], ["merri", "Merriweather"], ["sans", "Không chân"], ["serif", "Noto Serif"], ["bfort", "Beaufort"]])}<label>Màu nền</label>${seg("bg", [["", "Mặc định"], ["sepia", "Giấy cũ"], ["night", "Đen"]])}<label>Dấu lời thoại</label>${seg("dq", [["", "Như bản dịch"], ["vn", "Kiểu Việt “ ”"]])}<label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`
     + `<a class="rsmore" href="#cai-dat/doc">${ic(I.gear)}Cài đặt khác: nghe truyện, giao diện</a>`
     : `<label>Cách đọc</label><div class="seg"><button class="${ls.get("mm") === "page" ? "" : "on"}" onclick="ls.set('mm','scroll');route()">Cuộn dọc</button><button class="${ls.get("mm") === "page" ? "on" : ""}" onclick="ls.set('mm','page');route()">Lật trang</button></div><label>Độ rộng khung đọc</label>${seg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]])}`);
 }
@@ -926,6 +930,7 @@ ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" ar
         if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
       }
     }
+    if (RS.dq === "vn") t = DQV(t);
     const IL = [], IMR = /^\[img:\s*((?:novels|images)\/[\w./%-]+\.(?:webp|jpe?g|png|gif|avif)|https:\/\/[^\s|\]"'<>]+\.(?:webp|jpe?g|png|gif|avif)(?:\?[^\s|\]"'<>]*)?)\s*(?:\|\s*([^\]]*))?\]$/i;
     const FN = new Map(), ORD = new Map(), LN = [];
     for (const l of t.split(/\n+/).map(l => l.trim()).filter(Boolean)) { const m = FNDEF.exec(l); if (m) FN.set(m[1], (FN.has(m[1]) ? FN.get(m[1]) + " " : "") + m[2].trim()); else LN.push(l) }
@@ -1083,6 +1088,18 @@ const BM = (() => {
 })();
 window.BM = BM;
 let readerRouteVersion = 0;
+/* Trang đọc: điện thoại cuộn xuống thì ẩn hai thanh trên cho rộng chỗ đọc, cuộn lên là hiện lại;
+   máy tính chỉ hiện ô "Còn khoảng X phút đọc" lúc đang cuộn để không đè lên chữ */
+let RDY = 0, RFT = 0;
+addEventListener("scroll", () => {
+  const rd = document.getElementById("rd"), y = scrollY, b = document.body;
+  if (!rd || b.classList.contains("reader-focus")) { if (b.classList.contains("rdh")) b.classList.remove("rdh"); RDY = y; return }
+  b.classList.add("rft-on"); clearTimeout(RFT); RFT = setTimeout(() => b.classList.remove("rft-on"), 1600);
+  if (!matchMedia("(max-width:760px)").matches || y < 160) { b.classList.remove("rdh"); RDY = y; return }
+  const d = y - RDY; if (Math.abs(d) < 10) return;
+  const open = $("#rsp") && !$("#rsp").hidden; b.classList.toggle("rdh", d > 0 && !open); RDY = y;
+}, { passive: true });
+addEventListener("hashchange", () => document.body.classList.remove("rdh", "rft-on"));
 function route() {
   const renderVersion = ++readerRouteVersion, renderHash = location.hash;
   BM.off(); stopReaderTools(); stopManga(); if (window.TTS) TTS.route();
