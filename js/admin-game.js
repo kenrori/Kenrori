@@ -65,9 +65,42 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
     if (r.status === 429) throw new Error("VNDB đang giới hạn lượt tìm, chờ một phút rồi thử lại.");
     const j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error("VNDB báo lỗi " + r.status); return j;
   }
+  // Kitsu (JSON:API, không cần khóa)
+  async function KT(path) {
+    let r; try { r = await fetch("https://kitsu.io/api/edge" + path) } catch (e) { throw new Error("Không kết nối được Kitsu. Thử lại sau ít phút.") }
+    if (r.status === 429) throw new Error("Kitsu đang giới hạn lượt tìm, chờ một phút rồi thử lại.");
+    const j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error("Kitsu báo lỗi " + r.status); return j;
+  }
+  // Bangumi (bgm.tv): mạnh về game và visual novel, tên gốc tiếng Nhật
+  let bgT = 0;
+  async function BG(path, body) {
+    const w = Math.max(0, bgT + 260 - Date.now()); bgT = Date.now() + w; if (w) await new Promise(r => setTimeout(r, w));
+    let r; try { r = await fetch("https://api.bgm.tv" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) } catch (e) { throw new Error("Không kết nối được Bangumi. Thử lại sau ít phút.") }
+    if (r.status === 429) throw new Error("Bangumi đang giới hạn lượt tìm, chờ một phút rồi thử lại.");
+    const j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error("Bangumi báo lỗi " + r.status); return j;
+  }
+  // Wiki (Fandom, wiki.gg và các trang MediaWiki khác): đọc qua api.php
+  async function WK(api, params) {
+    const u = api + "?" + new URLSearchParams({ format: "json", formatversion: "2", origin: "*", ...params });
+    let r; try { r = await fetch(u) } catch (e) { throw new Error("Không đọc được wiki này. Có thể wiki chặn truy cập từ trình duyệt, hoặc địa chỉ chưa đúng.") }
+    const j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error("Wiki báo lỗi " + r.status); if (j.error) throw new Error("Wiki báo lỗi: " + (j.error.info || j.error.code)); return j;
+  }
+  async function wkApi(q) { // tìm api.php của wiki từ link người dùng dán
+    let U; try { U = new URL(/^https?:\/\//i.test(q) ? q : "https://" + q) } catch (e) { throw new Error("Dán link wiki, ví dụ https://genshin-impact.fandom.com") }
+    if (U.protocol !== "https:" || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(U.hostname)) throw new Error("Link wiki phải bắt đầu bằng https://");
+    const m = /\/wiki\/(?:Category|Thể_loại|Danh_mục):(.+)$/i.exec(decodeURIComponent(U.pathname)), cat = m ? m[1].replace(/_/g, " ") : "";
+    for (const pth of ["/api.php", "/w/api.php"]) { const api = "https://" + U.hostname + pth;
+      try { const j = await WK(api, { action: "query", meta: "siteinfo", siprop: "general" }); return { api, host: U.hostname, cat, site: String(((j.query || {}).general || {}).sitename || U.hostname).replace(/\s+(Wiki|wiki|Fandom)$/, "") } } catch (e) { if (pth === "/w/api.php") throw e } }
+  }
+  const sheHe = t => { const s = (String(t || "").toLowerCase().match(/\b(she|her|hers|herself)\b/g) || []).length, h = (String(t || "").toLowerCase().match(/\b(he|him|his|himself)\b/g) || []).length; return s >= 2 && s > h * 2 ? "f" : h >= 2 && h > s * 2 ? "m" : "x" }; // đoán giới tính từ phần giới thiệu
+  const bgInfo = (ib, keys) => { for (const it of ib || []) { if (keys.includes(it.key) && typeof it.value === "string" && it.value.trim()) return it.value.trim();
+      if (Array.isArray(it.value)) for (const v of it.value) if (v && keys.includes(v.k) && String(v.v || "").trim()) return String(v.v).trim() } return "" };
   const RN = ["N", "R", "SR", "SSR", "UR"], GCG = { f: "Waifu", m: "Husbando", x: "Khác" };
   const rOf = f => f >= 10000 ? 5 : f >= 3000 ? 4 : f >= 800 ? 3 : f >= 150 ? 2 : 1;           // lượt thích AniList
   const rMal = f => f >= 30000 ? 5 : f >= 8000 ? 4 : f >= 2000 ? 3 : f >= 300 ? 2 : 1;        // lượt thích MyAnimeList (thường cao hơn AniList)
+  const rBg = f => f >= 2500 ? 5 : f >= 800 ? 4 : f >= 200 ? 3 : f >= 40 ? 2 : 1;             // số người sưu tập trên Bangumi
+  const rWk = cs => /\b5[- ]?(star|★|sao)/i.test(cs) ? 4 : /\b4[- ]?(star|★|sao)/i.test(cs) ? 3 : 2; // độ hiếm trong game theo danh mục wiki, nếu có
+  const BGR = { "主角": "main", "配角": "side", "客串": "appears" };
   const rVn = role => ({ main: 4, primary: 3, side: 2 })[role] || 1;                           // VNDB không có lượt thích, dựa vào vai trò
   const gOf = g => /^female$/i.test(g || "") ? "f" : /^male$/i.test(g || "") ? "m" : "x";
   const malName = n => /, /.test(n || "") ? n.split(", ").reverse().join(" ") : n || "";
@@ -96,10 +129,39 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
         return (d.results || []).map(x => ({ id: x.id, t: x.title, names: [x.title, x.alttitle, ...(x.titles || []).map(t => t.title)], sub: ["Visual novel", x.alttitle].filter(Boolean).join(", "), cov: vnSafe(x.image) ? x.image.url : "" })) },
       async chars(P, page) { const d = await VN("character", { filters: ["vn", "=", ["id", "=", P.id]], fields: "name,original,sex,image.url,image.sexual,image.violence,vns.id,vns.role", results: 50, page, sort: "name" });
         return { more: !!d.more, list: (d.results || []).filter(x => vnSafe(x.image)).map(x => { const v = (x.vns || []).find(y => y.id === P.id) || {}, sx = (x.sex || [])[0];
-          return { sid: x.id, name: x.name, alt: x.original || "", img: x.image.url, fav: 0, role: v.role, r: rVn(v.role), g: sx === "f" ? "f" : sx === "m" ? "m" : "x" } }).sort((a, b) => b.r - a.r) } } }
+          return { sid: x.id, name: x.name, alt: x.original || "", img: x.image.url, fav: 0, role: v.role, r: rVn(v.role), g: sx === "f" ? "f" : sx === "m" ? "m" : "x" } }).sort((a, b) => b.r - a.r) } } },
+    kitsu: { n: "Kitsu", hint: "anime, manga, thêm ảnh",
+      async find(q) { const e = encodeURIComponent(q), a = await KT(`/anime?filter[text]=${e}&page[limit]=8`), m = await KT(`/manga?filter[text]=${e}&page[limit]=6`);
+        const f = (x, k) => { const t = x.attributes || {}, T = t.titles || {}; return { id: k + "/" + x.id, t: T.en || t.canonicalTitle || T.en_jp, names: [t.canonicalTitle, T.en, T.en_jp, T.ja_jp, ...(t.abbreviatedTitles || [])], sub: [t.subtype || k, T.ja_jp].filter(Boolean).join(", "), cov: ((t.posterImage || {}).small || (t.posterImage || {}).tiny || "") } };
+        return [...(a.data || []).filter(x => !(x.attributes || {}).nsfw).map(x => f(x, "anime")), ...(m.data || []).map(x => f(x, "manga"))] },
+      async chars(P, page) { const d = await KT(`/${P.id}/characters?include=character&page[limit]=20&page[offset]=${(page - 1) * 20}`);
+        const inc = new Map((d.included || []).filter(x => x.type === "characters").map(x => [x.id, x.attributes || {}]));
+        return { more: !!(d.links && d.links.next), list: (d.data || []).map(mc => { const cid = (((mc.relationships || {}).character || {}).data || {}).id, a = inc.get(cid); if (!a) return null; const im = a.image && (a.image.original || a.image.large || a.image.medium), role = (mc.attributes || {}).role;
+          return okU(im) && !/missing/.test(im) ? { sid: String(cid), name: a.canonicalName || (a.names || {}).en || a.name, alt: (a.names || {}).ja_jp || "", img: im, fav: 0, role: role === "main" ? "main" : "side", r: role === "main" ? 3 : 1, g: sheHe(a.description) } : null }).filter(Boolean) } } },
+    bgm: { n: "Bangumi", hint: "game, visual novel, anime",
+      async find(q) { const d = await BG("/v0/search/subjects?limit=12", { keyword: q, filter: { type: [1, 2, 4] } }), TY = { 1: "Sách, manga", 2: "Anime", 4: "Game" };
+        return (d.data || []).map(x => ({ id: x.id, t: x.name, names: [x.name, x.name_cn], sub: [TY[x.type], x.name_cn].filter(Boolean).join(", "), cov: (x.images || {}).small || (x.images || {}).grid || "" })) },
+      async chars(P, page) { if (!P.all) P.all = (await BG(`/v0/subjects/${P.id}/characters`)).filter(x => x.type === 1 && x.images && okU(x.images.large));
+        const part = P.all.slice((page - 1) * 24, page * 24), out = [];
+        for (let i = 0; i < part.length; i += 4) await Promise.all(part.slice(i, i + 4).map(async x => { let d = {}; try { d = await BG(`/v0/characters/${x.id}`) } catch (e) { }
+          const col = ((d.stat || {}).collects) || 0, en = bgInfo(d.infobox, ["英文名", "罗马字", "罗马音", "英文"]);
+          out.push({ sid: String(x.id), name: en || x.name, alt: x.name, img: x.images.large, fav: col, note: col ? n0(col) + " người sưu tập" : "", role: BGR[x.relation] || "appears", r: col ? rBg(col) : x.relation === "主角" ? 3 : 1, g: gOf(d.gender) }) }));
+        return { more: page * 24 < P.all.length, list: out.sort((a, b) => b.fav - a.fav) } } },
+    wiki: { n: "Wiki game", hint: "Fandom, wiki.gg: dán link wiki",
+      async find(q) { const W = await wkApi(q);
+        const cats = W.cat ? [W.cat] : ((await WK(W.api, { action: "query", list: "search", srnamespace: "14", srsearch: "characters", srlimit: "10" })).query.search || []).map(x => x.title.replace(/^[^:]+:/, ""));
+        return cats.map(c => ({ id: { api: W.api, host: W.host, cat: c }, t: W.site, names: [W.site], sub: "Danh mục: " + c + ", " + W.host, cov: "" })) },
+      async chars(P, page) { if (page === 1) P.wc = null; const pages = new Map(); let cont = P.wc || {}, j;
+        do { j = await WK(P.id.api, { action: "query", generator: "categorymembers", gcmtitle: "Category:" + P.id.cat, gcmnamespace: "0", gcmlimit: "50", prop: "pageimages|categories", piprop: "thumbnail", pithumbsize: "480", cllimit: "max", clshow: "!hidden", ...cont });
+          for (const pg of ((j.query || {}).pages || [])) { const o = pages.get(pg.pageid) || { ...pg, categories: [] }; o.thumbnail = o.thumbnail || pg.thumbnail; o.categories.push(...(pg.categories || [])); pages.set(pg.pageid, o) }
+          cont = j.continue || null } while (cont && !j.batchcomplete);
+        P.wc = cont;
+        return { more: !!cont, list: [...pages.values()].filter(x => x.thumbnail && okU(x.thumbnail.source)).map(x => { const cs = x.categories.map(c => c.title).join(" | ");
+          return { sid: P.id.host + "/" + x.pageid, name: x.title, alt: "", img: x.thumbnail.source, fav: 0, note: (cs.match(/\b[45][- ]?(?:star|★|sao)[^|]*/i) || [""])[0].trim(), r: rWk(cs), g: /\bfemale/i.test(cs) ? "f" : /\bmale\b/i.test(cs) ? "m" : "x" } }).sort((a, b) => b.r - a.r) } } }
   };
-  const SRC = { al: "anilist", mal: "mal", vndb: "vndb" }; // tên nguồn lưu trong cơ sở dữ liệu
+  const SRC = { al: "anilist", mal: "mal", vndb: "vndb", kitsu: "kitsu", bgm: "bangumi", wiki: "wiki" }; // tên nguồn lưu trong cơ sở dữ liệu
   const ROLE = { main: "vai chính", primary: "nhân vật chính", side: "nhân vật phụ", appears: "xuất hiện" };
+  const PH = { wiki: "Link wiki, ví dụ https://genshin-impact.fandom.com/wiki/Category:Playable_Characters" }; // gợi ý ô tìm theo nguồn
   const rSel = (v, attr) => `<select ${attr}>${RN.map((n, i) => `<option value="${i + 1}"${+v === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select>`;
   const gSel = (v, attr) => `<select ${attr}>${Object.entries(GCG).map(([k, l]) => `<option value="${k}"${v === k ? " selected" : ""}>${l}</option>`).join("")}</select>`;
   const thumb = u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
@@ -114,7 +176,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
     b.innerHTML = `<p class="mu">Người đọc quay bằng ${esc("Linh Thạch")} hoặc lượt miễn phí (mỗi ngày và khi đọc đủ chương) ở mục <b>Gacha</b> trên thanh bên của web. Gacha chạy riêng, vẫn hoạt động khi Tu luyện đang tắt. Kho có ${n0(R.total)} nhân vật (${n0(R.active)} đang mở), ${n0(R.players)} người đã quay ${n0(R.rolls)} lượt.</p>
 <div class="gcpn"><h4>Thêm nhân vật</h4><p class="mu">Chọn nguồn, tìm tên bộ rồi tích nhân vật muốn thêm. Nhân vật đã có ở nguồn khác sẽ được gộp: ảnh mới thành ảnh phụ, người sở hữu tự chọn ảnh hiển thị. Ảnh lấy thẳng từ trang nguồn. Ảnh VNDB bị đánh dấu gợi cảm hoặc bạo lực sẽ tự bỏ qua.${WO ? " Đang bật chỉ quay waifu: nhân vật nam được bỏ tích sẵn. MyAnimeList không có giới tính, nhớ chọn Waifu trước khi thêm." : ""}</p>
 <div class="gcsrc" role="tablist" aria-label="Nguồn">${Object.entries(PV).map(([k, p]) => `<button type="button" role="tab" class="chip${GCV === k ? " on" : ""}" data-pv="${k}" aria-selected="${GCV === k}"><span><i class="gcd ${k}"></i>${p.n}</span><small>${p.hint}</small></button>`).join("")}</div>
-<div class="g2"><input id="gc_q" placeholder="Tên bộ, ví dụ: Zero no Tsukaima"><button type="button" class="sec" id="gc_go">Tìm trên ${PV[GCV].n}</button></div><div id="gc_sr" class="gcsr"></div><div id="gc_pk"></div></div>
+<div class="g2"><input id="gc_q" placeholder="${esc(PH[GCV] || "Tên bộ, ví dụ: Zero no Tsukaima")}"><button type="button" class="sec" id="gc_go">Tìm trên ${PV[GCV].n}</button></div><div id="gc_sr" class="gcsr"></div><div id="gc_pk"></div></div>
 <div class="gcpn"><h4>Nhập hàng loạt từ AniList</h4><p class="mu">Lấy nhân vật được yêu thích nhất trên AniList, từ cao xuống thấp, tự xếp độ hiếm theo thứ hạng: 0,5% đầu là UR, 2% tiếp là SSR, 7,5% tiếp là SR, 25% tiếp là R, còn lại là N. Nhân vật đã có được giữ nguyên, không bị ghi đè; nhân vật đã thêm từ nguồn khác (trùng tên và tên bộ) không bị tạo thêm bản thứ hai mà được thêm ảnh AniList làm ảnh phụ. Muốn thêm nữa thì tăng số rồi bấm lại, công cụ chạy tiếp từ chỗ cũ. Công cụ chạy chậm để không bị AniList chặn (khoảng 1.300 nhân vật mỗi phút trước khi lọc, 20.000 nhân vật nữ mất chừng 30 đến 40 phút). Cần để trang này mở trong lúc chạy; tạm dừng rồi bấm lại sẽ chạy tiếp từ chỗ cũ.</p>
 <div class="g2"><div><label>Số nhân vật muốn có</label><input type="number" id="gb_n" min="100" max="100000" step="100" value="20000"></div><div><label class="ck" style="margin-top:28px"><input type="checkbox" id="gb_f"${WO ? " checked" : ""}> Chỉ lấy nhân vật nữ</label></div></div>
 <div class="acts"><button type="button" id="gb_go">Bắt đầu</button><button type="button" class="sec" id="gb_stop" hidden>Tạm dừng</button><span class="mu" id="gb_st"></span></div><i class="gbbar"><i id="gb_pb"></i></i></div>
@@ -146,7 +208,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 .gcrt.r2{background:#2f86f0}.gcrt.r3{background:#9b45f5}.gcrt.r4{background:linear-gradient(150deg,#ffe48c,#f2a300);color:#3b2300}.gcrt.r5{background:linear-gradient(90deg,#ff5ef0,#ffd84d,#5effe6,#8f7bff);color:#2a0a3a}
 .gcsrc{gap:10px}.gcsrc .chip{min-width:180px;padding:10px 14px;border-radius:12px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd);border:0}.gcsrc .chip span{display:flex;align-items:center;gap:7px;font-weight:700}
 .gcsrc .chip.on{color:var(--tx);background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(135deg,#8f7bff,#ff4fe6) border-box;border:2px solid transparent;box-shadow:0 6px 16px -10px #ff4fe6;padding:8px 12px}
-.gcd{width:10px;height:10px;border-radius:50%;display:inline-block}.gcd.al{background:#3db4f2}.gcd.mal{background:#2e51a2}.gcd.vndb{background:#7a5af5}
+.gcd{width:10px;height:10px;border-radius:50%;display:inline-block}.gcd.al{background:#3db4f2}.gcd.mal{background:#2e51a2}.gcd.vndb{background:#7a5af5}.gcd.kitsu{background:#f75239}.gcd.bgm{background:#f09199}.gcd.wiki{background:#00a86b}
 .gcpc{--rb:#8c95a8;border:0;box-shadow:inset 0 0 0 1px var(--bd);border-top:4px solid var(--rb);background:var(--bg,#fff);transition:opacity .15s}.gcpc.r2{--rb:#2f86f0}.gcpc.r3{--rb:#9b45f5}.gcpc.r4{--rb:#f2a300}.gcpc.r5{--rb:#ff4fe6}
 .gcpc.mg{outline:0;box-shadow:inset 0 0 0 2px #2f9e6a}.gcpc.dup{outline:0;box-shadow:inset 0 0 0 2px var(--bd);background:repeating-linear-gradient(45deg,transparent 0 8px,#8881 8px 16px)}
 .gcar{border-left:4px solid #8c95a8}.gcar.r2{border-left-color:#2f86f0}.gcar.r3{border-left-color:#9b45f5}.gcar.r4{border-left-color:#f2a300}.gcar.r5{border-left-color:#ff4fe6}
@@ -273,6 +335,10 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
           return (d.data || []).filter(c => malImg(c.images)).map(c => ({ id: c.mal_id, name: malName(c.name), alt: c.name_kanji || "", img: malImg(c.images), sub: c.favorites ? n0(c.favorites) + " lượt thích" : "" })) });
         await tryP("vndb", async () => { const d = await VN("character", { filters: ["search", "=", q], fields: "name,original,image.url,image.sexual,image.violence,vns.title", results: 6 });
           return (d.results || []).filter(c => vnSafe(c.image)).map(c => ({ id: c.id, name: c.name, alt: c.original || "", img: c.image.url, sub: ((c.vns || [])[0] || {}).title || "" })) });
+        await tryP("kitsu", async () => { const d = await KT(`/characters?filter[name]=${encodeURIComponent(q)}&page[limit]=6`);
+          return (d.data || []).map(c => { const a = c.attributes || {}, im = a.image && (a.image.original || a.image.large); return okU(im) && !/missing/.test(im) ? { id: c.id, name: a.canonicalName || a.name, alt: (a.names || {}).ja_jp || "", img: im, sub: "" } : null }).filter(Boolean) });
+        await tryP("bgm", async () => { const d = await BG("/v0/search/characters?limit=6", { keyword: x.name_alt || q });
+          return (d.data || []).filter(c => c.images && okU(c.images.large)).map(c => ({ id: c.id, name: bgInfo(c.infobox, ["英文名", "罗马字"]) || c.name, alt: c.name, img: c.images.large, sub: "" })) });
         IMG.cands.sort((p, r) => sameName(r, tgt) - sameName(p, tgt)); imDraw() });
       else if (a === "cand") { const c = IMG.cands[i]; IMG.pick = { pv: c.pv, name: c.name, imgs: [], on: [], loading: true }; imDraw();
         run(async () => { let L = [c.img];
@@ -281,11 +347,11 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
       else if (a === "add") { const L = IMG.pick.imgs.filter((_, k) => IMG.pick.on[k]); if (!L.length) return; run(async () => { await GC("add_imgs", { items: [{ id: x.id, imgs: L }] }); x.imgs.push(...L.filter(u => !all.includes(u))); IMG.pick = null; list(); log(`✅ Đã thêm ${L.length} ảnh cho ${x.name}`) }) } }
 
     /* ----- Tìm bộ và thêm nhân vật ----- */
-    Q(".gcsrc").onclick = e => { const bt = e.target.closest("[data-pv]"); if (!bt) return; GCV = bt.dataset.pv; QA(".gcsrc .chip").forEach(x => { x.classList.toggle("on", x === bt); x.setAttribute("aria-selected", x === bt) }); Q("#gc_go").textContent = "Tìm trên " + PV[GCV].n; Q("#gc_sr").innerHTML = ""; PK = null; pkDraw() };
+    Q(".gcsrc").onclick = e => { const bt = e.target.closest("[data-pv]"); if (!bt) return; GCV = bt.dataset.pv; QA(".gcsrc .chip").forEach(x => { x.classList.toggle("on", x === bt); x.setAttribute("aria-selected", x === bt) }); Q("#gc_go").textContent = "Tìm trên " + PV[GCV].n; Q("#gc_q").placeholder = PH[GCV] || "Tên bộ, ví dụ: Zero no Tsukaima"; Q("#gc_sr").innerHTML = ""; PK = null; pkDraw() };
     let FOUND = [];
     const search = () => run(async () => { const q = Q("#gc_q").value.trim(); if (!q) return; Q("#gc_sr").innerHTML = '<p class="mu">Đang tìm...</p>'; const pv = GCV;
       FOUND = await PV[pv].find(q); FOUND.forEach(m => m.pv = pv);
-      Q("#gc_sr").innerHTML = FOUND.length ? FOUND.map((m, i) => `<button type="button" class="sec sm" data-m="${i}">${m.cov ? thumb(m.cov) : ""}<span>${esc(m.t)}<br><small class="mu">${esc(m.sub || "")}</small></span></button>`).join("") : `<p class="mu">Không thấy bộ nào trên ${PV[pv].n}. Thử tên tiếng Nhật viết bằng chữ Latinh hoặc tên tiếng Anh.</p>` });
+      Q("#gc_sr").innerHTML = FOUND.length ? FOUND.map((m, i) => `<button type="button" class="sec sm" data-m="${i}">${m.cov ? thumb(m.cov) : ""}<span>${esc(m.t)}<br><small class="mu">${esc(m.sub || "")}</small></span></button>`).join("") : `<p class="mu">${pv === "wiki" ? "Wiki này không có danh mục nhân vật nào. Dán thẳng link danh mục, ví dụ …/wiki/Category:Characters" : `Không thấy bộ nào trên ${PV[pv].n}. Thử tên tiếng Nhật viết bằng chữ Latinh hoặc tên tiếng Anh.`}</p>` });
     Q("#gc_go").onclick = search; Q("#gc_q").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); search() } };
     const m_has = (c, u) => c.img === u || c.imgs.includes(u);
     // Cùng bộ? Gắn cùng bộ trên web, trùng tên bộ, hoặc tên bộ này bắt đầu bằng tên bộ kia (bản game, phần 2...)
@@ -296,7 +362,7 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
       Q("#gc_pk").innerHTML = `<div class="g2"><div><label>Tên bộ hiển thị</label><input id="gp_s" value="${esc(PK.title)}"></div><div><label>Gắn với bộ trên web <small>(không bắt buộc)</small></label><select id="gp_sl"><option value="">Không gắn</option>${S.map(([k, s]) => `<option value="${esc(s.slug)}"${PK.slug === s.slug ? " selected" : ""}>${esc(s.title)}</option>`).join("")}</select></div></div>
 <div class="acts"><button type="button" class="sec sm" id="gp_all">Chọn hết</button><button type="button" class="sec sm" id="gp_none">Bỏ hết</button>${PK.more ? '<button type="button" class="sec sm" id="gp_more">Tải thêm nhân vật</button>' : ""}<span class="mu">${n0(PK.chars.length)} nhân vật từ ${PV[PK.pv].n}, đang chọn ${n0(sel.length)}${PK.chars.some(x => x.dup) ? ", viền gạch là đã có" : ""}${PK.chars.some(x => x.m) ? ", viền xanh là đã có ở nguồn khác (sẽ thêm ảnh vào nhân vật đó)" : ""}</span></div>
 ${PK.chars.length ? "" : `<p class="mu">${PK.loading ? "Đang tải nhân vật..." : "Bộ này chưa có nhân vật nào có ảnh."}</p>`}
-<div class="gcpg">${PK.chars.map((x, i) => `<label class="gcpc r${x.r}${x.on && !x.dup ? "" : " off"}${x.dup ? " dup" : ""}${x.m ? " mg" : ""}" data-i="${i}">${thumb(x.img)}<span><input type="checkbox" data-k="on"${x.on && !x.dup ? " checked" : ""}${x.dup ? " disabled" : ""}> <b>${esc(x.name)}</b></span>${x.m ? `<span class="gcmg">Thêm ảnh vào ${esc(x.m.name)}${m_has(x.m, x.img) ? " (ảnh đã có)" : ""}</span>` : `<small class="mu">${x.role ? esc(ROLE[x.role] || x.role) : n0(x.fav) + " lượt thích"}</small>${rSel(x.r, 'data-k="r"')}${gSel(x.g, 'data-k="g"')}`}</label>`).join("")}</div>
+<div class="gcpg">${PK.chars.map((x, i) => `<label class="gcpc r${x.r}${x.on && !x.dup ? "" : " off"}${x.dup ? " dup" : ""}${x.m ? " mg" : ""}" data-i="${i}">${thumb(x.img)}<span><input type="checkbox" data-k="on"${x.on && !x.dup ? " checked" : ""}${x.dup ? " disabled" : ""}> <b>${esc(x.name)}</b></span>${x.m ? `<span class="gcmg">Thêm ảnh vào ${esc(x.m.name)}${m_has(x.m, x.img) ? " (ảnh đã có)" : ""}</span>` : `<small class="mu">${x.note ? esc(x.note) : x.role ? esc(ROLE[x.role] || x.role) : PK.pv === "wiki" ? "" : n0(x.fav) + " lượt thích"}</small>${rSel(x.r, 'data-k="r"')}${gSel(x.g, 'data-k="g"')}`}</label>`).join("")}</div>
 <div class="acts"><button type="button" class="" id="gp_add"${sel.length ? "" : " disabled"}>${[nNew ? `Thêm ${n0(nNew)} nhân vật` : "", nMg ? `Gộp ảnh cho ${n0(nMg)} nhân vật` : ""].filter(Boolean).join(" và ") || "Chưa chọn nhân vật nào"}</button></div>`;
       Q("#gp_all").onclick = () => { PK.chars.forEach(x => x.un = false); pkDraw() }; Q("#gp_none").onclick = () => { PK.chars.forEach(x => x.un = true); pkDraw() };
       if (Q("#gp_more")) Q("#gp_more").onclick = () => pkLoad(PK.page + 1);
