@@ -177,9 +177,10 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <div class="gcpn"><h4>Thêm nhân vật</h4><p class="mu">Chọn nguồn, tìm tên bộ rồi tích nhân vật muốn thêm. Nhân vật đã có ở nguồn khác sẽ được gộp: ảnh mới thành ảnh phụ, người sở hữu tự chọn ảnh hiển thị. Ảnh lấy thẳng từ trang nguồn. Ảnh VNDB bị đánh dấu gợi cảm hoặc bạo lực sẽ tự bỏ qua.${WO ? " Đang bật chỉ quay waifu: nhân vật nam được bỏ tích sẵn. MyAnimeList không có giới tính, nhớ chọn Waifu trước khi thêm." : ""}</p>
 <div class="gcsrc" role="tablist" aria-label="Nguồn">${Object.entries(PV).map(([k, p]) => `<button type="button" role="tab" class="chip${GCV === k ? " on" : ""}" data-pv="${k}" aria-selected="${GCV === k}"><span><i class="gcd ${k}"></i>${p.n}</span><small>${p.hint}</small></button>`).join("")}</div>
 <div class="g2"><input id="gc_q" placeholder="${esc(PH[GCV] || "Tên bộ, ví dụ: Zero no Tsukaima")}"><button type="button" class="sec" id="gc_go">Tìm trên ${PV[GCV].n}</button></div><div id="gc_sr" class="gcsr"></div><div id="gc_pk"></div></div>
-<div class="gcpn"><h4>Nhập hàng loạt từ AniList</h4><p class="mu">Lấy nhân vật được yêu thích nhất trên AniList, từ cao xuống thấp, tự xếp độ hiếm theo thứ hạng: 0,5% đầu là UR, 2% tiếp là SSR, 7,5% tiếp là SR, 25% tiếp là R, còn lại là N. Nhân vật đã có được giữ nguyên, không bị ghi đè; nhân vật đã thêm từ nguồn khác (trùng tên và tên bộ) không bị tạo thêm bản thứ hai mà được thêm ảnh AniList làm ảnh phụ. Muốn thêm nữa thì tăng số rồi bấm lại, công cụ chạy tiếp từ chỗ cũ. Công cụ chạy chậm để không bị AniList chặn (khoảng 1.300 nhân vật mỗi phút trước khi lọc, 20.000 nhân vật nữ mất chừng 30 đến 40 phút). Cần để trang này mở trong lúc chạy; tạm dừng rồi bấm lại sẽ chạy tiếp từ chỗ cũ.</p>
+<div class="gcpn"><h4>Nhập hàng loạt từ AniList</h4><p class="mu">Lấy nhân vật được yêu thích nhất trên AniList, từ cao xuống thấp, tự xếp độ hiếm theo thứ hạng: 0,5% đầu là UR, 2% tiếp là SSR, 7,5% tiếp là SR, 25% tiếp là R, còn lại là N. Nhân vật đã có được giữ nguyên, không bị ghi đè; nhân vật đã thêm từ nguồn khác (trùng tên và tên bộ) không bị tạo thêm bản thứ hai mà được thêm ảnh AniList làm ảnh phụ. Muốn thêm nữa thì tăng số rồi bấm Chạy tiếp. Chỗ dừng được lưu trên máy chủ, nên tạm dừng, tải lại trang hay đổi sang máy khác đều chạy tiếp từ chỗ cũ, không quét lại từ đầu. Công cụ chạy chậm để không bị AniList chặn (khoảng 1.200 nhân vật mỗi phút trước khi lọc, 20.000 nhân vật nữ mất khoảng 40 phút). Cần để trang này mở trong lúc chạy.</p>
 <div class="g2"><div><label>Số nhân vật muốn có</label><input type="number" id="gb_n" min="100" max="100000" step="100" value="20000"></div><div><label class="ck" style="margin-top:28px"><input type="checkbox" id="gb_f"${WO ? " checked" : ""}> Chỉ lấy nhân vật nữ</label></div></div>
-<div class="acts"><button type="button" id="gb_go">Bắt đầu</button><button type="button" class="sec" id="gb_stop" hidden>Tạm dừng</button><span class="mu" id="gb_st"></span></div><i class="gbbar"><i id="gb_pb"></i></i></div>
+<label class="ck"><input type="checkbox" id="gb_fresh"> Quét lại từ đầu <small class="mu">(chỉ khi muốn làm lại toàn bộ; bình thường công cụ tự chạy tiếp từ chỗ dừng lần trước, kể cả trên máy khác)</small></label>
+<div class="acts"><button type="button" id="gb_go">Chạy</button><button type="button" class="sec" id="gb_stop" hidden>Tạm dừng</button><span class="mu" id="gb_st"></span></div><i class="gbbar"><i id="gb_pb"></i></i></div>
 <div class="gcpn"><div class="gclh"><h4>Nhân vật trong kho <small class="mu" id="gl_tot">${n0(R.total)}</small></h4><span class="gcrs">${RN.map((n, i) => BY[i] ? `<em class="gcrt r${i + 1}">${n} ${n0(BY[i])}</em>` : "").join("")}</span></div>
 <div class="glf"><input id="gc_f" type="search" placeholder="Tìm tên nhân vật hoặc tên bộ"><select id="gl_r"><option value="0">Mọi độ hiếm</option>${RN.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("")}</select><select id="gl_s"><option value="all">Đang mở và đã ẩn</option><option value="on">Đang mở</option><option value="off">Đã ẩn</option></select></div>
 <p class="mu" id="gl_imp" hidden></p>
@@ -279,28 +280,47 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
     const BK = "gcbulk", bst = () => { try { return JSON.parse(localStorage.getItem(BK) || "null") } catch (e) { return null } };
     const rankR = (k, N) => k < N * .005 ? 5 : k < N * .025 ? 4 : k < N * .10 ? 3 : k < N * .35 ? 2 : 1;
     let BRUN = false;
-    const bshow = () => { const st = bst(); Q("#gb_go").textContent = st && !st.done ? "Chạy tiếp" : "Bắt đầu";
+    const bshow = () => { const st = bst(); Q("#gb_go").textContent = st ? "Chạy tiếp" : "Chạy";
       if (st) { Q("#gb_n").value = st.target; Q("#gb_f").checked = st.female; Q("#gb_pb").style.width = Math.min(100, st.rank / st.target * 100).toFixed(1) + "%";
         Q("#gb_st").textContent = st.done ? `Xong: đã xét ${n0(st.rank)} nhân vật, thêm mới ${n0(st.added)}.` : `Đã xét ${n0(st.rank)}/${n0(st.target)} nhân vật, thêm mới ${n0(st.added)}${st.merged ? `, gộp ảnh vào ${n0(st.merged)} nhân vật có sẵn` : ""}, đang ở trang ${n0(st.page)} của AniList.` } };
     bshow();
     Q("#gb_stop").onclick = () => { BRUN = false; Q("#gb_stop").hidden = true };
     // Không dùng run(): run() khóa mọi nút trong lúc chạy, mà nhập hàng loạt chạy lâu và cần nút Tạm dừng
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    async function alTry(q, v) { // thử lại khi AniList bận, chờ lâu dần
+      for (let tries = 0; ; tries++) {
+        try { return await AL(q, v) } catch (e) { if (tries >= 6 || !BRUN) throw e; const ms = /giới hạn/.test(e.message) ? 65000 : 5000 * (tries + 1); Q("#gb_st").textContent = `AniList đang bận, chờ ${Math.round(ms / 1000)} giây rồi thử lại...`; await sleep(ms) } } }
+    // Lần nhập cũ chưa lưu chỗ dừng: dò trang AniList có nhân vật ít lượt thích nhất đã nhập (khoảng chục lượt gọi thay vì quét lại cả trăm trang)
+    async function findPage(minfav) {
+      const QF = "query($p:Int){Page(page:$p,perPage:50){characters(sort:FAVOURITES_DESC){favourites}}}";
+      const last = async p => { Q("#gb_st").textContent = `Đang tìm chỗ dừng lần trước (xem trang ${n0(p)})...`; await sleep(2300); const L = (await alTry(QF, { p })).Page.characters || []; return L.length ? L[L.length - 1].favourites : -1 };
+      let lo = 1, hi = 2; while (BRUN && (await last(hi)) >= minfav) { lo = hi; hi *= 2; if (hi > 4096) break }
+      while (BRUN && hi - lo > 1) { const mid = (lo + hi) >> 1; if ((await last(mid)) >= minfav) lo = mid; else hi = mid }
+      return lo }
+    // Chỗ dừng được lưu cả trên máy chủ, nên đổi máy, đổi trình duyệt hay xóa dữ liệu trình duyệt vẫn chạy tiếp được
     Q("#gb_go").onclick = () => (async () => {
-      let st = bst(); const target = Math.max(100, Math.min(100000, +Q("#gb_n").value || 20000)), female = Q("#gb_f").checked;
-      // Đã xong mà muốn nhiều hơn: chạy tiếp từ chỗ cũ thay vì quét lại từ đầu
-      if (st && st.female === female && target > st.target && (st.done || confirm(`Tăng mục tiêu từ ${n0(st.target)} lên ${n0(target)} và chạy tiếp từ chỗ cũ?`))) { st.target = target; st.done = false; localStorage.setItem(BK, JSON.stringify(st)) }
-      if (!st || st.done || st.target !== target || st.female !== female) {
-        if (st && !st.done && !confirm("Đang có một lần nhập chưa xong với thiết lập khác. Bắt đầu lại từ đầu?")) return;
-        const imp = (await GC("import_start", { src: "anilist", note: `Nhập hàng loạt AniList: ${n0(target)} nhân vật${female ? " nữ" : ""}` })).id;
-        st = { target, female, page: 1, rank: 0, added: 0, imp, done: false }; localStorage.setItem(BK, JSON.stringify(st)) }
+      const target = Math.max(100, Math.min(100000, +Q("#gb_n").value || 20000)), female = Q("#gb_f").checked, fresh = Q("#gb_fresh") && Q("#gb_fresh").checked;
       BRUN = true; Q("#gb_stop").hidden = false; Q("#gb_go").disabled = true;
       const Qy = "query($p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage} characters(sort:FAVOURITES_DESC){id name{full native} gender favourites image{large} media(perPage:1,sort:POPULARITY_DESC){nodes{title{romaji english}}}}}}";
+      let st = null;
       try {
+        if (!fresh) {
+          const loc = bst(), S = await GC("bulk_info").catch(() => null) || {}, sv = S.state && S.state.page ? { ...S.state, imp: S.imp, added: S.n || S.state.added || 0 } : null;
+          // Chỗ dừng trong trình duyệt chỉ dùng khi nó đi xa hơn những gì máy chủ biết (tránh quay về một lần quét lại dở dang)
+          const locOk = loc && loc.imp === S.imp && loc.page > 1 && loc.rank >= (sv ? sv.rank : (S.have || 0));
+          st = locOk ? loc : sv;
+          if (!st && S.imp && S.have) { // lần nhập cũ chưa có chỗ dừng trên máy chủ
+            log(`ℹ️ Đã có ${n0(S.have)} nhân vật nhập hàng loạt từ trước. Đang tìm trang AniList để chạy tiếp...`);
+            const page = await findPage(S.minfav); if (!BRUN) return; // tạm dừng giữa chừng: chưa lưu chỗ dừng đoán dở
+            st = { page, rank: S.have, added: S.n || S.have, merged: 0, imp: S.imp } }
+        }
+        if (st) { if (target <= st.rank) { log(`ℹ️ Đã xét ${n0(st.rank)} nhân vật, nhiều hơn số bạn nhập. Tăng "Số nhân vật muốn có" để lấy thêm.`); st.target = target; st.done = true; localStorage.setItem(BK, JSON.stringify(st)); return }
+          st = { ...st, target, female, done: false }; log(`▶️ Chạy tiếp từ trang ${n0(st.page)} của AniList, đã xét ${n0(st.rank)} nhân vật.`) }
+        else { const imp = (await GC("import_start", { src: "anilist", note: `Nhập hàng loạt AniList: ${n0(target)} nhân vật${female ? " nữ" : ""}` })).id;
+          st = { target, female, page: 1, rank: 0, added: 0, merged: 0, imp, done: false } }
+        localStorage.setItem(BK, JSON.stringify(st)); bshow();
         while (BRUN && st.rank < st.target) {
-          let d, wait = 2200;
-          for (let tries = 0; ; tries++) { // thử lại khi AniList bận, chờ lâu dần
-            try { d = await AL(Qy, { p: st.page }); break } catch (e) { if (tries >= 6 || !BRUN) throw e; const ms = /giới hạn/.test(e.message) ? 65000 : 5000 * (tries + 1); Q("#gb_st").textContent = `AniList đang bận, chờ ${Math.round(ms / 1000)} giây rồi thử lại...`; await new Promise(r => setTimeout(r, ms)) } }
-          const pg = d.Page, rows = [];
+          const pg = (await alTry(Qy, { p: st.page })).Page, rows = [];
           for (const c of pg.characters || []) {
             if (st.rank >= st.target) break;
             const img = c.image && c.image.large; if (!okU(img) || /default\.(jpg|png)$/.test(img)) continue;
@@ -308,14 +328,15 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
             const m = ((c.media || {}).nodes || [])[0]; if (!m) continue;
             rows.push({ src: "anilist", src_id: String(c.id), name: c.name.full, alt: c.name.native || "", series: m.title.english || m.title.romaji || "", g: gOf(c.gender), img, r: rankR(st.rank, st.target), fav: c.favourites || 0 });
             st.rank++ }
-          if (rows.length) { const r = await GC("bulk", { import_id: st.imp, chars: rows }); st.added += r.n; st.merged = (st.merged || 0) + (r.merged || 0) }
           st.page++; if (!pg.pageInfo.hasNextPage) { st.done = true; log("ℹ️ Đã hết danh sách nhân vật AniList cho phép tải.") }
           if (st.rank >= st.target) st.done = true;
+          const { imp, ...keep } = st, r = await GC("bulk", { import_id: imp, chars: rows, state: keep }); // lưu chỗ dừng lên máy chủ cùng lúc
+          st.added += r.n; st.merged = (st.merged || 0) + (r.merged || 0);
           localStorage.setItem(BK, JSON.stringify(st)); bshow(); if (st.done) break;
-          await new Promise(r => setTimeout(r, wait)) }
-        if (st.done) log(`✅ Nhập hàng loạt xong: thêm mới ${n0(st.added)} nhân vật. Xem và hoàn tác ở Nhật ký thêm nhân vật.`); else log(`⏸️ Đã tạm dừng ở trang ${n0(st.page)}. Bấm Chạy tiếp để làm tiếp.`);
-      } finally { BRUN = false; Q("#gb_stop").hidden = true; Q("#gb_go").disabled = false; bshow() }
-      if (st.done) dGc(b) })().catch(e => log("❌ " + e.message));
+          await sleep(2500) }
+        if (st.done) log(`✅ Nhập hàng loạt xong: thêm mới ${n0(st.added)} nhân vật. Xem và hoàn tác ở Nhật ký thêm nhân vật.`); else log(`⏸️ Đã tạm dừng ở trang ${n0(st.page)}. Bấm Chạy tiếp để làm tiếp, kể cả trên máy khác.`);
+      } finally { BRUN = false; Q("#gb_stop").hidden = true; Q("#gb_go").disabled = false; if (Q("#gb_fresh")) Q("#gb_fresh").checked = false; bshow() }
+      if (st && st.done) dGc(b) })().catch(e => log("❌ " + e.message));
 
     /* ----- Quản lý ảnh của một nhân vật ----- */
     const imX = () => CH.find(c => c.id === IMG.id);
