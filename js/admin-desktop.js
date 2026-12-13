@@ -35,16 +35,8 @@
   });
   tabs.addEventListener("click",e=>{if(e.target.closest("button[data-k]")&&input.value){input.value="";filter()}});
   const heading=title.parentElement;heading.classList.add("admin-page-heading");
-  const eyebrow=document.createElement("span");eyebrow.className="admin-overline";eyebrow.textContent="KENRORI / QUẢN TRỊ";heading.insertBefore(eyebrow,title);
   const lead=document.createElement("p");lead.className="admin-page-lead";heading.append(lead);
-  const descriptions={dash:"Theo dõi nội dung và công việc xuất bản.",ws:"Tìm bộ truyện, cập nhật chương và ảnh bìa.",dich:"Dịch nhanh với bảng tên và cấu hình AI.",hist:"Dung lượng, sao lưu và lịch sử thay đổi.",site:"Cài đặt tính năng và kết nối.",man:"Quản lý các nội dung đã xuất bản."};
+  const descriptions={dash:"Việc cần làm hôm nay và tình trạng kho truyện.",ws:"Tìm bộ truyện, cập nhật chương và ảnh bìa.",dich:"Dịch nhanh với bảng tên và cấu hình AI.",hist:"Dung lượng, sao lưu và lịch sử thay đổi.",site:"Cài đặt tính năng và kết nối.",man:"Sửa, ẩn hoặc gỡ mọi nội dung đã đăng.",proj:"Công cụ và phần mềm giới thiệu cho người đọc.",link:"Liên kết hiện ở trang Liên kết.",vid:"Video hiện ở trang Video.",genre:"Đổi tên, gộp và mô tả thể loại.",game:"Cài đặt Tu luyện cho người đọc."};
   function syncHeading(){const k=[...tabs.querySelectorAll("button[data-k]")].find(b=>b.classList.contains("on"))?.dataset.k;lead.textContent=descriptions[k]||"Quản lý nội dung Kenrori."}
   new MutationObserver(syncHeading).observe(tabs,{attributes:true,attributeFilter:["class"],subtree:true});syncHeading();
-  const dash=document.querySelector("#p-dash");
-  if(dash){
-    const intro=document.createElement("div");intro.className="admin-dashboard-intro";
-    intro.innerHTML='<div><span class="admin-overline">BẢNG ĐIỀU KHIỂN</span><h3>Không gian quản trị nội dung</h3><p>Truy cập nhanh công việc xuất bản, bản nháp và tình trạng kho truyện.</p></div><button class="sec" type="button">Mở thư viện truyện →</button>';
-    dash.querySelector("#dash")?.before(intro);
-    intro.querySelector("button").addEventListener("click",()=>tabs.querySelector('[data-k="ws"]')?.click());
-  }
 })();
