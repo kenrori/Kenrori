@@ -1055,3 +1055,13 @@ body.reader-focus #top,body.reader-focus .rbar{display:none}
 .luv{font-size:.8rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:-2px 0 2px}
 /* Thông báo đầu trang: một dòng trên điện thoại, bấm để xem đủ */
 @media(max-width:760px){#ann{font-size:.82rem;padding:6px 40px 6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#ann.open{white-space:normal;cursor:default}}
+/* Trang đọc trên điện thoại: cuộn xuống ẩn hai thanh trên, cuộn lên hiện lại */
+@media(max-width:760px){
+ #top,.rbar{transition:transform .22s ease}
+ body.rdh #top{transform:translateY(-100%)}
+ body.rdh .rbar{transform:translateY(calc(-100% - var(--top)))}
+}
+/* Máy tính: ô thời gian còn lại chỉ hiện lúc đang cuộn */
+.reader-floating-time{opacity:0;transition:opacity .35s ease}
+body.rft-on .reader-floating-time{opacity:1}
+@media(prefers-reduced-motion:reduce){#top,.rbar,.reader-floating-time{transition:none}}
