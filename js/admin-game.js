@@ -189,6 +189,8 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <button type="button" class="sec sm" data-bk="series">Đổi tên bộ</button><button type="button" class="sec sm" data-bk="off">Ẩn</button><button type="button" class="sec sm" data-bk="on">Hiện</button><button type="button" class="dng sm" data-bk="del">Xóa</button></div>
 <div id="gc_l" class="gcal"></div><div class="glp" id="gl_p"></div>
 <div class="acts"><button type="button" class="sec sm" id="gl_img">Kiểm tra ảnh hỏng ở trang này</button><span class="mu" id="gl_imgs"></span></div></div>
+<div class="gcpn"><h4>Nhân vật trùng</h4><p class="mu">Tìm nhân vật bị thêm hai lần từ các nguồn khác nhau: cùng tên (kể cả đảo họ và tên) hoặc cùng tên gốc. Chọn bản giữ lại rồi bấm Gộp. Ảnh, người sở hữu, số sao, nhân vật yêu thích, Wishlist và lịch sử quay của bản kia được chuyển sang bản giữ lại, nên người chơi không mất gì. Hai nhân vật khác nhau chỉ trùng tên thì bấm "Không phải trùng" để không hiện lại.</p>
+<div class="acts"><button type="button" class="sec" id="gd_go">Tìm nhân vật trùng</button><span class="mu" id="gd_st"></span></div><div id="gd_l"></div><div class="acts" id="gd_more"></div></div>
 <div class="gcpn"><h4>Nhật ký thêm nhân vật</h4><p class="mu">Mỗi lần thêm hoặc nhập hàng loạt là một dòng. Hoàn tác sẽ xóa nhân vật của lần đó; nhân vật đã có người sở hữu thì chỉ bị ẩn.</p><div id="gc_log">${(R.imports || []).length ? (R.imports || []).map(x => `<div class="gil${x.undone ? " off" : ""}" data-imp="${x.id}"><span><b>${esc(x.note || x.src || "Nhập")}</b><br><small class="mu">${new Date(x.at).toLocaleString("vi-VN")}, ${n0(x.n)} nhân vật${x.undone ? ", đã hoàn tác" : ""}</small></span><button type="button" class="sec sm" data-ia="view">Xem</button>${x.undone ? "" : '<button type="button" class="dng sm" data-ia="undo">Hoàn tác</button>'}</div>`).join("") : '<p class="mu">Chưa có lần nhập nào.</p>'}</div></div>
 <details><summary>Thêm thủ công một nhân vật</summary><div class="g2"><div><label>Tên</label><input id="gm_n"></div><div><label>Tên gốc <small>(không bắt buộc)</small></label><input id="gm_a"></div></div>
 <div class="g2"><div><label>Thuộc bộ</label><input id="gm_s"></div><div><label>Gắn với bộ trên web <small>(không bắt buộc)</small></label><select id="gm_sl"><option value="">Không gắn</option>${S.map(([k, s]) => `<option value="${esc(s.slug)}">${esc(s.title)}</option>`).join("")}</select></div></div>
@@ -209,6 +211,10 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 .gcsrc{gap:10px}.gcsrc .chip{min-width:180px;padding:10px 14px;border-radius:12px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd);border:0}.gcsrc .chip span{display:flex;align-items:center;gap:7px;font-weight:700}
 .gcsrc .chip.on{color:var(--tx);background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(135deg,#8f7bff,#ff4fe6) border-box;border:2px solid transparent;box-shadow:0 6px 16px -10px #ff4fe6;padding:8px 12px}
 .gcd{width:10px;height:10px;border-radius:50%;display:inline-block}.gcd.al{background:#3db4f2}.gcd.mal{background:#2e51a2}.gcd.vndb{background:#7a5af5}.gcd.kitsu{background:#f75239}.gcd.bgm{background:#f09199}.gcd.wiki{background:#00a86b}
+.gdg{border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}.gdg.strong{border-color:#f0a020}.gdh{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+.gdm{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.gdc{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:var(--s1);cursor:pointer;border:2px solid transparent}
+.gdc:has(input:checked){border-color:var(--ac)}.gdc img{width:48px;height:64px;object-fit:cover;border-radius:6px;flex:0 0 auto}.gdc span{display:flex;flex-direction:column;min-width:0}.gdc small{overflow:hidden;text-overflow:ellipsis}
+.gdc em{font-style:normal;font-size:.72rem;color:var(--ac);font-weight:700}.gdc input{width:auto;flex:0 0 auto;margin:0}.gdc span{flex:1 1 auto;text-align:left;font-size:.85rem;line-height:1.35}.gdc span b{font-size:.92rem}
 .gcpc{--rb:#8c95a8;border:0;box-shadow:inset 0 0 0 1px var(--bd);border-top:4px solid var(--rb);background:var(--bg,#fff);transition:opacity .15s}.gcpc.r2{--rb:#2f86f0}.gcpc.r3{--rb:#9b45f5}.gcpc.r4{--rb:#f2a300}.gcpc.r5{--rb:#ff4fe6}
 .gcpc.mg{outline:0;box-shadow:inset 0 0 0 2px #2f9e6a}.gcpc.dup{outline:0;box-shadow:inset 0 0 0 2px var(--bd);background:repeating-linear-gradient(45deg,transparent 0 8px,#8881 8px 16px)}
 .gcar{border-left:4px solid #8c95a8}.gcar.r2{border-left-color:#2f86f0}.gcar.r3{border-left-color:#9b45f5}.gcar.r4{border-left-color:#f2a300}.gcar.r5{border-left-color:#ff4fe6}
@@ -346,6 +352,26 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
           L = [...new Set(L.filter(u => okU(u) && !/questionmark/.test(u) && !all.includes(u)))]; IMG.pick = { pv: c.pv, name: c.name, imgs: L, on: L.map(() => true) }; imDraw() }) }
       else if (a === "add") { const L = IMG.pick.imgs.filter((_, k) => IMG.pick.on[k]); if (!L.length) return; run(async () => { await GC("add_imgs", { items: [{ id: x.id, imgs: L }] }); x.imgs.push(...L.filter(u => !all.includes(u))); IMG.pick = null; list(); log(`✅ Đã thêm ${L.length} ảnh cho ${x.name}`) }) } }
 
+    /* ----- Nhân vật trùng ----- */
+    const SRCN = { anilist: "AniList", mal: "MyAnimeList", vndb: "VNDB", kitsu: "Kitsu", bangumi: "Bangumi", wiki: "Wiki", local: "Thêm tay", perf: "Thử" };
+    let DG = [], dpg = 0;
+    const dRow = (G, i) => { const keep = [...G.chars].sort((p, q) => q.owners - p.owners || q.rarity - p.rarity || p.id - q.id)[0].id;
+      return `<div class="gdg${G.strong ? " strong" : ""}" data-gi="${i}"><div class="gdh"><b>${G.strong ? "Rất có thể trùng" : "Có thể trùng"}</b><small class="mu">${G.strong ? "cùng tên và cùng tên gốc" : G.k.startsWith("a:") ? "cùng tên gốc" : "cùng tên"}</small></div>
+<div class="gdm">${G.chars.map(c => `<label class="gdc"><input type="radio" name="gdk${i}" value="${c.id}"${c.id === keep ? " checked" : ""}>${thumb(c.img)}<span><b>${esc(c.name)}</b><small>${esc(c.series || "(không có bộ)")}</small><small class="mu">${esc(SRCN[c.src] || c.src)}, ${RN[c.rarity - 1]}, ${n0(c.owners)} người có, ${1 + (c.imgs || []).length} ảnh</small>${c.name_alt ? `<small class="mu">${esc(c.name_alt)}</small>` : ""}</span></label>`).join("")}</div>
+<div class="acts"><button type="button" class="sm" data-gd="merge">Gộp vào bản đã chọn</button><button type="button" class="sec sm" data-gd="skip">Không phải trùng</button><span class="mu">Bản đã chọn được giữ lại.</span></div></div>` };
+    const dLoad = pg => run(async () => { Q("#gd_st").textContent = "Đang tìm..."; const R = await GC("dups", { page: pg }); dpg = pg;
+      if (pg === 0) { DG = []; Q("#gd_l").innerHTML = "" } const st = DG.length; DG.push(...(R.groups || []));
+      Q("#gd_l").insertAdjacentHTML("beforeend", (R.groups || []).map((G, k) => dRow(G, st + k)).join(""));
+      Q("#gd_st").textContent = R.total ? `${n0(R.total)} nhóm có thể trùng` : "Không thấy nhân vật nào bị trùng.";
+      Q("#gd_more").innerHTML = DG.length < R.total ? `<button type="button" class="sec sm" id="gd_mb">Xem thêm</button>` : ""; if (Q("#gd_mb")) Q("#gd_mb").onclick = () => dLoad(dpg + 1) });
+    Q("#gd_go").onclick = () => dLoad(0);
+    Q("#gd_l").onclick = e => { const bt = e.target.closest("[data-gd]"); if (!bt) return; const box = bt.closest("[data-gi]"), G = DG[+box.dataset.gi];
+      const gone = msg => { box.remove(); log(msg); const n = QA("#gd_l [data-gi]").length; Q("#gd_st").textContent = n ? `Còn ${n0(n)} nhóm trên trang này` : "Đã xử lý hết các nhóm đang hiện." };
+      if (bt.dataset.gd === "skip") return run(async () => { await GC("dup_skip", { k: G.k }); gone("✅ Đã ghi nhớ: " + G.chars[0].name + " không phải trùng.") });
+      const keep = +box.querySelector("input:checked").value, K = G.chars.find(c => c.id === keep), D = G.chars.filter(c => c.id !== keep);
+      if (!confirm(`Gộp ${D.length} bản vào "${K.name}" (${K.series})? Bản thừa sẽ bị xóa, ảnh và người sở hữu chuyển sang bản giữ lại.`)) return;
+      run(async () => { for (const c of D) await GC("merge", { keep, drop: c.id }); gone(`✅ Đã gộp ${D.length} bản vào ${K.name}.`); lload(LF.page) }) };
+
     /* ----- Tìm bộ và thêm nhân vật ----- */
     Q(".gcsrc").onclick = e => { const bt = e.target.closest("[data-pv]"); if (!bt) return; GCV = bt.dataset.pv; QA(".gcsrc .chip").forEach(x => { x.classList.toggle("on", x === bt); x.setAttribute("aria-selected", x === bt) }); Q("#gc_go").textContent = "Tìm trên " + PV[GCV].n; Q("#gc_q").placeholder = PH[GCV] || "Tên bộ, ví dụ: Zero no Tsukaima"; Q("#gc_sr").innerHTML = ""; PK = null; pkDraw() };
     let FOUND = [];
@@ -366,7 +392,7 @@ ${PK.chars.length ? "" : `<p class="mu">${PK.loading ? "Đang tải nhân vật.
 <div class="acts"><button type="button" class="" id="gp_add"${sel.length ? "" : " disabled"}>${[nNew ? `Thêm ${n0(nNew)} nhân vật` : "", nMg ? `Gộp ảnh cho ${n0(nMg)} nhân vật` : ""].filter(Boolean).join(" và ") || "Chưa chọn nhân vật nào"}</button></div>`;
       Q("#gp_all").onclick = () => { PK.chars.forEach(x => x.un = false); pkDraw() }; Q("#gp_none").onclick = () => { PK.chars.forEach(x => x.un = true); pkDraw() };
       if (Q("#gp_more")) Q("#gp_more").onclick = () => pkLoad(PK.page + 1);
-      Q("#gp_s").oninput = e => PK.title = e.target.value; Q("#gp_s").onchange = () => pkDraw(); Q("#gp_sl").onchange = e => { PK.slug = e.target.value; pkDraw() };
+      Q("#gp_s").oninput = e => PK.title = e.target.value; Q("#gp_s").onchange = () => pkRe(); Q("#gp_sl").onchange = e => { PK.slug = e.target.value; pkRe() };
       Q("#gc_pk .gcpg").onchange = e => { const c = e.target.closest("[data-i]"); if (!c) return; const x = PK.chars[+c.dataset.i], k = e.target.dataset.k; if (k === "on") { x.un = !e.target.checked; pkDraw() } else if (k === "r") { x.r = +e.target.value; c.className = c.className.replace(/\br\d\b/, "r" + x.r) } else if (k === "g") x.g = e.target.value };
       Q("#gp_add").onclick = () => run(async () => { const L = PK.chars.filter(x => x.on && !x.dup); if (!L.length) return; const N = L.filter(x => !x.m), M = L.filter(x => x.m);
         const imp = N.length ? (await GC("import_start", { src: SRC[PK.pv], note: `${PV[PK.pv].n}: ${PK.title}` })).id : null;
@@ -374,6 +400,9 @@ ${PK.chars.length ? "" : `<p class="mu">${PK.loading ? "Đang tải nhân vật.
         if (M.length) await GC("add_imgs", { items: M.map(x => ({ id: x.m.id, imgs: [x.img] })) });
         log(`✅ ${[N.length ? `Đã thêm ${N.length} nhân vật` : "", M.length ? `gộp ảnh cho ${M.length} nhân vật có sẵn` : ""].filter(Boolean).join(", ")} của ${PK.title}.`); PK = null; dGc(b) });
     }
+    // Đổi tên bộ hoặc gắn bộ khác: hỏi lại máy chủ nhân vật có sẵn của bộ đó để đánh dấu trùng theo tên mới
+    const pkRe = () => run(async () => { const cx = await GC("context", { src: SRC[PK.pv], ids: [], names: [PK.title, ...PK.raw], slug: PK.slug });
+      (cx.chars || []).map(norm).forEach(c => { if (!PK.ex.some(y => y.id === c.id)) PK.ex.push(c) }); pkDraw() });
     // x.un: quản trị viên bỏ tích; mặc định chọn mọi nhân vật mới và mọi ảnh mới
     const pkLoad = page => run(async () => { PK.loading = true; if (page === 1) pkDraw(); const r = await PV[PK.pv].chars(PK, page);
       // Hỏi máy chủ: nhân vật nào đã có, và nhân vật có sẵn của bộ này để gộp ảnh khi trùng
