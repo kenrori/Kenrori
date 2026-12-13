@@ -223,14 +223,15 @@ function ageOf(s) {
   const T = ageTags(), why = (s.genres || []).filter(g => T.has(g.toLowerCase())), tg = Math.max(0, ...why.map(g => T.get(g.toLowerCase())));
   const a = Math.max(+own || 0, tg); return { a, why: tg && tg >= (+own || 0) ? why.filter(g => T.get(g.toLowerCase()) === tg) : [] };
 }
-const ageOk = a => a < 16 || ss2.get("age" + (a >= 18 ? 18 : 16)) === "1" || ss2.get("age18") === "1";
+const AGED = 30 * 864e5, ageMem = k => { const t = +ls.get(k) || 0; return t > 0 && Date.now() - t < AGED }; // xác nhận tuổi được nhớ trên máy 30 ngày
+const ageOk = a => a < 16 || ss2.get("age" + (a >= 18 ? 18 : 16)) === "1" || ss2.get("age18") === "1" || ageMem("age" + (a >= 18 ? 18 : 16)) || ageMem("age18");
 const ss2 = { get: k => { try { return sessionStorage.getItem(k) } catch (e) {} }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} } };
 const ageBadge = s => { const { a } = ageOf(s); return a >= 13 ? `<i class="agb a${a}" title="Dành cho người từ ${a} tuổi">${a}+</i>` : "" };
 function ageGate(kind, s) {
   const { a, why } = ageOf(s);
-  return `<section class="sec agate"><div class="agi a${a}">${a}+</div><h1>Truyện dành cho người từ ${a} tuổi</h1><p>"${esc(s.title)}" ${why.length ? `có thể loại ${why.map(esc).join(", ")}, nên` : ""} có nội dung chỉ phù hợp với người từ ${a} tuổi trở lên. Bạn chỉ cần xác nhận một lần cho mỗi lần mở web.</p><div class="acts"><button class="btn pri" onclick="ageYes(${a})">Tôi đủ ${a} tuổi, tiếp tục</button><a class="btn" href="#${kind === "manga" ? "manga" : isWN(s) ? "webnovel" : "novels"}">Quay lại</a></div></section>`;
+  return `<section class="sec agate"><div class="agi a${a}">${a}+</div><h1>Truyện dành cho người từ ${a} tuổi</h1><p>"${esc(s.title)}" ${why.length ? `có thể loại ${why.map(esc).join(", ")}, nên` : ""} có nội dung chỉ phù hợp với người từ ${a} tuổi trở lên. Máy này sẽ nhớ lựa chọn của bạn trong 30 ngày.</p><div class="acts"><button class="btn pri" onclick="ageYes(${a})">Tôi đủ ${a} tuổi, tiếp tục</button><a class="btn" href="#${kind === "manga" ? "manga" : isWN(s) ? "webnovel" : "novels"}">Quay lại</a></div></section>`;
 }
-function ageYes(a) { ss2.set("age" + (a >= 18 ? 18 : 16), "1"); if (a >= 18) ss2.set("age16", "1"); route() }
+function ageYes(a) { const n = String(Date.now()); ss2.set("age" + (a >= 18 ? 18 : 16), "1"); ls.set("age" + (a >= 18 ? 18 : 16), n); if (a >= 18) { ss2.set("age16", "1"); ls.set("age16", n) } route() }
 const card = (k, s) => `<a class="sc" href="#${k}/${s.slug}"><div class="cover${ageOf(s).a >= 18 && !ageOk(18) ? " nsfw" : ""}" style="--h:${hue(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b>${ageBadge(s)}${obi(s)}</div><div class="ct" title="${esc(s.title)}${s.orig ? "\n" + esc(s.orig) : ""}">${esc(s.title)}</div><small>${stDot(s)}<span>${fmtOf(k, s)}</span></small></a>`;
 const gridOf = (k, a) => a.length ? `<div class="series">${byNew(a).map(s => card(k, s)).join("")}</div>` : EMPTY;
 const recent = n => { const a = []; for (const { k, s } of allS()) s.chapters.forEach((c, i) => a.push({ k, s, c, i })); return a.sort((x, y) => (y.c.date || "").localeCompare(x.c.date || "") || y.i - x.i).slice(0, n) };
@@ -239,7 +240,8 @@ function latestUpdates(f = "all") {
   const m = new Map();
   for (const r of recent(400).filter(r => f === "all" || fKey(r.k, r.s) === f)) { const id = r.k + ":" + r.s.slug; if (!m.has(id)) m.set(id, { k: r.k, s: r.s, c: [] }); const g = m.get(id); if (g.c.length < 3) g.c.push(r) }
   const G = [...m.values()].slice(0, 12); if (!G.length) return EMPTY;
-  return `<div class="lu">${G.map(g => { const rs = rdSet(g.k, g.s); return `<div class="lui"><a class="th" href="#${g.k}/${g.s.slug}" style="--h:${hue(g.s.title)}">${imgTag(g.s.cover)}</a><div class="lub"><a class="lut" href="#${g.k}/${g.s.slug}" title="${esc(g.s.title)}">${esc(g.s.title)}</a>${g.c.map(r => `<a class="luc${rs.includes(r.i) ? " rd" : ""}" href="#${r.k}/${r.s.slug}/${r.i}"><span>${r.c.vol ? esc(r.c.vol) + ", " : ""}${esc(r.c.t)}</span><small>${ago(r.c.date)}</small></a>`).join("")}</div></div>` }).join("")}</div>`;
+  return `<div class="lu">${G.map(g => { const rs = rdSet(g.k, g.s), vs = [...new Set(g.c.map(r => (r.c.vol || "").trim()))], one = vs.length === 1 && vs[0] ? vs[0] : ""; // cùng một tập thì ghi tên tập một lần
+    return `<div class="lui"><a class="th" href="#${g.k}/${g.s.slug}" style="--h:${hue(g.s.title)}">${imgTag(g.s.cover)}</a><div class="lub"><a class="lut" href="#${g.k}/${g.s.slug}" title="${esc(g.s.title)}">${esc(g.s.title)}</a>${one ? `<span class="luv" title="${esc(one)}">${esc(one)}</span>` : ""}${g.c.map(r => `<a class="luc${rs.includes(r.i) ? " rd" : ""}" href="#${r.k}/${r.s.slug}/${r.i}" title="${esc((r.c.vol ? r.c.vol + ", " : "") + r.c.t)}"><span>${r.c.vol && !one ? esc(r.c.vol) + ", " : ""}${esc(r.c.t)}</span><small>${ago(r.c.date)}</small></a>`).join("")}</div></div>` }).join("")}</div>`;
 }
 let HI = 0, HT = null;
 /* ---------- Nhãn loại truyện (Light Novel / Web Novel / Manga) ở khung lớn và đầu trang truyện ---------- */
@@ -389,7 +391,8 @@ function renderAnn() {
   const a = DATA.site.announce, el = $("#ann"); if (!a || !a.text) { el.hidden = true; return }
   const key = "ann:" + a.text; if (ls.get(key)) { el.hidden = true; return }
   el.hidden = false; el.innerHTML = `${esc(a.text)}${/^https?:\/\//.test(a.url || "") ? ` <a href="${esc(a.url)}" target="_blank" rel="noopener">Xem thêm</a>` : ""}<button title="Đóng thông báo">✕</button>`;
-  el.querySelector("button").onclick = () => { ls.set(key, "1"); el.hidden = true };
+  el.querySelector("button").onclick = e => { e.stopPropagation(); ls.set(key, "1"); el.hidden = true };
+  el.onclick = e => { if (!e.target.closest("a,button")) el.classList.toggle("open") };
 }
 const R = {
   tips: d => `<details class="it"><summary>${esc(d.title)} <span class="pill">${esc(d.game)}</span></summary><p>${esc(d.text)}</p>${imgTag(d.img)}</details>`,
