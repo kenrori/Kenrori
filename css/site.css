@@ -1051,3 +1051,7 @@ body.reader-focus #top,body.reader-focus .rbar{display:none}
 .reader-remaining[hidden]{display:none!important}
 .mobile-reader-nav .reader-remaining{flex:0 0 100%;text-align:center;font-size:.73rem;line-height:1.4;color:var(--mu)}
 @media(max-width:760px){.mobile-reader-nav button[data-focus],.mobile-reader-nav button[data-settings]{flex:0 0 44px}.reader-floating-time{display:none}}
+/* Mới cập nhật: tên tập ghi một lần dưới tên truyện */
+.luv{font-size:.8rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:-2px 0 2px}
+/* Thông báo đầu trang: một dòng trên điện thoại, bấm để xem đủ */
+@media(max-width:760px){#ann{font-size:.82rem;padding:6px 40px 6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#ann.open{white-space:normal;cursor:default}}
