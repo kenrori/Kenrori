@@ -165,6 +165,7 @@ ${F.view === "wish" ? `<p class="gcwh">Đánh dấu tối đa ${WMAX} waifu bạ
     cal: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.4 3.2 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',
     share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     img: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
     l: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
   };
@@ -182,6 +183,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
  <div class="gcdl"><span class="gcwm" aria-hidden="true">${esc(rn(c.r))}</span>
   <div class="gcdi gcc r${c.r}${c.lock ? " lock" : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !c.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<i class="gcgl" aria-hidden="true"></i></span></span></div>
   ${mine && (c.imgs || []).length > 1 ? `<div class="gcpkw"><span class="gcpk-l">${IC.img}Ảnh hiển thị <b>${(c.pic || 0) + 1}/${c.imgs.length}</b></span><div class="gcpk">${c.imgs.map((u, i) => okImg(u) ? `<button type="button" data-pic="${i}"${(c.pic || 0) === i ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} aria-label="Ảnh ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>` : "").join("")}</div></div>` : ""}
+ ${mine && !c.view ? `<div class="gcuw"><button type="button" class="gcuwb" data-up>${IC.plus}<span>Thêm ảnh của bạn</span></button><small class="gcuwn" aria-live="polite"></small><div class="gcuwl"></div></div>` : ""}
  </div>
  <div class="gcdx">
   <div class="gcdtop"><em class="gcr r${c.r}">${esc(rn(c.r))}</em><span class="gcrn">${esc(RD[c.r - 1] || "")}</span>${fav ? `<span class="gcfvb">${IC.heart}Yêu thích</span>` : ""}</div>
@@ -199,7 +201,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     const off = () => { d.remove(); window.removeEventListener("keydown", key, true); document.body.classList.remove("gcopen") };
     const close = () => { off(); if (document.querySelector(".gcrv")) document.body.classList.add("gcopen"); if (d.dataset.ch && location.hash.startsWith("#gacha/bo-suu-tap")) pCol() };
     const go = k => { off(); detail(L[(at + k + L.length) % L.length], L, d.dataset.ch) };
-    const key = e => { if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopPropagation(); if (e.key === "Escape") close(); else if (many && e.key === "ArrowLeft") go(-1); else if (many && e.key === "ArrowRight") go(1) };
+    const key = e => { if (document.querySelector(".gccr")) return; if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopPropagation(); if (e.key === "Escape") close(); else if (many && e.key === "ArrowLeft") go(-1); else if (many && e.key === "ArrowRight") go(1) };
     window.addEventListener("keydown", key, true);
     // Vuốt ngang trên điện thoại để chuyển nhân vật
     let sx = null; d.addEventListener("touchstart", e => { sx = e.touches[0].clientX }, { passive: true }); d.addEventListener("touchend", e => { if (sx == null || !many) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60 && !e.target.closest(".gcpk")) go(dx < 0 ? 1 : -1) });
@@ -213,6 +215,16 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
           d.querySelectorAll("[data-pic]").forEach(x => { const on = +x.dataset.pic === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on) }); const lb = d.querySelector(".gcpk-l b"); if (lb) lb.textContent = `${i + 1}/${c.imgs.length}`;
           if (fav && ME && ME.fav) ME.fav.img = c.img; d.dataset.ch = "1"; K.toast("Đã đổi ảnh của " + c.name) } catch (x) { K.toast(err(x)) }
         d.querySelectorAll("[data-pic]").forEach(x => x.disabled = false); return }
+      if (e.target.closest("[data-up]")) { // người dùng tự cắt ảnh 3:4 rồi gửi
+        const U = d.UM || {}; if (!U.admin && (U.used || 0) >= 3) return K.toast("Bạn đã gửi đủ 3 ảnh cho nhân vật này. Rút lại ảnh đang chờ duyệt để gửi ảnh khác.");
+        const blob = await cropper(c, !!U.admin); if (!blob) return;
+        const ub = d.querySelector("[data-up]"); ub.disabled = true; ub.querySelector("span").textContent = "Đang gửi ảnh...";
+        try { const r = await upImg(c, blob); d.dataset.ch = "1";
+          if (r.status === "ok") { K.toast("Đã thêm ảnh cho " + c.name); const nc = await rpc("gc_char", { cid: c.id }); off(); detail({ ...c, ...nc }, L, "1"); return }
+          K.toast("Đã gửi ảnh. Quản trị viên duyệt xong thì ảnh sẽ được thêm vào nhân vật và tự đặt làm ảnh hiển thị của bạn.") } catch (x) { K.toast(err(x)) }
+        ub.disabled = false; ub.querySelector("span").textContent = "Thêm ảnh của bạn"; upList(d, c); return }
+      const ud = e.target.closest("[data-udel]");
+      if (ud) { ud.disabled = true; try { const r = await rpc("gc_uimg_del", { fid: +ud.dataset.udel }); try { (await ST.client()).storage.from("gc-img").remove([r.path]) } catch (x) { } K.toast("Đã rút lại ảnh") } catch (x) { K.toast(err(x)) } upList(d, c); return }
       const wb = e.target.closest("[data-wish]");
       if (wb) { wb.disabled = true; try { const r = await rpc("gc_wish_set", { cid: c.id, f_on: !c.wish }); c.wish = !c.wish; wb.classList.toggle("on", c.wish); wb.setAttribute("aria-pressed", c.wish); wb.textContent = c.wish ? "♥ Trong Wishlist" : "♡ Thêm vào Wishlist"; d.dataset.ch = "1"; K.toast(c.wish ? `Đã thêm ${c.name} vào Wishlist (${r.n}/${WMAX})` : `Đã bỏ ${c.name} khỏi Wishlist`) } catch (x) { K.toast(err(x)) } wb.disabled = false; return }
       if (e.target.closest("[data-share]")) { // link riêng của nhân vật
@@ -224,7 +236,68 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     // Nghiêng thẻ theo chuột cho cảm giác thẻ thật
     const tc = d.querySelector(".gcdi");
     if (!RM.matches && matchMedia("(hover:hover)").matches) { tc.onpointermove = e => { const r = tc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; tc.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg"); tc.style.setProperty("--ry", (x * 14).toFixed(2) + "deg"); tc.style.setProperty("--gx", (x * 100 + 50).toFixed(1) + "%"); tc.style.setProperty("--gy", (y * 100 + 50).toFixed(1) + "%") }; tc.onpointerleave = () => { tc.style.removeProperty("--rx"); tc.style.removeProperty("--ry") } }
+    if (d.querySelector(".gcuw")) upList(d, c);
     setTimeout(() => d.querySelector(".gcdxx").focus(), 30);
+  }
+
+  /* ---------- Ảnh người dùng tự thêm: cắt 3:4, nén WebP, gửi lên Supabase Storage, chờ duyệt ---------- */
+  async function upList(d, c) {
+    const box = d.querySelector(".gcuw"); if (!box) return;
+    let U; try { U = await rpc("gc_uimg_mine", { cid: c.id }) } catch (e) { box.querySelector(".gcuwn").textContent = ""; return }
+    d.UM = U; const left = Math.max(0, 3 - (U.used || 0));
+    box.querySelector(".gcuwn").textContent = U.admin ? "Quản trị viên: ảnh được thêm ngay, không giới hạn." : `Còn ${left}/3 lượt gửi ảnh. Ảnh cần quản trị viên duyệt trước khi mọi người thấy.`;
+    box.querySelector("[data-up]").disabled = !U.admin && left <= 0;
+    box.querySelector(".gcuwl").innerHTML = (U.items || []).map(x => `<figure class="${x.status}"><img src="${esc(x.url)}" alt="" loading="lazy"><figcaption>${x.status === "no" ? "Bị từ chối" : "Chờ duyệt"}</figcaption><button type="button" data-udel="${x.id}" aria-label="${x.status === "no" ? "Xóa ảnh bị từ chối" : "Rút lại ảnh đang chờ duyệt"}">${IC.x}</button></figure>`).join("");
+  }
+  async function upImg(c, blob) {
+    const me = K.me(); if (!me) throw new Error("Cần đăng nhập");
+    const sb = await ST.client(), ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
+    const path = `${me.id}/${c.id}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const up = await sb.storage.from("gc-img").upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false });
+    if (up.error) throw new Error(/row-level|policy/i.test(up.error.message || "") ? "Bạn đã tải lên quá nhiều ảnh. Rút lại vài ảnh cũ rồi thử lại." : "Không tải được ảnh lên: " + up.error.message);
+    const url = sb.storage.from("gc-img").getPublicUrl(path).data.publicUrl;
+    try { return await rpc("gc_uimg_add", { cid: c.id, furl: url, fpath: path }) } catch (e) { sb.storage.from("gc-img").remove([path]).catch(() => { }); throw e }
+  }
+  // Khung cắt: kéo để dời ảnh, lăn chuột, chụm hai ngón hoặc kéo thanh để phóng to. Xuất 600x800.
+  function cropper(c, admin) {
+    return new Promise(done => {
+      const o = document.createElement("div"); o.className = "gccr"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Cắt ảnh cho " + c.name);
+      o.innerHTML = `<div class="gccrb"><h4>Ảnh mới cho ${esc(c.name)}</h4>
+<label class="gccrf"><input type="file" accept="image/*" hidden><span>${IC.img}Chọn ảnh từ máy</span></label>
+<div class="gccrs" hidden><canvas width="600" height="800" aria-label="Khung cắt ảnh, kéo để dời ảnh"></canvas><i class="gccrg" aria-hidden="true"></i></div>
+<div class="gccrz" hidden><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Phóng to"><span aria-hidden="true">+</span></div>
+<p class="gccrh">Ảnh được cắt theo khung dọc 3:4 giống thẻ nhân vật. Kéo để chọn phần muốn giữ, phóng to để lấy cận mặt.${admin ? "" : " Quản trị viên duyệt xong thì mọi người mới thấy ảnh này."}</p>
+<div class="gccra"><button type="button" class="gccrx" data-c="no">Hủy</button><button type="button" class="gcgo" data-c="ok" disabled><b>Gửi ảnh</b></button></div></div>`;
+      document.body.append(o);
+      const cv = o.querySelector("canvas"), g = cv.getContext("2d"), fi = o.querySelector("input[type=file]"), zr = o.querySelector("input[type=range]"), W = 600, H = 800;
+      let im = null, base = 1, z = 1, ox = 0, oy = 0;
+      const clamp = () => { const s = base * z, w = im.width * s, h = im.height * s; ox = Math.min(0, Math.max(W - w, ox)); oy = Math.min(0, Math.max(H - h, oy)) };
+      const draw = () => { if (!im) return; clamp(); g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = "high"; g.drawImage(im, ox, oy, im.width * base * z, im.height * base * z) };
+      const zoomAt = (nz, cx = W / 2, cy = H / 2) => { nz = Math.min(4, Math.max(1, nz)); const k = nz / z; ox = cx - (cx - ox) * k; oy = cy - (cy - oy) * k; z = nz; zr.value = z; draw() };
+      const fin = v => { window.removeEventListener("keydown", key, true); o.remove(); done(v) };
+      const key = e => { if (e.key === "Escape") { e.stopPropagation(); fin(null) } else if (im && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) && document.activeElement === cv) { e.preventDefault(); ox += e.key === "ArrowLeft" ? 20 : e.key === "ArrowRight" ? -20 : 0; oy += e.key === "ArrowUp" ? 20 : e.key === "ArrowDown" ? -20 : 0; draw() } };
+      window.addEventListener("keydown", key, true);
+      fi.onchange = () => { const f = fi.files && fi.files[0]; if (!f) return; if (!/^image\//.test(f.type)) return K.toast("Hãy chọn một tệp ảnh");
+        const u = URL.createObjectURL(f), x = new Image(); x.onload = () => { URL.revokeObjectURL(u); if (x.width < 240 || x.height < 320) return K.toast("Ảnh quá nhỏ. Cần ảnh rộng ít nhất 240 và cao ít nhất 320 điểm ảnh.");
+          im = x; base = Math.max(W / x.width, H / x.height); z = 1; zr.value = 1; ox = (W - x.width * base) / 2; oy = (H - x.height * base) / 2;
+          o.querySelector(".gccrs").hidden = o.querySelector(".gccrz").hidden = false; o.querySelector(".gccrf span").lastChild.textContent = "Chọn ảnh khác"; o.querySelector("[data-c=ok]").disabled = false; cv.tabIndex = 0; draw() };
+        x.onerror = () => { URL.revokeObjectURL(u); K.toast("Không đọc được ảnh này. Thử ảnh JPG, PNG hoặc WebP.") }; x.src = u };
+      zr.oninput = () => zoomAt(+zr.value);
+      const pts = new Map(); let pinch = 0;
+      const sc = () => W / cv.getBoundingClientRect().width;
+      cv.onpointerdown = e => { if (!im) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y) } };
+      cv.onpointermove = e => { const p = pts.get(e.pointerId); if (!p) return; const k = sc();
+        if (pts.size === 1) { ox += (e.clientX - p.x) * k; oy += (e.clientY - p.y) * k; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); draw() }
+        else { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const [a, b] = [...pts.values()], dd = Math.hypot(a.x - b.x, a.y - b.y), r = cv.getBoundingClientRect(); if (pinch) zoomAt(z * dd / pinch, ((a.x + b.x) / 2 - r.left) * k, ((a.y + b.y) / 2 - r.top) * k); pinch = dd } };
+      cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); pinch = 0 };
+      cv.onwheel = e => { if (!im) return; e.preventDefault(); const r = cv.getBoundingClientRect(), k = sc(); zoomAt(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), (e.clientX - r.left) * k, (e.clientY - r.top) * k) };
+      o.onclick = async e => { const b = e.target.closest("[data-c]"); if (e.target === o) return fin(null); if (!b) return; if (b.dataset.c === "no") return fin(null);
+        b.disabled = true; const enc = (t, q) => new Promise(r => cv.toBlob(r, t, q));
+        let q = .86, bl = await enc("image/webp", q); if (!bl || bl.type !== "image/webp") { q = .88; bl = await enc("image/jpeg", q) }
+        while (bl && bl.size > 560000 && q > .5) { q -= .08; bl = await enc(bl.type, q) }
+        fin(bl) };
+      setTimeout(() => o.querySelector(".gccrf").focus && o.querySelector(".gccrf input").focus(), 30);
+    });
   }
 
   /* ---------- Xếp hạng ---------- */
@@ -420,6 +493,22 @@ body.gcopen{overflow:hidden}
 .gcdi .gcim{transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .2s ease-out;border-radius:20px;padding:5px;box-shadow:0 30px 60px -22px var(--gw),0 0 70px -20px var(--ac2),0 12px 28px -12px #000}
 .gcdi .gcin{border-radius:15px}.gcdi:hover .gcim{transform:rotateX(var(--rx,0)) rotateY(var(--ry,0))}.gcdi:hover .gcin img{transform:none}
 .gcgl{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),#ffffff45,transparent 45%);mix-blend-mode:soft-light}
+.gcuw{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;max-width:100%}
+.gcuwb{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-weight:600;font-size:.86rem;color:#fff;background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff33}
+.gcuwb:hover:not(:disabled){background:#ffffff2b}.gcuwb:disabled{opacity:.5;cursor:default}.gcuwb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}.gcuwb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.gcuwn{font-size:.74rem;color:#cfc6ea;text-align:center;max-width:280px;line-height:1.4}
+.gcuwl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.gcuwl figure{position:relative;margin:0;width:54px}.gcuwl img{width:54px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.gcuwl figure.no img{filter:grayscale(1) brightness(.6)}.gcuwl figcaption{font-size:.62rem;color:#ffd98a;text-align:center;margin-top:2px}.gcuwl figure.no figcaption{color:#ff9a9a}
+.gcuwl button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;background:#000c;color:#fff;display:grid;place-items:center}.gcuwl button svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.4}
+.gccr{position:fixed;inset:0;z-index:10050;background:#05030ccc;backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.gccrb{width:min(380px,100%);background:#1b1530;color:#fff;border-radius:20px;padding:18px;box-shadow:0 30px 80px -20px #000,inset 0 0 0 1px #ffffff1f;display:flex;flex-direction:column;gap:12px}
+.gccrb h4{margin:0;font-size:1.05rem}.gccrf{align-self:flex-start;cursor:pointer}.gccrf span{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff33;font-weight:600;font-size:.88rem}
+.gccrf span svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.gccrf:focus-within span{outline:2px solid #fff;outline-offset:2px}
+.gccrs{position:relative;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #ffd36b,0 12px 40px -10px #000;touch-action:none}
+.gccrs canvas{width:100%;height:100%;display:block;cursor:grab}.gccrs canvas:active{cursor:grabbing}.gccrs canvas:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.gccrg{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#ffffff26,#ffffff26) 33.33% 0/1px 100% no-repeat,linear-gradient(#ffffff26,#ffffff26) 66.66% 0/1px 100% no-repeat,linear-gradient(#ffffff26,#ffffff26) 0 33.33%/100% 1px no-repeat,linear-gradient(#ffffff26,#ffffff26) 0 66.66%/100% 1px no-repeat}
+.gccrz{display:flex;align-items:center;gap:10px}.gccrz input{flex:1;accent-color:#ffd36b}.gccrz span{font-weight:700;opacity:.7}
+.gccrh{margin:0;font-size:.78rem;color:#cfc6ea;line-height:1.45}.gccra{display:flex;justify-content:flex-end;align-items:center;gap:10px}.gccrx{border:0;cursor:pointer;font:inherit;font-weight:600;color:#fff;background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff33;padding:12px 18px;border-radius:14px}.gccrx:hover{background:#ffffff2b}.gccrx:focus-visible{outline:2px solid #fff;outline-offset:2px}.gccra .gcgo{min-width:120px}.gccra .gcgo:disabled{opacity:.5}
 .gcpkw{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
 .gcpk-l{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:#d9cff5}.gcpk-l svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}.gcpk-l b{color:#fff}
 .gcpk{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;max-width:340px;scrollbar-width:thin}
