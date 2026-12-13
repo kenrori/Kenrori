@@ -111,6 +111,78 @@
   new MutationObserver(later(upd)).observe(main, { attributes: true, attributeFilter: ["class", "hidden"], subtree: true });
   window.sbarUpd = upd; upd();
 
+  /* ---------- Sửa chương: ngăn bên có bảng tên, danh sách chương, công cụ AI và thông tin bộ ---------- */
+  const pe = q("#p-edit");
+  if (pe) {
+    const edm = document.createElement("div"); edm.className = "edm";
+    const eds = document.createElement("aside"); eds.className = "eds"; eds.setAttribute("aria-label", "Công cụ khi sửa chương");
+    const kids = [...pe.children].filter(el => !(el.tagName === "H3" && el === pe.firstElementChild));
+    const grid = document.createElement("div"); grid.className = "edg"; pe.append(grid); grid.append(edm, eds); kids.forEach(el => edm.append(el));
+    eds.innerHTML = `<div class="edt" role="tablist" aria-label="Ngăn bên"><button type="button" role="tab" data-et="gl">Bảng tên</button><button type="button" role="tab" data-et="ch">Chương</button><button type="button" role="tab" data-et="ai">AI</button><button type="button" role="tab" data-et="sr">Bộ</button></div><div class="edb" id="ed_b"></div>`;
+    let ET = localStorage.getItem("edtab") || "gl", EK = "", base = null, glAdd = { a: "", b: "" };
+    const ta = () => q("#e_text"), slugOf = () => ed && data[ed.k] && data[ed.k][ed.i] ? data[ed.k][ed.i].slug : "";
+    const glText = sl => { try { return localStorage.getItem("gl:" + sl) ?? GL[sl] ?? "" } catch (e) { return GL[sl] || "" } };
+    const glList = sl => glText(sl).split("\n").map(l => { const m = /^\s*(.+?)\s*=\s*(.+?)\s*$/.exec(l); return m ? [m[1], m[2]] : null }).filter(Boolean);
+    const isText = () => ed && ed.k === "novels" && !q("#e_novel").hidden;
+    const dirty = () => base && (q("#e_title").value !== base.t || q("#e_vol").value !== base.v || (isText() && ta().value !== base.x));
+    const glSaveLocal = (sl, txt) => { try { localStorage.setItem("gl:" + sl, txt) } catch (e) {} if (trSlug === sl) { q("#t_gl").value = txt } };
+    function edDraw() {
+      if (!ed) return; const s = data[ed.k][ed.i], c = s.chapters[ed.j], sl = s.slug, txt = isText();
+      if (!txt && ET === "gl") ET = "ch";
+      eds.querySelectorAll("[data-et]").forEach(b => { const on = b.dataset.et === ET; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); b.hidden = (b.dataset.et === "gl" || b.dataset.et === "ai") && !txt });
+      const B = q("#ed_b");
+      if (ET === "gl") {
+        const L = glList(sl), body = ta().value, qv = (q("#ed_glq")?.value || "").trim().toLowerCase();
+        const left = L.filter(([a, b]) => a !== b && a.length > 1 && body.includes(a)).map(([a, b]) => [a, b, body.split(a).length - 1]);
+        const rows = L.filter(([a, b]) => !qv || (a + " " + b).toLowerCase().includes(qv));
+        B.innerHTML = `${left.length ? `<div class="edw"><b>Tên gốc còn sót trong chương</b>${left.map(([a, b, n]) => `<div class="edwr"><span><code>${E(a)}</code> nên là <b>${E(b)}</b>, ${n} chỗ</span><button type="button" class="sm" data-glfix="${E(a)}">Thay</button></div>`).join("")}${left.length > 1 ? '<button type="button" class="sm sec" data-glfix="*">Thay hết</button>' : ""}</div>` : ""}
+<input type="search" id="ed_glq" placeholder="Tìm trong ${L.length} tên của bộ" aria-label="Tìm trong bảng tên" value="${E(qv)}">
+<div class="edgl">${rows.length ? rows.slice(0, 300).map(([a, b]) => `<button type="button" class="edgr" data-glins="${E(b)}" title="Bấm để chèn ${E(b)} vào chỗ con trỏ"><span>${E(a)}</span><b>${E(b)}</b></button>`).join("") : `<p class="mu">${L.length ? "Không có tên nào khớp." : "Bộ này chưa có bảng tên."}</p>`}</div>
+<div class="edadd"><b>Thêm tên</b><p class="mu">Bôi đen một tên trong chương rồi bấm Lấy chữ đang chọn.</p><label for="ed_ga">Tên gốc</label><input id="ed_ga" value="${E(glAdd.a)}" placeholder="ルイズ"><label for="ed_gb">Tên dịch</label><input id="ed_gb" value="${E(glAdd.b)}" placeholder="Louise"><div class="acts"><button type="button" class="sm sec" data-glsel>Lấy chữ đang chọn</button><button type="button" class="sm" data-gladd>Thêm vào bảng tên</button></div></div>
+<div class="acts"><button type="button" class="sm sec" data-glpush>Lưu bảng tên lên repo</button></div>`;
+      } else if (ET === "ch") {
+        const C = s.chapters, v = (c.vol || "").trim(), L = C.map((x, j) => [x, j]).filter(([x]) => (x.vol || "").trim() === v);
+        B.innerHTML = `<div class="acts ednav"><button type="button" class="sm sec" data-edgo="${ed.j - 1}"${ed.j > 0 ? "" : " disabled"}>Chương trước</button><button type="button" class="sm sec" data-edgo="${ed.j + 1}"${ed.j < C.length - 1 ? "" : " disabled"}>Chương sau</button></div><p class="edv">${v ? E(v) : "Chưa có tập"}</p><div class="edcl">${L.map(([x, j]) => `<button type="button" class="edcr${j === ed.j ? " on" : ""}" data-edgo="${j}"${j === ed.j ? ' aria-current="true"' : ""}><small>${j + 1}</small><span>${E(x.t)}</span></button>`).join("")}</div>`;
+        const cur = B.querySelector(".edcr.on"); if (cur) cur.scrollIntoView({ block: "nearest" });
+      } else if (ET === "ai") {
+        let n = 0; try { n = PROV.filter(p => p.on).length } catch (e) {}
+        B.innerHTML = `<p class="mu">${n ? `Đang bật ${n} dịch vụ AI.` : "Chưa có dịch vụ AI nào."} <button type="button" class="lnk" data-aiopen>${n ? "Đổi" : "Thêm khóa AI"}</button></p>
+<button type="button" class="edai" data-edtt="rv"><b>Rà soát văn phong</b><span>AI đề xuất cách viết mượt hơn, bạn duyệt từng đoạn.</span></button>
+<button type="button" class="edai" data-edtt="vc"><b>Soát chính tả</b><span>Tìm từ sai vần, đặt dấu sai, lỗi hay gặp.</span></button>
+<button type="button" class="edai" data-edtt="rp"><b>Tìm và thay</b><span>Đổi tên nhân vật hay một từ trong cả chương.</span></button>
+<p class="mu">Các công cụ mở ngay trên ô nội dung, bảng tên và ghi chú của bộ được dùng kèm.</p>`;
+      } else {
+        const nt = (() => { try { return localStorage.getItem("nt:" + sl) ?? GL[sl + "#notes"] ?? "" } catch (e) { return "" } })();
+        B.innerHTML = `<p class="edst"><b>${E(s.title)}</b><span>${E(ed.k === "manga" ? "Manga" : s.format || "Light Novel")}, ${E(s.status || "Đang dịch")}, ${s.chapters.length} chương</span></p>${(s.genres || []).length ? `<div class="edtags">${s.genres.map(g => `<span>${E(g)}</span>`).join("")}</div>` : ""}${nt.trim() ? `<b class="edh">Ghi chú cho AI</b><p class="ednt">${E(nt)}</p>` : ""}<div class="acts"><button type="button" class="sm sec" data-edsr="series">Sửa thông tin bộ</button>${ed.k === "novels" ? '<button type="button" class="sm sec" data-edsr="sgl">Mở bảng tên đầy đủ</button>' : ""}</div>`;
+      }
+    }
+    eds.addEventListener("click", e => {
+      const t = e.target.closest("[data-et]"); if (t) { ET = t.dataset.et; try { localStorage.setItem("edtab", ET) } catch (x) {} edDraw(); return }
+      const g = e.target.closest("[data-edgo]"); if (g) { const j = +g.dataset.edgo; if (!ed || j === ed.j || j < 0 || j >= data[ed.k][ed.i].chapters.length) return; if (dirty() && !confirm("Chương này có thay đổi chưa lưu. Bỏ thay đổi và mở chương khác?")) return; base = null; RET = "ws"; goEdit(ed.k, ed.i, j); return }
+      const ins = e.target.closest("[data-glins]"); if (ins && isText()) { const a = ta(), v = ins.dataset.glins, p0 = a.selectionStart ?? a.value.length, p1 = a.selectionEnd ?? p0; a.focus(); a.setRangeText(v, p0, p1, "end"); a.dispatchEvent(new Event("input", { bubbles: true })); return }
+      const fx = e.target.closest("[data-glfix]"); if (fx) { const L = glList(slugOf()), w = fx.dataset.glfix, P = w === "*" ? L : L.filter(([a]) => a === w); let x = ta().value, n = 0; P.forEach(([a, b]) => { if (a === b || a.length < 2) return; const parts = x.split(a); n += parts.length - 1; x = parts.join(b) }); if (n) { ta().value = x; ta().dispatchEvent(new Event("input", { bubbles: true })); log(`✅ Đã thay ${n} chỗ. Nhớ bấm Lưu thay đổi.`) } edDraw(); return }
+      if (e.target.closest("[data-glsel]")) { const a = ta(), sel = a.value.slice(a.selectionStart, a.selectionEnd).trim(); if (!sel) return log("Hãy bôi đen một tên trong ô nội dung trước."); glAdd.b = sel.slice(0, 60); q("#ed_gb").value = glAdd.b; q("#ed_ga").focus(); return }
+      if (e.target.closest("[data-gladd]")) { const a = q("#ed_ga").value.trim(), b = q("#ed_gb").value.trim(), sl = slugOf(); if (!a || !b) return log("Hãy nhập cả tên gốc và tên dịch."); if (/[=\n]/.test(a + b)) return log("Tên không được có dấu = hoặc xuống dòng.");
+        const cur = glText(sl), L = glList(sl); if (L.some(([x]) => x === a)) return log(`Bảng tên đã có "${a}".`); glSaveLocal(sl, (cur.trim() ? cur.replace(/\s+$/, "") + "\n" : "") + a + " = " + b); glAdd = { a: "", b: "" }; log(`✅ Đã thêm "${a} = ${b}" vào bảng tên trên máy này. Bấm Lưu bảng tên lên repo để dùng ở máy khác.`); edDraw(); return }
+      if (e.target.closest("[data-glpush]")) { const sl = slugOf(); trFill(); q("#t_ser").value = ed.i; trSer(); q("#t_gl").value = glText(sl); q("#gl_push").click(); return }
+      const tt = e.target.closest("[data-edtt]"); if (tt) { const b = q(`#tt_e_text [data-tt="${tt.dataset.edtt}"]`); if (b) { if (b.getAttribute("aria-expanded") !== "true") b.click(); q("#tt_e_text").scrollIntoView({ block: "start", behavior: "smooth" }) } return }
+      const sr = e.target.closest("[data-edsr]"); if (sr) { if (dirty() && !confirm("Chương này có thay đổi chưa lưu. Vẫn rời trang?")) return; base = null; const k = sr.dataset.edsr; wsOpen(ed.k, ed.i); if (k === "series") q("#ws_edit").click(); else openSgl(); return }
+    });
+    eds.addEventListener("input", e => { if (e.target.id === "ed_glq") { const p = e.target.selectionStart; edDraw(); const n = q("#ed_glq"); n.focus(); n.setSelectionRange(p, p) } else if (e.target.id === "ed_ga") glAdd.a = e.target.value; else if (e.target.id === "ed_gb") glAdd.b = e.target.value });
+    let glT = 0; q("#e_text").addEventListener("input", () => { if (ET !== "gl") return; clearTimeout(glT); glT = setTimeout(() => { if (document.activeElement && eds.contains(document.activeElement)) return; edDraw() }, 800) });
+    pe.addEventListener("submit", () => { base = null; EK = "" });
+    const edWatch = () => {
+      if (!pe.classList.contains("on") || !ed) { EK = ""; return }
+      main.classList.add("wide");
+      const k = ed.k + "|" + ed.i + "|" + ed.j; if (k === EK) return;
+      if (/^Đang tải nội dung chương/.test(q("#log")?.textContent || "")) return; // chờ tải xong mới ghi lại bản gốc để biết có sửa hay chưa
+      EK = k;
+      base = { t: q("#e_title").value, v: q("#e_vol").value, x: isText() ? ta().value : "" }; glAdd = { a: "", b: "" }; edDraw();
+    };
+    new MutationObserver(later(edWatch)).observe(pe, { attributes: true, attributeFilter: ["class"] });
+    const lg = q("#log"); if (lg) new MutationObserver(later(edWatch)).observe(lg, { childList: true, characterData: true, subtree: true }); // mở chương khác khi đang ở trang sửa
+  }
+
   /* ---------- Cài đặt trang web: chia mục, có ô tìm ---------- */
   const site = q("#p-site");
   if (site) {
