@@ -280,7 +280,7 @@
   const chList = (id, ch) => { const Gs = chGroups(ch), grp = Gs[0].kind !== "all"; let open = {}; try { open = JSON.parse(ls.get("stvo:" + id) || "{}") } catch (e) {}
     const lastVol = [...Gs].reverse().find(g => g.kind === "vol"); let n = 0;
     const row = (c, L, i, kind) => { n++; const pv = L[i - 1], nx = L[i + 1];
-      return `<div class="stli" data-cid="${esc(c.id)}"><span class="stn">${n}</span><span class="stb"><b>${!grp && (c.vol || "").trim() ? `<em class="vtag">${esc(c.vol)}</em>` : ""}<span class="stt">${esc(c.title)}</span></b><small>${c.published ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'} ${fmtN(c.words) || "0 chữ"}, sửa ${ago(day(c.updated_at)).toLowerCase()}</small></span><button class="btn sm" onclick="ST.mvc('${esc(id)}','${esc(c.id)}','${pv ? esc(pv.id) : ""}')" ${pv ? "" : "disabled"} title="Chuyển lên" aria-label="Chuyển ${esc(c.title)} lên">↑</button><button class="btn sm" onclick="ST.mvc('${esc(id)}','${esc(c.id)}','${nx ? esc(nx.id) : ""}')" ${nx ? "" : "disabled"} title="Chuyển xuống" aria-label="Chuyển ${esc(c.title)} xuống">↓</button>${grp ? `<button class="btn sm" onclick="ST.chVol('${esc(id)}','${esc(c.id)}')" title="Chuyển chương này sang tập khác">Tập</button>` : ""}${kind === "tail" || kind === "lead" ? `<button class="btn sm" onclick="ST.toEdge('${esc(id)}','${esc(c.id)}',${kind === "tail"})" title="${kind === "tail" ? "Đưa chương này lên đầu mục lục, trước tập đầu tiên" : "Đưa chương này xuống cuối mục lục, sau tập cuối"}">${kind === "tail" ? "Lên đầu" : "Xuống cuối"}</button>` : ""}<a class="btn sm" href="#viet/c/${esc(id)}/${esc(c.id)}">Sửa</a><button class="btn sm dngb" onclick="ST.delCh('${esc(c.id)}','${esc(id)}')">Xóa</button></div>` };
+      return `<div class="stli" data-cid="${esc(c.id)}"><button type="button" class="stn stnb" title="Bấm để đổi số thứ tự" aria-label="Chương số ${n}, bấm để đổi số thứ tự" onclick="ST.pos('${esc(id)}','${esc(c.id)}',this)">${n}</button><span class="stb"><b>${!grp && (c.vol || "").trim() ? `<em class="vtag">${esc(c.vol)}</em>` : ""}<span class="stt">${esc(c.title)}</span></b><small>${c.published ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'} ${fmtN(c.words) || "0 chữ"}, sửa ${ago(day(c.updated_at)).toLowerCase()}</small></span><button class="btn sm" onclick="ST.mvc('${esc(id)}','${esc(c.id)}','${pv ? esc(pv.id) : ""}')" ${pv ? "" : "disabled"} title="Chuyển lên" aria-label="Chuyển ${esc(c.title)} lên">↑</button><button class="btn sm" onclick="ST.mvc('${esc(id)}','${esc(c.id)}','${nx ? esc(nx.id) : ""}')" ${nx ? "" : "disabled"} title="Chuyển xuống" aria-label="Chuyển ${esc(c.title)} xuống">↓</button>${grp ? `<button class="btn sm" onclick="ST.chVol('${esc(id)}','${esc(c.id)}')" title="Chuyển chương này sang tập khác">Tập</button>` : ""}${kind === "tail" || kind === "lead" ? `<button class="btn sm" onclick="ST.toEdge('${esc(id)}','${esc(c.id)}',${kind === "tail"})" title="${kind === "tail" ? "Đưa chương này lên đầu mục lục, trước tập đầu tiên" : "Đưa chương này xuống cuối mục lục, sau tập cuối"}">${kind === "tail" ? "Lên đầu" : "Xuống cuối"}</button>` : ""}<a class="btn sm" href="#viet/c/${esc(id)}/${esc(c.id)}">Sửa</a><button class="btn sm dngb" onclick="ST.delCh('${esc(c.id)}','${esc(id)}')">Xóa</button></div>` };
     if (!grp) return `<div class="stl">${ch.map((c, i) => row(c, ch, i)).join("")}</div>`;
     return `<div class="stvgs">${Gs.map(g => { const w = g.L.reduce((a, c) => a + (c.words || 0), 0), dr = g.L.filter(c => !c.published).length, op = g.k in open ? open[g.k] : Gs.length <= 2 || g === lastVol || g.kind !== "vol";
       const nm = g.kind === "vol" ? esc(g.v) : g.kind === "lead" ? "Chương mở đầu, chưa thuộc tập nào" : "Ngoài tập";
@@ -1823,6 +1823,28 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
       const r1 = await sb.from("chapters").update({ ord: ob }).eq("id", a.id), r2 = await sb.from("chapters").update({ ord: oa }).eq("id", b.id);
       if (r1.error || r2.error) return toast(viMsg(r1.error || r2.error)); route();
     },
+    pos(wid, cid, btn) { // bấm vào số thứ tự rồi gõ số mới để chuyển chương tới vị trí đó (trong cùng tập)
+      const L = ST._ch || [], c = L.find(x => x.id === cid); if (!c || !btn || btn.disabled) return;
+      const Gs = chGroups(L), flat = Gs.flatMap(g => g.L), g = Gs.find(x => x.L.includes(c)), s0 = flat.indexOf(g.L[0]), lo = s0 + 1, hi = s0 + g.L.length, cur = flat.indexOf(c) + 1;
+      if (g.L.length < 2) return toast(Gs.length > 1 ? "Phần này chỉ có một chương, không có chỗ nào để đổi" : "Truyện mới có một chương");
+      const inp = document.createElement("input"); inp.type = "number"; inp.className = "stni"; inp.min = lo; inp.max = hi; inp.value = cur; inp.inputMode = "numeric";
+      inp.setAttribute("aria-label", `Số thứ tự mới cho ${c.title}, từ ${lo} đến ${hi}`); inp.title = `Gõ số từ ${lo} đến ${hi} rồi bấm Enter`;
+      btn.replaceWith(inp); inp.focus(); inp.select(); let done = false;
+      const back = () => { if (inp.isConnected) inp.replaceWith(btn) };
+      const commit = async () => { if (done) return; done = true; const v = Math.round(Number(inp.value));
+        if (!inp.value.trim() || !Number.isFinite(v) || v === cur) return back();
+        if (v < lo || v > hi) { back(); return toast(Gs.length > 1 ? `Chương này chỉ đổi được trong khoảng ${lo}–${hi} của phần đang chứa nó. Muốn chuyển sang tập khác, bấm nút "Tập".` : `Hãy gõ số từ ${lo} đến ${hi}`) }
+        inp.disabled = true;
+        const L2 = g.L.filter(x => x !== c); L2.splice(v - lo, 0, c);
+        const olds = g.L.map(x => x.ord || 0).sort((a, b) => a - b), uniq = new Set(olds).size === olds.length, up = [];
+        if (uniq) L2.forEach((x, i) => { if ((x.ord || 0) !== olds[i]) up.push([x, olds[i]]) });
+        else Gs.flatMap(x => x === g ? L2 : x.L).forEach((x, i) => { if ((x.ord || 0) !== i + 1) up.push([x, i + 1]) }); // số thứ tự cũ bị trùng: đánh số lại cả bộ
+        try { for (let i = 0; i < up.length; i += 8) { const R = await Promise.all(up.slice(i, i + 8).map(([x, o]) => sb.from("chapters").update({ ord: o }).eq("id", x.id))); const e = R.find(r => r.error); if (e) throw e.error } }
+        catch (e) { toast(viMsg(e)); return route() }
+        toast(`Đã chuyển "${c.title}" tới vị trí ${v}`); route() };
+      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); commit() } if (e.key === "Escape") { done = true; back() } };
+      inp.onblur = () => commit();
+    },
     async mvc(wid, a, b) { // đổi chỗ 2 chương cạnh nhau trong cùng một tập
       const L = ST._ch || [], A1 = L.find(c => c.id === a), B1 = L.find(c => c.id === b); if (!A1 || !B1) return;
       let oa = A1.ord || 0, ob = B1.ord || 0; if (oa === ob) { oa = L.indexOf(A1) + 1; ob = L.indexOf(B1) + 1 }
@@ -2190,7 +2212,7 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .stl>.stvr{margin:0}
 .wedc>.wedh>.btn.sm:not(.pri){margin-left:auto;margin-right:8px}.soa{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sook{color:#1f8a5b;font-weight:600;margin:8px 0}.sol{list-style:none;margin:8px 0;padding:0;max-height:420px;overflow:auto;display:grid;gap:4px;border:1px solid var(--bd);border-radius:10px;padding:6px}.sol li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;font-size:.9rem}.sol li span:nth-child(2){flex:1;min-width:0}.sol li.mv{background:color-mix(in srgb,var(--ac) 10%,transparent)}.sol li small{color:var(--ac);font-size:.78rem;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.stvg>summary::before{transition:none}}
-@media(max-width:600px){.wed .stvg .stli{grid-template-columns:22px repeat(5,auto) 1fr}.wed .stvg.nov .stli{grid-template-columns:22px repeat(6,auto) 1fr}.wed .stvg.nov .stli .btn[disabled]{display:none}.wed .stvg .stli .btn{white-space:nowrap}.stvg>.stl{padding:0 6px 6px}.stvg>summary{flex-wrap:wrap}.stvga{width:100%;padding-left:20px}.stvga .btn{flex:1;justify-content:center}}
+@media(max-width:600px){.wed .stvg .stli{grid-template-columns:40px repeat(5,auto) 1fr}.wed .stvg.nov .stli{grid-template-columns:40px repeat(6,auto) 1fr}.wed .stvg.nov .stli .btn[disabled]{display:none}.wed .stvg .stli .btn{white-space:nowrap}.stvg>.stl{padding:0 6px 6px}.stvg>summary{flex-wrap:wrap}.stvga{width:100%;padding-left:20px}.stvga .btn{flex:1;justify-content:center}}
 .wed #w_ill>p.mu{margin:0 0 4px;font-size:.88rem;line-height:1.6}
 .weddz{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;border:1px dashed color-mix(in srgb,#e5484d 45%,transparent)}.weddz span{display:flex;flex-direction:column;gap:2px}.weddz b{font-size:.92rem}.weddz small{color:var(--mu);font-size:.82rem}.weddz .btn{margin:0}
 .wed .wedg.new{grid-template-areas:"i s";grid-template-rows:auto}
@@ -2200,7 +2222,7 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .wedg[data-tab=ch]>.wedi,.wedg[data-tab=ch]>.weds,.wedg[data-tab=tool]>.wedi,.wedg[data-tab=tool]>.weds,.wedg[data-tab=info]>.wedr,.wedg[data-tab=ch] .wedr>:not(.wedc),.wedg[data-tab=tool] .wedr>.wedc{display:none}
 .wedtl .stvd:first-of-type{margin-top:0}.wedi .weddz{margin-top:22px}
 @media(max-width:600px){.wedt{width:100%}.wedt button{flex:1;justify-content:center;padding:7px 8px;font-size:.88rem}}
-@media(max-width:600px){.wed .blsc{padding:16px}.wedh{flex-wrap:wrap}.wed .stli{display:grid;grid-template-columns:22px repeat(4,auto) 1fr;gap:8px 6px;align-items:center}.wed .stli .stb{grid-column:2/-1}.wed .stli>:nth-child(3){grid-column-start:2}}
+@media(max-width:600px){.wed .blsc{padding:16px}.wedh{flex-wrap:wrap}.wed .stli{display:grid;grid-template-columns:40px repeat(4,auto) 1fr;gap:8px 6px;align-items:center}.wed .stli .stb{grid-column:2/-1}.wed .stli>:nth-child(3){grid-column-start:2}}
 .kcr{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:color-mix(in srgb,#000 62%,transparent)}body.kcron{overflow:hidden}
 .kcrp{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 30px 70px -20px #000b;display:flex;flex-direction:column;gap:12px}
 .kcrh{display:flex;flex-direction:column;gap:2px}.kcrh b{font-size:1.08rem}.kcrh small{color:var(--mu);font-size:.84rem}
@@ -2325,7 +2347,7 @@ em.vtag{font-style:normal;font-size:.75rem;background:var(--acs);color:var(--ac)
 .alinks{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:.9rem}.alinks a{color:var(--ac);font-weight:600}
 .stl{display:flex;flex-direction:column;gap:6px}.stli{display:flex;align-items:center;gap:10px;padding:10px;background:var(--s1);border-radius:6px}.stli.col{flex-wrap:wrap}.stli .th{width:40px}
 .stb{flex:1;min-width:0;display:flex;flex-direction:column}.stb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stb small{color:var(--mu);font-size:.82rem}
-.stn{color:var(--mu);width:24px;text-align:right;font-size:.85rem}.btn.sm{padding:5px 11px;font-size:.85rem}.btn.dngb{color:#d93636}.btn.dngb:hover{background:#d93636;color:#fff}
+.stn{color:var(--mu);width:24px;text-align:right;font-size:.85rem}.stnb{background:none;border:1px dashed var(--bd);border-radius:6px;padding:2px 4px;min-width:30px;width:auto;cursor:pointer;font:inherit;font-size:.85rem;color:var(--mu);text-align:center}.stnb:hover,.stnb:focus-visible{border-color:var(--ac);color:var(--ac);outline:none}.stli input.stni.stni.stni:not([type=checkbox]){width:64px;min-width:0;flex:none;padding:3px 6px;font-size:.85rem;margin:0;text-align:center;border:1px solid var(--ac);background:var(--bg)}@media(max-width:600px){.stli input.stni.stni.stni:not([type=checkbox]){width:100%;padding:3px 2px}.wed .stli .stnb{min-width:0;width:100%;padding:2px 0}}.btn.sm{padding:5px 11px;font-size:.85rem}.btn.dngb{color:#d93636}.btn.dngb:hover{background:#d93636;color:#fff}
 em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:1px 7px;border-radius:4px;margin-right:4px}em.okb{background:#04a74b22;color:#04a74b}em.drf{background:var(--s2);color:var(--mu)}em.bad{background:#d9363622;color:#d93636}
 .stwarn{background:#e89a0022;border-radius:8px;padding:10px 14px;font-size:.92rem}
 .stg2{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px}.stg3{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
