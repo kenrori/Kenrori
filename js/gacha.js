@@ -82,7 +82,7 @@ ${O.length ? `<ol class="gcmyo">${O.slice(0, 8).map((u, i) => `<li title="${esc(
 <div class="gcm"><span>Chắc chắn ra ${esc(rn(5))}</span><b>${n0(pityLeft)}<small> lượt nữa</small></b><i class="gcbar pity"><i style="width:${Math.min(100, ME.pity / pu * 100).toFixed(1)}%"></i></i></div></div>
 <div class="gcbtn"><button type="button" class="gcgo" data-n="1"><b>Quay 1</b>${price(f1 ? 0 : c.cost, f1, c)}</button><button type="button" class="gcgo gold" data-n="10"><b>Quay 10</b>${price(c10, f10, c)}</button></div>
 ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(free)}</b> lượt miễn phí, được dùng trước.</p>` : ""}${c.ten_sr ? `<p class="gcnote">Quay 10 luôn có ít nhất một thẻ ${esc(rn(3))} trở lên.</p>` : ""}</div>${stage()}</div>
-<div class="gcrow"><div class="gccol"><div class="gcread"><span class="gcbk2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><div>${ME.read_avail > 0 ? `<b>Có ${n0(ME.read_avail)} lượt quay từ chương đã đọc</b><span>Bấm nhận để cộng vào lượt miễn phí.</span>` : `<b>Đọc truyện để nhận lượt quay</b><span>Còn ${n0(ME.read_left)} chương nữa được 1 lượt, tối đa ${n0(c.read_max_day)} lượt mỗi ngày. Mỗi ngày vào trang cũng được ${n0(c.daily_free)} lượt.</span>`}<i class="gcdots" aria-label="Đã đọc ${done} trên ${per} chương">${Array.from({ length: Math.min(per, 12) }, (_, i) => `<i${i < done ? ' class="on"' : ""}></i>`).join("")}</i></div>${ME.read_avail > 0 ? `<button type="button" class="btn pri" id="gc_claim">Nhận ${n0(ME.read_avail)} lượt</button>` : ""}</div>
+<div class="gcrow"><div class="gccol"><div class="gcread"><span class="gcbk2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><div>${ME.read_avail > 0 ? `<b>Có ${n0(ME.read_avail)} lượt quay từ chương đã đọc</b><span>Bấm nhận để cộng vào lượt miễn phí.</span>` : `<b>Đọc truyện để nhận lượt quay</b><span>Còn ${n0(ME.read_left)} chương nữa được 1 lượt, tối đa ${n0(c.read_max_day)} lượt mỗi ngày. Mỗi ngày vào trang cũng được ${n0(c.daily_free)} lượt${Array.isArray(c.daily_stones) && +c.daily_stones[1] ? ` và ${n0(c.daily_stones[0])}–${n0(c.daily_stones[1])} ${esc(K.cur())}` : ""}.</span>`}<i class="gcdots" aria-label="Đã đọc ${done} trên ${per} chương">${Array.from({ length: Math.min(per, 12) }, (_, i) => `<i${i < done ? ' class="on"' : ""}></i>`).join("")}</i></div>${ME.read_avail > 0 ? `<button type="button" class="btn pri" id="gc_claim">Nhận ${n0(ME.read_avail)} lượt</button>` : ""}</div>
 ${SHON() ? `<div class="gcread gcsdc"><span class="gcbk2 sd" aria-hidden="true">${SHARD}</span><div><b>${n0(ME.shards)} mảnh nhân vật</b><span>Mỗi lượt quay được ${n0(c.shard_roll)} mảnh, trùng nhân vật được thêm. Gom đủ mảnh để đổi lấy waifu bạn chọn.</span></div><button type="button" class="btn" data-go="wish">Đổi mảnh</button></div>` : ""}
 ${SHON() && ME.gem ? `<div class="gcread gcgemc"><button type="button" class="gcgem t${ME.gem.t} mini" data-gem aria-label="Nhặt ${esc(GEMN[ME.gem.t - 1] || "pha lê")}"><span class="gcgm">${gemSvg(ME.gem.t)}</span><span class="gcgtx">Bấm để nhặt</span></button><div><b>${esc(GEMN[ME.gem.t - 1] || "Pha lê")} chưa nhặt</b><span>Viên pha lê ở lần quay vừa rồi. Nhặt trong 15 phút kẻo tan mất.</span></div></div>` : ""}
 ${ACHON() && ME.ach_n > 0 ? `<a class="gcread gcachc" href="#gacha/thanh-tuu"><span class="gcbk2 ac" aria-hidden="true">${medal("own", 2)}</span><div><b>Có ${n0(ME.ach_n)} phần thưởng thành tựu</b><span>Nhận lượt quay miễn phí và mảnh nhân vật.</span></div><span class="btn pri">Nhận</span></a>` : ""}</div>
@@ -90,7 +90,7 @@ ${ACHON() && ME.ach_n > 0 ? `<a class="gcread gcachc" href="#gacha/thanh-tuu"><s
 <details class="gcrate"><summary>Tỉ lệ và luật quay</summary><ul>${RN.map((_, i) => { const v = +c.rates[i] / tot * 100; return `<li><em class="gcr r${i + 1}">${esc(rn(i + 1))}</em><i class="gcrb r${i + 1}"><i style="width:${Math.max(1.5, v)}%"></i></i><span>${v.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%</span></li>` }).join("")}</ul>
 ${MY && (MY.items || []).some(x => x.on) ? `<p>Thần thoại: mỗi lượt quay có thêm một cửa riêng ${myRate(MY.rate)} ra nhân vật Thần thoại đang mở quay mà bạn chưa có. Cửa này không tính vào bảo hiểm ${esc(rn(5))}.</p>` : ""}
 <p>Trùng nhân vật đã có thì nhân vật đó lên thêm một sao, tối đa ${n0(c.max_stars)} sao. Đủ sao rồi mà trùng nữa thì được hoàn ${esc(K.cur())}: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.refund || [])[i])}`).join(", ")}.</p>
-${SHON() ? `<p>Mảnh nhân vật: mỗi lượt quay được ${n0(c.shard_roll)} mảnh, nhân vật trùng được thêm ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.shard_dup || [])[i])}`).join(", ")}. Đổi mảnh lấy nhân vật mình chọn: ${RN.map((_, i) => `${esc(rn(i + 1))} ${+(c.shard_cost || [])[i] ? n0(c.shard_cost[i]) : "không đổi được"}`).join(", ")}. Thả nhân vật mình có thì được mảnh theo mỗi sao: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.release || [])[i])}`).join(", ")}.${c.gem_on !== false && +c.gem_chance ? ` Mỗi lượt quay có ${n0(c.gem_chance)}% cơ hội rơi pha lê, bấm vào để nhặt thêm mảnh.` : ""}</p>` : ""}
+${SHON() ? `<p>Mảnh nhân vật: mỗi lượt quay được ${n0(c.shard_roll)} mảnh, nhân vật trùng được thêm ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.shard_dup || [])[i])}`).join(", ")}${Array.isArray(c.shard_star) && c.shard_star.some(v => +v) ? `, cộng thêm theo số sao thẻ đang có: ${c.shard_star.map((v, i) => `${i + 1} sao ${n0(v)}`).join(", ")}${c.shard_star.length > 1 ? " (từ đó trở lên)" : ""}` : ""}. Đổi mảnh lấy nhân vật mình chọn: ${RN.map((_, i) => `${esc(rn(i + 1))} ${+(c.shard_cost || [])[i] ? n0(c.shard_cost[i]) : "không đổi được"}`).join(", ")}. Thả nhân vật mình có thì được mảnh theo mỗi sao: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.release || [])[i])}`).join(", ")}.${c.gem_on !== false && +c.gem_chance ? ` Mỗi lượt quay có ${n0(c.gem_chance)}% cơ hội rơi pha lê, bấm vào để nhặt thêm mảnh.` : ""}</p>` : ""}
 ${SHON() && c.tier_on !== false && Array.isArray(c.tier_cost) ? `<p>Đột phá: thẻ đủ ${n0(c.max_stars)} sao thì dùng mảnh để lên Bậc I, II, III. Thẻ đột phá có khung sáng hơn và tính thêm điểm bộ sưu tập; độ hiếm gốc của nhân vật không đổi.</p>` : ""}
 ${WB() ? `<p>Wishlist: mỗi lượt quay có thêm ${n0(WB())}% cơ hội ra một waifu trong Wishlist của bạn, cùng độ hiếm vừa quay ra. Tỉ lệ các độ hiếm và bảo hiểm UR không đổi.</p>` : ""}
 <p>Điểm bộ sưu tập: mỗi nhân vật tính điểm theo độ hiếm (${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.points || [])[i])}`).join(", ")}) nhân số sao.</p></details></div>`);
@@ -472,6 +472,7 @@ ${groups.map(([t, L]) => `<section class="gcag"><div class="gcagh"><h3>${esc(T[t
     try { if (!sb) sb = await ST.client() } catch (e) { app.innerHTML = `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return } // chờ phiên đăng nhập sẵn sàng
     if (!K.me()) { app.innerHTML = K.gate(); return }
     try { ME = await rpc("gc_me") } catch (e) { app.innerHTML = `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return }
+    if (ME.daily_gift) { const g = ME.daily_gift; K.toast(`Quà Gacha hôm nay: ${[+g.free ? `${n0(g.free)} lượt quay miễn phí` : "", +g.stones ? `${n0(g.stones)} ${K.cur()}` : ""].filter(Boolean).join(" và ")}`); delete ME.daily_gift; K.refresh && K.refresh() }
     if (OFF() && (!b || b === "")) { F.view = "mine"; history.replaceState(null, "", "#gacha/bo-suu-tap"); return pCol() }
     FAV = ME.fav ? ME.fav.id : null;
     if (b === "nv") { // link riêng của một nhân vật: mở Bộ sưu tập phía sau rồi mở cửa sổ chi tiết
@@ -484,8 +485,10 @@ ${groups.map(([t, L]) => `<section class="gcag"><div class="gcagh"><h3>${esc(T[t
   /* Đếm chương đã đọc cho Gacha: ở lại một chương đủ 40 giây thì tính, mỗi chương chỉ tính một lần.
      Web gọi KGC.read(khóa chương) khi mở chương; rời chương trước 40 giây thì không tính. */
   let RT = 0;
-  function read(k) {
-    clearTimeout(RT); if (!k || !acctOn() || !K.me()) return;
+  function read(k, tries = 0) {
+    clearTimeout(RT); if (!k) return;
+    // Mở thẳng một chương khi tài khoản chưa tải xong: đợi rồi thử lại, để chương đầu tiên vẫn được tính
+    if (!acctOn() || !K.me()) { if (tries < 8) RT = setTimeout(() => read(k, tries + 1), 1500); return }
     const h = location.hash, seen = (() => { try { return JSON.parse(sessionStorage.getItem("kgcr") || "[]") } catch (e) { return [] } })();
     if (seen.includes(k)) return;
     RT = setTimeout(async () => {
@@ -950,4 +953,6 @@ a.gcachc{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffc93d
 `;
   document.head.append(css);
   window.KGC = { handles: a => ROUTES.includes(a), route, read, profileCard };
+  // Gacha tải sau trang chương (mở thẳng link chương): tự tính chương đang mở
+  { const m = /^#(novel|manga)\/([A-Za-z0-9._~-]+)\/(\d+)$/.exec(location.hash); if (m && document.getElementById("rd")) read(`${m[1]}/${m[2]}/${m[3]}`) }
 })();
