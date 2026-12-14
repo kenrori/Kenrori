@@ -28,7 +28,10 @@
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
   const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars ? stars(c.stars) : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
-  const tabs = cur => `<div class="gctb" role="tablist" aria-label="Gacha">${[["", "Quay"], ["bo-suu-tap", "Bộ sưu tập"], ["lich-su", "Lịch sử"], ["xep-hang", "Xếp hạng"]].map(([h, l]) => `<a role="tab" href="#gacha${h ? "/" + h : ""}"${h === cur ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${l}</a>`).join("")}</div>`;
+  // Tạm khóa quay (quản trị viên đang sửa): ẩn tab Quay, vẫn xem được bộ sưu tập, lịch sử, xếp hạng
+  const OFF = () => !!(ME && ME.cfg && ME.cfg.on === false);
+  const offNote = () => OFF() ? `<p class="gcoff" role="status"><b>Quay gacha đang tạm khóa.</b> ${esc((ME.cfg.off_msg || "").trim() || "Quản trị viên đang sửa, bạn quay lại sau nhé.")} Bạn vẫn xem được bộ sưu tập của mình.</p>` : "";
+  const tabs = cur => offNote() + `<div class="gctb" role="tablist" aria-label="Gacha">${[["", "Quay"], ["bo-suu-tap", "Bộ sưu tập"], ["lich-su", "Lịch sử"], ["xep-hang", "Xếp hạng"]].filter(([h]) => h || !OFF()).map(([h, l]) => `<a role="tab" href="#gacha${h ? "/" + h : ""}"${h === cur ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${l}</a>`).join("")}</div>`;
   const shell = (cur, body) => { app.innerHTML = K.nav("suu-tam") + `<section class="sec gcp"><div class="gchd"><h2>Gacha</h2>${ME ? `<span class="gcbal" title="${esc(K.cur())}">${K.STONE}<b>${n0(ME.stones)}</b></span>` : ""}</div>${tabs(cur)}<div id="gcb">${body}</div></section>` };
   const price = (n, free, c) => { const cur = `${K.STONE}<b>${n0(n)}</b>`; return free ? `<span class="gcpr">${free} lượt miễn phí${n ? ` + ${cur}` : ""}</span>` : `<span class="gcpr">${cur}</span>` };
   const back = r => `<span class="gcbk r${r}" aria-hidden="true"><span class="gcbkm"><svg viewBox="0 0 48 48"><path d="M24 3 41 13v22L24 45 7 35V13z"/><path d="M24 11 34 17v14l-10 6-10-6V17z"/><path d="M19 16v16M19 24l9-8M22 22l7 10"/></svg></span></span>`;
@@ -144,7 +147,7 @@ ${F.view === "wish" ? `<p class="gcwh">Đánh dấu tối đa ${WMAX} waifu bạ
     shell("lich-su", `<div id="gc_h">${'<div class="gchr gcsk2"></div>'.repeat(4)}</div><div class="gcmore" id="gc_hm"></div>`);
     let page = 0, ALL = [];
     const row = l => { const top = Math.max(...(l.got || []).map(x => x.r), 1);
-      return `<div class="gchr t${top}"><div class="gchh"><b>Quay ${l.n}</b><span>${new Date(l.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</span><small>${l.free ? `${l.free} lượt miễn phí` : ""}${l.free && l.paid ? " + " : ""}${l.paid ? `${STONE}${n0(l.paid)}` : ""}</small></div>
+      return `<div class="gchr t${top}"><div class="gchh"><b>${l.gift ? "Quà từ quản trị viên" : "Quay " + l.n}</b><span>${new Date(l.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</span><small>${l.free ? `${l.free} lượt miễn phí` : ""}${l.free && l.paid ? " + " : ""}${l.paid ? `${STONE}${n0(l.paid)}` : ""}</small></div>
 <div class="gchg">${(l.got || []).map(c => `<button type="button" class="gchc r${c.r}" data-gc="${c.id}" title="${esc(c.name)}">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<em class="gcr r${c.r}">${esc(rn(c.r))}</em>${c.new ? '<b class="gcnew">Mới</b>' : ""}</button>`).join("")}</div></div>` };
     async function load(pg) {
       let L; try { L = await rpc("gc_history", { fpage: pg }) } catch (e) { $("#gc_h").innerHTML = `<p class="empty">${esc(err(e))}</p>`; return }
@@ -317,7 +320,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     try { if (!sb) sb = await ST.client() } catch (e) { app.innerHTML = `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return } // chờ phiên đăng nhập sẵn sàng
     if (!K.me()) { app.innerHTML = K.gate(); return }
     try { ME = await rpc("gc_me") } catch (e) { app.innerHTML = `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return }
-    if (ME.cfg && ME.cfg.on === false) { app.innerHTML = '<section class="sec"><p class="empty">Gacha đang tạm đóng, bạn quay lại sau nhé.</p></section>'; return }
+    if (OFF() && (!b || b === "")) { F.view = "mine"; history.replaceState(null, "", "#gacha/bo-suu-tap"); return pCol() }
     FAV = ME.fav ? ME.fav.id : null;
     if (b === "nv") { // link riêng của một nhân vật: mở Bộ sưu tập phía sau rồi mở cửa sổ chi tiết
       const id = +(location.hash.split("/")[2] || 0); F.view = "all"; F.ser = ""; pCol();
@@ -549,6 +552,7 @@ a.gcser:hover{background:#ffffff1f}
 @keyframes gcdup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .gcdt.lock .gcdx h3{background:linear-gradient(180deg,#fff,#bdb6d4);-webkit-background-clip:text;background-clip:text}
 /* ---- Chế độ xem, theo bộ, Wishlist ---- */
+.gcoff{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#ffb81f1f;box-shadow:inset 0 0 0 1px #ffb81f55;font-size:.9rem;line-height:1.45}.gcoff b{color:var(--tx)}
 .gcvw{display:flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:14px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd);overflow-x:auto}
 .gcvw button{all:unset;cursor:pointer;flex:1 0 auto;text-align:center;padding:9px 14px;border-radius:10px;font-weight:600;font-size:.9rem;color:var(--mu);white-space:nowrap}
 .gcvw button.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 3px #0002}.gcvw button:focus-visible{outline:2px solid var(--ac)}.gcvw small{font-weight:500;opacity:.8}
