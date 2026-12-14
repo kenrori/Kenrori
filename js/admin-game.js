@@ -221,6 +221,8 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <label>Lời nhắn cho người chơi khi tạm khóa</label><input id="gco_m" maxlength="200" placeholder="Ví dụ: Đang thêm nhân vật mới, khoảng 1 giờ nữa mở lại" value="${esc(C.off_msg || "")}"></div>
 <div class="gcpn"><div class="gclh"><h4>Chưa rõ giới tính <small class="mu" id="gx_n"></small></h4></div><p class="mu">Nhân vật nguồn không ghi giới tính bị giữ ngoài Gacha cho tới khi bạn xác nhận. Đừng đoán theo tên hay ngoại hình: chưa chắc thì mở "Nguồn" để xem. Chọn Nữ thì vào Gacha ngay; chọn Nam thì chuyển sang mục Nhân vật nam chờ cho phép. Người chơi đã có nhân vật này thì vẫn giữ trong bộ sưu tập.</p>
 <div id="gx_l" class="gxl"><p class="mu">Đang tải...</p></div><div class="acts" id="gx_a"></div></div>
+<div class="gcpn"><div class="gclh"><h4>Biệt danh mới đặt <small class="mu" id="gnk_n"></small></h4></div><p class="mu">Biệt danh người chơi đặt cho nhân vật của họ, hiện công khai ở hồ sơ, bình luận và xếp hạng (luôn kèm tên thật). Xóa biệt danh tục tĩu, xúc phạm, hoặc mang tính gợi dục với nhân vật (nhất là nhân vật nhỏ tuổi). Người cố tình đặt bậy thì khóa quyền đặt biệt danh.</p>
+<div id="gnk_l" class="gxl"><p class="mu">Đang tải...</p></div></div>
 <div class="gcpn"><div class="gclh"><h4>Nhân vật nam chờ cho phép <small class="mu" id="gm_wn"></small></h4></div><p class="mu">Gacha mặc định chỉ có nhân vật nữ. Nhân vật nam chỉ vào khi bạn bấm "Cho vào Gacha" cho từng người; khi đó họ quay ra được, có trong Dex, Wishlist và thành tựu như mọi nhân vật khác. Rút ra lúc nào cũng được, ai đã có thì vẫn giữ.</p>
 <div id="gm_wl" class="gxl"><p class="mu">Đang tải...</p></div><div class="acts" id="gm_wa"></div></div>
 <div class="gcpn"><h4>Người chơi</h4><p class="mu">Xem bộ sưu tập của từng thành viên, ban tặng nhân vật hoặc lượt quay miễn phí, lấy lại nhân vật, hoặc xóa toàn bộ nhân vật của một người.</p>
@@ -257,6 +259,10 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <label>Tỉ lệ ra mỗi độ hiếm (N, R, SR, SSR, UR), tính theo tỉ trọng</label><div class="g5">${RN.map((n, i) => `<label class="mu">${n}<input type="number" min="0" step="0.1" data-rate="${i}" value="${(C.rates || [])[i] ?? 0}"></label>`).join("")}</div>
 
 <div class="g2"><div><label>Số sao tối đa</label><input type="number" min="1" max="10" id="gcc_ms" value="${+C.max_stars || 6}"></div><div><label class="ck" style="margin-top:28px"><input type="checkbox" id="gcc_ts"${C.ten_sr !== false ? " checked" : ""}> Quay 10 luôn có ít nhất một SR</label></div></div>
+<h5 class="gcsh5">Chọn giữ nhân vật khi quay 10</h5><p class="mu">Quay 10 ra nhiều nhân vật mới thì người chơi chọn giữ một số, số còn lại tự đổi thành mảnh (bằng số mảnh khi thả nhân vật 1 sao). Nhân vật đã có vẫn lên sao như thường; độ hiếm cao hơn mức dưới đây và Thần thoại luôn được giữ.</p>
+<div class="g4"><label class="ck" style="margin-top:28px"><input type="checkbox" id="gcc_kon"${C.keep_on !== false ? " checked" : ""}> Bật chọn giữ</label><div><label for="gcc_kmx">Giữ tối đa</label><input type="number" min="1" max="10" id="gcc_kmx" value="${+(C.keep_max ?? 5)}"></div><div><label for="gcc_kr">Áp dụng cho độ hiếm đến</label><select id="gcc_kr">${RN.map((n, i) => `<option value="${i + 1}"${+(C.keep_r ?? 3) === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select></div></div>
+<h5 class="gcsh5">Biệt danh và bình luận</h5><label class="ck"><input type="checkbox" id="gcc_cf"${C.cmt_fav !== false ? " checked" : ""}> Hiện nhân vật yêu thích (kèm biệt danh) cạnh tên người bình luận trên toàn web</label>
+<label for="gcc_nb">Từ cấm trong biệt danh <small class="mu">(mỗi dòng một từ; so theo từng từ nên "lồng", "đục" không bị chặn nhầm; từ nhiều chữ như "vãi lồn" thì so cả cụm)</small></label><textarea id="gcc_nb" rows="4">${esc((Array.isArray(C.nick_ban) ? C.nick_ban : (R.defaults && R.defaults.nick_ban) || []).join("\n"))}</textarea>
 <div class="acts"><button type="button" class="" id="gcc_sv">Lưu cấu hình</button></div></details>
 <details><summary>Mảnh nhân vật, đột phá, pha lê, Wishlist và thành tựu</summary>
 <h5 class="gcsh5">Mảnh nhân vật</h5><p class="mu">Người chơi nhận mảnh mỗi lượt quay và khi trùng nhân vật, rồi đổi mảnh lấy nhân vật mình chọn (chưa có thì nhận 1 sao, đã có thì lên thêm 1 sao).</p>
@@ -341,7 +347,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
       ["tong", "Tổng quan", /^Quay gacha đang/],
       ["kho", "Kho nhân vật", /^Nhân vật trong kho/],
       ["them", "Thêm nhân vật", /^Thêm nhân vật|^Nhập hàng loạt|^Nhật ký thêm|^Thêm thủ công/],
-      ["duyet", "Duyệt", /^Ảnh người dùng gửi|^Chưa rõ giới tính|^Nhân vật nam chờ|^Nhân vật trùng/],
+      ["duyet", "Duyệt", /^Ảnh người dùng gửi|^Chưa rõ giới tính|^Biệt danh mới|^Nhân vật nam chờ|^Nhân vật trùng/],
       ["nguoi", "Người chơi", /^Người chơi/],
       ["cfg", "Cấu hình", /^(Cấu hình vòng quay|Mảnh nhân vật)/]];
     {
@@ -668,6 +674,18 @@ ${PK.chars.length ? "" : `<p class="mu">${PK.loading ? "Đang tải nhân vật.
     Q("#gm_wl").onclick = e => { const bt = e.target.closest("[data-gm]"); if (!bt) return; const id = +bt.closest("[data-x]").dataset.x, x = GM.find(y => y.id === id);
       run(async () => { await GC("bulk_set", { ids: [id], allow: true }); log(`✅ Đã cho ${x ? x.name : "nhân vật"} vào Gacha.`); gmLoad(gmp) }) };
     gmLoad(0);
+    /* ----- Kiểm duyệt biệt danh ----- */
+    let NK = [];
+    const nkLoad = () => GC("nicks").then(R => { NK = R.items || []; Q("#gnk_n").textContent = NK.length ? `${n0(NK.length)} gần nhất` : "";
+      Q("#gnk_l").innerHTML = NK.length ? NK.map((x, i) => `<div class="gxi" data-nk="${i}">${thumbF(x.img, x.fr)}<span><b>${esc(x.emo || "")} ${esc(x.nick || "")}</b><small class="mu">${esc(x.name)}, của ${esc(x.who || "(chưa đặt tên)")}</small><small class="mu">${x.at ? new Date(x.at).toLocaleString("vi-VN") : ""}${x.lock ? ", đã khóa đặt biệt danh" : ""}</small></span>
+<span class="acts"><button type="button" class="sec sm" data-nka="clear">Xóa biệt danh</button><button type="button" class="dng sm" data-nka="${x.lock ? "unlock" : "lock"}">${x.lock ? "Mở khóa" : "Xóa hết và khóa"}</button></span></div>`).join("") : '<p class="mu">Chưa ai đặt biệt danh.</p>' }).catch(e => { Q("#gnk_l").innerHTML = `<p class="aerr">${esc(e.message)}</p>` });
+    Q("#gnk_l").onclick = e => { const bt = e.target.closest("[data-nka]"); if (!bt) return; const x = NK[+bt.closest("[data-nk]").dataset.nk], a = bt.dataset.nka; if (!x) return;
+      run(async () => {
+        if (a === "clear") { await GC("nick_clear", { uid: x.uid, cid: x.cid }); log(`✅ Đã xóa biệt danh "${x.nick}" của ${x.who}.`) }
+        else if (a === "lock") { if (!confirm(`Xóa mọi biệt danh của ${x.who} và khóa không cho đặt lại?`)) return; await GC("nick_clear", { uid: x.uid }); await GC("nick_lock", { uid: x.uid, on: true }); log(`✅ Đã xóa mọi biệt danh và khóa quyền đặt biệt danh của ${x.who}.`) }
+        else { await GC("nick_lock", { uid: x.uid, on: false }); log(`✅ Đã mở khóa đặt biệt danh cho ${x.who}.`) }
+        nkLoad() }) };
+    nkLoad();
 
     /* ----- Người chơi: xem, ban tặng, lấy lại, xóa toàn bộ ----- */
     let PL = null, PP = null;
@@ -747,7 +765,7 @@ ${x.t === "char" && ids.length ? "" : `<span class="gcmxs"><input type="search" 
         ach: ML.map(x => ({ id: x.id, t: x.t, v: x.t === "char" ? 1 : nn(x.v), name: String(x.name).trim().slice(0, 60), free: Math.min(1000, nn(x.free)), shard: Math.min(100000, nn(x.shard)), ...(String(x.item || "").trim() ? { item: String(x.item).trim().slice(0, 60) } : {}),
           ...(x.t === "char" || x.t === "set" ? { ids: (x.ids || []).slice(0, x.t === "char" ? 1 : 50), lbl: (x.lbl || []).slice(0, x.t === "char" ? 1 : 50).map(v => String(v).slice(0, 120)) } : {}), ...(x.vip ? { vip: true } : {}) })) };
       await GC("set_config", { cfg }); Object.assign(C, cfg); log("✅ Đã lưu mảnh nhân vật và thành tựu.") });
-    Q("#gcc_sv").onclick = () => run(async () => { const cfg = { ...C, on: Q("#gcc_on").checked, cost: +Q("#gcc_c1").value, cost10: +Q("#gcc_c10").value, daily_free: +Q("#gcc_df").value, daily_stones: [Math.max(0, Math.round(+Q("#gcc_ds1").value || 0)), Math.max(0, Math.round(+Q("#gcc_ds2").value || 0))].sort((a, b) => a - b), read_per_roll: Math.max(1, +Q("#gcc_rp").value), read_max_day: +Q("#gcc_rm").value, pity_ur: Math.max(1, +Q("#gcc_pu").value), max_stars: Math.max(1, +Q("#gcc_ms").value), ten_sr: Q("#gcc_ts").checked, waifu_only: true, rates: QA("[data-rate]", b).map(i => Math.max(0, +i.value || 0)) };
+    Q("#gcc_sv").onclick = () => run(async () => { const cfg = { ...C, on: Q("#gcc_on").checked, cost: +Q("#gcc_c1").value, cost10: +Q("#gcc_c10").value, daily_free: +Q("#gcc_df").value, daily_stones: [Math.max(0, Math.round(+Q("#gcc_ds1").value || 0)), Math.max(0, Math.round(+Q("#gcc_ds2").value || 0))].sort((a, b) => a - b), read_per_roll: Math.max(1, +Q("#gcc_rp").value), read_max_day: +Q("#gcc_rm").value, pity_ur: Math.max(1, +Q("#gcc_pu").value), max_stars: Math.max(1, +Q("#gcc_ms").value), ten_sr: Q("#gcc_ts").checked, waifu_only: true, keep_on: Q("#gcc_kon").checked, keep_max: Math.min(10, Math.max(1, Math.round(+Q("#gcc_kmx").value || 5))), keep_r: Math.min(5, Math.max(1, +Q("#gcc_kr").value || 3)), cmt_fav: Q("#gcc_cf").checked, nick_ban: [...new Set(Q("#gcc_nb").value.split("\n").map(v => v.trim().toLowerCase()).filter(Boolean))].slice(0, 300).map(v => v.slice(0, 40)), rates: QA("[data-rate]", b).map(i => Math.max(0, +i.value || 0)) };
       if (!cfg.rates.some(v => v > 0)) throw new Error("Phải có ít nhất một độ hiếm có tỉ lệ lớn hơn 0"); await GC("set_config", { cfg }); log("✅ Đã lưu cấu hình Gacha.") });
   }
 
