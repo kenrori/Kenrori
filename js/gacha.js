@@ -147,15 +147,18 @@ ${MYG.length ? '<i class="gcmysm" aria-hidden="true"></i><i class="gcmyem" aria-
     if (!P || !P.items || !P.items.length) return done && done();
     const L = P.items, max = Math.max(1, +P.max || 5), sel = new Set(L.slice(0, max).map(c => c.id));
     const d = document.createElement("div"); d.className = "gcov gckp"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "gckp_h");
-    const draw = () => { const drop = L.filter(c => !sel.has(c.id)), sh = drop.reduce((a, c) => a + (+c.drop || 0), 0);
-      d.innerHTML = `<i class="gcsk" aria-hidden="true"></i><div class="gckpw"><h3 id="gckp_h">Chọn tối đa ${n0(max)} nhân vật để giữ</h3><p>Bấm vào thẻ để chọn hoặc bỏ chọn. Nhân vật không chọn sẽ đổi thành mảnh, có thể dùng để đổi lấy nhân vật bạn thích sau này.</p>
-<div class="gckpg">${L.map(c => `<div role="button" tabindex="0" class="gckpc${sel.has(c.id) ? " on" : ""}" data-kc="${c.id}" aria-pressed="${sel.has(c.id)}" aria-label="${esc(c.name)}, ${esc(rl(c))}, ${sel.has(c.id) ? "đang giữ" : "đổi thành mảnh"}"><span class="gckpx" aria-hidden="true">${sel.has(c.id) ? "✓" : ""}</span>${card(c).replace(/^<button type="button"/, '<span aria-hidden="true"').replace(/<\/button>$/, "</span>")}${c.wish ? '<b class="gcwsh">Mong muốn</b>' : ""}<small>${sel.has(c.id) ? "Giữ" : `${SHARD}+${n0(c.drop)} mảnh`}${+c.copies > 1 ? `, ${n0(c.copies)} bản` : ""}</small></div>`).join("")}</div>
-<div class="gckpf"><span>Đã chọn <b>${n0(sel.size)}/${n0(max)}</b>${drop.length ? `, đổi ${n0(drop.length)} nhân vật thành <b>${SHARD}${n0(sh)} mảnh</b>` : ""}</span><button type="button" class="gcgo gold" data-kok><b>${sel.size ? `Giữ ${n0(sel.size)} nhân vật` : "Đổi hết thành mảnh"}</b></button></div></div>` };
+    let cf = false;   // đang hỏi xác nhận rã hết
+    const draw = () => { const drop = L.filter(c => !sel.has(c.id)), sh = drop.reduce((a, c) => a + (+c.drop || 0), 0), all = L.reduce((a, c) => a + (+c.drop || 0), 0);
+      d.innerHTML = `<i class="gcsk" aria-hidden="true"></i><div class="gckpw"><h3 id="gckp_h">Chọn tối đa ${n0(max)} nhân vật để giữ</h3><p>Bấm vào thẻ để chọn hoặc bỏ chọn. Thẻ không chọn sẽ đổi thành mảnh.</p>
+<div class="gckpg">${L.map(c => `<div role="button" tabindex="0" class="gckpc${sel.has(c.id) ? " on" : ""}" data-kc="${c.id}" aria-pressed="${sel.has(c.id)}" aria-label="${esc(c.name)}, ${esc(rl(c))}, ${sel.has(c.id) ? "đang giữ" : "đổi thành mảnh"}"><span class="gckpx" aria-hidden="true">${sel.has(c.id) ? "✓" : ""}</span>${card(c).replace(/^<button type="button"/, '<span aria-hidden="true"').replace(/<\/button>$/, "</span>")}${c.wish ? '<b class="gcwsh">Mong muốn</b>' : ""}<small>${sel.has(c.id) ? "Giữ" : `${SHARD}+${n0(c.drop)}`}${+c.copies > 1 ? ` · ${n0(c.copies)} bản` : ""}</small></div>`).join("")}</div>
+<div class="gckpf${cf ? " cf" : ""}">${cf ? `<p class="gckpq" role="alert"><b>Rã cả ${n0(L.length)} nhân vật thành ${SHARD}${n0(all)} mảnh?</b> Bạn sẽ không giữ lại nhân vật nào. Không hoàn tác được.</p><div class="gckpbt"><button type="button" class="btn" data-kno>Quay lại</button><button type="button" class="gcgo red" data-kall><b>Rã hết</b></button></div>` : `<span>Đã chọn <b>${n0(sel.size)}/${n0(max)}</b>${drop.length ? ` · đổi ${n0(drop.length)} thẻ thành <b>${SHARD}${n0(sh)} mảnh</b>` : ""}</span><div class="gckpbt"><button type="button" class="btn gckpd" data-kdel>Rã hết</button><button type="button" class="gcgo gold" data-kok${sel.size ? "" : " disabled"}><b>${sel.size ? `Giữ ${n0(sel.size)} nhân vật` : "Chọn ít nhất 1"}</b></button></div>`}</div></div>` };
     draw(); document.body.append(d); document.body.classList.add("gcopen");
     d.onclick = async e => { const b = e.target.closest("[data-kc]");
       if (b) { const id = +b.dataset.kc; if (sel.has(id)) sel.delete(id); else if (sel.size < max) sel.add(id); else return K.toast(`Chỉ giữ được tối đa ${max} nhân vật. Bỏ chọn một nhân vật khác trước.`); const y = d.querySelector(".gckpg").scrollTop; draw(); d.querySelector(".gckpg").scrollTop = y; return }
-      const ok = e.target.closest("[data-kok]"); if (!ok) return; ok.disabled = true;
-      try { const R = await rpc("gc_keep", { ids: [...sel] }); const k = R.keep || {}; ME = { ...ME, ...R }; delete ME.keep; K.toast(`Đã giữ ${n0(k.kept)} nhân vật${k.dropped ? `, đổi ${n0(k.dropped)} nhân vật thành ${n0(k.shard)} mảnh` : ""}`); d.remove(); if (!document.querySelector(".gcov")) document.body.classList.remove("gcopen"); done && done() }
+      if (e.target.closest("[data-kdel]")) { cf = true; draw(); d.querySelector("[data-kno]")?.focus(); return }
+      if (e.target.closest("[data-kno]")) { cf = false; draw(); d.querySelector("[data-kdel]")?.focus(); return }
+      const ok = e.target.closest("[data-kok],[data-kall]"); if (!ok) return; const ids = ok.matches("[data-kall]") ? [] : [...sel]; if (!ids.length && !ok.matches("[data-kall]")) return; ok.disabled = true;
+      try { const R = await rpc("gc_keep", { ids }); const k = R.keep || {}; ME = { ...ME, ...R }; delete ME.keep; K.toast(k.kept ? `Đã giữ ${n0(k.kept)} nhân vật${k.dropped ? `, đổi ${n0(k.dropped)} nhân vật thành ${n0(k.shard)} mảnh` : ""}` : `Đã rã ${n0(k.dropped)} nhân vật thành ${n0(k.shard)} mảnh`); d.remove(); if (!document.querySelector(".gcov")) document.body.classList.remove("gcopen"); done && done() }
       catch (x) { K.toast(err(x)); ok.disabled = false } };
     d.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-kc]")) { e.preventDefault(); const id = e.target.dataset.kc; e.target.click(); d.querySelector(`[data-kc="${id}"]`)?.focus() } };
     setTimeout(() => d.querySelector("[data-kok]")?.focus(), 50);
@@ -1035,6 +1038,17 @@ a.gcachc{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffc93d
 .gckpc>.gcwsh{position:absolute;left:10px;top:-6px;z-index:3;font-size:.62rem;padding:2px 7px;border-radius:99px;color:#fff;background:linear-gradient(180deg,#ff6aa8,#e0185a)}
 .gckpf{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#120a2ccc,#0b0620f2);backdrop-filter:blur(8px);border-top:1px solid #ffffff1f}
 .gckpf span{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:.92rem}.gckpf .kgsd{width:15px;height:15px}
+.gckpbt{display:flex;gap:8px;align-items:center;margin-left:auto}.gckpbt .gcgo{min-width:0;padding:10px 18px}.gckpbt .gcgo[disabled]{opacity:.55;cursor:not-allowed}
+.gckpd{color:#ffb4c2;box-shadow:inset 0 0 0 1px #ff7b9a66}
+.gckpf.cf{background:linear-gradient(180deg,#3a0d22ee,#1d0612f7);border-top-color:#ff7b9a55}.gckpq{margin:0;flex:1 1 260px;font-size:.9rem;color:#ffd9e1}.gckpq b{color:#fff}
+.gcgo.red{background:linear-gradient(180deg,#ff6a86,#d81b4a);color:#fff;box-shadow:0 6px 18px -6px #d81b4aaa}
+@media(max-width:600px){.gckp{padding:12px 10px 0}.gckpw{gap:6px}.gckpw h3{font-size:1.08rem}.gckpw>p{font-size:.78rem;line-height:1.35}
+.gckpg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 0 10px}
+.gckpc{padding:3px;gap:3px;border-radius:12px}.gckpc .gcim{border-radius:10px;padding:2px}.gckpc .gcn{font-size:.72rem}.gckpc .gcr{font-size:.6rem;padding:1px 5px}.gckpc .gcse{display:none}
+.gckpc small{font-size:.7rem}.gckpx{width:20px;height:20px;font-size:.72rem;right:0;top:0}.gckpc>.gcwsh{left:4px;top:-5px;font-size:.55rem;padding:1px 5px}
+.gckpf{margin:0 -10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}.gckpf span{font-size:.8rem}.gckpq{font-size:.8rem}
+.gckpbt{width:100%}.gckpbt>*{flex:1;justify-content:center;min-height:42px;font-size:.88rem}.gckpbt .gckpd{flex:0 0 auto;padding-inline:14px}
+.gckpb{padding:10px 12px;gap:8px;border-radius:12px}.gckpb p{font-size:.84rem;line-height:1.4}.gckpb .gcgo{font-size:.9rem;padding:9px 18px;min-height:0}}
 `;
   document.head.append(css);
   /* Nhân vật yêu thích cạnh tên trong bình luận: mỗi trang bình luận hỏi máy chủ một lần cho mọi người bình luận */
