@@ -29,7 +29,10 @@
   const WO = () => true; // Kenrori Gacha chỉ có nhân vật nữ
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
-  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars ? stars(c.stars) : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
+  const ROM = ["", "I", "II", "III"];
+  const tierB = t => t > 0 ? `<em class="gcti t${t}" title="Bậc ${ROM[t]}">${ROM[t]}</em>` : "";
+  const tierFx = t => t > 0 ? '<i class="gctx" aria-hidden="true"></i>' : "";
+  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}${!o.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? "" : tierFx(c.tier)}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars || c.tier ? `<span class="gcsr">${c.stars ? stars(c.stars) : ""}${o.lock ? "" : tierB(c.tier)}</span>` : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
   // Tạm khóa quay (quản trị viên đang sửa): ẩn tab Quay, vẫn xem được bộ sưu tập, lịch sử, xếp hạng
   const OFF = () => !!(ME && ME.cfg && ME.cfg.on === false);
   // Chỉ hiện khi máy chủ đã có mảnh và thành tựu (gc_me trả về shards, ach_n), để web không lỗi khi SQL chưa chạy
@@ -70,6 +73,7 @@ ${ACHON() && ME.ach_n > 0 ? `<a class="gcread gcachc" href="#gacha/thanh-tuu"><s
 <details class="gcrate"><summary>Tỉ lệ và luật quay</summary><ul>${RN.map((_, i) => { const v = +c.rates[i] / tot * 100; return `<li><em class="gcr r${i + 1}">${esc(rn(i + 1))}</em><i class="gcrb r${i + 1}"><i style="width:${Math.max(1.5, v)}%"></i></i><span>${v.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%</span></li>` }).join("")}</ul>
 <p>Trùng nhân vật đã có thì nhân vật đó lên thêm một sao, tối đa ${n0(c.max_stars)} sao. Đủ sao rồi mà trùng nữa thì được hoàn ${esc(K.cur())}: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.refund || [])[i])}`).join(", ")}.</p>
 ${SHON() ? `<p>Mảnh nhân vật: mỗi lượt quay được ${n0(c.shard_roll)} mảnh, nhân vật trùng được thêm ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.shard_dup || [])[i])}`).join(", ")}. Đổi mảnh lấy nhân vật mình chọn: ${RN.map((_, i) => `${esc(rn(i + 1))} ${+(c.shard_cost || [])[i] ? n0(c.shard_cost[i]) : "không đổi được"}`).join(", ")}. Thả nhân vật mình có thì được mảnh theo mỗi sao: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.release || [])[i])}`).join(", ")}.${c.gem_on !== false && +c.gem_chance ? ` Mỗi lượt quay có ${n0(c.gem_chance)}% cơ hội rơi pha lê, bấm vào để nhặt thêm mảnh.` : ""}</p>` : ""}
+${SHON() && c.tier_on !== false && Array.isArray(c.tier_cost) ? `<p>Đột phá: thẻ đủ ${n0(c.max_stars)} sao thì dùng mảnh để lên Bậc I, II, III. Thẻ đột phá có khung sáng hơn và tính thêm điểm bộ sưu tập; độ hiếm gốc của nhân vật không đổi.</p>` : ""}
 ${WB() ? `<p>Wishlist: mỗi lượt quay có thêm ${n0(WB())}% cơ hội ra một waifu trong Wishlist của bạn, cùng độ hiếm vừa quay ra. Tỉ lệ các độ hiếm và bảo hiểm UR không đổi.</p>` : ""}
 <p>Điểm bộ sưu tập: mỗi nhân vật tính điểm theo độ hiếm (${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.points || [])[i])}`).join(", ")}) nhân số sao.</p></details></div>`);
     app.querySelectorAll(".gcgo").forEach(b => b.onclick = () => roll(+b.dataset.n));
@@ -123,7 +127,7 @@ ${WB() ? `<p>Wishlist: mỗi lượt quay có thêm ${n0(WB())}% cơ hội ra m�
   const skel = n => Array.from({ length: n }, () => '<span class="gcc gcsk2" aria-hidden="true"><span class="gcim"><span class="gcin"></span></span></span>').join("");
   const VIEWS = [["mine", "Của tôi"], ["all", "Tất cả"], ["series", "Theo bộ"], ["wish", "Wishlist"]];
   const SSORT = [["mine", "Đang sưu tập"], ["big", "Nhiều nhân vật"], ["name", "Tên A-Z"]];
-  let SMIN = 0;
+  let SMIN = 0, JUSTUP = 0;
   const serReady = x => !!(ACHON() && SMIN && x && !x.got && x.total >= SMIN && x.have >= x.total);
   async function pCol() {
     shell("bo-suu-tap", "");
@@ -180,7 +184,7 @@ ${F.view === "wish" ? `<p class="gcwh">Đánh dấu tối đa ${WMAX} waifu bạ
     shell("lich-su", `<div id="gc_h">${'<div class="gchr gcsk2"></div>'.repeat(4)}</div><div class="gcmore" id="gc_hm"></div>`);
     let page = 0, ALL = [];
     const row = l => { const top = Math.max(...(l.got || []).map(x => x.r), 1);
-      return `<div class="gchr t${top}"><div class="gchh"><b>${l.rel ? "Thả nhân vật" : l.shop ? "Đổi bằng mảnh" : l.gift ? "Quà từ quản trị viên" : "Quay " + l.n}</b><span>${new Date(l.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</span><small>${l.rel ? `${SHARD}+${n0((l.got || []).reduce((a, x) => a + (+x.shard || 0), 0))} mảnh` : l.shop ? `${SHARD}${n0(-(l.got || []).reduce((a, x) => a + (+x.shard || 0), 0))} mảnh` : `${l.free ? `${l.free} lượt miễn phí` : ""}${l.free && l.paid ? " + " : ""}${l.paid ? `${STONE}${n0(l.paid)}` : ""}`}</small></div>
+      return `<div class="gchr t${top}"><div class="gchh"><b>${l.up ? `Đột phá lên Bậc ${ROM[Math.min(3, +((l.got || [])[0] || {}).tier || 0)] || ""}` : l.rel ? "Thả nhân vật" : l.shop ? "Đổi bằng mảnh" : l.gift ? "Quà từ quản trị viên" : "Quay " + l.n}</b><span>${new Date(l.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</span><small>${l.up ? `${SHARD}${n0(-(l.got || []).reduce((a, x) => a + (+x.shard || 0), 0))} mảnh` : l.rel ? `${SHARD}+${n0((l.got || []).reduce((a, x) => a + (+x.shard || 0), 0))} mảnh` : l.shop ? `${SHARD}${n0(-(l.got || []).reduce((a, x) => a + (+x.shard || 0), 0))} mảnh` : `${l.free ? `${l.free} lượt miễn phí` : ""}${l.free && l.paid ? " + " : ""}${l.paid ? `${STONE}${n0(l.paid)}` : ""}`}</small></div>
 <div class="gchg">${(l.got || []).map(c => `<button type="button" class="gchc r${c.r}" data-gc="${c.id}" title="${esc(c.name)}">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<em class="gcr r${c.r}">${esc(rn(c.r))}</em>${c.new ? '<b class="gcnew">Mới</b>' : ""}</button>`).join("")}</div></div>` };
     async function load(pg) {
       let L; try { L = await rpc("gc_history", { fpage: pg }) } catch (e) { $("#gc_h").innerHTML = `<p class="empty">${esc(err(e))}</p>`; return }
@@ -210,6 +214,10 @@ ${F.view === "wish" ? `<p class="gcwh">Đánh dấu tối đa ${WMAX} waifu bạ
     const L = (list || []).filter(Boolean), at = L.findIndex(x => x.id === c.id), many = L.length > 1 && at >= 0;
     const ms = Math.max(1, +(ME && ME.cfg && ME.cfg.max_stars) || 6), st = mine ? Math.min(c.stars, ms) : 0;
     const ref = ME && ME.cfg && ME.cfg.refund ? +ME.cfg.refund[c.r - 1] || 0 : 0;
+    const tier = Math.min(3, +c.tier || 0), tmax = Math.min(3, Math.max(0, +(ME && ME.cfg && ME.cfg.tier_max) || 0));
+    const tierOn = mine && !c.view && SHON() && ME.cfg.tier_on !== false && Array.isArray(ME.cfg.tier_cost) && tmax > 0;
+    const upCost = tierOn && st >= ms && tier < tmax ? Math.max(0, +((ME.cfg.tier_cost[c.r - 1] || [])[tier]) || 0) : 0;
+    if (JUSTUP === c.id) setTimeout(() => { JUSTUP = 0 }, 0);
     const relv = mine && !c.view && SHON() ? Math.max(0, +((ME.cfg.release || [])[c.r - 1]) || 0) : 0;
     const cost = c.view || c.g !== "f" ? 0 : sCost(c.r), canBuy = cost > 0 && (!mine || st < ms), have = +(ME && ME.shards) || 0;
     const d = document.createElement("div"); d.className = `gcov gcdt r${c.r}${c.lock ? " lock" : ""}`; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", c.name); if (ch0) d.dataset.ch = "1";
@@ -219,7 +227,7 @@ ${F.view === "wish" ? `<p class="gcwh">Đánh dấu tối đa ${WMAX} waifu bạ
 ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân vật trước">${IC.l}</button><button type="button" class="gcnav nx" data-nav="1" aria-label="Nhân vật sau">${IC.r}</button>` : ""}
 <div class="gcdb">
  <div class="gcdl"><span class="gcwm" aria-hidden="true">${esc(rn(c.r))}</span>
-  <div class="gcdi gcc r${c.r}${c.lock ? " lock" : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !c.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<i class="gcgl" aria-hidden="true"></i></span></span></div>
+  <div class="gcdi gcc r${c.r}${c.lock ? " lock" : ""}${!c.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}${JUSTUP === c.id ? " gcupfx" : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !c.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.lock ? "" : tierFx(c.tier)}${c.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<i class="gcgl" aria-hidden="true"></i></span></span></div>
   ${mine && (c.imgs || []).length > 1 ? `<div class="gcpkw"><span class="gcpk-l">${IC.img}Ảnh hiển thị <b>${(c.pic || 0) + 1}/${c.imgs.length}</b></span><div class="gcpk">${c.imgs.map((u, i) => okImg(u) ? `<button type="button" data-pic="${i}"${(c.pic || 0) === i ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} aria-label="Ảnh ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>` : "").join("")}</div></div>` : ""}
  ${mine && !c.view ? `<div class="gcuw"><button type="button" class="gcuwb" data-up>${IC.plus}<span>Thêm ảnh của bạn</span></button><small class="gcuwn" aria-live="polite"></small><div class="gcuwl"></div></div>` : ""}
  </div>
@@ -230,6 +238,8 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
   ${c.view ? `<div class="gcstw"><p>Nhân vật bạn nhận được ở lần quay này. Mở <a href="#gacha/bo-suu-tap" style="color:var(--ac2)">Bộ sưu tập</a> để xem số sao, đổi ảnh và đặt yêu thích.</p></div>` : `<div class="gcstw"><div class="gcbig" aria-label="${st} trên ${ms} sao">${Array.from({ length: ms }, (_, k) => `<i class="${k < st ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>
    <p>${c.lock ? "Chưa sở hữu. Quay để có cơ hội nhận nhân vật này." : st >= ms ? `Đã đạt tối đa ${ms} sao. Trùng thêm sẽ được hoàn ${n0(ref)} ${esc(K.cur())}.` : `Trùng thêm ${ms - st} lần nữa để đạt tối đa ${ms} sao.`}</p></div>`}
   ${canBuy ? `<div class="gcbuy${have >= cost ? " ok" : ""}"><button type="button" data-buy${have >= cost ? "" : " disabled"}>${SHARD}<span>${mine ? "Đổi mảnh lấy thêm 1 sao" : "Đổi mảnh lấy nhân vật này"}</span><b>${n0(cost)}</b></button><small>${have >= cost ? `Bạn có ${n0(have)} mảnh, đổi xong còn ${n0(have - cost)}.` : `Bạn có ${n0(have)} mảnh, còn thiếu ${n0(cost - have)}. Mỗi lượt quay đều được thêm mảnh.`}</small></div>` : ""}
+  ${tierOn ? `<div class="gctier t${tier}"><div class="gctih">${tier ? tierB(tier) : '<em class="gcti t0">–</em>'}<div><b>${tier ? `Bậc ${ROM[tier]}` : "Chưa đột phá"}</b><small>${tier >= tmax ? "Đã đạt bậc cao nhất. Khung thẻ sáng rực nhất rồi." : st < ms ? `Đủ ${ms} sao để mở đột phá lên Bậc ${ROM[tier + 1]}.` : `Lên Bậc ${ROM[tier + 1]}: khung thẻ đẹp hơn, điểm bộ sưu tập tính thêm như ${n0(+ME.cfg.tier_pts || 0)} sao.`}</small></div></div>
+  ${upCost ? `<div class="gcbuy up${have >= upCost ? " ok" : ""}"><button type="button" data-tup${have >= upCost ? "" : " disabled"}>${SHARD}<span>Đột phá lên Bậc ${ROM[tier + 1]}</span><b>${n0(upCost)}</b></button><small>${have >= upCost ? `Bạn có ${n0(have)} mảnh, đột phá xong còn ${n0(have - upCost)}.` : `Bạn có ${n0(have)} mảnh, còn thiếu ${n0(upCost - have)}.`}</small></div>` : ""}</div>` : ""}
   <div class="gcchips"><span class="g${c.g}"><b>${GI[c.g] || "✦"}</b>${esc(GN[c.g] || "Khác")}</span>${mine ? `<span>${IC.copy}Đã nhận ${n0(c.copies)} lần</span>${c.at ? `<span>${IC.cal}Từ ${new Date(c.at).toLocaleDateString("vi-VN")}</span>` : ""}` : ""}</div>
   <div class="gcdact">${mine ? `<button type="button" class="gcfvbtn${fav ? " on" : ""}" data-fv>${IC.heart}<span>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</span></button>` : ""}${c.view ? "" : `<button type="button" class="gcwbtn${c.wish ? " on" : ""}" data-wish aria-pressed="${!!c.wish}">${c.wish ? "♥ Trong Wishlist" : "♡ Thêm vào Wishlist"}</button>`}<button type="button" class="gcshr" data-share aria-label="Chia sẻ nhân vật này">${IC.share}</button></div>
   ${mine ? `<p class="gcfvh">Nhân vật yêu thích hiện trên hồ sơ của bạn và ở bảng xếp hạng.</p>` : ""}
@@ -270,6 +280,14 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
         if (!rb.classList.contains("ask")) { rb.classList.add("ask"); rb.textContent = `Bấm lần nữa để thả, nhận ${n0(relv * st)} mảnh`; clearTimeout(rb.t); rb.t = setTimeout(() => { rb.classList.remove("ask"); rb.textContent = `Thả ${c.name}` }, 4000); return }
         clearTimeout(rb.t); rb.disabled = true;
         try { const R = await rpc("gc_release", { cid: c.id }); ME = { ...ME, ...R }; K.toast(`Đã thả ${c.name}, nhận ${n0(R.released)} mảnh. Bạn có ${n0(R.shards)} mảnh.`); d.dataset.ch = "1"; close() } catch (x) { K.toast(err(x)); rb.disabled = false; rb.classList.remove("ask") }
+        return }
+      const ub = e.target.closest("[data-tup]");
+      if (ub) { // bấm hai lần để chắc chắn
+        const lb = ub.querySelector("span");
+        if (!ub.classList.contains("ask")) { ub.classList.add("ask"); lb.textContent = `Bấm lần nữa để dùng ${n0(upCost)} mảnh`; clearTimeout(ub.t); ub.t = setTimeout(() => { ub.classList.remove("ask"); lb.textContent = `Đột phá lên Bậc ${ROM[tier + 1]}` }, 4000); return }
+        clearTimeout(ub.t); ub.disabled = true;
+        try { const R = await rpc("gc_tier_up", { cid: c.id }); ME = { ...ME, ...R }; delete ME.got; K.toast(`${c.name} đã đột phá lên Bậc ${ROM[R.tier]}! Còn ${n0(R.shards)} mảnh.`);
+          const nc = { ...c, ...(R.got || {}), tier: R.tier, lock: false, view: false }, i = L.indexOf(c); if (i >= 0) L[i] = nc; JUSTUP = c.id; off(); detail(nc, L, "1") } catch (x) { K.toast(err(x)); ub.disabled = false; ub.classList.remove("ask") }
         return }
       const bb = e.target.closest("[data-buy]");
       if (bb) { // bấm hai lần để chắc chắn, tránh đổi nhầm
@@ -362,6 +380,8 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     ur: '<path d="M15 41h18l1.6-12.5-5.8 4.6L24 25.5l-4.8 7.6-5.8-4.6z"/><circle cx="24" cy="24.5" r="1.8"/><circle cx="14.6" cy="27.8" r="1.6"/><circle cx="33.4" cy="27.8" r="1.6"/>',
     ser: '<path d="M15.5 27.5c3-1 6-.6 7.5.9v13.6c-1.5-1.5-4.5-1.9-7.5-.9zM32.5 27.5c-3-1-6-.6-7.5.9v13.6c1.5-1.5 4.5-1.9 7.5-.9z"/>',
     max: '<path d="M24 24.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L24 39.3l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/>',
+    brk: '<path d="M26.5 24 17 35h6l-2.5 8L31 31.5h-6z"/>',
+    brk3: '<path d="M24 24.5 30 30l-6 5.5-6-5.5z"/><path d="M17 35.5 21 39l-4 3.5-4-3.5zM31 35.5l4 3.5-4 3.5-4-3.5z"/>',
     rolls: '<path d="M24 25.2a8.8 8.8 0 1 0 8.5 6.5h-3.3a5.7 5.7 0 1 1-5.2-3.4v3.2l5.4-4.8-5.4-4.8z"/>'
   };
   const MT = [["#e9a46a", "#a8572a", "#5a3a8a"], ["#eef2f8", "#9aa6b8", "#3b5b9c"], ["#ffe07a", "#d99a00", "#c0392b"], ["#e3c2ff", "#9b45f5", "#6c2bd9"], ["#ffd1f6", "#ff5ef0", "#2bb7c9"]];
@@ -369,7 +389,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     return `<svg class="gcmd${tier >= 4 ? " rb" : ""}" viewBox="0 0 48 56" aria-hidden="true" style="--mc:${b}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M11 1h9l8.5 19h-9zM37 1h-9l-8.5 19h9z" fill="${rb}"/><path d="M28 1h9l-8.5 19h-9z" fill="#0000002e"/><path d="M15.5 1 24 20M32.5 1 24 20" stroke="#ffffff40" stroke-width="1"/><circle cx="24" cy="34" r="19" fill="url(#${id})"/><circle cx="24" cy="34" r="15.2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2.2 2.2"/><g fill="#fff" fill-opacity=".95">${MG[t] || MG.max}</g><path d="M10 27a16 16 0 0 1 12-11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/></svg>` }
   medal.n = 0;
   const AT = () => ({ own: ["Bộ sưu tập", v => `Có ${n0(v)} waifu`], ssr: [`${rn(4)} trở lên`, v => `Có ${n0(v)} nhân vật ${rn(4)} hoặc ${rn(5)}`], ur: [rn(5), v => `Có ${n0(v)} nhân vật ${rn(5)}`],
-    ser: ["Số bộ trọn vẹn", v => `Sưu tập đủ ${n0(v)} bộ`], max: ["Đủ sao", v => `${n0(v)} nhân vật đạt tối đa sao`], rolls: ["Lượt quay", v => `Quay tổng cộng ${n0(v)} lượt`] });
+    ser: ["Số bộ trọn vẹn", v => `Sưu tập đủ ${n0(v)} bộ`], max: ["Đủ sao", v => `${n0(v)} nhân vật đạt tối đa sao`], brk: ["Đột phá", v => `${n0(v)} thẻ đã đột phá`], brk3: ["Bậc III", v => `${n0(v)} thẻ đạt Bậc III`], rolls: ["Lượt quay", v => `Quay tổng cộng ${n0(v)} lượt`] });
   const rwChips = x => `${+x.free ? `<span class="gcrw">+${n0(x.free)} lượt quay</span>` : ""}${+x.shard ? `<span class="gcrw sd">${SHARD}+${n0(x.shard)}</span>` : ""}${x.item ? '<span class="gcrw it">Kèm vật phẩm Tu luyện</span>' : ""}`;
   const rwText = r => r ? (r.n ? `Đã nhận ${n0(r.n)} phần thưởng: ` : `${r.name}: `) + [+r.free ? `${n0(r.free)} lượt quay` : "", +r.shard ? `${n0(r.shard)} mảnh` : "", r.items || r.item ? "vật phẩm Tu luyện" : ""].filter(Boolean).join(", ") : "Đã nhận thưởng";
   const day = t => new Date(t).toLocaleDateString("vi-VN");
@@ -781,6 +801,38 @@ a.gcachc{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffc93d
 .gcrelb{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 14px;border-radius:10px;font-weight:700;font-size:.86rem;color:#ffb3c7;box-shadow:inset 0 0 0 1.5px #ff6b8f99}
 .gcrelb:hover:not(:disabled){background:#ff6b8f22}.gcrelb.ask{background:#e0244f;color:#fff;box-shadow:none}.gcrelb:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.gcgem,.gcgem .gcgm,.gcov.done .gcgem{animation:none!important}}
+/* Đột phá bậc thẻ: vòng sáng chạy quanh khung, ánh quét trong ảnh, huy hiệu bậc */
+@property --gcta{syntax:'<angle>';inherits:false;initial-value:0deg}
+.gcc.tr1{--t1:#e6f4ff;--t2:#7fb4ff;--t3:#b9c7ff}.gcc.tr2{--t1:#fff4c2;--t2:#ffb81f;--t3:#ff7a1a}.gcc.tr3{--t1:#ff5ef0;--t2:#5effe6;--t3:#ffd84d}
+.gcc.tr1 .gcim::before,.gcc.tr2 .gcim::before,.gcc.tr3 .gcim::before{content:"";position:absolute;inset:-4px;border-radius:17px;padding:2.5px;pointer-events:none;z-index:2;
+ background:conic-gradient(from var(--gcta),var(--t1),var(--t2),var(--t3),var(--t2),var(--t1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gctra 5s linear infinite}
+.gcc.tr2 .gcim::before{padding:3px;filter:drop-shadow(0 0 5px var(--t2));animation-duration:3.5s}
+.gcc.tr3 .gcim::before{padding:3.5px;filter:drop-shadow(0 0 8px var(--t1)) drop-shadow(0 0 3px var(--t2));animation-duration:2.6s}
+.gcc.tr3 .gcim{box-shadow:0 0 0 1px #fff3,0 10px 30px -10px #ff5ef0aa}
+.gcdi.gcc.tr1 .gcim::before,.gcdi.gcc.tr2 .gcim::before,.gcdi.gcc.tr3 .gcim::before{inset:-6px;border-radius:25px;padding:3.5px}.gcdi.gcc.tr3 .gcim::before{padding:4.5px}
+@keyframes gctra{to{--gcta:360deg}}
+.gctx{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 35%,#ffffff55 48%,transparent 60%) -120% 0/250% 100% no-repeat;animation:gcsheen 4.5s ease-in-out infinite;mix-blend-mode:screen}
+.tr2 .gctx{animation-duration:3.2s}
+.tr3 .gctx{animation-duration:2.8s}
+.tr3 .gctx::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 16% 22%,#fff 0 1.4px,transparent 2.6px),radial-gradient(circle at 78% 14%,#fff 0 1.1px,transparent 2.2px),radial-gradient(circle at 64% 48%,#ffe9a8 0 1.3px,transparent 2.4px),radial-gradient(circle at 24% 66%,#c9fff6 0 1.1px,transparent 2.2px),radial-gradient(circle at 86% 74%,#fff 0 1.4px,transparent 2.6px);filter:drop-shadow(0 0 2px #fff);animation:gctwk 2.4s ease-in-out infinite}
+.tr3 .gctx::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 42% 30%,#fff 0 1.1px,transparent 2.2px),radial-gradient(circle at 12% 84%,#ffd1f6 0 1.3px,transparent 2.4px),radial-gradient(circle at 56% 86%,#fff 0 1px,transparent 2px);filter:drop-shadow(0 0 2px #fff);animation:gctwk 2.4s ease-in-out 1.2s infinite}
+@keyframes gcsheen{0%,40%{background-position:-120% 0}80%,100%{background-position:220% 0}}
+@keyframes gctwk{0%,100%{opacity:.15}50%{opacity:1}}
+.gcsr{display:flex;align-items:center;gap:5px}
+.gcti{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:17px;padding:0 5px;border-radius:5px;font-size:.66rem;font-weight:800;letter-spacing:.04em;line-height:1;color:#1a1030;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%)}
+.gcti.t1{background:linear-gradient(135deg,#f2f8ff,#8fbaff)}.gcti.t2{background:linear-gradient(135deg,#fff4c2,#ffb81f)}.gcti.t3{background:linear-gradient(90deg,#ff5ef0,#ffd84d,#5effe6);background-size:200% 100%;animation:gcrb 3s linear infinite}.gcti.t0{background:#ffffff26;color:#cfc4ee}
+@keyframes gcrb{to{background-position:200% 0}}
+.gctier{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1f;max-width:460px}
+.gctier.t1{box-shadow:inset 0 0 0 1px #8fbaff66}.gctier.t2{box-shadow:inset 0 0 0 1px #ffb81f77}.gctier.t3{box-shadow:inset 0 0 0 1.5px #ff5ef099,0 0 24px -10px #ff5ef0}
+.gctih{display:flex;align-items:center;gap:10px;text-align:left}.gctih .gcti{min-width:34px;height:26px;font-size:.9rem}.gctih b{display:block;font-size:.95rem}.gctih small{display:block;font-size:.8rem;color:#cfc4ee}
+.gcbuy.up button{background:linear-gradient(135deg,#ffd84d4d,#ff5ef04d);box-shadow:inset 0 0 0 1.5px #ffd84daa,0 8px 24px -12px #ffb81f}
+.gcbuy.up button.ask{background:linear-gradient(135deg,#ffb81f,#ff5ef0)}
+.gcupfx .gcim{animation:gcupf 1.1s cubic-bezier(.2,.8,.2,1)}
+.gcupfx .gcim::after{content:"";position:absolute;inset:-10px;border-radius:30px;pointer-events:none;box-shadow:0 0 0 0 #ffd84d;animation:gcupr 1.1s ease-out forwards}
+@keyframes gcupf{0%{filter:brightness(2.2) saturate(1.4)}100%{filter:none}}
+@keyframes gcupr{from{box-shadow:0 0 0 0 #ffd84dcc}to{box-shadow:0 0 0 46px #ffd84d00}}
+@media(max-width:760px){.gctier{width:100%}.gctih{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.gcc .gcim::before,.gctx,.gctx::before,.gctx::after,.gcti.t3,.gcupfx .gcim,.gcupfx .gcim::after{animation:none!important}}
 @media(max-width:900px){.gcst{grid-template-columns:1fr}.gcsh{height:250px;order:-1}.gcstx{padding:4px 20px 24px}.gcrow{grid-template-columns:1fr}}
 @media(max-width:760px){.gcov{justify-content:flex-start;padding:18px 12px calc(18px + env(safe-area-inset-bottom))}
  .gcfx{width:120px;margin:-84px 0 0 -60px}.gcfx .gcbk{width:120px}.gcfx.f0{--t:translate(-78px,12px) rotate(-11deg) scale(.86)}.gcfx.f2{--t:translate(78px,12px) rotate(11deg) scale(.86)}
