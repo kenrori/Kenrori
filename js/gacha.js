@@ -28,6 +28,10 @@
   const stars = n => `<span class="gcs" aria-label="${n} sao">${"★".repeat(Math.min(n, 6))}</span>`;
   const WO = () => true; // Kenrori Gacha chỉ có nhân vật nữ
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
+  // Nhãn trên thẻ: nhân vật Thần thoại có nhãn riêng thay cho độ hiếm
+  const rl = c => c && c.m ? "Thần thoại" : rn(c.r);
+  // Tỉ lệ Thần thoại (%) viết dễ hiểu: 0,02% (1/5.000)
+  const myRate = v => { v = +v || 0; return v > 0 ? `${v.toLocaleString("vi-VN", { maximumFractionDigits: 4 })}% (1/${n0(Math.round(100 / v))})` : "0%" };
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
   // Căn khung ảnh do quản trị viên đặt (theo từng ảnh): vị trí, phóng to, hoặc hiện trọn ảnh trên nền mờ
   const frOf = c => (c && c.fr && c.img && c.fr[c.img]) || null;
@@ -36,7 +40,7 @@
   const ROM = ["", "I", "II", "III"];
   const tierB = t => t > 0 ? `<em class="gcti t${t}" title="Bậc ${ROM[t]}">${ROM[t]}</em>` : "";
   const tierFx = t => t > 0 ? '<i class="gctx" aria-hidden="true"></i>' : "";
-  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}${!o.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? "" : tierFx(c.tier)}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars || c.tier ? `<span class="gcsr">${c.stars ? stars(c.stars) : ""}${o.lock ? "" : tierB(c.tier)}</span>` : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
+  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${c.m ? " my" : ""}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}${!o.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rl(c))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.m && !o.lock ? '<i class="gcmyx" aria-hidden="true"></i>' : ""}${o.lock ? "" : tierFx(c.tier)}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr${c.m ? " my" : ""}">${esc(rl(c))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars || c.tier ? `<span class="gcsr">${c.stars ? stars(c.stars) : ""}${o.lock ? "" : tierB(c.tier)}</span>` : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
   // Tạm khóa quay (quản trị viên đang sửa): ẩn tab Quay, vẫn xem được bộ sưu tập, lịch sử, xếp hạng
   const OFF = () => !!(ME && ME.cfg && ME.cfg.on === false);
   // Chỉ hiện khi máy chủ đã có mảnh và thành tựu (gc_me trả về shards, ach_n), để web không lỗi khi SQL chưa chạy
@@ -56,8 +60,16 @@
 
   /* ---------- Trang Quay ---------- */
   // Ba nhân vật nổi bật trên sân khấu: máy chủ chọn ngẫu nhiên trong nhóm hiếm nhất (không tải cả kho về máy)
-  let FEAT = null;
+  let FEAT = null, MY = null;
   const feature = () => FEAT;
+  // Khu Thần thoại: ai cũng xem được nhân vật, tỉ lệ, tình trạng mở quay và những người đã sở hữu
+  const avaS = (u, nm) => okImg(u) ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${esc((nm || "?").trim().charAt(0).toUpperCase() || "?")}</b>`;
+  const mythHtml = () => { const L = (MY && MY.items) || []; if (!L.length) return "";
+    return `<section class="gcmyp" aria-labelledby="gcmyh"><i class="gcmyaur" aria-hidden="true"></i><div class="gcmyhd"><h3 id="gcmyh">Thần thoại</h3><p>Mỗi lượt quay có <b>${myRate(MY.rate)}</b> cơ hội ra một nhân vật Thần thoại bạn chưa có. Không có bảo hiểm, không đổi bằng mảnh, không vào Wishlist: chỉ có được nhờ may mắn. Mỗi người chỉ sở hữu mỗi nhân vật một lần.</p></div>
+<div class="gcmyl">${L.map(c => { const O = c.owners || [], first = O[0];
+      return `<div class="gcmyi${c.on ? "" : " off"}"><span class="gcmyc">${card(c)}</span><div class="gcmyt"><span class="gcmyst${c.on ? " on" : ""}">${c.on ? "Đang mở quay" : "Tạm ngừng quay"}</span><b>${esc(c.name)}</b>${c.series ? `<small>${esc(c.series)}</small>` : ""}
+<p class="gcmyn">${c.n ? `<b>${n0(c.n)}</b> người đã sở hữu` : "Chưa ai sở hữu. Người đầu tiên sẽ được ghi tên ở đây."}${c.mine ? '<em class="gcmym">Bạn đã có</em>' : ""}</p>
+${O.length ? `<ol class="gcmyo">${O.slice(0, 8).map((u, i) => `<li title="${esc(u.name || "Một người chơi")}, ${new Date(u.at).toLocaleDateString("vi-VN")}"><span class="gcmya">${avaS(u.avatar, u.name)}</span>${i === 0 ? `<span class="gcmyf">Người đầu tiên: <b>${esc(u.name || "Một người chơi")}</b>, ${new Date(u.at).toLocaleDateString("vi-VN")}</span>` : ""}</li>`).join("")}${c.n > 8 ? `<li class="gcmymore">+${n0(c.n - 8)}</li>` : ""}</ol>` : ""}</div></div>` }).join("")}</div></section>` };
   const stage = () => { const F = feature();
     return `<div class="gcsh" aria-hidden="true"><i class="gcry"></i>${F && F.length ? F.map((c, i) => `<span class="gcfx f${i}${F.length === 1 ? " solo" : ""}">${card(c)}</span>`).join("") : [0, 1, 2].map(i => `<span class="gcfx f${i}">${back(3 + i % 3)}</span>`).join("")}</div>` };
   function pRoll() {
@@ -74,7 +86,9 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
 ${SHON() ? `<div class="gcread gcsdc"><span class="gcbk2 sd" aria-hidden="true">${SHARD}</span><div><b>${n0(ME.shards)} mảnh nhân vật</b><span>Mỗi lượt quay được ${n0(c.shard_roll)} mảnh, trùng nhân vật được thêm. Gom đủ mảnh để đổi lấy waifu bạn chọn.</span></div><button type="button" class="btn" data-go="wish">Đổi mảnh</button></div>` : ""}
 ${SHON() && ME.gem ? `<div class="gcread gcgemc"><button type="button" class="gcgem t${ME.gem.t} mini" data-gem aria-label="Nhặt ${esc(GEMN[ME.gem.t - 1] || "pha lê")}"><span class="gcgm">${gemSvg(ME.gem.t)}</span><span class="gcgtx">Bấm để nhặt</span></button><div><b>${esc(GEMN[ME.gem.t - 1] || "Pha lê")} chưa nhặt</b><span>Viên pha lê ở lần quay vừa rồi. Nhặt trong 15 phút kẻo tan mất.</span></div></div>` : ""}
 ${ACHON() && ME.ach_n > 0 ? `<a class="gcread gcachc" href="#gacha/thanh-tuu"><span class="gcbk2 ac" aria-hidden="true">${medal("own", 2)}</span><div><b>Có ${n0(ME.ach_n)} phần thưởng thành tựu</b><span>Nhận lượt quay miễn phí và mảnh nhân vật.</span></div><span class="btn pri">Nhận</span></a>` : ""}</div>
+<div id="gcmy">${mythHtml()}</div>
 <details class="gcrate"><summary>Tỉ lệ và luật quay</summary><ul>${RN.map((_, i) => { const v = +c.rates[i] / tot * 100; return `<li><em class="gcr r${i + 1}">${esc(rn(i + 1))}</em><i class="gcrb r${i + 1}"><i style="width:${Math.max(1.5, v)}%"></i></i><span>${v.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%</span></li>` }).join("")}</ul>
+${MY && (MY.items || []).some(x => x.on) ? `<p>Thần thoại: mỗi lượt quay có thêm một cửa riêng ${myRate(MY.rate)} ra nhân vật Thần thoại đang mở quay mà bạn chưa có. Cửa này không tính vào bảo hiểm ${esc(rn(5))}.</p>` : ""}
 <p>Trùng nhân vật đã có thì nhân vật đó lên thêm một sao, tối đa ${n0(c.max_stars)} sao. Đủ sao rồi mà trùng nữa thì được hoàn ${esc(K.cur())}: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.refund || [])[i])}`).join(", ")}.</p>
 ${SHON() ? `<p>Mảnh nhân vật: mỗi lượt quay được ${n0(c.shard_roll)} mảnh, nhân vật trùng được thêm ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.shard_dup || [])[i])}`).join(", ")}. Đổi mảnh lấy nhân vật mình chọn: ${RN.map((_, i) => `${esc(rn(i + 1))} ${+(c.shard_cost || [])[i] ? n0(c.shard_cost[i]) : "không đổi được"}`).join(", ")}. Thả nhân vật mình có thì được mảnh theo mỗi sao: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.release || [])[i])}`).join(", ")}.${c.gem_on !== false && +c.gem_chance ? ` Mỗi lượt quay có ${n0(c.gem_chance)}% cơ hội rơi pha lê, bấm vào để nhặt thêm mảnh.` : ""}</p>` : ""}
 ${SHON() && c.tier_on !== false && Array.isArray(c.tier_cost) ? `<p>Đột phá: thẻ đủ ${n0(c.max_stars)} sao thì dùng mảnh để lên Bậc I, II, III. Thẻ đột phá có khung sáng hơn và tính thêm điểm bộ sưu tập; độ hiếm gốc của nhân vật không đổi.</p>` : ""}
@@ -84,25 +98,31 @@ ${WB() ? `<p>Wishlist: mỗi lượt quay có thêm ${n0(WB())}% cơ hội ra m�
     const gp = app.querySelector(".gcgemc [data-gem]"); if (gp) gp.onclick = async () => { await takeGem(gp); setTimeout(() => { if (location.hash.replace(/\/$/, "") === "#gacha") pRoll() }, 1700) };
     const gw = app.querySelector('[data-go="wish"]'); if (gw) gw.onclick = () => { F.view = "wish"; F.ser = ""; location.hash = "#gacha/bo-suu-tap" };
     const cl = $("#gc_claim"); if (cl) cl.onclick = async () => { cl.disabled = true; try { ME = await rpc("gc_claim"); K.toast(`Đã nhận ${ME.claimed} lượt quay miễn phí`); pRoll() } catch (e) { K.toast(err(e)); cl.disabled = false } };
+    if (!MY) rpc("gc_myth").then(x => { MY = x || { items: [] }; const el = $("#gcmy"); if (el && location.hash.replace(/\/$/, "") === "#gacha") { el.innerHTML = mythHtml(); wireMy() } }).catch(() => { MY = { items: [] } }); else wireMy();
     if (!FEAT) rpc("gc_feature").then(x => { FEAT = x || []; const sh = app.querySelector(".gcsh"); if (sh && location.hash.replace(/\/$/, "") === "#gacha") sh.outerHTML = stage() }).catch(() => {});
   }
 
+  function wireMy() { const el = $("#gcmy"); if (!el) return; el.onclick = e => { const b = e.target.closest("[data-gc]"); if (!b) return; const L = (MY && MY.items) || [], c = L.find(x => String(x.id) === b.dataset.gc); if (c) detail({ ...c, lock: !c.mine, myv: 1 }, L.map(x => ({ ...x, lock: !x.mine, myv: 1 }))) } }
   let busy = false;
   async function roll(n) {
     if (busy) return; busy = true; app.querySelectorAll(".gcgo").forEach(b => b.disabled = true);
     let R; try { R = await rpc("gc_roll", { n, use_free: true }) } catch (e) { busy = false; app.querySelectorAll(".gcgo").forEach(b => b.disabled = false); K.toast(err(e)); return }
     ME = R; K.refresh && K.refresh();
+    if ((R.got || []).some(x => x.m)) MY = null;
     busy = false; show(R, n);
   }
 
   /* Màn mở thẻ: sao băng mang màu độ hiếm cao nhất, chớp sáng, rồi lật từng thẻ úp */
   function show(R, n) {
     const G = R.got || [], top = Math.max(...G.map(x => x.r)), nw = G.filter(x => x.new).length, up = G.filter(x => !x.new && !x.refund).length;
-    const d = document.createElement("div"); d.className = "gcov gcrv t" + top; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Kết quả quay");
-    const T0 = 1.25, ST = G.length > 1 ? .17 : 0, END = T0 + G.length * ST + .7;
+    const MYG = G.filter(x => x.m);
+    const d = document.createElement("div"); d.className = "gcov gcrv t" + top + (MYG.length ? " my" : ""); d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Kết quả quay");
+    // Có Thần thoại: màn mở dài hơn, có dải chữ Thần thoại và vầng sáng vàng đen trước khi lật thẻ
+    const T0 = MYG.length ? 2.3 : 1.25, ST = G.length > 1 ? .17 : 0, END = T0 + G.length * ST + (MYG.length ? 1.2 : .7);
     d.innerHTML = `<i class="gcsk" aria-hidden="true"></i><i class="gcmtr" aria-hidden="true"></i><i class="gcfl" aria-hidden="true"></i><i class="gcry big" aria-hidden="true"></i>
-<div class="gcres${G.length > 1 ? " ten" : ""}">${G.map((c, i) => `<div class="gcw r${c.r}${c.wish ? " wish" : ""}" style="--d:${(T0 + i * ST).toFixed(2)}s"><div class="gcfp">${back(c.r)}<span class="gcfr">${card(c)}</span></div>${c.wish ? '<b class="gcwsh">Mong muốn</b>' : c.new ? '<b class="gcnew">Mới</b>' : c.refund ? `<b class="gcref">+${n0(c.refund)}</b>` : '<b class="gcup">+1 sao</b>'}</div>`).join("")}</div>
-<div class="gcsum">${R.gem ? `<button type="button" class="gcgem t${R.gem.t}" data-gem aria-label="Nhặt ${esc(GEMN[R.gem.t - 1] || "pha lê")}"><span class="gcgm">${gemSvg(R.gem.t)}</span><span class="gcgtx">${esc(GEMN[R.gem.t - 1] || "Pha lê")} rơi ra! Bấm để nhặt</span></button>` : ""}${G.some(x => x.wish) ? `<p class="gcwy">♥ Bạn nhận được ${G.filter(x => x.wish).map(x => esc(x.name)).join(", ")} trong Wishlist!</p>` : ""}<p>${nw ? `<b>${nw}</b> nhân vật mới` : "Không có nhân vật mới"}${up ? `, ${up} nhân vật lên sao` : ""}${R.refund ? `, hoàn ${n0(R.refund)} ${esc(K.cur())}` : ""}${R.shard ? `, nhận <span class="gcsdi">${SHARD}${n0(R.shard)} mảnh</span>` : ""}.</p>
+${MYG.length ? '<i class="gcmysm" aria-hidden="true"></i><i class="gcmyem" aria-hidden="true"></i><i class="gcmyem b" aria-hidden="true"></i><div class="gcmyb" aria-hidden="true"><i></i><span>Thần thoại</span><i></i></div>' : ""}
+<div class="gcres${G.length > 1 ? " ten" : ""}">${G.map((c, i) => `<div class="gcw r${c.r}${c.m ? " my" : ""}${c.wish ? " wish" : ""}" style="--d:${(T0 + i * ST).toFixed(2)}s"><div class="gcfp">${back(c.m ? "my" : c.r)}<span class="gcfr">${card(c)}</span></div>${c.m ? '<b class="gcmyn2">Thần thoại</b>' : c.wish ? '<b class="gcwsh">Mong muốn</b>' : c.new ? '<b class="gcnew">Mới</b>' : c.refund ? `<b class="gcref">+${n0(c.refund)}</b>` : '<b class="gcup">+1 sao</b>'}</div>`).join("")}</div>
+<div class="gcsum">${MYG.length ? `<p class="gcmyy">✦ Bạn sở hữu nhân vật Thần thoại ${MYG.map(x => `<b>${esc(x.name)}</b>`).join(", ")}! Tên bạn đã được ghi vào bảng người sở hữu.</p>` : ""}${R.gem ? `<button type="button" class="gcgem t${R.gem.t}" data-gem aria-label="Nhặt ${esc(GEMN[R.gem.t - 1] || "pha lê")}"><span class="gcgm">${gemSvg(R.gem.t)}</span><span class="gcgtx">${esc(GEMN[R.gem.t - 1] || "Pha lê")} rơi ra! Bấm để nhặt</span></button>` : ""}${G.some(x => x.wish) ? `<p class="gcwy">♥ Bạn nhận được ${G.filter(x => x.wish).map(x => esc(x.name)).join(", ")} trong Wishlist!</p>` : ""}<p>${nw ? `<b>${nw}</b> nhân vật mới` : "Không có nhân vật mới"}${up ? `, ${up} nhân vật lên sao` : ""}${R.refund ? `, hoàn ${n0(R.refund)} ${esc(K.cur())}` : ""}${R.shard ? `, nhận <span class="gcsdi">${SHARD}${n0(R.shard)} mảnh</span>` : ""}.</p>
 <div class="acts"><button type="button" class="btn" data-x>Đóng</button><button type="button" class="gcgo gold sm" data-again><b>Quay tiếp ${n}</b></button></div><button type="button" class="gcskip" data-skip>Xem hết ngay</button></div>
 `;
     document.body.append(d); document.body.classList.add("gcopen");
@@ -222,30 +242,30 @@ ${F.view === "wish" ? `<p class="gcwh">Đánh dấu tối đa ${WMAX} waifu bạ
     const tierOn = mine && !c.view && SHON() && ME.cfg.tier_on !== false && Array.isArray(ME.cfg.tier_cost) && tmax > 0;
     const upCost = tierOn && st >= ms && tier < tmax ? Math.max(0, +((ME.cfg.tier_cost[c.r - 1] || [])[tier]) || 0) : 0;
     if (JUSTUP === c.id) setTimeout(() => { JUSTUP = 0 }, 0);
-    const relv = mine && !c.view && SHON() ? Math.max(0, +((ME.cfg.release || [])[c.r - 1]) || 0) : 0;
-    const cost = c.view || c.g !== "f" ? 0 : sCost(c.r), canBuy = cost > 0 && (!mine || st < ms), have = +(ME && ME.shards) || 0;
-    const d = document.createElement("div"); d.className = `gcov gcdt r${c.r}${c.lock ? " lock" : ""}`; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", c.name); if (ch0) d.dataset.ch = "1";
+    const my = !!c.m, relv = mine && !c.view && !my && SHON() ? Math.max(0, +((ME.cfg.release || [])[c.r - 1]) || 0) : 0;
+    const cost = c.view || my ? 0 : sCost(c.r), canBuy = cost > 0 && (!mine || st < ms), have = +(ME && ME.shards) || 0;
+    const d = document.createElement("div"); d.className = `gcov gcdt r${c.r}${my ? " my" : ""}${c.lock ? " lock" : ""}`; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", c.name); if (ch0) d.dataset.ch = "1";
     const bg = okImg(c.img) ? ` style="background-image:url(&quot;${esc(c.img)}&quot;)"` : "";
     d.innerHTML = `<i class="gcbgi"${bg} aria-hidden="true"></i><i class="gcsk" aria-hidden="true"></i><i class="gcry big" aria-hidden="true"></i>
 <button type="button" class="gcdxx" data-x aria-label="Đóng">${IC.x}</button>
 ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân vật trước">${IC.l}</button><button type="button" class="gcnav nx" data-nav="1" aria-label="Nhân vật sau">${IC.r}</button>` : ""}
 <div class="gcdb">
- <div class="gcdl"><span class="gcwm" aria-hidden="true">${esc(rn(c.r))}</span>
-  <div class="gcdi gcc r${c.r}${c.lock ? " lock" : ""}${!c.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}${JUSTUP === c.id ? " gcupfx" : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && !c.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.lock ? "" : tierFx(c.tier)}${c.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<i class="gcgl" aria-hidden="true"></i></span></span></div>
+ <div class="gcdl"><span class="gcwm" aria-hidden="true">${esc(rl(c))}</span>
+  <div class="gcdi gcc r${c.r}${my ? " my" : ""}${c.lock && !c.myv ? " lock" : ""}${!c.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}${JUSTUP === c.id ? " gcupfx" : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && (!c.lock || c.myv) ? '<i class="gcho" aria-hidden="true"></i>' : ""}${my && (!c.lock || c.myv) ? '<i class="gcmyx" aria-hidden="true"></i>' : ""}${c.lock ? "" : tierFx(c.tier)}${c.lock && !c.myv ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<i class="gcgl" aria-hidden="true"></i></span></span></div>
   ${mine && (c.imgs || []).length > 1 ? `<div class="gcpkw"><span class="gcpk-l">${IC.img}Ảnh hiển thị <b>${(c.pic || 0) + 1}/${c.imgs.length}</b></span><div class="gcpk">${c.imgs.map((u, i) => okImg(u) ? `<button type="button" data-pic="${i}"${(c.pic || 0) === i ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} aria-label="Ảnh ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>` : "").join("")}</div></div>` : ""}
  ${mine && !c.view ? `<div class="gcuw"><button type="button" class="gcuwb" data-up>${IC.plus}<span>Thêm ảnh của bạn</span></button><small class="gcuwn" aria-live="polite"></small><div class="gcuwl"></div></div>` : ""}
  </div>
  <div class="gcdx">
-  <div class="gcdtop"><em class="gcr r${c.r}">${esc(rn(c.r))}</em><span class="gcrn">${esc(RD[c.r - 1] || "")}</span>${fav ? `<span class="gcfvb">${IC.heart}Yêu thích</span>` : ""}</div>
+  <div class="gcdtop"><em class="gcr r${c.r}${my ? " my" : ""}">${esc(rl(c))}</em><span class="gcrn">${esc(my ? "Độc nhất, chỉ có nhờ may mắn" : RD[c.r - 1] || "")}</span>${fav ? `<span class="gcfvb">${IC.heart}Yêu thích</span>` : ""}</div>
   <h3>${esc(c.name)}</h3>${c.alt ? `<p class="gcalt" lang="ja">${esc(c.alt)}</p>` : ""}
   ${c.series ? (s ? `<a class="gcser" href="#${(DATA.manga || []).includes(s) ? "manga" : "novel"}/${esc(s.slug)}">${IC.book}<span>${esc(c.series)}</span><small>Đọc trên web</small></a>` : `<span class="gcser">${IC.book}<span>${esc(c.series)}</span></span>`) : ""}
-  ${c.view ? `<div class="gcstw"><p>Nhân vật bạn nhận được ở lần quay này. Mở <a href="#gacha/bo-suu-tap" style="color:var(--ac2)">Bộ sưu tập</a> để xem số sao, đổi ảnh và đặt yêu thích.</p></div>` : `<div class="gcstw"><div class="gcbig" aria-label="${st} trên ${ms} sao">${Array.from({ length: ms }, (_, k) => `<i class="${k < st ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>
-   <p>${c.lock ? "Chưa sở hữu. Quay để có cơ hội nhận nhân vật này." : st >= ms ? `Đã đạt tối đa ${ms} sao. Trùng thêm sẽ được hoàn ${n0(ref)} ${esc(K.cur())}.` : `Trùng thêm ${ms - st} lần nữa để đạt tối đa ${ms} sao.`}</p></div>`}
+  ${c.view ? `<div class="gcstw"><p>Nhân vật bạn nhận được ở lần quay này. Mở <a href="#gacha/bo-suu-tap" style="color:var(--ac2)">Bộ sưu tập</a> để xem số sao, đổi ảnh và đặt yêu thích.</p></div>` : `<div class="gcstw">${my ? "" : `<div class="gcbig" aria-label="${st} trên ${ms} sao">${Array.from({ length: ms }, (_, k) => `<i class="${k < st ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>`}
+   <p>${c.lock ? (my ? `Chưa sở hữu. ${c.on === false ? "Nhân vật này đang tạm ngừng quay." : `Mỗi lượt quay có ${myRate(MY && MY.rate || ME && ME.cfg && ME.cfg.myth_rate)} cơ hội ra một nhân vật Thần thoại bạn chưa có.`}` : "Chưa sở hữu. Quay để có cơ hội nhận nhân vật này.") : my ? "Nhân vật Thần thoại của bạn. Mỗi người chỉ có một bản, không thả và không đổi bằng mảnh được." : st >= ms ? `Đã đạt tối đa ${ms} sao. Trùng thêm sẽ được hoàn ${n0(ref)} ${esc(K.cur())}.` : `Trùng thêm ${ms - st} lần nữa để đạt tối đa ${ms} sao.`}</p></div>`}
   ${canBuy ? `<div class="gcbuy${have >= cost ? " ok" : ""}"><button type="button" data-buy${have >= cost ? "" : " disabled"}>${SHARD}<span>${mine ? "Đổi mảnh lấy thêm 1 sao" : "Đổi mảnh lấy nhân vật này"}</span><b>${n0(cost)}</b></button><small>${have >= cost ? `Bạn có ${n0(have)} mảnh, đổi xong còn ${n0(have - cost)}.` : `Bạn có ${n0(have)} mảnh, còn thiếu ${n0(cost - have)}. Mỗi lượt quay đều được thêm mảnh.`}</small></div>` : ""}
   ${tierOn ? `<div class="gctier t${tier}"><div class="gctih">${tier ? tierB(tier) : '<em class="gcti t0">–</em>'}<div><b>${tier ? `Bậc ${ROM[tier]}` : "Chưa đột phá"}</b><small>${tier >= tmax ? "Đã đạt bậc cao nhất. Khung thẻ sáng rực nhất rồi." : st < ms ? `Đủ ${ms} sao để mở đột phá lên Bậc ${ROM[tier + 1]}.` : `Lên Bậc ${ROM[tier + 1]}: khung thẻ đẹp hơn, điểm bộ sưu tập tính thêm như ${n0(+ME.cfg.tier_pts || 0)} sao.`}</small></div></div>
   ${upCost ? `<div class="gcbuy up${have >= upCost ? " ok" : ""}"><button type="button" data-tup${have >= upCost ? "" : " disabled"}>${SHARD}<span>Đột phá lên Bậc ${ROM[tier + 1]}</span><b>${n0(upCost)}</b></button><small>${have >= upCost ? `Bạn có ${n0(have)} mảnh, đột phá xong còn ${n0(have - upCost)}.` : `Bạn có ${n0(have)} mảnh, còn thiếu ${n0(upCost - have)}.`}</small></div>` : ""}</div>` : ""}
   <div class="gcchips"><span class="g${c.g}"><b>${GI[c.g] || "✦"}</b>${esc(GN[c.g] || "Khác")}</span>${mine ? `<span>${IC.copy}Đã nhận ${n0(c.copies)} lần</span>${c.at ? `<span>${IC.cal}Từ ${new Date(c.at).toLocaleDateString("vi-VN")}</span>` : ""}` : ""}</div>
-  <div class="gcdact">${mine ? `<button type="button" class="gcfvbtn${fav ? " on" : ""}" data-fv>${IC.heart}<span>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</span></button>` : ""}${c.view ? "" : `<button type="button" class="gcwbtn${c.wish ? " on" : ""}" data-wish aria-pressed="${!!c.wish}">${c.wish ? "♥ Trong Wishlist" : "♡ Thêm vào Wishlist"}</button>`}<button type="button" class="gcshr" data-share aria-label="Chia sẻ nhân vật này">${IC.share}</button></div>
+  <div class="gcdact">${mine ? `<button type="button" class="gcfvbtn${fav ? " on" : ""}" data-fv>${IC.heart}<span>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</span></button>` : ""}${c.view || my ? "" : `<button type="button" class="gcwbtn${c.wish ? " on" : ""}" data-wish aria-pressed="${!!c.wish}">${c.wish ? "♥ Trong Wishlist" : "♡ Thêm vào Wishlist"}</button>`}<button type="button" class="gcshr" data-share aria-label="Chia sẻ nhân vật này">${IC.share}</button></div>
   ${mine ? `<p class="gcfvh">Nhân vật yêu thích hiện trên hồ sơ của bạn và ở bảng xếp hạng.</p>` : ""}
   ${relv ? `<details class="gcrel"><summary>Thả nhân vật này để lấy mảnh</summary><p>${fav ? "Đây là nhân vật yêu thích trên hồ sơ của bạn. Bỏ yêu thích trước rồi mới thả được." : `Bạn nhận ${SHARD}<b>${n0(relv * st)}</b> mảnh (${n0(relv)} mảnh mỗi sao, ${st} sao). Thả rồi thì ${esc(c.name)} rời khỏi bộ sưu tập; muốn có lại phải quay hoặc đổi mảnh.`}</p>${fav ? "" : `<button type="button" class="gcrelb" data-rel>Thả ${esc(c.name)}</button>`}</details>` : ""}
  </div>
@@ -386,16 +406,21 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     max: '<path d="M24 24.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L24 39.3l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/>',
     brk: '<path d="M26.5 24 17 35h6l-2.5 8L31 31.5h-6z"/>',
     brk3: '<path d="M24 24.5 30 30l-6 5.5-6-5.5z"/><path d="M17 35.5 21 39l-4 3.5-4-3.5zM31 35.5l4 3.5-4 3.5-4-3.5z"/>',
-    rolls: '<path d="M24 25.2a8.8 8.8 0 1 0 8.5 6.5h-3.3a5.7 5.7 0 1 1-5.2-3.4v3.2l5.4-4.8-5.4-4.8z"/>'
+    rolls: '<path d="M24 25.2a8.8 8.8 0 1 0 8.5 6.5h-3.3a5.7 5.7 0 1 1-5.2-3.4v3.2l5.4-4.8-5.4-4.8z"/>',
+    char: '<circle cx="24" cy="29.5" r="4.2"/><path d="M15.5 42.5c.8-4.9 4.3-7.6 8.5-7.6s7.7 2.7 8.5 7.6z"/><path d="M24 21.5l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z"/>',
+    set: '<circle cx="18" cy="30" r="3.2"/><circle cx="30" cy="30" r="3.2"/><circle cx="24" cy="27" r="3.6"/><path d="M12.5 42c.5-3.8 2.8-6 5.5-6 1.3 0 2.5.5 3.4 1.4M35.5 42c-.5-3.8-2.8-6-5.5-6-1.3 0-2.5.5-3.4 1.4"/><path d="M17.5 42.5c.7-4.6 3.3-7.2 6.5-7.2s5.8 2.6 6.5 7.2z"/>'
   };
   const MT = [["#e9a46a", "#a8572a", "#5a3a8a"], ["#eef2f8", "#9aa6b8", "#3b5b9c"], ["#ffe07a", "#d99a00", "#c0392b"], ["#e3c2ff", "#9b45f5", "#6c2bd9"], ["#ffd1f6", "#ff5ef0", "#2bb7c9"]];
   function medal(t, tier) { const [a, b, rb] = MT[Math.min(4, Math.max(0, tier))], id = "gcm" + (++medal.n);
     return `<svg class="gcmd${tier >= 4 ? " rb" : ""}" viewBox="0 0 48 56" aria-hidden="true" style="--mc:${b}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M11 1h9l8.5 19h-9zM37 1h-9l-8.5 19h9z" fill="${rb}"/><path d="M28 1h9l-8.5 19h-9z" fill="#0000002e"/><path d="M15.5 1 24 20M32.5 1 24 20" stroke="#ffffff40" stroke-width="1"/><circle cx="24" cy="34" r="19" fill="url(#${id})"/><circle cx="24" cy="34" r="15.2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2.2 2.2"/><g fill="#fff" fill-opacity=".95">${MG[t] || MG.max}</g><path d="M10 27a16 16 0 0 1 12-11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/></svg>` }
   medal.n = 0;
   const AT = () => ({ own: ["Bộ sưu tập", v => `Có ${n0(v)} waifu`], ssr: [`${rn(4)} trở lên`, v => `Có ${n0(v)} nhân vật ${rn(4)} hoặc ${rn(5)}`], ur: [rn(5), v => `Có ${n0(v)} nhân vật ${rn(5)}`],
-    ser: ["Số bộ trọn vẹn", v => `Sưu tập đủ ${n0(v)} bộ`], max: ["Đủ sao", v => `${n0(v)} nhân vật đạt tối đa sao`], brk: ["Đột phá", v => `${n0(v)} thẻ đã đột phá`], brk3: ["Bậc III", v => `${n0(v)} thẻ đạt Bậc III`], rolls: ["Lượt quay", v => `Quay tổng cộng ${n0(v)} lượt`] });
-  const rwChips = x => `${+x.free ? `<span class="gcrw">+${n0(x.free)} lượt quay</span>` : ""}${+x.shard ? `<span class="gcrw sd">${SHARD}+${n0(x.shard)}</span>` : ""}${x.item ? '<span class="gcrw it">Kèm vật phẩm Tu luyện</span>' : ""}`;
-  const rwText = r => r ? (r.n ? `Đã nhận ${n0(r.n)} phần thưởng: ` : `${r.name}: `) + [+r.free ? `${n0(r.free)} lượt quay` : "", +r.shard ? `${n0(r.shard)} mảnh` : "", r.items || r.item ? "vật phẩm Tu luyện" : ""].filter(Boolean).join(", ") : "Đã nhận thưởng";
+    ser: ["Số bộ trọn vẹn", v => `Sưu tập đủ ${n0(v)} bộ`], max: ["Đủ sao", v => `${n0(v)} nhân vật đạt tối đa sao`], brk: ["Đột phá", v => `${n0(v)} thẻ đã đột phá`], brk3: ["Bậc III", v => `${n0(v)} thẻ đạt Bậc III`], rolls: ["Lượt quay", v => `Quay tổng cộng ${n0(v)} lượt`],
+    char: ["Nhân vật đặc biệt", (v, x) => x && x.chars && x.chars.length === 1 ? `Sở hữu ${x.chars[0].name}` : "Sở hữu nhân vật được chọn"],
+    set: ["Nhóm nhân vật", (v, x) => `Có đủ ${n0(v)}${x && x.chars ? ` trong ${n0(x.chars.length)}` : ""} nhân vật của nhóm`] });
+  const IKN = { title: "Danh hiệu", frame: "Khung ảnh", badge: "Huy hiệu", name_color: "Màu tên", name_fx: "Hiệu ứng tên", avatar_fx: "Hiệu ứng ảnh đại diện", profile_bg: "Nền hồ sơ", banner: "Biểu ngữ", comment_frame: "Khung bình luận", card_fx: "Hiệu ứng thẻ" };
+  const rwChips = x => `${+x.free ? `<span class="gcrw">+${n0(x.free)} lượt quay</span>` : ""}${+x.shard ? `<span class="gcrw sd">${SHARD}+${n0(x.shard)}</span>` : ""}${x.item ? `<span class="gcrw it">${x.it_name ? `${esc(IKN[x.it_kind] || "Vật phẩm")}: ${esc(x.it_name)}` : "Kèm vật phẩm Tu luyện"}</span>` : ""}`;
+  const rwText = r => r ? (r.n ? `Đã nhận ${n0(r.n)} phần thưởng: ` : `${r.name}: `) + [+r.free ? `${n0(r.free)} lượt quay` : "", +r.shard ? `${n0(r.shard)} mảnh` : "", r.it_name ? `"${r.it_name}"` : r.items || r.item ? "vật phẩm Tu luyện" : ""].filter(Boolean).join(", ") : "Đã nhận thưởng";
   const day = t => new Date(t).toLocaleDateString("vi-VN");
   let JUST = new Set();
   async function pAch() {
@@ -405,9 +430,10 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     const T = AT(), S = A.stats || {}, items = A.items || [], ser = A.ser || [];
     const ready = items.filter(x => !x.got && x.prog >= x.v).length + ser.filter(x => !x.got).length, gotN = items.filter(x => x.got).length;
     ME.ach_n = ready; ME.shards = A.shards;
-    const groups = Object.keys(T).map(t => [t, items.filter(x => x.t === t).sort((a, b) => a.v - b.v)]).filter(([, L]) => L.length);
-    const tile = (x, i) => { const st = x.got ? "got" : x.prog >= x.v ? "ready" : "lock", k = "m:" + x.id;
-      return `<div class="gcat ${st}${JUST.has(k) ? " pop" : ""}">${medal(x.t, i)}<div class="gcatx"><b>${esc(x.name)}</b><small>${esc(T[x.t][1](x.v))}</small>
+    const groups = ["char", "set", ...Object.keys(T).filter(t => t !== "char" && t !== "set")].map(t => [t, items.filter(x => x.t === t).sort((a, b) => (b.vip ? 1 : 0) - (a.vip ? 1 : 0) || a.v - b.v)]).filter(([, L]) => L.length);
+    const tile = (x, i) => { const st = x.got ? "got" : x.prog >= x.v ? "ready" : "lock", k = "m:" + x.id, cs = x.chars || [];
+      return `<div class="gcat ${st}${x.vip ? " vip" : ""}${cs.length ? " wc" : ""}${JUST.has(k) ? " pop" : ""}">${x.vip ? '<i class="gcvipa" aria-hidden="true"></i>' : ""}${medal(x.t, x.vip ? 4 : i)}<div class="gcatx">${x.vip ? '<em class="gcvipt">Siêu hiếm</em>' : ""}<b>${esc(x.name)}</b><small>${esc(T[x.t][1](x.v, x))}${x.n_got != null ? `, ${+x.n_got ? `${n0(x.n_got)} người đã đạt` : "chưa ai đạt"}` : ""}</small>
+${cs.length ? `<span class="gcatc">${cs.slice(0, 10).map(c => `<button type="button" class="gcatci${c.own ? " own" : ""}${c.m ? " my" : ""}" data-acc="${c.id}" title="${esc(c.name)}${c.own ? ", đã có" : ", chưa có"}" aria-label="${esc(c.name)}${c.own ? ", đã có" : ", chưa có"}">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.own ? '<i aria-hidden="true">✓</i>' : ""}</button>`).join("")}${cs.length > 10 ? `<em>+${n0(cs.length - 10)}</em>` : ""}</span>` : ""}
 <span class="gcatp"><i class="gcbar"><i style="width:${Math.min(100, x.prog / x.v * 100).toFixed(1)}%"></i></i><em>${n0(x.prog)}/${n0(x.v)}</em></span>
 <span class="gcrwr"><span class="gcrws">${rwChips(x)}</span>${st === "got" ? `<span class="gcatd">Đã nhận ${day(x.got)}</span>` : st === "ready" ? `<button type="button" class="btn pri sm" data-ac="${esc(k)}">Nhận</button>` : ""}</span></div></div>` };
     const near = NEAR.filter(x => x.have > 0 && x.have < x.total && x.total >= (A.smin || 1)).slice(0, 6);
@@ -417,9 +443,10 @@ ${A.on === false ? '<p class="gcoff">Thành tựu đang tạm tắt.</p>' : ""}
 <section class="gcag"><div class="gcagh"><h3>Bộ đã sưu tập đủ</h3><small>Bộ có từ ${n0(A.smin || 3)} waifu trở lên. Đủ hết waifu của bộ là nhận thưởng.</small></div>
 ${ser.length ? `<div class="gcsr2">${ser.map(x => `<div class="gcsrr${x.got ? " got" : ""}${JUST.has("s:" + x.s) ? " pop" : ""}">${medal("ser", Math.min(4, Math.floor(x.total / 10)))}<div class="gcatx"><b>${esc(x.s)}</b><small>Đủ ${n0(x.total)}/${n0(x.total)} waifu</small><span class="gcrwr"><span class="gcrws">${rwChips(x)}</span>${x.got ? `<span class="gcatd">Đã nhận ${day(x.got)}</span>` : `<button type="button" class="btn pri sm" data-ac="${esc("s:" + x.s)}">Nhận</button>`}</span></div></div>`).join("")}</div>` : '<p class="gcahe">Chưa trọn bộ nào. Mở Bộ sưu tập, chọn "Theo bộ" để xem bộ nào sắp đủ.</p>'}
 ${near.length ? `<h4 class="gcnh">Sắp trọn bộ</h4><div class="gcnr">${near.map(x => `<button type="button" class="gcnri" data-ns="${esc(x.s)}"><span class="gcst3">${(x.imgs || []).slice(0, 2).map(u => okImg(u) ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "<i></i>").join("")}</span><span><b>${esc(x.s)}</b><i class="gcbar"><i style="width:${(x.have / x.total * 100).toFixed(1)}%"></i></i><small>Còn thiếu ${n0(x.total - x.have)} waifu</small></span></button>`).join("")}</div>` : ""}</section>
-${groups.map(([t, L]) => `<section class="gcag"><div class="gcagh"><h3>${esc(T[t][0])}</h3><small>Hiện tại: ${n0(S[t])}</small></div><div class="gcal2">${L.map(tile).join("")}</div></section>`).join("")}`;
+${groups.map(([t, L]) => `<section class="gcag"><div class="gcagh"><h3>${esc(T[t][0])}</h3><small>${t === "char" || t === "set" ? "Do quản trị viên chọn. Bấm vào ảnh để xem nhân vật." : `Hiện tại: ${n0(S[t])}`}</small></div><div class="gcal2">${L.map(tile).join("")}</div></section>`).join("")}`;
     JUST = new Set();
     $("#gcb").onclick = async e => {
+      const ac = e.target.closest("[data-acc]"); if (ac) { const all = items.flatMap(x => x.chars || []), c = all.find(y => String(y.id) === ac.dataset.acc); if (c) { try { const full = await rpc("gc_char", { cid: c.id }); detail(full ? { ...full, myv: full.m && full.lock ? 1 : 0 } : { ...c, lock: !c.own, myv: c.m ? 1 : 0 }) } catch (x) { detail({ ...c, lock: !c.own }) } } return }
       const ns = e.target.closest("[data-ns]"); if (ns) { const x = near.find(y => y.s === ns.dataset.ns); F.view = "series"; F.ser = ns.dataset.ns; F.si = x || null; location.hash = "#gacha/bo-suu-tap"; return }
       const b = e.target.closest("[data-ac]"); if (!b) return; const k = b.dataset.ac; $("#gcb").querySelectorAll("[data-ac]").forEach(x => x.disabled = true);
       try { const R = k === "*" ? await rpc("gc_ach_claim_all") : await rpc("gc_ach_claim", { fk: k });
@@ -848,6 +875,78 @@ a.gcachc{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffc93d
  .gclb li{grid-template-columns:30px 34px minmax(0,1fr) 38px auto;gap:8px;padding:8px 10px}.gcrk{width:28px;height:28px}.gcfm{width:38px;height:50px}.gcav{width:34px;height:34px}
  .gcf select,.gcf input[type=search]{flex:1 1 140px}.gcf input[type=search]{flex-basis:100%}.gcsg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gcse{padding:8px;border-radius:13px}.gcsn{font-size:.82rem}.gcvw button{padding:8px 10px;font-size:.84rem}.gchg{grid-template-columns:repeat(5,minmax(0,1fr))}.gctb a{padding:8px 12px}.gchd h2{font-size:1.25rem}}
 @media(prefers-reduced-motion:reduce){.gcdt .gcdl,.gcdt .gcdx>*{opacity:1!important;animation:none!important}.gcbig i.on{animation:none!important}.gcsk,.gcry,.gcfx,.gcho,.gcc.r5 .gcim,.gcbk.r5{animation:none!important}.gcov.go .gcw,.gcov.go .gcfp,.gcov.go .gcmtr,.gcov.go .gcfl{animation:none}.gcw{opacity:1;transform:none}.gcfp{transform:none}.gcin img,.gcim,.gcgo,.gcgo::after{transition:none}}
+/* ---- Thần thoại: ánh xà cừ hologram (tím nhạt, xanh bạc hà, hồng, vàng bơ), sóng sáng chạy trên ảnh ---- */
+.gcc.my,.gcdi.my{--fr:radial-gradient(70% 55% at 28% 18%,#ffffffc0,transparent 62%),radial-gradient(60% 45% at 78% 88%,#ffffff90,transparent 60%),conic-gradient(from var(--ga),#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff);--gw:#d8c6ffcc}
+.gcc.my .gcim,.gcdi.my .gcim{animation:gcrot 5s linear infinite;box-shadow:0 0 0 1px #ffffffcc,0 12px 30px -10px #b79cffcc,0 0 26px -6px #bfeee6aa}
+.gcmyx{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;mix-blend-mode:screen;background:radial-gradient(circle at 18% 14%,#fff 0 1px,transparent 2.2px),radial-gradient(circle at 80% 26%,#fff 0 1.3px,transparent 2.6px),radial-gradient(circle at 64% 68%,#fff 0 1px,transparent 2px),radial-gradient(circle at 28% 80%,#fff 0 1.5px,transparent 2.8px),linear-gradient(115deg,transparent 22%,#ffd1ea55 34%,#bfeee666 44%,#fff1c255 54%,#d8c6ff66 64%,transparent 78%) 0 0/260% 260%;animation:gcmyho 5s ease-in-out infinite alternate}
+@keyframes gcmyho{from{background-position:0 0,0 0,0 0,0 0,100% 0}to{background-position:0 0,0 0,0 0,0 0,0 100%}}
+.gcr.my,.my .gcim .gcr,.gcim .gcr.my{background:linear-gradient(115deg,#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff) 0 0/220% 100%;color:#3b2d63;text-shadow:0 1px 0 #fffc;box-shadow:inset 0 0 0 1px #fff,0 0 12px -2px #d8c6ffd0;letter-spacing:.03em;animation:gcmylb 4s linear infinite alternate}
+@keyframes gcmylb{to{background-position:100% 0}}
+.gcc.my.lock .gcim{background:linear-gradient(150deg,#8a7fa8,#4a4460)}
+/* Màn mở Thần thoại: nền đen đỏ hắc ám, khói, tàn lửa bay lên, thẻ Thần thoại nổi bật, thẻ khác mờ đi */
+.gcbk.rmy{--fr:conic-gradient(from var(--ga),#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff);animation:gcrot 1.8s linear infinite;box-shadow:0 0 30px -4px #d8c6ff}
+.gcbk.rmy .gcbkm{background-image:radial-gradient(circle at 50% 45%,#2a1d40,#08060d 70%),repeating-linear-gradient(45deg,#d8c6ff14 0 6px,transparent 6px 12px)}.gcbk.rmy .gcbkm svg{stroke:#e9dcff;filter:drop-shadow(0 0 6px #bfeee6) drop-shadow(0 0 10px #ffd1ea)}
+.gcw.my .gcbk{--gw:#ff1a2e}.gcw.my{--fc2:#ff2a3d;z-index:2}
+.gcov.go .gcw.my::after{content:"";position:absolute;left:50%;top:42%;width:100%;aspect-ratio:1;margin-left:-50%;border-radius:50%;pointer-events:none;border:3px solid #f3e8ff;box-shadow:0 0 30px #d8c6ff,0 0 60px #ff1a2e99,inset 0 0 30px #bfeee6;opacity:0;animation:gcburst 1.2s ease-out forwards;animation-delay:calc(var(--d) + .55s)}
+.gcw.my::before{content:"";position:absolute;inset:-14%;z-index:-1;border-radius:30%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#f3e8ffcc,#d8c6ff77 35%,#ff1a2e66 65%,transparent);filter:blur(8px)}
+.gcov.my.done .gcw.my::before{opacity:1;animation:gcmypu 1.6s ease-in-out infinite alternate}
+@keyframes gcmypu{from{transform:scale(.92);opacity:.65}to{transform:scale(1.08);opacity:1}}
+.gcov.my.done .gcw.my{scale:1.1;transition:scale .5s cubic-bezier(.2,.8,.2,1)}
+.gcrv.my .gcw.my .gcc.my .gcim{box-shadow:0 0 0 1px #fff,0 0 34px -2px #e9dcff,0 0 60px -10px #ff1a2e,0 14px 30px -10px #000}
+.gcov.my.done .gcw:not(.my){filter:grayscale(.7) brightness(.45);transition:filter .6s}
+.gcov.my.done .gcw:not(.my):hover{filter:none}
+.gcmyn2{background:linear-gradient(115deg,#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff);color:#3b2d63!important;box-shadow:inset 0 0 0 1px #fff,0 4px 16px -2px #d8c6ff}
+.gcrv.my{--fc:#ff2a3d;background:radial-gradient(60% 55% at 50% 44%,#5a000c 0,#240004 42%,#080001 75%,#000 100%)}
+.gcrv.my .gcsk{opacity:.35}
+.gcrv.my .gcry.big{background:repeating-conic-gradient(from 0deg,#ff1a2e3a 0 3deg,transparent 3deg 12deg)}
+.gcrv.my .gcmtr{background:linear-gradient(90deg,transparent,#ff2a3d 70%,#fff)}
+.gcov.my.go .gcfl{background:radial-gradient(circle at 50% 44%,#fff 0,#ff2a3d 16%,#3a0006 45%,transparent 65%);animation:gcfl 1.8s ease-out .7s forwards}
+.gcmysm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(120% 60% at 50% 115%,#ff1a2e40,transparent 60%),radial-gradient(70% 45% at 15% 100%,#000c,transparent 70%),radial-gradient(70% 45% at 85% 100%,#000c,transparent 70%),radial-gradient(130% 90% at 50% 50%,transparent 55%,#000 100%)}
+.gcov.my.go .gcmysm,.gcov.my.done .gcmysm{animation:gcmysm 1s ease-out .6s forwards,gcmybr 3.2s ease-in-out 1.6s infinite alternate}
+@keyframes gcmysm{to{opacity:1}}@keyframes gcmybr{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.gcmyem{position:fixed;left:0;right:0;bottom:-10vh;height:120vh;z-index:-1;pointer-events:none;opacity:0;background-image:radial-gradient(circle,#ff6a3d 0 1.5px,transparent 2.5px),radial-gradient(circle,#ff2a3d 0 1px,transparent 2px),radial-gradient(circle,#ffb38a 0 1px,transparent 2px);background-size:180px 220px,120px 160px,260px 300px;background-position:10px 0,70px 40px,30px 90px;filter:drop-shadow(0 0 4px #ff2a3d)}
+.gcmyem.b{background-size:230px 260px,150px 190px,310px 340px;background-position:90px 20px,20px 120px,160px 60px;opacity:0}
+.gcov.my.go .gcmyem,.gcov.my.done .gcmyem{animation:gcmyin .8s ease-out 1s forwards,gcmyup 7s linear infinite}.gcov.my.go .gcmyem.b,.gcov.my.done .gcmyem.b{animation:gcmyin .8s ease-out 1.2s forwards,gcmyup 11s linear infinite}
+@keyframes gcmyin{to{opacity:.85}}@keyframes gcmyup{from{transform:translateY(0)}to{transform:translateY(-300px)}}
+.gcmyb{position:relative;display:flex;align-items:center;gap:16px;opacity:0;pointer-events:none;font-family:var(--fd);font-weight:800;font-size:clamp(2.2rem,7vw,4rem);line-height:1;letter-spacing:.03em}
+.gcmyb span{background:linear-gradient(100deg,#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2px #fff8) drop-shadow(0 0 14px #ff1a2e) drop-shadow(0 0 30px #8a000f);animation:gcmylb 3s linear infinite alternate}
+.gcmyb i{display:block;width:clamp(40px,14vw,150px);height:2px;background:linear-gradient(90deg,transparent,#bfeee6,#ffd1ea,#f7f2ff);box-shadow:0 0 10px #d8c6ff}.gcmyb i:last-child{transform:scaleX(-1)}
+.gcov.my.go .gcmyb{animation:gcmyb 1.3s cubic-bezier(.2,.8,.2,1) .85s forwards,gcmysh .45s linear 1.35s 2}.gcov.my.done .gcmyb{opacity:1}
+@keyframes gcmyb{0%{opacity:0;transform:scale(2.2);filter:blur(12px)}55%{opacity:1;filter:none}100%{opacity:1;transform:none}}
+@keyframes gcmysh{0%,100%{translate:0 0}20%{translate:-3px 1px}40%{translate:3px -1px}60%{translate:-2px -1px}80%{translate:2px 1px}}
+.gcmyy{color:#ff9aa4!important;font-weight:700;text-shadow:0 0 12px #ff1a2e88}.gcmyy b{color:#fff}
+/* Khu Thần thoại trên trang Quay: nền tím đen, chữ và điểm nhấn hologram */
+.gcmyp{position:relative;isolation:isolate;overflow:hidden;margin:16px 0;padding:20px;border-radius:20px;color:#efe8ff;background:linear-gradient(160deg,#171126,#0b0912 55%,#1a1128);box-shadow:inset 0 0 0 1px #d8c6ff55,0 18px 40px -24px #b79cff}
+.gcmyaur{position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 0deg at 70% 30%,transparent,#d8c6ff26,transparent 22%,#bfeee622,transparent 45%,#ffd1ea22,transparent 68%,#fff1c21c,transparent);animation:gcspin 40s linear infinite;pointer-events:none}
+.gcmyhd h3{margin:0 0 6px;font-family:var(--fd);font-size:1.5rem;background:linear-gradient(100deg,#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gcmylb 5s linear infinite alternate}
+.gcmyhd p{margin:0 0 14px;max-width:68ch;font-size:.9rem;line-height:1.6;color:#e4dcf5cc}.gcmyhd p b{color:#f3e8ff}
+.gcmyl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.gcmyi{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border-radius:16px;background:#ffffff08;box-shadow:inset 0 0 0 1px #d8c6ff33}
+.gcmyi.off .gcmyc{filter:saturate(.55) brightness(.8)}.gcmyc .gcc{width:100%}
+.gcmyt{display:flex;flex-direction:column;gap:4px;min-width:0}.gcmyt>b{font-family:var(--fd);font-size:1.08rem;line-height:1.25;color:#f7f2ff}.gcmyt>small{color:#e4dcf5b0;font-size:.8rem}
+.gcmyst{align-self:flex-start;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;color:#d6cde8;background:#ffffff14}.gcmyst.on{color:#3b2d63;background:linear-gradient(115deg,#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff)}
+.gcmyn{margin:4px 0 0;font-size:.86rem;color:#e4dcf5cc;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gcmyn b{color:#f3e8ff}
+.gcmym{font-style:normal;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;color:#3b2d63;background:linear-gradient(115deg,#f7f2ff,#d8c6ff 12%,#bfeee6 25%,#fff1c2 38%,#ffd1ea 52%,#c4d4ff 66%,#e9fff8 80%,#d8c6ff 90%,#f7f2ff)}
+.gcmyo{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.gcmyo li{display:flex;align-items:center;gap:8px}
+.gcmya{width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a2140;box-shadow:0 0 0 2px #d8c6ff88;font-size:.8rem;color:#f3e8ff}.gcmya img{width:100%;height:100%;object-fit:cover}
+.gcmyo li:first-child .gcmya{box-shadow:0 0 0 2px #f3e8ff,0 0 10px #bfeee6}
+.gcmyf{font-size:.78rem;color:#e4dcf5cc}.gcmyf b{color:#f7f2ff}.gcmymore{font-size:.78rem;color:#e4dcf5b0}
+@media(max-width:600px){.gcmyp{padding:16px}.gcmyl{grid-template-columns:1fr}.gcmyi{grid-template-columns:104px minmax(0,1fr)}}
+.gcdt.my .gcwm{font-size:min(10rem,20vw);color:#d8c6ff10;-webkit-text-stroke:1.5px #d8c6ff80}.gcdt.my .gcrn{color:#e9dcff}
+/* Thành tựu theo nhân vật và nhóm, thành tựu siêu hiếm */
+.gcat.wc{align-items:start}
+.gcatc{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}.gcatc em{font-style:normal;font-size:.74rem;color:var(--mu);align-self:center}
+.gcatci{all:unset;cursor:pointer;position:relative;width:30px;height:40px;border-radius:6px;overflow:hidden;background:var(--s2);box-shadow:inset 0 0 0 1px var(--bd)}
+.gcatci img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) brightness(.6)}.gcatci.own img{filter:none}
+.gcatci.own{box-shadow:0 0 0 2px #2fbf71}.gcatci.my{box-shadow:0 0 0 2px #d8c6ff}.gcatci.my.own{box-shadow:0 0 0 2px #e9dcff,0 0 8px #bfeee6}
+.gcatci i{position:absolute;right:1px;bottom:1px;font-style:normal;font-size:.62rem;line-height:1;padding:2px 3px;border-radius:4px;color:#fff;background:#2fbf71}
+.gcatci:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.gcat.vip{overflow:hidden;isolation:isolate;background:linear-gradient(160deg,#1c1208,#0d0806 60%,#1a0b16);color:#f5ead2;box-shadow:inset 0 0 0 1px #ffd27a77,0 12px 28px -18px #ffb81f}
+.gcat.vip .gcatx>small,.gcat.vip .gcatp em{color:#e6d8bcc0}.gcat.vip .gcatx b{color:#fff3d6}
+.gcvipa{position:absolute;inset:-60%;z-index:-1;background:conic-gradient(from 0deg,transparent,#ffb81f30,transparent 25%,#8a183030,transparent 55%,#4a146030,transparent 80%);animation:gcspin 18s linear infinite;pointer-events:none}
+.gcvipt{align-self:flex-start;font-style:normal;font-size:.68rem;font-weight:800;padding:1px 8px;border-radius:999px;color:#1d1204;background:linear-gradient(180deg,#ffe7a6,#ffc24a)}
+.gcat.vip.got .gcmd{filter:drop-shadow(0 0 8px #ffb81f)}.gcat.vip .gcrw{background:#ffffff14;color:#ffe2a0;box-shadow:inset 0 0 0 1px #ffd27a44}.gcat.vip .gcatd{color:#8fe3b4}.gcat.vip .gcatci{box-shadow:inset 0 0 0 1px #ffd27a55}
+@media(prefers-reduced-motion:reduce){.gcc.my .gcim,.gcr.my,.gcmyb span,.gcmyhd h3,.gcbk.rmy,.gcmyx,.gcmyaur,.gcvipa,.gcmyem,.gcmysm,.gcw.my::before{animation:none}.gcov.my .gcmyem,.gcov.my .gcmysm,.gcov.my .gcmyb{opacity:1}}
 `;
   document.head.append(css);
   window.KGC = { handles: a => ROUTES.includes(a), route, read, profileCard };
