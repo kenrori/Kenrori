@@ -193,14 +193,39 @@
       if (el.tagName === "H4") { curS = { t: el.textContent.trim(), els: [el] }; secs.push(curS); continue }
       if (curS) curS.els.push(el);
     }
-    const GRP = [["Chung", /Thông báo|Giới thiệu|Mục trên menu|Cách hiện tên|RSS/], ["Cộng đồng", /Bình luận|Kiểm duyệt|Emote|Sáng tác|độ tuổi|Phông chữ/], ["Trợ lý Kiku", /trợ lý/i], ["Kết nối", /Supabase|Discord|GoatCounter/], ["Bảo trì", /gói \.zip|Cập nhật web/]];
-    secs.forEach((x, i) => { x.g = (GRP.find(([, r]) => r.test(x.t)) || ["Khác"])[0]; x.i = i });
+    // Gộp các mục nhỏ cùng chủ đề vào một thẻ; tiêu đề cũ thành tiêu đề khối nhỏ bên trong (ô tìm vẫn tìm được)
+    const MERGE = [
+      ["Thông báo đầu trang", "Chung", [/^Thông báo đầu trang/]],
+      ["Thông tin nhóm", "Chung", [/^Giới thiệu và liên hệ/, /^Địa chỉ web cho RSS/]],
+      ["Hiển thị trên web", "Chung", [/^Mục trên menu/, /^Cách hiện tên/, /^Phông chữ cho danh hiệu/]],
+      ["Bình luận", "Cộng đồng", [/^Bình luận/, /^Kiểm duyệt bình luận/, /^Emote cho bình luận/]],
+      ["Khu Sáng tác", "Cộng đồng", [/^Khu Sáng tác/]],
+      ["Trợ lý Kiku", "Cộng đồng", [/^Trợ lý ở góc web/, /trợ lý/i]],
+      ["Cảnh báo độ tuổi theo thể loại", "Cộng đồng", [/^Cảnh báo độ tuổi/]],
+      ["Dịch vụ kết nối", "Hệ thống", [/^Supabase/, /^Báo chương mới lên Discord/, /^Thống kê lượt xem/]],
+      ["Cập nhật web bằng gói .zip", "Hệ thống", [/gói \.zip|Cập nhật web/]]];
+    const used = new Set(), out = [];
+    MERGE.forEach(([t, g, rs]) => { const kids = []; rs.forEach(r => secs.forEach((x, k) => { if (!used.has(k) && r.test(x.t)) { used.add(k); kids.push(x) } }));
+      if (!kids.length) return;
+      if (kids.length === 1) { out.push({ ...kids[0], g }); return }
+      const h = document.createElement("h4"); h.textContent = t; const els = [h];
+      kids.forEach(x => { const hd = x.els[0].tagName === "H4" ? x.els[0] : x.els[0].querySelector("h4"); if (hd) hd.classList.add("ssub"); els.push(...x.els) });
+      out.push({ t, g, els }) });
+    secs.forEach((x, k) => { if (!used.has(k)) out.push({ ...x, g: "Khác" }) });
+    secs.length = 0; secs.push(...out);
+    const GRP = [["Chung"], ["Cộng đồng"], ["Hệ thống"]];
+    secs.forEach((x, i) => { x.i = i });
     const wrap = document.createElement("div"); wrap.className = "sset";
     const nav = document.createElement("nav"); nav.className = "ssnav"; nav.setAttribute("aria-label", "Các mục cài đặt");
     const body = document.createElement("div"); body.className = "ssbody";
     (secs[0]?.els[0] || save).before(wrap); wrap.append(nav, body);
     secs.forEach(x => { const sec = document.createElement("section"); sec.className = "sgrp"; sec.dataset.i = x.i; x.els.forEach(el => sec.append(el)); body.append(sec); x.el = sec });
-    body.append(save); save.classList.add("ssave");
+    body.append(save); save.classList.add("ssave"); save.insertAdjacentHTML("afterbegin", '<span class="sshint">Thay đổi chỉ có hiệu lực sau khi bấm Lưu cài đặt.</span>');
+    // Xem trước thông báo đầu trang ngay dưới ô nhập
+    const at = q("#a_text"), au = q("#a_url");
+    if (at) { const pv = document.createElement("div"); pv.className = "sspv"; pv.innerHTML = '<small>Xem trước trên web</small><div class="sspvb" aria-live="polite"></div>'; at.closest(".g2").after(pv);
+      const draw = () => { const t = at.value.trim(), b = pv.querySelector(".sspvb"); b.classList.toggle("off", !t); b.innerHTML = t ? (au && au.value.trim() ? `<u>${E(t)}</u>` : E(t)) + '<i aria-hidden="true">✕</i>' : "Đang tắt: để trống nội dung thì web không hiện thông báo."; };
+      at.addEventListener("input", draw); if (au) au.addEventListener("input", draw); draw(); new MutationObserver(draw).observe(at, { attributes: true }); setTimeout(draw, 800); document.addEventListener("click", e => { if (e.target.closest("#tabs")) setTimeout(draw, 50) }) }
     const groups = [...new Set([...GRP.map(g => g[0]), "Khác"])].filter(g => secs.some(x => x.g === g));
     nav.innerHTML = `<input type="search" id="ss_q" placeholder="Tìm cài đặt, ví dụ: Discord" aria-label="Tìm cài đặt">` + groups.map(g => `<p class="ssg">${g}</p>` + secs.filter(x => x.g === g).map(x => `<button type="button" data-ss="${x.i}">${E(x.t.replace(/\s*\(.*\)$/, ""))}</button>`).join("")).join("") + '<p class="ssnone mu" hidden>Không có mục nào khớp.</p>';
     const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();

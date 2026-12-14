@@ -221,7 +221,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <div id="gu_l" class="gul"><p class="mu">Đang tải...</p></div><div class="acts" id="gu_a"></div></div>
 <div class="gcpn"><h4>Nhân vật trùng</h4><p class="mu">Tìm nhân vật bị thêm hai lần từ các nguồn khác nhau: cùng tên (kể cả đảo họ và tên) hoặc cùng tên gốc. Chọn bản giữ lại rồi bấm Gộp. Ảnh, người sở hữu, số sao, nhân vật yêu thích, Wishlist và lịch sử quay của bản kia được chuyển sang bản giữ lại, nên người chơi không mất gì. Hai nhân vật khác nhau chỉ trùng tên thì bấm "Không phải trùng" để không hiện lại.</p>
 <div class="acts"><button type="button" class="sec" id="gd_go">Tìm nhân vật trùng</button><span class="mu" id="gd_st"></span></div><div id="gd_l"></div><div class="acts" id="gd_more"></div></div>
-<div class="gcpn"><h4>Nhật ký thêm nhân vật</h4><p class="mu">Mỗi lần thêm hoặc nhập hàng loạt là một dòng. Hoàn tác sẽ xóa nhân vật của lần đó; nhân vật đã có người sở hữu thì chỉ bị ẩn.</p><div id="gc_log">${(R.imports || []).length ? (R.imports || []).map(x => `<div class="gil${x.undone ? " off" : ""}" data-imp="${x.id}"><span><b>${esc(x.note || x.src || "Nhập")}</b><br><small class="mu">${new Date(x.at).toLocaleString("vi-VN")}, ${n0(x.n)} nhân vật${x.undone ? ", đã hoàn tác" : ""}</small></span><button type="button" class="sec sm" data-ia="view">Xem</button>${x.undone ? "" : '<button type="button" class="dng sm" data-ia="undo">Hoàn tác</button>'}</div>`).join("") : '<p class="mu">Chưa có lần nhập nào.</p>'}</div></div>
+<div class="gcpn"><h4>Nhật ký thêm nhân vật</h4><p class="mu">Mỗi lần thêm hoặc nhập hàng loạt là một dòng. Hoàn tác sẽ xóa nhân vật của lần đó; nhân vật đã có người sở hữu thì chỉ bị ẩn.</p><div id="gc_log">${(R.imports || []).length ? (R.imports || []).map(x => `<div class="gcil${x.undone ? " off" : ""}" data-imp="${x.id}"><i class="gcd ${({ anilist: "al", mal: "mal", vndb: "vndb", kitsu: "kitsu", bangumi: "bgm", wiki: "wiki" })[x.src] || ""}" aria-hidden="true"></i><b>${esc(x.note || x.src || "Nhập")}</b><small class="mu">${new Date(x.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</small><small class="gcin">${n0(x.n)} nhân vật${x.undone ? ", đã hoàn tác" : ""}</small><button type="button" class="sec sm" data-ia="view">Xem</button>${x.undone ? "" : '<button type="button" class="dng sm" data-ia="undo">Hoàn tác</button>'}</div>`).join("") : '<p class="mu">Chưa có lần nhập nào.</p>'}</div></div>
 <details><summary>Thêm thủ công một nhân vật</summary><div class="g2"><div><label>Tên</label><input id="gm_n"></div><div><label>Tên gốc <small>(không bắt buộc)</small></label><input id="gm_a"></div></div>
 <div class="g2"><div><label>Thuộc bộ</label><input id="gm_s"></div><div><label>Gắn với bộ trên web <small>(không bắt buộc)</small></label><select id="gm_sl"><option value="">Không gắn</option>${S.map(([k, s]) => `<option value="${esc(s.slug)}">${esc(s.title)}</option>`).join("")}</select></div></div>
 <div class="g2"><div><label>Giới tính</label>${gSel("f", 'id="gm_g"')}</div><div><label>Độ hiếm</label>${rSel(1, 'id="gm_r"')}</div></div><label>Địa chỉ ảnh (https)</label><input id="gm_i" placeholder="https://..."><div class="acts"><button type="button" class="" id="gm_add">Thêm nhân vật</button></div></details>
@@ -241,6 +241,15 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 .gcsrc{gap:10px}.gcsrc .chip{min-width:180px;padding:10px 14px;border-radius:12px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd);border:0}.gcsrc .chip span{display:flex;align-items:center;gap:7px;font-weight:700}
 .gcsrc .chip.on{color:var(--tx);background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(135deg,#8f7bff,#ff4fe6) border-box;border:2px solid transparent;box-shadow:0 6px 16px -10px #ff4fe6;padding:8px 12px}
 .gcd{width:10px;height:10px;border-radius:50%;display:inline-block}.gcd.al{background:#3db4f2}.gcd.mal{background:#2e51a2}.gcd.vndb{background:#7a5af5}.gcd.kitsu{background:#f75239}.gcd.bgm{background:#f09199}.gcd.wiki{background:#00a86b}
+.gctabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--s1);border:1px solid var(--bd);position:sticky;top:0;z-index:3}
+.gctabs button{margin:0;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none;color:var(--mu);font-weight:600;padding:9px 14px;border-radius:10px;white-space:nowrap}
+.gctabs button:hover{color:var(--tx);background:var(--s2)}.gctabs button.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 3px #0003,inset 0 -2px 0 var(--ac)}
+.gcbd{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e5484d;color:#fff;font-size:.72rem;display:inline-grid;place-items:center}
+.gctp{display:flex;flex-direction:column;gap:14px}.gctp[hidden]{display:none}.gctp>.gcpn,.gctp>details{margin:0}
+.gcov{display:flex;flex-direction:column;gap:12px}.gcst4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gcst4>div{padding:14px 16px;border-radius:14px;background:var(--s1);border:1px solid var(--bd);display:flex;flex-direction:column;gap:2px}.gcst4 b{font-size:1.6rem;line-height:1.1}.gcst4 span{color:var(--mu);font-size:.85rem}
+.gcrs2{display:flex;flex-wrap:wrap;gap:6px}.gctodo{padding:12px 14px;border-radius:12px;background:var(--s1);border:1px solid var(--bd);display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gctodo button{margin:0 0 0 auto}.gcintro{margin:0;font-size:.86rem}
+@media(max-width:700px){.gcst4{grid-template-columns:repeat(2,minmax(0,1fr))}.gctabs{flex-wrap:nowrap;overflow-x:auto}.gctabs button{flex:none}}
 .gcoffp.off{border-color:#e0a800;background:#ffb81f14}.gpl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gpl .chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .gpv2{display:flex;flex-direction:column;gap:12px;margin-top:10px}.gpbox{border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.gpdanger{border-color:#e5484d66}
 .gpcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.gpc{display:flex;gap:8px;align-items:center;padding:6px;border-radius:10px;background:var(--s1);cursor:pointer}.gpc input{width:auto;margin:0}
@@ -265,9 +274,47 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 .gcar{grid-template-columns:22px 40px minmax(0,1fr) 90px 100px auto auto auto auto}.gcar input[type=checkbox]{width:auto;margin:0}.gcar.bad{box-shadow:inset 0 0 0 2px #e5484d}.gcar.bad::after{content:"Ảnh hỏng";grid-column:3;color:#e5484d;font-size:.76rem}
 .glp{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}.glp button{margin:0}
 .gced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;border-radius:10px;border:1px solid var(--bd);margin:-2px 0 6px}.gced label{margin:0;font-size:.8rem}.gced input,.gced select{margin:2px 0 0}.gced .acts{grid-column:1/-1;margin:0}
-.gil{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--s1);margin-bottom:6px;font-size:.88rem}.gil>span{flex:1;min-width:0}.gil button{margin:0}.gil.off{opacity:.6}
+.gcil{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto auto auto;align-items:center;gap:6px 12px;padding:7px 12px;border-radius:10px;background:var(--s1);margin-bottom:4px;font-size:.86rem}
+.gcil b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcil .gcin{font-weight:600;white-space:nowrap}.gcil small{white-space:nowrap}.gcil button{margin:0}.gcil.off{opacity:.55}.gcil .gcd{margin:0}
+#gc_log{max-height:340px;overflow:auto;padding-right:4px;scrollbar-width:thin}
+@media(max-width:700px){.gcil{grid-template-columns:10px minmax(0,1fr) auto auto;grid-template-areas:"d t t t" ". m v u" ". n v u"}.gcil>.gcd{grid-area:d}.gcil>b{grid-area:t;white-space:normal}.gcil>small.mu{grid-area:m}.gcil>.gcin{grid-area:n;font-weight:500}.gcil>[data-ia=view]{grid-area:v}.gcil>[data-ia=undo]{grid-area:u}}
 .gbbar{display:block;height:8px;border-radius:9px;background:var(--s2);overflow:hidden;margin-top:8px}.gbbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f7bff,#ff4fe6);transition:width .3s}
 @media(max-width:700px){.gcar{grid-template-columns:22px 40px minmax(0,1fr) 80px;}.glf{grid-template-columns:1fr 1fr}.glf input{grid-column:1/-1}.g5{grid-template-columns:repeat(3,minmax(0,1fr))}.gcsrc .chip{min-width:0;flex:1 1 140px}}</style>`;
+
+    /* ----- Chia trang Gacha thành các thẻ con (thêm thẻ mới: thêm một dòng vào GT) ----- */
+    const GT = [
+      ["tong", "Tổng quan", /^Quay gacha đang/],
+      ["kho", "Kho nhân vật", /^Nhân vật trong kho/],
+      ["them", "Thêm nhân vật", /^Thêm nhân vật|^Nhập hàng loạt|^Nhật ký thêm|^Thêm thủ công/],
+      ["duyet", "Duyệt", /^Ảnh người dùng gửi|^Chưa rõ giới tính|^Nhân vật trùng/],
+      ["nguoi", "Người chơi", /^Người chơi/],
+      ["cfg", "Cấu hình", /^Cấu hình vòng quay/]];
+    {
+      const title = el => ((el.querySelector(":scope > h4, :scope > .gclh h4, :scope > summary") || {}).textContent || "").trim();
+      const panes = Object.fromEntries(GT.map(([k]) => { const d = document.createElement("div"); d.className = "gctp"; d.dataset.tp = k; d.setAttribute("role", "tabpanel"); return [k, d] }));
+      const intro = b.firstElementChild;
+      [...b.children].forEach(el => { if (el.tagName === "STYLE" || el === intro) return; const t = title(el), hit = GT.find(([, , r]) => r.test(t)); (panes[hit ? hit[0] : "tong"]).append(el); if (el.tagName === "DETAILS" && hit && hit[0] === "cfg") el.open = true });
+      // Tổng quan: số liệu nhanh và việc cần làm
+      const ov = document.createElement("div"); ov.className = "gcov";
+      ov.innerHTML = `<div class="gcst4"><div><b>${n0(R.total)}</b><span>nhân vật trong kho</span></div><div><b>${n0(R.active)}</b><span>đang mở</span></div><div><b>${n0(R.players)}</b><span>người đã quay</span></div><div><b>${n0(R.rolls)}</b><span>lượt quay</span></div></div>
+<div class="gcrs gcrs2">${RN.map((n, i) => `<em class="gcrt r${i + 1}">${n} ${n0(BY[i] || 0)}</em>`).join("")}</div>
+<div class="gctodo" aria-live="polite"></div><p class="mu gcintro">${intro.innerHTML.replace(/\s*Kho có[^<]*$/, "")}</p>`;
+      intro.remove(); panes.tong.prepend(ov);
+      const bar = document.createElement("div"); bar.className = "gctabs"; bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", "Gacha");
+      bar.innerHTML = GT.map(([k, l]) => `<button type="button" role="tab" data-gt="${k}">${l}<em class="gcbd" hidden></em></button>`).join("");
+      b.prepend(bar); GT.forEach(([k]) => b.append(panes[k]));
+      let cur = "tong"; try { const v = localStorage.getItem("gctab"); if (GT.some(([k]) => k === v)) cur = v } catch (x) { }
+      const show = k => { cur = k; try { localStorage.setItem("gctab", k) } catch (x) { } GT.forEach(([g]) => { const on = g === k; panes[g].hidden = !on; const t = bar.querySelector(`[data-gt="${g}"]`); t.classList.toggle("on", on); t.setAttribute("aria-selected", on) }) };
+      bar.onclick = e => { const t = e.target.closest("[data-gt]"); if (t) show(t.dataset.gt) };
+      bar.onkeydown = e => { if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return; const i = GT.findIndex(([k]) => k === cur), n = GT[(i + (e.key === "ArrowRight" ? 1 : GT.length - 1)) % GT.length][0]; show(n); bar.querySelector(`[data-gt="${n}"]`).focus() };
+      show(cur);
+      // Số việc chờ duyệt: lấy từ ô đếm của từng khối khi chúng tải xong
+      const num = id => { const m = (Q(id) ? Q(id).textContent : "").replace(/\./g, "").match(/\d+/); return m ? +m[0] : 0 };
+      const badge = () => { const nu = num("#gu_n"), nx = num("#gx_n"), t = bar.querySelector('[data-gt="duyet"] .gcbd'); t.hidden = !(nu + nx); t.textContent = nu + nx;
+        ov.querySelector(".gctodo").innerHTML = (nu || nx) ? `<b>Cần xử lý:</b> ${[nu ? `${n0(nu)} ảnh người dùng gửi chờ duyệt` : "", nx ? `${n0(nx)} nhân vật chưa rõ giới tính` : ""].filter(Boolean).join(", ")}. <button type="button" class="sm" data-go="duyet">Đi tới Duyệt</button>` : '<span class="mu">Không có việc nào đang chờ duyệt.</span>' };
+      ov.querySelector(".gctodo").onclick = e => { if (e.target.closest("[data-go]")) show("duyet") };
+      ["#gu_n", "#gx_n"].forEach(id => Q(id) && new MutationObserver(badge).observe(Q(id), { childList: true, characterData: true, subtree: true })); badge();
+    }
 
     /* ----- Danh sách nhân vật trong kho: tìm và chia trang trên máy chủ ----- */
     const row = x => `<div class="gcar r${x.rarity}${x.active ? "" : " off"}${BAD.has(x.id) ? " bad" : ""}" data-id="${x.id}"><input type="checkbox" data-sel${SEL.has(x.id) ? " checked" : ""} aria-label="Chọn ${esc(x.name)}">${thumb(x.img)}<span><b>${esc(x.name)}</b>${x.name_alt ? ` <small class="mu">${esc(x.name_alt)}</small>` : ""}<br><small class="mu">${esc(x.series)}${x.owners ? `, ${n0(x.owners)} người có` : ""}${x.active ? "" : ", đã ẩn"}${x.gender === "m" ? ", nam nên không vào vòng quay" : x.gender !== "f" ? ", chưa rõ giới tính nên chưa vào vòng quay" : ""}</small></span>${rSel(x.rarity, 'data-k="r"')}${gSel(x.gender, 'data-k="g"')}<button type="button" class="sec sm" data-act="edit">Sửa</button><button type="button" class="sec sm" data-act="img">Ảnh (${1 + x.imgs.length})</button><button type="button" class="sec sm" data-act="${x.active ? "off" : "on"}">${x.active ? "Ẩn" : "Hiện"}</button><button type="button" class="dng sm" data-act="del">Xóa</button></div>${EDIT === x.id ? `<div class="gced" id="gc_ed"><label>Tên<input id="ge_n" value="${esc(x.name)}"></label><label>Tên gốc (Nhật, Trung, Hàn...)<input id="ge_a" value="${esc(x.name_alt || "")}"></label><label>Tên bộ<input id="ge_s" value="${esc(x.series)}"></label><label>Gắn với bộ trên web<select id="ge_sl"><option value="">Không gắn</option>${S.map(([k, s]) => `<option value="${esc(s.slug)}"${x.series_slug === s.slug ? " selected" : ""}>${esc(s.title)}</option>`).join("")}</select></label><div class="acts"><button type="button" data-ed="save">Lưu</button><button type="button" class="sec" data-ed="close">Đóng</button><span class="mu">Nguồn: ${esc(x.src)}${x.src_id ? " #" + esc(x.src_id) : ""}</span></div></div>` : ""}${IMG && IMG.id === x.id ? '<div class="gcim" id="gc_im"></div>' : ""}`;
@@ -312,7 +359,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
       CH.filter(x => BAD.has(x.id)).forEach(x => SEL.add(x.id)); list(); log(bad ? `⚠️ ${bad} nhân vật có ảnh hỏng, đã được chọn sẵn để bạn ẩn, xóa hoặc đổi ảnh.` : "✅ Ảnh của trang này đều tải được.") });
     // Nhật ký nhập
     Q("#gc_log").onclick = e => { const bt = e.target.closest("[data-ia]"); if (!bt) return; const id = bt.closest("[data-imp]").dataset.imp;
-      if (bt.dataset.ia === "view") { LF.import = id; const im = Q("#gl_imp"); im.hidden = false; im.innerHTML = `Đang xem nhân vật của lần nhập #${esc(id)}. <button type="button" class="sec sm" id="gl_impx">Xem tất cả</button>`; Q("#gl_impx").onclick = () => { LF.import = ""; im.hidden = true; lload(0) }; Q("#gc_l").scrollIntoView({ block: "start" }); lload(0) }
+      if (bt.dataset.ia === "view") { LF.import = id; const im = Q("#gl_imp"); im.hidden = false; im.innerHTML = `Đang xem nhân vật của lần nhập #${esc(id)}. <button type="button" class="sec sm" id="gl_impx">Xem tất cả</button>`; Q("#gl_impx").onclick = () => { LF.import = ""; im.hidden = true; lload(0) }; const tk = Q('.gctabs [data-gt="kho"]'); if (tk) tk.click(); Q("#gc_l").scrollIntoView({ block: "start" }); lload(0) }
       else if (confirm("Hoàn tác lần nhập này? Nhân vật chưa ai có sẽ bị xóa, nhân vật đã có người sở hữu sẽ bị ẩn.")) run(async () => { const r = await GC("import_undo", { id }); log(`✅ Đã hoàn tác: xóa ${n0(r.deleted)}, ẩn ${n0(r.hidden)} nhân vật.`); dGc(b) }) };
     lload(0);
 
