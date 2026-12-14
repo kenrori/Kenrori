@@ -24,7 +24,7 @@
   const rpc = (fn, a) => K.rpc(fn, a);
   const err = e => { const m = String((e && (e.message || e.error_description)) || e || ""); return /gc_[a-z_]+|schema cache|does not exist|404/i.test(m) ? "Máy chủ chưa có hệ thống Gacha. Chủ web cần chạy file suu-tam.sql trong Supabase." : m || "Có lỗi xảy ra, hãy thử lại." };
   const stars = n => `<span class="gcs" aria-label="${n} sao">${"★".repeat(Math.min(n, 6))}</span>`;
-  const WO = () => !ME || !ME.cfg || ME.cfg.waifu_only !== false; // chỉ quay waifu
+  const WO = () => true; // Kenrori Gacha chỉ có nhân vật nữ
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
   const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars ? stars(c.stars) : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
@@ -269,7 +269,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
 <label class="gccrf"><input type="file" accept="image/*" hidden><span>${IC.img}Chọn ảnh từ máy</span></label>
 <div class="gccrs" hidden><canvas width="600" height="800" aria-label="Khung cắt ảnh, kéo để dời ảnh"></canvas><i class="gccrg" aria-hidden="true"></i></div>
 <div class="gccrz" hidden><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Phóng to"><span aria-hidden="true">+</span></div>
-<p class="gccrh">Ảnh được cắt theo khung dọc 3:4 giống thẻ nhân vật. Kéo để chọn phần muốn giữ, phóng to để lấy cận mặt.${admin ? "" : " Quản trị viên duyệt xong thì mọi người mới thấy ảnh này."}</p>
+<p class="gccrh">Ảnh được cắt theo khung dọc 3:4 giống thẻ nhân vật. Kéo để chọn phần muốn giữ, phóng to để lấy cận mặt. Không gửi ảnh gợi dục hoặc khoe thân; ảnh như vậy sẽ bị từ chối.${admin ? "" : " Quản trị viên duyệt xong thì mọi người mới thấy ảnh này."}</p>
 <div class="gccra"><button type="button" class="gccrx" data-c="no">Hủy</button><button type="button" class="gcgo" data-c="ok" disabled><b>Gửi ảnh</b></button></div></div>`;
       document.body.append(o);
       const cv = o.querySelector("canvas"), g = cv.getContext("2d"), fi = o.querySelector("input[type=file]"), zr = o.querySelector("input[type=range]"), W = 600, H = 800;
