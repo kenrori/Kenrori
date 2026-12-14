@@ -29,10 +29,14 @@
   const WO = () => true; // Kenrori Gacha chỉ có nhân vật nữ
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
+  // Căn khung ảnh do quản trị viên đặt (theo từng ảnh): vị trí, phóng to, hoặc hiện trọn ảnh trên nền mờ
+  const frOf = c => (c && c.fr && c.img && c.fr[c.img]) || null;
+  const imgSt = c => { const f = frOf(c); return f ? `object-position:${+f.x}% ${+f.y}%;--z:${+f.z || 1};transform-origin:${+f.x}% ${+f.y}%${f.f === "fit" ? ";object-fit:contain" : ""}` : "" };
+  const gin = c => { const f = frOf(c); return f && f.f === "fit" ? `<span class="gcin gcfit" style="--bg:url('${esc(c.img).replace(/'/g, "%27")}')">` : '<span class="gcin">' };
   const ROM = ["", "I", "II", "III"];
   const tierB = t => t > 0 ? `<em class="gcti t${t}" title="Bậc ${ROM[t]}">${ROM[t]}</em>` : "";
   const tierFx = t => t > 0 ? '<i class="gctx" aria-hidden="true"></i>' : "";
-  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}${!o.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? "" : tierFx(c.tier)}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars || c.tier ? `<span class="gcsr">${c.stars ? stars(c.stars) : ""}${o.lock ? "" : tierB(c.tier)}</span>` : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
+  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}${!o.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? "" : tierFx(c.tier)}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars || c.tier ? `<span class="gcsr">${c.stars ? stars(c.stars) : ""}${o.lock ? "" : tierB(c.tier)}</span>` : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
   // Tạm khóa quay (quản trị viên đang sửa): ẩn tab Quay, vẫn xem được bộ sưu tập, lịch sử, xếp hạng
   const OFF = () => !!(ME && ME.cfg && ME.cfg.on === false);
   // Chỉ hiện khi máy chủ đã có mảnh và thành tựu (gc_me trả về shards, ach_n), để web không lỗi khi SQL chưa chạy
@@ -227,7 +231,7 @@ ${F.view === "wish" ? `<p class="gcwh">Đánh dấu tối đa ${WMAX} waifu bạ
 ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân vật trước">${IC.l}</button><button type="button" class="gcnav nx" data-nav="1" aria-label="Nhân vật sau">${IC.r}</button>` : ""}
 <div class="gcdb">
  <div class="gcdl"><span class="gcwm" aria-hidden="true">${esc(rn(c.r))}</span>
-  <div class="gcdi gcc r${c.r}${c.lock ? " lock" : ""}${!c.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}${JUSTUP === c.id ? " gcupfx" : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !c.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.lock ? "" : tierFx(c.tier)}${c.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<i class="gcgl" aria-hidden="true"></i></span></span></div>
+  <div class="gcdi gcc r${c.r}${c.lock ? " lock" : ""}${!c.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}${JUSTUP === c.id ? " gcupfx" : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && !c.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.lock ? "" : tierFx(c.tier)}${c.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<i class="gcgl" aria-hidden="true"></i></span></span></div>
   ${mine && (c.imgs || []).length > 1 ? `<div class="gcpkw"><span class="gcpk-l">${IC.img}Ảnh hiển thị <b>${(c.pic || 0) + 1}/${c.imgs.length}</b></span><div class="gcpk">${c.imgs.map((u, i) => okImg(u) ? `<button type="button" data-pic="${i}"${(c.pic || 0) === i ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} aria-label="Ảnh ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>` : "").join("")}</div></div>` : ""}
  ${mine && !c.view ? `<div class="gcuw"><button type="button" class="gcuwb" data-up>${IC.plus}<span>Thêm ảnh của bạn</span></button><small class="gcuwn" aria-live="polite"></small><div class="gcuwl"></div></div>` : ""}
  </div>
@@ -261,7 +265,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
       const nv = e.target.closest("[data-nav]"); if (nv) return go(+nv.dataset.nav);
       const pk = e.target.closest("[data-pic]");
       if (pk) { const i = +pk.dataset.pic; if (i === (c.pic || 0)) return; d.querySelectorAll("[data-pic]").forEach(x => x.disabled = true);
-        try { await rpc("gc_set_pic", { cid: c.id, i }); c.pic = i; c.img = c.imgs[i]; const im = d.querySelector(".gcdi .gcin img"); if (im) im.src = c.img; const bi = d.querySelector(".gcbgi"); if (bi) bi.style.backgroundImage = `url("${c.img}")`;
+        try { await rpc("gc_set_pic", { cid: c.id, i }); c.pic = i; c.img = c.imgs[i]; const im = d.querySelector(".gcdi .gcin img"); if (im) { im.src = c.img; im.style.cssText = imgSt(c); const gi = im.parentNode, f = frOf(c); gi.classList.toggle("gcfit", !!(f && f.f === "fit")); gi.style.setProperty("--bg", `url('${String(c.img).replace(/'/g, "%27")}')`) } const bi = d.querySelector(".gcbgi"); if (bi) bi.style.backgroundImage = `url("${c.img}")`;
           d.querySelectorAll("[data-pic]").forEach(x => { const on = +x.dataset.pic === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on) }); const lb = d.querySelector(".gcpk-l b"); if (lb) lb.textContent = `${i + 1}/${c.imgs.length}`;
           if (fav && ME && ME.fav) ME.fav.img = c.img; d.dataset.ch = "1"; K.toast("Đã đổi ảnh của " + c.name) } catch (x) { K.toast(err(x)) }
         d.querySelectorAll("[data-pic]").forEach(x => x.disabled = false); return }
@@ -538,8 +542,9 @@ ${groups.map(([t, L]) => `<section class="gcag"><div class="gcagh"><h3>${esc(T[t
 .gcim{position:relative;display:block;aspect-ratio:3/4;padding:3px;border-radius:14px;background:var(--fr);box-shadow:0 8px 22px -12px var(--gw),0 2px 6px -2px #0005;transition:transform .2s,box-shadow .2s}
 .gcc.r5 .gcim{animation:gcrot 6s linear infinite}@keyframes gcrot{to{--ga:1turn}}
 .gcin{position:relative;display:block;width:100%;height:100%;border-radius:11px;overflow:hidden;background:#1a1330}
-.gcin img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
-.gcc:hover .gcim{transform:translateY(-3px);box-shadow:0 14px 28px -12px var(--gw),0 4px 10px -4px #0006}.gcc:hover .gcin img{transform:scale(1.04)}
+.gcin img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(var(--z,1));transition:transform .35s}
+.gcc:hover .gcim{transform:translateY(-3px);box-shadow:0 14px 28px -12px var(--gw),0 4px 10px -4px #0006}.gcc:hover .gcin img{transform:scale(calc(var(--z,1) * 1.04))}
+.gcin.gcfit::before{content:"";position:absolute;inset:-14px;z-index:0;background:var(--bg) center/cover;filter:blur(14px) brightness(.55)}.gcin.gcfit img{position:relative;z-index:1}
 .gcin::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff40,inset 0 0 18px #0004}
 .gcho{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff70 45%,#fff0 55%) 0 0/260% 100%;mix-blend-mode:overlay;animation:gcsheen 4s ease-in-out infinite}
 .gcc.r5 .gcho{background:linear-gradient(115deg,transparent 25%,#ffffff80 42%,transparent 55%) 0 0/260% 100%,linear-gradient(135deg,#ff5ef033,#5effe633,#ffd84d33,#8f7bff33);mix-blend-mode:screen;opacity:.8}
@@ -615,7 +620,7 @@ body.gcopen{overflow:hidden}
 .gcwm{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);z-index:-1;pointer-events:none;font-family:var(--fd);font-weight:900;font-size:min(19rem,40vw);line-height:1;letter-spacing:-.04em;color:color-mix(in srgb,var(--ac2) 8%,transparent);-webkit-text-stroke:2px color-mix(in srgb,var(--ac2) 55%,transparent);opacity:.85;white-space:nowrap}
 .gcdi{perspective:1000px;cursor:default;width:min(320px,100%)}
 .gcdi .gcim{transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .2s ease-out;border-radius:20px;padding:5px;box-shadow:0 30px 60px -22px var(--gw),0 0 70px -20px var(--ac2),0 12px 28px -12px #000}
-.gcdi .gcin{border-radius:15px}.gcdi:hover .gcim{transform:rotateX(var(--rx,0)) rotateY(var(--ry,0))}.gcdi:hover .gcin img{transform:none}
+.gcdi .gcin{border-radius:15px}.gcdi:hover .gcim{transform:rotateX(var(--rx,0)) rotateY(var(--ry,0))}.gcdi:hover .gcin img{transform:scale(var(--z,1))}
 .gcgl{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),#ffffff45,transparent 45%);mix-blend-mode:soft-light}
 .gcuw{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;max-width:100%}
 .gcuwb{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-weight:600;font-size:.86rem;color:#fff;background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff33}
