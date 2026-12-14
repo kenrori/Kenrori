@@ -108,6 +108,24 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
   const malImg = im => { const u = (im && ((im.webp && im.webp.image_url) || (im.jpg && im.jpg.image_url))) || ""; return /^https:\/\//.test(u) && !/questionmark|apple-touch/.test(u) ? u : "" };
   const vnSafe = im => !!(im && /^https:\/\//.test(im.url || "") && (im.sexual ?? 2) < 0.5 && (im.violence ?? 2) < 1); // bỏ ảnh gợi cảm hoặc bạo lực
   const okU = u => /^https:\/\//.test(u || "") && String(u).length <= 500;
+  // Thử tải ảnh trong trình duyệt (không gửi trang nguồn), quá 12 giây coi như không tải được
+  const imgLoads = u => new Promise(ok => { const im = new Image(); im.referrerPolicy = "no-referrer"; const t = setTimeout(() => ok(false), 12000);
+    im.onload = () => { clearTimeout(t); ok(im.naturalWidth > 0) }; im.onerror = () => { clearTimeout(t); ok(false) }; im.src = u });
+  // Link dán vào thường là trang wiki (…/File:Ten.png, …#/media/File:Ten.png) chứ không phải file ảnh: hỏi api.php của wiki để lấy địa chỉ ảnh thật, rồi thử tải
+  async function imgFix(u) {
+    u = String(u || "").trim(); if (!okU(u)) throw new Error("Địa chỉ ảnh phải bắt đầu bằng https://");
+    let U; try { U = new URL(u) } catch (e) { throw new Error("Địa chỉ ảnh không hợp lệ") }
+    let path = U.pathname + U.search + U.hash; try { path = decodeURIComponent(path) } catch (e) { }
+    const m = /(?:^|[/#:=?&])(?:File|Tập_tin|Tập tin|Tệp|Image|ファイル|文件):([^#?&]+)/i.exec(path);
+    if (m) {
+      const name = m[1].replace(/_/g, " ").trim(), w = await wkApi("https://" + U.hostname);
+      const j = await WK(w.api, { action: "query", titles: "File:" + name, prop: "imageinfo", iiprop: "url" });
+      const pg = ((j.query || {}).pages || [])[0], url = pg && pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url;
+      if (!okU(url)) throw new Error(`Không tìm thấy ảnh "${name}" trên wiki này.`); u = url;
+    }
+    if (!await imgLoads(u)) throw new Error("Không tải được ảnh từ địa chỉ này. Có thể đây là link trang web chứ không phải link ảnh: mở ảnh lên, bấm chuột phải vào ảnh, chọn \"Sao chép địa chỉ hình ảnh\" rồi dán lại.");
+    return u;
+  }
   const fold = x => String(x || "").replace(/đ/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9぀-ヿ一-鿿]+/g, "");
   const toks = x => String(x || "").replace(/đ/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/[^a-z0-9぀-ヿ一-鿿]+/).filter(Boolean);
   // Cùng một người? So tên không kể thứ tự họ tên (MyAnimeList ghi "Họ, Tên"), hoặc so tên gốc
@@ -479,7 +497,10 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
       if (a === "close") { IMG = null; list() }
       else if (a === "main") { if (x.owners && !confirm("Đổi ảnh chính sẽ đưa những người đang sở hữu về ảnh chính mới. Tiếp tục?")) return; imSave(x, [all[i], ...all.filter((_, k) => k !== i)], "Đã đổi ảnh chính của " + x.name) }
       else if (a === "rm") { if (!confirm("Xóa ảnh này khỏi " + x.name + "?" + (x.owners ? " Người đang chọn ảnh này sẽ về ảnh chính." : ""))) return; imSave(x, all.filter((_, k) => k !== i), "Đã xóa một ảnh của " + x.name) }
-      else if (a === "url") { const u = Q("#gci_u").value.trim(); if (!okU(u)) return log("❌ Địa chỉ ảnh phải bắt đầu bằng https://"); if (all.includes(u)) return log("❌ Ảnh này đã có."); run(async () => { await GC("add_imgs", { items: [{ id: x.id, imgs: [u] }] }); x.imgs.push(u); list(); log("✅ Đã thêm ảnh cho " + x.name) }) }
+      else if (a === "url") run(async () => { bt.disabled = true; bt.textContent = "Đang kiểm tra ảnh...";
+        try { const u = await imgFix(Q("#gci_u").value); if (all.includes(u)) throw new Error("Ảnh này đã có.");
+          await GC("add_imgs", { items: [{ id: x.id, imgs: [u] }] }); x.imgs.push(u); list(); log("✅ Đã thêm ảnh cho " + x.name) }
+        finally { bt.disabled = false; bt.textContent = "Thêm ảnh này" } })
       else if (a === "find") run(async () => { IMG.cands = []; IMG.errs = []; IMG.pick = null; const q = x.name, tgt = { name: x.name, alt: x.name_alt };
         const tryP = async (pv, f) => { try { (await f()).forEach(c => IMG.cands.push({ pv, ...c })) } catch (er) { IMG.errs.push(PV[pv].n + ": " + er.message) } };
         await tryP("al", async () => { const d = await AL("query($s:String){Page(perPage:6){characters(search:$s,sort:SEARCH_MATCH){id name{full native} image{large} media(perPage:1){nodes{title{romaji english}}}}}}", { s: q });
@@ -574,7 +595,7 @@ ${PK.chars.length ? "" : `<p class="mu">${PK.loading ? "Đang tải nhân vật.
       // bộ đã có nhân vật từ nguồn khác: pkLoad hỏi máy chủ rồi dùng chung tên bộ
       PK = { pv: M.pv, id: M.id, title: hit ? hit[1].title : M.t, slug: hit ? hit[1].slug : "", hit: !!hit, names, raw: M.names.filter(Boolean), chars: [], page: 0, have: new Set(), ex: [] }; pkLoad(1) };
     Q("#gm_add").onclick = () => run(async () => { const x = { name: Q("#gm_n").value.trim(), alt: Q("#gm_a").value.trim(), series: Q("#gm_s").value.trim(), slug: Q("#gm_sl").value, g: Q("#gm_g").value, r: +Q("#gm_r").value, img: Q("#gm_i").value.trim() };
-      if (!x.name || !/^https:\/\//.test(x.img)) throw new Error("Cần có tên và địa chỉ ảnh bắt đầu bằng https://"); const imp = (await GC("import_start", { src: "local", note: "Thêm tay: " + x.name })).id; await GC("upsert", { import_id: imp, chars: [x] }); log("✅ Đã thêm " + x.name); dGc(b) });
+      if (!x.name || !/^https:\/\//.test(x.img)) throw new Error("Cần có tên và địa chỉ ảnh bắt đầu bằng https://"); x.img = await imgFix(x.img); const imp = (await GC("import_start", { src: "local", note: "Thêm tay: " + x.name })).id; await GC("upsert", { import_id: imp, chars: [x] }); log("✅ Đã thêm " + x.name); dGc(b) });
     Q("#gco_t").onclick = () => run(async () => { const on = C.on === false; await GC("set_config", { cfg: { ...C, on, off_msg: Q("#gco_m").value.trim().slice(0, 200) } }); log(on ? "✅ Đã mở lại quay gacha." : "✅ Đã tạm khóa quay gacha. Người chơi vẫn xem được bộ sưu tập."); dGc(b) });
     Q("#gco_m").onchange = () => run(async () => { await GC("set_config", { cfg: { ...C, off_msg: Q("#gco_m").value.trim().slice(0, 200) } }); C.off_msg = Q("#gco_m").value.trim().slice(0, 200); log("✅ Đã lưu lời nhắn.") });
 
