@@ -36,6 +36,16 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
   const fail = (b, e) => { b.innerHTML = `<p class="aerr">${esc(e.message)}</p>` };
 
   /* ---------- Gacha: thêm nhân vật từ AniList, MyAnimeList, VNDB, sửa độ hiếm, cấu hình vòng quay ---------- */
+  // Gọi một hàm quản trị riêng (không qua gc_admin), cùng mật khẩu kiểm duyệt
+  async function GCX(fn, a = {}) {
+    if (window.KGA_GCX) return await window.KGA_GCX(fn, a);
+    const c = sbc(); if (!/^https:\/\//.test(c.url || "") || !c.key) throw new Error("Chưa kết nối Supabase. Điền Project URL và key trong Cài đặt trang web.");
+    if (!pw()) throw new Error("Chưa nhập mật khẩu kiểm duyệt. Vào Cài đặt trang web › Bình luận để nhập.");
+    const r = await fetch(c.url.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify({ p: pw(), a }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(r.status === 404 ? "Máy chủ chưa có chức năng này. Hãy chạy file SQL mới trong Supabase." : (j && j.message) || "Supabase báo lỗi " + r.status);
+    return j;
+  }
   async function GC(act, a = {}) {
     if (window.KGA_GC) return await window.KGA_GC(act, a);
     const c = sbc(); if (!/^https:\/\//.test(c.url || "") || !c.key) throw new Error("Chưa kết nối Supabase. Điền Project URL và key trong Cài đặt trang web.");
@@ -108,6 +118,15 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
   const malImg = im => { const u = (im && ((im.webp && im.webp.image_url) || (im.jpg && im.jpg.image_url))) || ""; return /^https:\/\//.test(u) && !/questionmark|apple-touch/.test(u) ? u : "" };
   const vnSafe = im => !!(im && /^https:\/\//.test(im.url || "") && (im.sexual ?? 2) < 0.5 && (im.violence ?? 2) < 1); // bỏ ảnh gợi cảm hoặc bạo lực
   const okU = u => /^https:\/\//.test(u || "") && String(u).length <= 500;
+  // gbf.wiki: gộp các bản của cùng một nhân vật (Beatrix, Beatrix (Summer)...) thành một thẻ
+  const GBFW = /swimsuit|yukata|halloween/i, GBFLIM = /grand|fes|gala|zodiac|limited/i, GBFR = { R: 1, SR: 2, SSR: 3 };
+  function gbfGroup(rows) { const M = new Map();
+    for (const x of rows) { const link = String(x.link || "").trim(); if (!link) continue; const name = String(x.name || "").trim() || link.replace(/\s*\([^)]*\)\s*$/, ""), key = fold(name); if (!key) continue;
+      const ob = String(x.obtain || ""), rr = GBFR[String(x.rarity || "").toUpperCase()] || 1, r = rr === 3 && GBFLIM.test(ob) ? 4 : rr;
+      const v = { link, file: link + " A.png", wait: GBFW.test(ob) || /\((summer|swimsuit|yukata|halloween)\)/i.test(link), base: link === name, g: /^f(emale)?$/i.test(String(x.gender || "").trim()) ? "f" : "x", r, alt: String(x.jpname || "").trim() };
+      if (!M.has(key)) M.set(key, { key, name, vars: [] }); M.get(key).vars.push(v) }
+    return [...M.values()].map(g => { g.vars.sort((a, b) => (b.base - a.base) || (a.wait - b.wait) || a.link.localeCompare(b.link)); const b0 = g.vars[0];
+      return { ...g, alt: (g.vars.find(v => v.base && v.alt) || b0).alt, g: g.vars.every(v => v.g === "f") ? "f" : "x", r: Math.max(...g.vars.map(v => v.r)) } }) }
   // Thử tải ảnh trong trình duyệt (không gửi trang nguồn), quá 12 giây coi như không tải được
   const imgLoads = u => new Promise(ok => { const im = new Image(); im.referrerPolicy = "no-referrer"; const t = setTimeout(() => ok(false), 12000);
     im.onload = () => { clearTimeout(t); ok(im.naturalWidth > 0) }; im.onerror = () => { clearTimeout(t); ok(false) }; im.src = u });
@@ -166,7 +185,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
           const col = ((d.stat || {}).collects) || 0, en = bgInfo(d.infobox, ["英文名", "罗马字", "罗马音", "英文"]);
           out.push({ sid: String(x.id), name: en || x.name, alt: x.name, img: x.images.large, fav: col, note: col ? n0(col) + " người sưu tập" : "", role: BGR[x.relation] || "appears", r: col ? rBg(col) : x.relation === "主角" ? 3 : 1, g: gOf(d.gender) }) }));
         return { more: page * 24 < P.all.length, list: out.sort((a, b) => b.fav - a.fav) } } },
-    wiki: { n: "Wiki game", hint: "Fandom, wiki.gg: dán link wiki",
+    wiki: { n: "Wiki game", hint: "Fandom, wiki.gg, gbf.wiki: dán link wiki",
       // Mỗi game gọi nhân vật một kiểu (Characters, Operators, Agents, Servants...), nên tìm danh mục theo nhiều từ rồi xếp theo số trang
       async find(q) { const W = await wkApi(q); let cats = W.cat ? [W.cat] : [];
         if (!cats.length) { const seen = new Set();
@@ -198,7 +217,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
   };
   const SRC = { al: "anilist", mal: "mal", vndb: "vndb", kitsu: "kitsu", bgm: "bangumi", wiki: "wiki" }; // tên nguồn lưu trong cơ sở dữ liệu
   const ROLE = { main: "vai chính", primary: "nhân vật chính", side: "nhân vật phụ", appears: "xuất hiện" };
-  const PH = { wiki: "Link wiki, ví dụ https://arknights.wiki.gg hoặc link một danh mục …/wiki/Category:Operator" }; // gợi ý ô tìm theo nguồn
+  const PH = { wiki: "Link wiki, ví dụ https://arknights.wiki.gg, https://gbf.wiki hoặc link một danh mục …/wiki/Category:Operator" }; // gợi ý ô tìm theo nguồn
   const rSel = (v, attr) => `<select ${attr}>${RN.map((n, i) => `<option value="${i + 1}"${+v === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select>`;
   const gSel = (v, attr) => `<select ${attr}>${Object.entries(GCG).map(([k, l]) => `<option value="${k}"${v === k ? " selected" : ""}>${l}</option>`).join("")}</select>`;
   const thumb = u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
@@ -287,7 +306,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <label>Các mốc</label><div class="gcml" id="gca_l"></div>
 <div class="acts"><button type="button" class="sec sm" id="gca_add">Thêm mốc</button><button type="button" class="sec sm" id="gca_def">Dùng lại các mốc mặc định</button></div>
 <div class="acts"><button type="button" class="" id="gcs_sv">Lưu mảnh và thành tựu</button></div></details>
-<style>.gcsrc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.gcsrc .chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;line-height:1.25}.gcsrc .chip small{font-size:.74rem;opacity:.75;font-weight:400}.gcsr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gcsr button{display:flex;gap:8px;align-items:center;text-align:left;max-width:320px}.gcsr img{width:34px;height:48px;object-fit:cover;border-radius:4px}.gcpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}.gcpc{border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:.85rem}.gcpc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}.gcpc.off{opacity:.45}.gcpc.dup{outline:2px dashed var(--bd)}.gcpc.mg{outline:2px solid #2f9e6a}.gcpc .gcmg{font-size:.76rem;color:#1f7a50;font-weight:600}.gcpc select{padding:4px;font-size:.82rem}.gcal{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;margin:8px 0 18px}.gcar{display:grid;grid-template-columns:40px minmax(0,1fr) 90px 100px auto auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--s1);font-size:.88rem}.gcar img{width:40px;height:54px;object-fit:cover;border-radius:4px}.gcfrm[data-tf]{width:40px;height:54px;border-radius:4px;flex:0 0 auto}.gcfrm[data-tf] img{border-radius:0}.gdc .gcfrm[data-tf]{width:48px;height:64px;border-radius:6px}.gcar.off{opacity:.55}.gcar select{padding:4px;font-size:.82rem;margin:0}.gcim{border:1px solid var(--bd);border-radius:10px;padding:12px;margin:-2px 0 6px;background:var(--bg)}.gcim h5{margin:0 0 8px;font-size:.92rem}.gcimg{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.gcimg figure{margin:0;width:96px;display:flex;flex-direction:column;gap:4px;font-size:.76rem}.gcimg figure img{width:96px;height:128px;object-fit:cover;border-radius:6px;display:block}
+<style>.gwbox{flex:1 1 100%;grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff1a}.gwbox p{margin:0;line-height:1.55}.gwbox .acts{margin:0}.gcsrc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.gcsrc .chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;line-height:1.25}.gcsrc .chip small{font-size:.74rem;opacity:.75;font-weight:400}.gcsr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gcsr button{display:flex;gap:8px;align-items:center;text-align:left;max-width:320px}.gcsr img{width:34px;height:48px;object-fit:cover;border-radius:4px}.gcpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}.gcpc{border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:.85rem}.gcpc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}.gcpc.off{opacity:.45}.gcpc.dup{outline:2px dashed var(--bd)}.gcpc.mg{outline:2px solid #2f9e6a}.gcpc .gcmg{font-size:.76rem;color:#1f7a50;font-weight:600}.gcpc select{padding:4px;font-size:.82rem}.gcal{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;margin:8px 0 18px}.gcar{display:grid;grid-template-columns:40px minmax(0,1fr) 90px 100px auto auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--s1);font-size:.88rem}.gcar img{width:40px;height:54px;object-fit:cover;border-radius:4px}.gcfrm[data-tf]{width:40px;height:54px;border-radius:4px;flex:0 0 auto}.gcfrm[data-tf] img{border-radius:0}.gdc .gcfrm[data-tf]{width:48px;height:64px;border-radius:6px}.gcar.off{opacity:.55}.gcar select{padding:4px;font-size:.82rem;margin:0}.gcim{border:1px solid var(--bd);border-radius:10px;padding:12px;margin:-2px 0 6px;background:var(--bg)}.gcim h5{margin:0 0 8px;font-size:.92rem}.gcimg{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.gcimg figure{margin:0;width:96px;display:flex;flex-direction:column;gap:4px;font-size:.76rem}.gcimg figure img{width:96px;height:128px;object-fit:cover;border-radius:6px;display:block}
 .gcfrm{position:relative;display:block;width:96px;height:128px;border-radius:6px;overflow:hidden;background:#1a1330}.gcfrm img{position:relative;z-index:1;width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover}
 .gcfrm.fit::before{content:"";position:absolute;inset:-12px;background:var(--bg) center/cover;filter:blur(10px) brightness(.55)}
 .gcimg figure.main .gcfrm{outline:3px solid #c0f;outline-offset:-3px}.gcimg figure.main .gcfrm img{outline:0}
@@ -507,6 +526,44 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
       } finally { BRUN = false; Q("#gb_stop").hidden = true; Q("#gb_go").disabled = false; if (Q("#gb_fresh")) Q("#gb_fresh").checked = false; bshow() }
       if (st && st.done) dGc(b) })().catch(e => log("❌ " + e.message));
 
+    /* ----- Nhập nhân vật nữ từ gbf.wiki (bảng Cargo "characters") ----- */
+    let GWRUN = false; const GWAPI = "https://gbf.wiki/api.php";
+    const isGbf = q => { try { return /(^|\.)gbf\.wiki$/i.test(new URL(/^https?:\/\//i.test(q) ? q : "https://" + q).hostname) } catch (e) { return false } };
+    const gwBox = () => `<div class="gwbox"><p><b>gbf.wiki có bảng dữ liệu nhân vật riêng</b>, nên không cần chọn danh mục: công cụ lấy mọi nhân vật nữ Granblue Fantasy theo giới tính chính thức trong game (không đoán theo ngoại hình). Nhân vật nam không lấy; nhân vật game ghi giới tính khác thành "Chưa rõ", chỉ vào vòng quay khi bạn cho phép.</p>
+<p class="mu">Mỗi nhân vật một thẻ, các bản Grand, Holiday… thành ảnh phụ. Bản đồ bơi, yukata, halloween vào mục Duyệt › Ảnh người dùng gửi; nhân vật chỉ có bản như vậy được thêm ở trạng thái ẩn. Độ hiếm ban đầu: R thành N, SR thành R, SSR thành SR, SSR giới hạn (Grand, Gala, Zodiac) thành SSR. Nhân vật đã có được giữ nguyên, chỉ thêm ảnh còn thiếu; chạy lại lúc nào cũng được. Dữ liệu gbf.wiki theo CC BY-NC-SA 4.0, ảnh thuộc Cygames.</p>
+<div class="acts"><button type="button" id="gw_go">Nhập tất cả nhân vật nữ từ gbf.wiki</button><button type="button" class="sec" id="gw_stop" hidden>Dừng</button><span class="mu" id="gw_st"></span></div><i class="gbbar"><i id="gw_pb"></i></i></div>`;
+    Q("#gc_sr").addEventListener("click", e => { if (e.target.closest("#gw_stop")) { GWRUN = false; Q("#gw_stop").hidden = true } else if (e.target.closest("#gw_go") && !GWRUN) gwRun() });
+    const gwRun = () => (async () => {
+      const st = t => { const e = Q("#gw_st"); if (e) e.textContent = t }, pb = v => { const e = Q("#gw_pb"); if (e) e.style.width = Math.min(100, v).toFixed(1) + "%" };
+      GWRUN = true; if (Q("#gw_go")) { Q("#gw_go").disabled = true; Q("#gw_stop").hidden = false }
+      try {
+        // 1. Danh sách nhân vật không phải nam, 500 dòng mỗi lần
+        const rows = []; let fields = "_pageName=link,name,jpname,rarity,gender,obtain";
+        for (let off = 0; GWRUN; off += 500) { st(`Đang đọc danh sách nhân vật gbf.wiki (${n0(rows.length)})...`);
+          let j; try { j = await WK(GWAPI, { action: "cargoquery", tables: "characters", fields, where: 'gender<>"m" OR gender IS NULL', order_by: "_pageName", limit: "500", offset: String(off) }) }
+          catch (e) { if (off === 0 && /jpname|obtain|field/i.test(e.message) && fields.includes("jpname")) { fields = "_pageName=link,name,rarity,gender"; off -= 500; continue } throw e }
+          const L = (j.cargoquery || []).map(x => x.title || {}); rows.push(...L); if (L.length < 500) break; await sleep(1200) }
+        if (!GWRUN) return log("⏸️ Đã dừng nhập gbf.wiki.");
+        const G = gbfGroup(rows); st(`Có ${n0(G.length)} nhân vật (${n0(rows.length)} bản). Đang lấy ảnh...`);
+        // 2. Ảnh "<trang> A.png" của từng bản, 50 ảnh mỗi lần, lấy ảnh thu nhỏ 360px
+        const files = [...new Set(G.flatMap(g => g.vars.map(v => v.file)))], URL0 = {};
+        for (let i = 0; i < files.length && GWRUN; i += 50) { const part = files.slice(i, i + 50);
+          const j = await WK(GWAPI, { action: "query", prop: "imageinfo", iiprop: "url", iiurlwidth: "360", titles: part.map(f => "File:" + f).join("|") });
+          const norm = {}; for (const n of ((j.query || {}).normalized || [])) norm[n.to] = n.from;
+          for (const pg of ((j.query || {}).pages || [])) { const ii = pg.imageinfo && pg.imageinfo[0], u = ii && (ii.thumburl || ii.url); if (!okU(u)) continue;
+            const t = (norm[pg.title] || pg.title).replace(/^File:/, ""); URL0[t] = u; URL0[t.replace(/_/g, " ")] = u }
+          pb(i / files.length * 50); st(`Đang lấy ảnh: ${n0(Math.min(files.length, i + 50))}/${n0(files.length)}...`); await sleep(900) }
+        if (!GWRUN) return log("⏸️ Đã dừng nhập gbf.wiki.");
+        // 3. Gửi lên máy chủ, 40 nhân vật mỗi lần
+        const out = G.map(g => ({ key: g.key, name: g.name, alt: g.alt, g: g.g, r: g.r, imgs: g.vars.filter(v => !v.wait).map(v => URL0[v.file]).filter(Boolean), wait: g.vars.filter(v => v.wait).map(v => URL0[v.file]).filter(Boolean) })).filter(x => x.imgs.length || x.wait.length);
+        const imp = (await GC("import_start", { src: "gbfwiki", note: `gbf.wiki: ${n0(out.length)} nhân vật Granblue Fantasy` })).id, S = { new: 0, merged: 0, wait: 0, hidden: 0 };
+        for (let i = 0; i < out.length && GWRUN; i += 40) { const r = await GCX("gc_admin_gbf", { import_id: imp, chars: out.slice(i, i + 40) }); for (const k in S) S[k] += +r[k] || 0;
+          pb(50 + (i + 40) / out.length * 50); st(`Đang thêm: ${n0(Math.min(out.length, i + 40))}/${n0(out.length)} nhân vật...`) }
+        log(`${GWRUN ? "✅ Nhập gbf.wiki xong" : "⏸️ Đã dừng giữa chừng"}: thêm mới ${n0(S.new)} nhân vật${S.hidden ? ` (${n0(S.hidden)} đang ẩn chờ duyệt)` : ""}, thêm ảnh cho ${n0(S.merged)} nhân vật có sẵn, ${n0(S.wait)} ảnh trang phục đặc biệt chờ duyệt.${G.length - out.length > 0 ? ` Bỏ qua ${n0(G.length - out.length)} nhân vật không có ảnh.` : ""}`);
+        st(`Xong: thêm ${n0(S.new)} nhân vật, ${n0(S.wait)} ảnh chờ duyệt.`); pb(100); guLoad();
+      } catch (e) { log("❌ gbf.wiki: " + e.message); st("") }
+      finally { GWRUN = false; if (Q("#gw_go")) { Q("#gw_go").disabled = false; Q("#gw_stop").hidden = true } } })();
+
     /* ----- Quản lý ảnh của một nhân vật ----- */
     const imX = () => CH.find(c => c.id === IMG.id);
     function imDraw() { const x = imX(), el = Q("#gc_im"); if (!x || !el) return; const all = [x.img, ...x.imgs], P = IMG.pick;
@@ -578,7 +635,7 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
     let GU = [];
     const guLoad = () => GC("uimg_list").then(R => { GU = R.items || []; Q("#gu_n").textContent = R.n ? `${n0(R.n)} ảnh chờ duyệt` : "";
       Q("#gu_l").innerHTML = GU.length ? GU.map(x => `<div class="gui" data-u="${x.id}"><div class="gup"><span>${thumb(x.char.img)}<small>Ảnh chính</small></span><span class="new">${thumb(x.url)}<small>Ảnh gửi</small></span></div>
-<div class="gum"><b>${esc(x.char.name)}</b><small class="mu">${esc(x.char.series || "")}</small><small class="mu">Gửi bởi ${esc(x.who || "người dùng")}, ${new Date(x.at).toLocaleString("vi-VN")}</small>
+<div class="gum"><b>${esc(x.char.name)}</b><small class="mu">${esc(x.char.series || "")}</small><small class="mu">${x.uid ? `Gửi bởi ${esc(x.who || "người dùng")}` : "Trang phục đặc biệt nhập từ gbf.wiki"}, ${new Date(x.at).toLocaleString("vi-VN")}</small>
 <div class="acts"><button type="button" class="sm" data-gu="ok">Duyệt</button><button type="button" class="sec sm" data-gu="no">Từ chối</button><a class="sec sm" href="${esc(x.url)}" target="_blank" rel="noopener">Xem lớn</a></div></div></div>`).join("") : '<p class="mu">Không có ảnh nào đang chờ duyệt.</p>';
       Q("#gu_a").innerHTML = GU.length > 1 ? `<button type="button" class="sm" id="gu_all">Duyệt tất cả ${n0(GU.length)} ảnh đang hiện</button>` : "";
       if (Q("#gu_all")) Q("#gu_all").onclick = () => { if (confirm(`Duyệt cả ${GU.length} ảnh? Hãy xem qua từng ảnh trước.`)) guAct("uimg_ok", GU.map(x => x.id)) } }).catch(e => { Q("#gu_l").innerHTML = `<p class="aerr">${esc(e.message)}</p>` });
@@ -587,7 +644,7 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
     guLoad();
 
     /* ----- Nhân vật trùng ----- */
-    const SRCN = { anilist: "AniList", mal: "MyAnimeList", vndb: "VNDB", kitsu: "Kitsu", bangumi: "Bangumi", wiki: "Wiki", local: "Thêm tay", perf: "Thử" };
+    const SRCN = { anilist: "AniList", mal: "MyAnimeList", vndb: "VNDB", kitsu: "Kitsu", bangumi: "Bangumi", wiki: "Wiki", gbfwiki: "gbf.wiki", local: "Thêm tay", perf: "Thử" };
     let DG = [], dpg = 0;
     const dRow = (G, i) => { const keep = [...G.chars].sort((p, q) => q.owners - p.owners || q.rarity - p.rarity || p.id - q.id)[0].id;
       return `<div class="gdg${G.strong ? " strong" : ""}" data-gi="${i}"><div class="gdh"><b>${G.strong ? "Rất có thể trùng" : "Có thể trùng"}</b><small class="mu">${G.strong ? "cùng tên và cùng tên gốc" : G.k.startsWith("a:") ? "cùng tên gốc" : "cùng tên"}</small></div>
@@ -609,7 +666,9 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
     /* ----- Tìm bộ và thêm nhân vật ----- */
     Q(".gcsrc").onclick = e => { const bt = e.target.closest("[data-pv]"); if (!bt) return; GCV = bt.dataset.pv; QA(".gcsrc .chip").forEach(x => { x.classList.toggle("on", x === bt); x.setAttribute("aria-selected", x === bt) }); Q("#gc_go").textContent = "Tìm trên " + PV[GCV].n; Q("#gc_q").placeholder = PH[GCV] || "Tên bộ, ví dụ: Zero no Tsukaima"; Q("#gc_sr").innerHTML = ""; PK = null; pkDraw() };
     let FOUND = [];
-    const search = () => run(async () => { const q = Q("#gc_q").value.trim(); if (!q) return; Q("#gc_sr").innerHTML = '<p class="mu">Đang tìm...</p>'; const pv = GCV;
+    const search = () => run(async () => { const q = Q("#gc_q").value.trim(); if (!q) return; const pv = GCV;
+      if (pv === "wiki" && isGbf(q)) { FOUND = []; PK = null; pkDraw(); Q("#gc_sr").innerHTML = gwBox(); return }
+      Q("#gc_sr").innerHTML = '<p class="mu">Đang tìm...</p>';
       FOUND = await PV[pv].find(q); FOUND.forEach(m => m.pv = pv);
       Q("#gc_sr").innerHTML = FOUND.length ? FOUND.map((m, i) => `<button type="button" class="sec sm" data-m="${i}">${m.cov ? thumb(m.cov) : ""}<span>${esc(m.t)}<br><small class="mu">${esc(m.sub || "")}</small></span></button>`).join("") : `<p class="mu">${pv === "wiki" ? "Wiki này không có danh mục nhân vật nào. Dán thẳng link danh mục, ví dụ …/wiki/Category:Characters" : `Không thấy bộ nào trên ${PV[pv].n}. Thử tên tiếng Nhật viết bằng chữ Latinh hoặc tên tiếng Anh.`}</p>` });
     Q("#gc_go").onclick = search; Q("#gc_q").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); search() } };
