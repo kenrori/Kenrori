@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin.css?v=20261214s2">
 <link rel="stylesheet" href="css/admin-bulk.css?v=20261218web">
+<link rel="stylesheet" href="css/admin-projects.css?v=20261218ku">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -186,7 +187,15 @@
 <div id="i_list" class="ilist"></div>
 <div class="acts"><button type="button" id="i_pub">Đăng các chương đã chọn</button></div></div></div>
 
-<form class="panel" id="p-proj"><h3>Tiện ích</h3><button type="button" id="j_bulk">Nhập hàng loạt · AI</button><p class="mu">Công cụ, trang web, phần mềm hay ho bạn muốn giới thiệu cho người đọc, kể cả thứ bạn tự làm. Thêm mới ở đây, hoặc bấm Sửa ở danh sách ngay bên dưới để chỉnh mục có sẵn.</p>
+<form class="panel" id="p-proj"><h3>Tiện ích</h3><div id="ku-home">
+<div class="ku-tabs"><button type="button" data-ku="tool">Công cụ</button><button type="button" data-ku="website">Website</button><button type="button" data-ku="cats">Danh mục</button><button type="button" id="j_bulk">Nhập hàng loạt · AI</button></div>
+<div class="ku-bar"><input type="search" id="ku-q" placeholder="Tìm tên hoặc tên miền" aria-label="Tìm tiện ích"><select id="ku-filter" aria-label="Lọc danh mục"></select><button type="button" id="ku-add">+ Thêm</button></div>
+<div id="ku-list"></div><div class="ku-bar"><small id="ku-total"></small><a href="./#tien-ich" target="_blank" id="ku-view">Xem trang ↗</a></div>
+</div>
+<div id="ku-editor" hidden>
+<div class="ku-bar"><button type="button" class="sec" id="ku-back">← Quay lại</button><strong id="ku-title"></strong></div>
+<div id="ku-urlbox"><label for="ku-url">URL chính</label><div class="ku-bar"><input type="url" id="ku-url" placeholder="https://example.org"><button type="button" id="ku-ai">✦ AI tự điền</button></div><small id="ku-state" role="status"></small></div>
+<div class="ku-columns"><div><div class="ku-tabs"><button type="button" data-part="info">Thông tin</button><button type="button" data-part="links">Liên kết</button><button type="button" data-part="guide">Hướng dẫn</button></div>
 <div class="g2"><div class="full"><label for="j_title">Tên</label><input id="j_title" placeholder="Ví dụ: Calibre"></div>
 <div class="full"><label for="j_kind">Khu vực</label><select id="j_kind"><option value="tool">Công cụ</option><option value="website">Website</option></select></div>
 <div><label for="j_type">Danh mục</label><input id="j_type" list="j_types" placeholder="Chọn hoặc nhập danh mục mới"><datalist id="j_types"><option>Phần mềm</option><option>Tiện ích trình duyệt</option><option>Ứng dụng điện thoại</option><option>Công cụ dịch</option><option>Userscript</option><option>Mod game</option><option>Font chữ</option><option>Khác</option></datalist><datalist id="j_sites"></datalist></div>
@@ -204,7 +213,8 @@
 <div class="jown"><label for="j_status">Tình trạng</label><select id="j_status"><option>Đang phát triển</option><option>Ổn định</option><option>Tạm dừng</option></select></div>
 <div class="jown"><label for="j_ver">Phiên bản</label><input id="j_ver" placeholder="1.0.0"></div>
 <div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div></div>
-<div class="acts"><button>Lưu tiện ích</button><button type="button" class="sec" id="j_new" hidden>Thêm mục mới thay vì sửa</button></div></form>
+</div><div class="ku-preview"><div class="ku-bar"><strong>Xem trước</strong><button class="sec sm" type="button" id="ku-mobile">Điện thoại</button></div><div id="ku-card"></div><label class="ck"><input id="ku-visible" type="checkbox" checked> Hiển thị công khai</label><small>Ẩn khỏi danh sách và tìm kiếm. Dữ liệu vẫn lưu trong kho công khai.</small></div></div>
+<div class="acts"><button>Lưu tiện ích</button><button type="button" class="sec" id="j_new" hidden>Thêm mục mới thay vì sửa</button></div></div></form>
 
 <form class="panel" id="p-tip"><h3>Mẹo game</h3><p class="mu">Mẹo mới hiện ở đầu danh sách.</p>
 <div class="g2"><div><label for="tp_title">Tiêu đề</label><input id="tp_title"></div><div><label for="tp_game">Game</label><input id="tp_game"></div>
@@ -337,11 +347,12 @@
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
 <script src="js/dich.js?v=20261218web"></script>
 <script src="js/vncheck.js?v=20261209d"></script>
-<script src="js/admin.js?v=20261218titles"></script>
-<script src="js/admin-bulk.js?v=20261218web"></script>
+<script src="js/admin.js?v=20261218ku"></script>
+<script src="js/admin-bulk.js?v=20261218ku"></script>
 <script defer src="js/admin-desktop.js?v=20261213a3"></script>
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>
-<script defer src="js/admin-ui.js?v=20261214s2"></script>
+<script defer src="js/admin-ui.js?v=20261218ku"></script>
+<script defer src="js/admin-projects.js?v=20261218ku"></script>
 <script src="js/game.js?v=20261209d"></script>
 <script src="js/admin-game.js?v=20261215j1"></script>
 </body>
