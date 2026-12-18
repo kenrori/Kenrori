@@ -17,7 +17,7 @@ test('Gián đoạn Gemini · báo lỗi an toàn và chỉ dịch tiếp phần
     };
     KDICH.mount(document.querySelector("#kdw"));
   });
-  await page.locator('#kd_in').fill("First sentence. ".repeat(140)+"\n\n"+"Last sentence. ".repeat(100));
+  await page.locator('#kd_in').fill("First sentence. ".repeat(230)+"\n\n"+"Last sentence. ".repeat(300));
   await page.locator('#kd_tmx').check();
   await page.locator('#kd_go').click();
   const alert=page.locator('#kd_failure');
