@@ -181,7 +181,7 @@
 <p class="mu">Dịch lần lượt các chương đã chọn bằng dịch vụ AI trong mục Dịch chương, dùng chung bảng tên riêng và ghi chú của bộ. Ảnh minh họa giữ nguyên chỗ. Dịch xong vẫn xem và sửa từng chương trước khi đăng.</p>
 <div class="g2"><div><label for="i_tsrc">Ngôn ngữ gốc</label><select id="i_tsrc"></select></div><div><label for="i_tgen">Thể loại</label><select id="i_tgen"></select></div></div>
 <label class="ck"><input type="checkbox" id="i_tbr" checked> Đọc trước từng chương để chốt nhân vật và xưng hô, tự thêm tên mới vào bảng tên <small>(chậm hơn một chút nhưng cả tập dùng tên thống nhất)</small></label>
-<div class="acts"><button type="button" id="i_tgo">Dịch các chương đã chọn</button><button type="button" class="sec" id="i_tstop" hidden>Dừng</button><button type="button" class="sec" id="i_tundo" hidden>Bỏ bản dịch, về bản gốc</button></div>
+<div class="acts"><button type="button" id="i_tgo">Dịch các chương đã chọn</button><button type="button" class="sec" id="i_titles">Chỉ dịch tên chương</button><button type="button" class="sec" id="i_tstop" hidden>Dừng</button><button type="button" class="sec" id="i_tundo" hidden>Bỏ bản dịch, về bản gốc</button></div>
 <p class="mu itp" id="i_tprog" aria-live="polite"></p></div>
 <div id="i_list" class="ilist"></div>
 <div class="acts"><button type="button" id="i_pub">Đăng các chương đã chọn</button></div></div></div>
@@ -337,7 +337,7 @@
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
 <script src="js/dich.js?v=20261218web"></script>
 <script src="js/vncheck.js?v=20261209d"></script>
-<script src="js/admin.js?v=20261218web"></script>
+<script src="js/admin.js?v=20261218titles"></script>
 <script src="js/admin-bulk.js?v=20261218web"></script>
 <script defer src="js/admin-desktop.js?v=20261213a3"></script>
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>
