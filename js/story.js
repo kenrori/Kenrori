@@ -32,7 +32,7 @@
   function mount(anchor,o){
     const box=document.createElement("details");
     box.className="kt26"; box.style.cssText="margin:12px 0;padding:12px;border:1px solid var(--bd);border-radius:12px;min-width:0;overflow-wrap:anywhere";
-    box.innerHTML='<summary style="cursor:pointer">Bộ nhớ truyện & đồng bộ · 2.6.0</summary><p>Chọn kho riêng của bạn. Sau khi tạo hoặc mở, bản gốc, bản nháp và tiến độ sẽ tự lưu vào Supabase. Chờ báo đã lưu trước khi đổi máy.</p><div class="ktrow"><input placeholder="Tên bộ hoặc dự án" maxlength="96"><button data-a="create">Tạo kho</button><button data-a="list">Kho của tôi</button><select aria-label="Kho đã lưu"></select><button data-a="open">Mở</button><button data-a="save">Lưu ngay</button><button data-a="detach">Ngắt đồng bộ</button><button data-a="remove">Xóa kho</button></div><p role="status">Chưa đồng bộ</p><div class="ktrow"><label>Tốc độ <select data-speed>'+modes+'</select></label><select data-range aria-label="Phạm vi phân tích"><option value="new">Đọc bổ sung</option><option value="all">Đọc toàn bộ</option><option value="pick">Chọn chương</option></select><input data-pick placeholder="VD 1-5, 9" aria-label="Số chương"><button data-a="read">Phân tích bằng AI</button><button data-a="stop">Dừng đọc</button></div><small></small><p>Hồ sơ ưu tiên · AI không sửa ô này</p><textarea rows="3" placeholder="Tên, xưng hô, thuật ngữ, văn phong đã chốt"></textarea><div class="ktrow"><select data-entry aria-label="Ký ức từng chương"></select><label><input type="checkbox"> Khóa chương</label><button data-a="undo">Khôi phục</button><button data-a="drop">Xóa ký ức</button></div><textarea rows="5" placeholder="Chọn chương để xem và sửa ghi chú AI"></textarea><div class="ktrow"><label>EPUB riêng (tùy chọn) <input type="file" accept=".epub"></label><button data-a="upload">Lưu EPUB</button><button data-a="download">Tải EPUB</button></div>';
+    box.innerHTML='<summary style="cursor:pointer">Bộ nhớ truyện & đồng bộ · 2.6.0</summary><p>Mỗi kho chứa một dự án tối đa 32 MiB, kể cả ảnh minh họa. EPUB đính kèm lưu riêng. Sau khi tạo hoặc mở, bản gốc, bản nháp và tiến độ sẽ tự lưu vào Supabase. Chờ báo đã lưu trước khi đổi máy.</p><div class="ktrow"><input placeholder="Tên bộ hoặc dự án" maxlength="96"><button data-a="create">Tạo kho</button><button data-a="list">Kho của tôi</button><select aria-label="Kho đã lưu"></select><button data-a="open">Mở</button><button data-a="save">Lưu ngay</button><button data-a="detach">Ngắt đồng bộ</button><button data-a="remove">Xóa kho</button></div><p role="status">Chưa đồng bộ</p><div class="ktrow"><label>Tốc độ <select data-speed>'+modes+'</select></label><select data-range aria-label="Phạm vi phân tích"><option value="new">Đọc bổ sung</option><option value="all">Đọc toàn bộ</option><option value="pick">Chọn chương</option></select><input data-pick placeholder="VD 1-5, 9" aria-label="Số chương"><button data-a="read">Phân tích bằng AI</button><button data-a="stop">Dừng đọc</button></div><small></small><p>Hồ sơ ưu tiên · AI không sửa ô này</p><textarea rows="3" placeholder="Tên, xưng hô, thuật ngữ, văn phong đã chốt"></textarea><div class="ktrow"><select data-entry aria-label="Ký ức từng chương"></select><label><input type="checkbox"> Khóa chương</label><button data-a="undo">Khôi phục</button><button data-a="drop">Xóa ký ức</button></div><textarea rows="5" placeholder="Chọn chương để xem và sửa ghi chú AI"></textarea><div class="ktrow"><label>EPUB riêng (tùy chọn) <input type="file" accept=".epub"></label><button data-a="upload">Lưu EPUB</button><button data-a="download">Tải EPUB</button></div>';
     anchor.before(box);
     if(!cafe){
       const link=document.createElement("a");link.href="index.html?cafe=1#viet/dang-nhap";
@@ -46,6 +46,34 @@
     const name=$("input"),list=$("select"),speed=$("[data-speed]"),entries=$("[data-entry]"),lock=$('[type="checkbox"]'),[fixed,note]=box.querySelectorAll("textarea"),msg=$('[role="status"]');
     const say=t=>{msg.textContent=t;box.querySelector("summary").textContent="Bộ nhớ truyện & đồng bộ · 2.6.0 · "+t};
     const prefix=o.kind+":";
+    if(o.bound){
+      const copy=document.createElement("button");
+      copy.type="button";copy.className="btn sec";copy.textContent="Lấy bộ nhớ từ kho khác";
+      copy.onclick=async()=>{
+        try{
+          sync();if(reading||o.busy())return say("Đợi tác vụ hiện tại hoàn tất.");
+          const owner=await connect();
+          const slots=check(await table().select("slot").eq("owner",owner)).filter(x=>/^(volume|chapter):/.test(x.slot)&&x.slot!==active?.slot);
+          if(!slots.length)return say("Chưa có kho Admin khác.");
+          const n=promptChoice(slots);
+          if(!n)return;
+          const target=scopeNow();
+          const row=check(await table().select("payload").eq("owner",owner).eq("slot",n.slot).single());
+          const p=JSON.parse(row.payload);
+          if(p.scope!==target||scopeNow()!==target)return say("Chỉ lấy bộ nhớ từ cùng bộ truyện.");
+          if(!confirm("Thay ghi chú chưa khóa bằng bộ nhớ của kho này? Bản dịch giữ nguyên."))return;
+          const locked=mem.filter(x=>x.locked);
+          mem=[...locked,...p.mem.filter(m=>!locked.some(x=>x.id===m.id))].sort((a,b)=>a.index-b.index);
+          if(!fixed.value)fixed.value=p.fixed;
+          draw();say("Đã lấy "+mem.length+" ghi chú");await save();
+        }catch(e){say(e.message)}
+      };
+      function promptChoice(slots){
+        const n=window.prompt("Chọn số kho để lấy bộ nhớ\n"+slots.map((s,i)=>(i+1)+". "+s.slot).join("\n"));
+        return slots[Number(n)-1];
+      }
+      list.parentElement.append(copy);
+    }
     let active=null,mem=[],queue=Promise.resolve(),timer,reading=false,halt=false,scope,client;
     const scopeNow=()=>String(o.scope()||"");
     function selected(){return mem[+entries.value]}
@@ -57,7 +85,7 @@
     function detach(){clearTimeout(timer);active=null;say("Chưa đồng bộ")}
     function sync(){
       const k=scopeNow();if(k===scope)return;
-      scope=k;detach();mem=[];fixed.value="";name.value=k;draw();halt=true;
+      scope=k;detach();mem=[];fixed.value="";name.value=o.label?.()||k;draw();halt=true;
     }
     box.ontoggle=()=>{if(box.open)sync()};
     const mode=()=>speed.value;
@@ -73,7 +101,12 @@
     function save(){
       clearTimeout(timer);
       const a=active;if(!a||a.scope!==scopeNow())return Promise.resolve();
+      if(a.blocked){say("Chưa lưu · kho đã đổi trên máy khác. Hãy tạo kho mới hoặc mở lại.");return Promise.resolve()}
+      const generation=a.pending=(a.pending||0)+1;
       const payload=JSON.stringify({scope:a.scope,speed:mode(),mem,fixed:fixed.value,state:o.snapshot()});
+      if(new Blob([payload]).size>33554432){
+        say("Chưa lưu · kho vượt 32 MiB. Chia nhỏ tập hoặc giảm dung lượng ảnh.");return Promise.resolve();
+      }
       const task=async()=>{
         if(active!==a||a.blocked)return;
         try{
@@ -83,12 +116,16 @@
           const result=check(await q.select("revision").maybeSingle());
           if(!result){a.blocked=true;throw Error("Kho đã thay đổi ở máy khác. Mở lại hoặc tạo kho mới để giữ bản này.")}
           a.rev=result.revision;
-          if(active===a)say("Đã lưu "+a.slot.slice(prefix.length)+" · "+new Date().toLocaleTimeString("vi-VN"));
+          if(active===a&&generation===a.pending)say("Đã lưu "+a.slot.slice(prefix.length)+" · "+new Date().toLocaleTimeString("vi-VN"));
         }catch(e){if(active===a)say("Chưa lưu · "+e.message)}
       };
       say("Đang lưu…");queue=queue.then(task,task);return queue;
     }
-    function soon(){if(active){clearTimeout(timer);timer=setTimeout(save,900)}}
+    function soon(){
+      if(!active||active.blocked)return;
+      active.pending=(active.pending||0)+1;
+      say("Đang chờ lưu…");clearTimeout(timer);timer=setTimeout(save,900);
+    }
     function prompt(text="",title=""){
       sync();const end=mem.findIndex(m=>m.title===title||m.raw===title);
       const prior=end<0?mem:mem.slice(0,end);
@@ -160,6 +197,7 @@
         active={scope,owner,slot:row.slot,rev:row.revision};say("Đã mở "+name.value);return;
       }
       if(k==="create"){
+        if(active?.rev&&active.slot===prefix+name.value.trim())return save();
         if(!name.value.trim()||!scopeNow())throw Error("Chọn bộ và nhập tên kho.");
         active={scope:scopeNow(),owner,slot:prefix+name.value.trim(),rev:0};return save();
       }

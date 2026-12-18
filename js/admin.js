@@ -265,7 +265,7 @@ $("#g_go").onclick = async () => {
     if ($("#g_keep").checked) await keepSet(pin, "gh"); else keepDel();
   } catch (e) { log("❌ " + e.message) }
 };
-$("#l_out").onclick = () => { keepDel(); location.reload() };
+$("#l_out").onclick = () => { if(window.K26?.cafe)return K26.exit(); keepDel(); location.reload() };
 /* ----- Quản trị viên đăng nhập bằng tài khoản web: đi qua hàm "gh" trên Supabase, không cần mã GitHub ----- */
 let AUTO = false;
 $("#a_go").onclick = async () => {
@@ -1119,15 +1119,15 @@ $("#i_titles").onclick = async () => {
 };
 async function impTrOne(x, n, N, t0) {
   const src = (x.orig || x).body.map(l => { const m = IMGM.exec(l); return m ? `[img:${m[1]}]` : l }).join("\n"), fast = $("#t_mode").value === "fast";
-  const memory=import26.prompt(src,x.t), block=K26.size(import26.mode());
+  const memory=import26.prompt(src,x.t), block=(!$("#i_retry25").checked&&x.resume26?.block)||K26.size(import26.mode());
   const cs = chunks(trPre(src), block), key = "itr:260:" + hashS(JSON.stringify([src,trSlug,memory,block,iq.prompt(x.t),TRSET.map(id=>$("#"+id).value),$("#t_notes").value,$("#i_tbr").checked])) + ":" + cs.length, C = (!$("#i_retry25").checked && (x.resume26?.key===key?x.resume26.C:lsJ(key))) || { parts: [] }, name = `Chương ${n + 1}/${N} "${x.t.slice(0, 40)}"`;
   if (!cs.length) return true;
   if ($("#i_tbr").checked && !C.brief) {
     iProg(`${name}: đang đọc trước để chốt nhân vật và xưng hô...`);
     try { await trBrief(trPre(src)); C.brief = $("#t_brief").value; const k = glAddFrom(C.brief); if (k) log(`Thêm ${k} tên mới vào bảng tên từ ${x.t.slice(0, 40)}.`); lsTry(key, JSON.stringify(C)) } catch (e) { log("Bỏ qua bước đọc trước của " + x.t.slice(0, 40) + ": " + e.message) }
   }
-  $("#t_brief").value = C.brief || ""; const sys = trSys(iq,x.t)+memory, pol = $("#t_pol2").checked;
-  x.resume26={key,C};
+  $("#t_brief").value = C.brief || ""; const sys = trSys(iq,x.t,src)+memory, pol = $("#t_pol2").checked;
+  x.resume26={key,C,block};
   const started=Date.now(),initial=C.parts.filter(Boolean).length;
   await K26.pool(cs.map((_,k)=>k).filter(k=>!C.parts[k]),import26.mode,()=>trStop,async(k,slow)=>{
     const count=C.parts.filter(Boolean).length;
@@ -1522,9 +1522,9 @@ const TRL = {
 };
 const TRH = { keep3: "giữ -senpai, -sama, -chan khi mang sắc thái; bỏ -san, -kun và thay bằng xưng hô Việt", keep: "giữ nguyên các hậu tố -san, -kun, -chan, -senpai, -sama", drop: "bỏ hết các hậu tố, thay bằng xưng hô Việt" };
 const trDlg = () => $("#t_dlg").value === "dash" ? "mỗi lời thoại mở đầu bằng gạch ngang và dấu cách \"– \"; chuyển 「」“” sang quy ước này; thoại và hành động trong cùng một đoạn gốc vẫn giữ trong một đoạn (– Muốn chết! – Hắn nổi giận, vung tay…)" : "lời thoại đặt trong ngoặc kép \"…\"; chuyển 「」“” thành ngoặc kép; 『』 (tên riêng, trích dẫn, giọng qua điện thoại) dùng ngoặc kép bên trong";
-function trSys(q=tq,title=$("#t_title").value) {
+function trSys(q=tq,title=$("#t_title").value,source=$("#t_in").value) {
   const profile=q.prompt(title)+(q===tq?single26.prompt($("#t_in").value,title):"");
-  const src = $("#t_src").value, g = TRG[$("#t_genre").value] || TRG.auto, gl = trGl(), nt = $("#t_notes").value.trim(), br = $("#t_brief").value.trim(), st = $("#t_style").value.trim();
+  const src = $("#t_src").value, g = TRG[$("#t_genre").value] || TRG.auto, gl = trGl().filter(([a,b],i,all)=>all.length<80||!source||source.includes(a)||source.includes(b)||title.includes(a)), nt = $("#t_notes").value.trim(), br = $("#t_brief").value.trim(), st = $("#t_style").value.trim();
   return profile+"\n"+`Bạn là dịch giả truyện chuyên nghiệp, dịch ${src} sang tiếng Việt. Bản dịch phải đọc như truyện viết bằng tiếng Việt: đúng nghĩa, đúng giọng nhân vật, nhất quán từ đầu đến cuối.
 
 NGUYÊN TẮC
@@ -3287,7 +3287,7 @@ if(window.K26){
     const quality=batch?iq:tq;
     const fields=[...TRSET,"t_notes","t_gl",...(batch?["i_tbr"]:["t_title","t_vol","t_in","t_out","t_brief"])];
     const ws=K26.mount(batch?$("#i_file").parentElement.parentElement:$("#t_in").closest(".trgrid"),{
-      kind:batch?"volume":"chapter",bound:true,scope:()=>serie()?.slug,
+      kind:batch?"volume":"chapter",bound:true,scope:()=>serie()?.slug,label:()=>serie()?.title?.slice(0,96),
       client:client26,ai:gem,busy:()=>impTrOn||$("#t_out").readOnly,
       chapters:()=> (serie()?.chapters||[]).filter(c=>!c.pages&&c.type!=="img").map(c=>({
         id:c.file,title:[c.vol,c.t].filter(Boolean).join(" · "),raw:c.t,read:()=>c.text??getText(c.file)
@@ -3314,5 +3314,6 @@ if(window.K26){
     if(e.target.closest("#i_res")||e.target.id==="ie_text")import26.soon();
     if(e.target.id?.startsWith("t_"))single26.soon();
   });
+  $("#i_list").addEventListener("click",()=>import26.soon());
   $("#ie_ok")?.addEventListener("click",()=>import26.soon());
 }

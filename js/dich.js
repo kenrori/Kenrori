@@ -503,7 +503,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
         const started=Date.now();let completed=0;
         await (window.K26?.pool||sequential)(jobs.map((_,i)=>i),()=>story?.mode(),()=>STOP,async(q,slow)=>{
           if (STOP) return; const { at, n, c } = jobs[q]; prog(pre + (jobs.length > 1 ? `đang dịch phần ${q + 1}/${jobs.length}${rs}...` : `đang dịch${rs}...`)); pbar((PBN + q / jobs.length) / PBT);
-          const pv = V.slice(0, at).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
+          const pv = (at&&V[at-1]==null?[]:V.slice(0, at)).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
           const ctx = at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-500)}\n[Đã dịch] …${pv.slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
           let t;
           try {
@@ -768,7 +768,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
       $("#kd_pjd").disabled = false }
     function pjTouch() { if (!PJ) return; const a = pjL(), p = a.find(x => x.id === pjCur()); if (!p) return; Object.assign(p, pjMeta(), { at: Date.now() }); pjSetL(a); pjDraw() }
     const pjAutoName = t => { const a = pjL(), p = a.find(x => x.id === pjCur()); if (p && t && /^Dự án (đầu tiên|mới)( \d+)?$/.test(p.name)) { p.name = String(t).slice(0, 80); pjSetL(a); pjDraw() } };
-    const pjApply = s => { clearFailure(); s = s || {}; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, s.st || {}); st.gl = !!String(s.gl || "").trim(); sv();
+    const pjApply = s => { clearFailure(); partial26=null; story?.sync(); s = s || {}; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, s.st || {}); st.gl = !!String(s.gl || "").trim(); sv();
       [["kd_src", "src"], ["kd_genre", "genre"], ["kd_dlg", "dlg"], ["kd_hon", "hon"], ["kd_eng", "eng"]].forEach(([id, k]) => { const x = $("#" + id); if (!x) return; if (st[k] && [...x.options].some(op => op.value === st[k])) x.value = st[k]; else x.selectedIndex = 0 });
       $("#kd_rev").checked = !!st.rev; $("#kd_style").value = st.style || ""; $("#kd_gl").value = s.gl || ""; LS.set("kd_gl", s.gl || null); $("#kd_gl").closest("details").open = st.gl;
       if (!$("#kd_rvw").hidden) { RVW.toggle(); const b = $("#kd_rvb"); b.classList.remove("on"); b.setAttribute("aria-expanded", false) } $("#kd_vc").hidden = true;
@@ -822,14 +822,15 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
     (async () => { try { const w = JSON.parse(LS.get("kd_work") || "null"); if (w && !inp.value && !out.value) { inp.value = w.i || ""; out.value = w.o || ""; cnt() } } catch (e) {}
       const r = await idb("get"); if (r && r.BK && !BK) { BK = r.BK; CUR = r.CUR; bkDraw(); $("#kd_fm").textContent = `Đã mở lại bộ "${BK.title}" từ lần trước (đã dịch ${BK.chapters.filter(c => c.out).length}/${BK.chapters.length} chương).` } pjInit(); qa?.sync(true) })();
     story=window.K26?.mount($(".kq25")||$(".tdxg"),{
-      kind:admin?"quick":"reader",scope:()=>admin?"Dịch nhanh":pjCur()||"Bản dịch",
+      kind:admin?"quick":"reader",scope:()=>admin?"Dịch nhanh":pjCur()||"Bản dịch",label:()=>BK?.title?.slice(0,96)||"Bản dịch",
       client:()=>admin?o.cloudClient?.():window.ST?.client(),ai,busy:()=>!!BATCH||$("#kd_go").disabled,
-      snapshot:()=>({...snap(),partial26,quality:qa?.export()}),
+      snapshot:()=>({...snap(),st:Object.fromEntries(["src","genre","dlg","hon","eng","rev","style","gl"].map(k=>[k,st[k]])),partial26,quality:qa?.export()}),
       restore:s=>{pjApply(s);partial26=s.partial26;qa?.restore(s.quality);bkDraw()},
       chapters:()=>BK?BK.chapters.map((c,i)=>({title:c.t,read:()=>c.out||c.text})):
         [{title:"Bản hiện tại",read:()=>out.value||inp.value}]
     });
-    el.addEventListener("input",e=>{if(!e.target.closest(".kt26"))story?.soon()});
+    el.addEventListener("input",e=>{if(!e.target.closest(".kt26")&&e.target.id!=="kd_key")story?.soon()});
+    $("#kd_file").addEventListener("change",()=>story?.soon());
     $("#kd_cp").onclick = async () => { if (!out.value) return; try { await navigator.clipboard.writeText(out.value); prog("Đã sao chép bản dịch.") } catch (e) { out.select(); document.execCommand("copy"); prog("Đã sao chép bản dịch.") } };
     $("#kd_dl").onclick = () => { if (!out.value.trim()) { prog("Chưa có bản dịch để tải."); return } const f = $("#kd_dlf").value; LS.set("kd_fmt", f);
       const c = BK && CUR >= 0 ? BK.chapters[CUR] : null, first = out.value.trim().split("\n")[0].trim(), t = c ? (c.tt || c.t) : (first.length <= 60 ? first : "Bản dịch");
