@@ -18087,7 +18087,7 @@
   {
    "title": "Ubuntu",
    "kind": "website",
-   "cat": "Torrent",
+   "cat": "Torrent Site",
    "desc": "Tải bộ cài Ubuntu bằng BitTorrent từ trang chính thức.",
    "own": false,
    "links": [
@@ -18100,7 +18100,7 @@
   {
    "title": "Debian",
    "kind": "website",
-   "cat": "Torrent",
+   "cat": "Torrent Site",
    "desc": "Chọn bộ cài Debian theo kiến trúc máy và tải bằng BitTorrent.",
    "own": false,
    "links": [
@@ -18612,5 +18612,11 @@
    "cloud": false
   }
  },
- "rev": 1797584589168
+ "rev": 1797584622934,
+ "projectGroups": [
+  {
+   "name": "Torrent Site",
+   "layout": "card"
+  }
+ ]
 }
