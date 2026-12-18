@@ -999,12 +999,12 @@ const iProg = m => { $("#i_tprog").textContent = m };
 function impTrSync() { // dùng chung cài đặt và bảng tên với mục Dịch chương, theo đúng bộ đang nhập
   if ($("#i_ser").value !== "" && $("#t_ser").value !== $("#i_ser").value && data.novels[+$("#i_ser").value]) { $("#t_ser").value = $("#i_ser").value; trSer() }
   for (const [a, b] of [["i_tsrc", "t_src"], ["i_tgen", "t_genre"]]) { if (!$("#" + a).options.length) $("#" + a).innerHTML = $("#" + b).innerHTML; $("#" + a).value = $("#" + b).value }
-  const n = trGl().length, on = PROV.filter(p => p.on).length;
+  iq.sync(true); const n = trGl().length, on = PROV.filter(p => p.on).length;
   $("#i_trsum").textContent = on ? `${n ? `Bảng tên của bộ có ${n} tên. ` : "Bộ này chưa có bảng tên, sẽ tự tạo khi dịch. "}Đang bật ${on} dịch vụ AI.` : "Chưa bật dịch vụ AI nào. Bấm Cài đặt dịch vụ AI (hoặc nút AI ở góc trên) để thêm key.";
   $("#i_tundo").hidden = !IMP.some(x => x.orig);
 }
 [["i_tsrc", "t_src"], ["i_tgen", "t_genre"]].forEach(([a, b]) => $("#" + a).addEventListener("change", () => { $("#" + b).value = $("#" + a).value; $("#" + b).dispatchEvent(new Event("change")) }));
-function impBusy(on) { impTrOn = on; ["i_tgo", "i_titles", "i_pub", "i_go", "i_tundo"].forEach(id => $("#" + id).disabled = on); $("#i_tstop").hidden = !on }
+function impBusy(on) { impTrOn = on; ["i_retry25", "i_tgo", "i_titles", "i_pub", "i_go", "i_tundo"].forEach(id => $("#" + id).disabled = on); $("#i_tstop").hidden = !on }
 const lsTry = (k, v) => { try { localStorage.setItem(k, v); return true } catch (e) { return false } };
 const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || "null") } catch (e) { return null } };
 function glAddFrom(brief) { // thêm tên mới trong phần phân tích vào bảng tên, không hỏi lại
@@ -1108,13 +1108,13 @@ $("#i_titles").onclick = async () => {
 };
 async function impTrOne(x, n, N, t0) {
   const src = (x.orig || x).body.map(l => { const m = IMGM.exec(l); return m ? `[img:${m[1]}]` : l }).join("\n"), fast = $("#t_mode").value === "fast";
-  const cs = chunks(trPre(src), fast ? 4200 : 2400), key = "itr:" + hashS(src) + ":" + cs.length, C = lsJ(key) || { parts: [] }, name = `Chương ${n + 1}/${N} "${x.t.slice(0, 40)}"`;
+  const cs = chunks(trPre(src), fast ? 4200 : 2400), key = "itr:250:" + hashS(JSON.stringify([src,trSlug,iq.prompt(x.t),TRSET.map(id=>$("#"+id).value),$("#t_notes").value,$("#i_tbr").checked])) + ":" + cs.length, C = (!$("#i_retry25").checked && lsJ(key)) || { parts: [] }, name = `Chương ${n + 1}/${N} "${x.t.slice(0, 40)}"`;
   if (!cs.length) return true;
   if ($("#i_tbr").checked && !C.brief) {
     iProg(`${name}: đang đọc trước để chốt nhân vật và xưng hô...`);
     try { await trBrief(trPre(src)); C.brief = $("#t_brief").value; const k = glAddFrom(C.brief); if (k) log(`Thêm ${k} tên mới vào bảng tên từ ${x.t.slice(0, 40)}.`); lsTry(key, JSON.stringify(C)) } catch (e) { log("Bỏ qua bước đọc trước của " + x.t.slice(0, 40) + ": " + e.message) }
   }
-  $("#t_brief").value = C.brief || ""; const sys = trSys(), pol = $("#t_pol2").checked;
+  $("#t_brief").value = C.brief || ""; const sys = trSys(iq,x.t), pol = $("#t_pol2").checked;
   for (let k = 0; k < cs.length; k++) {
     if (C.parts[k]) continue; if (trStop) return false;
     x.trp = `Đang dịch ${k + 1}/${cs.length}`; impRender();
@@ -1126,27 +1126,28 @@ async function impTrOne(x, n, N, t0) {
       if (e.needsManual) e.manualPart = `phần ${k + 1}/${cs.length}`;
       throw e;
     }
-    if (pol && !trStop) { try { t = await gem(trPolishUser(cs[k], trClean(t)), { sys }) } catch (e) {} }
+    if (pol && !trStop) { try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys })) } catch (e) {} }
     C.parts[k] = trClean(t); if (!lsTry(key, JSON.stringify(C)) && !impTrOne.warn) { impTrOne.warn = 1; log("Bộ nhớ trình duyệt đã đầy, phần đã dịch chỉ giữ tới khi đóng trang. Nhớ đăng trước khi đóng.") }
   }
   // Ghép bản dịch, đưa ảnh về đúng chỗ (ảnh AI làm rơi thì đặt lại theo vị trí tương ứng)
-  let out = trParas(C.parts.join("\n\n")); const seen = new Set();
+  const draft=C.parts.join("\n\n"); let out = trParas(Q25.clean(src,draft)); const seen = new Set();
   out = out.map(l => { const m = /^\[img:(\d+)\]$/.exec(l.replace(/\s+/g, "")); if (m && x.imgs[+m[1]] != null && !seen.has(+m[1])) { seen.add(+m[1]); return "\u0000IMG" + m[1] } return m ? "" : l }).filter(Boolean);
   const sb = (x.orig || x).body;
   x.imgs.forEach((_, j) => { if (seen.has(j)) return; const at = sb.findIndex(l => l === "\u0000IMG" + j); out.splice(Math.round(Math.max(0, at) / Math.max(1, sb.length) * out.length), 0, "\u0000IMG" + j) });
   x.orig ??= { t: x.t, body: x.body, w: x.w }; x.body = out; x.w = out.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length; x.tr = 1; delete x.trp;
+  await iq.check(src,draft,gem,str=>{const i=IMP.indexOf(x);if(i>=0&&!IE){ieOpen(i);Q25.focus($("#ie_text"),str)}},x.t,()=>trStop);
   return true;
 }
 $("#i_tgo").onclick = async () => {
   if (impTrOn) return; impTrSync();
   if (!PROV.some(p => p.on)) return log("❌ Chưa bật dịch vụ AI nào. Bấm nút AI ở góc trên để thêm key (Gemini có gói miễn phí).");
-  const L = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && x.type === "text" && !x.tr && !x.manual);
+  const L = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && x.type === "text" && (!x.tr || ($("#i_retry25").checked && !x.ed)) && !x.manual);
   if (!L.length) return log(IMP.some(x => x.manual && x.on) ? "Chương cần dịch thủ công đã được bỏ qua. Bấm Sửa để nhập bản dịch." : IMP.some(x => x.tr) ? "Các chương đã chọn đều đã dịch xong." : "Hãy chọn ít nhất một chương chữ để dịch.");
   const fast = $("#t_mode").value === "fast", chars = L.reduce((a, [x]) => a + x.body.filter(l => !IMGM.test(l)).join("").length, 0);
   const LT = impTitleQueue();
   const calls = L.reduce((a, [x]) => a + chunks(trPre(x.body.join("\n")), fast ? 4200 : 2400).length, 0) * ($("#t_pol2").checked ? 2 : 1) + ($("#i_tbr").checked ? L.length : 0) + Math.ceil(LT.length/12);
   if (!confirm(`Dịch ${L.length} chương (${chars.toLocaleString("vi-VN")} ký tự, khoảng ${calls} lượt gọi AI)?\n\nGiữ trang này mở tới khi xong. Nếu bị gián đoạn, nhập lại đúng file này rồi bấm Dịch các chương đã chọn, phần đã dịch được giữ lại.`)) return;
-  trStop = false; impBusy(true); const t0 = Date.now(), brief0 = $("#t_brief").value; let ok = 0, manual = 0, err = null;
+  iq.reset(); trStop = false; impBusy(true); const t0 = Date.now(), brief0 = $("#t_brief").value; let ok = 0, manual = 0, err = null;
   try {
     if (LT.length) await impTitles(LT);
     impRender();
@@ -1339,8 +1340,11 @@ function trFill() {
   $("#t_ser").innerHTML = data.novels.map((s, i) => canEd(s) ? `<option value="${i}">${esc(s.title)}</option>` : "").join("") || "<option value=''>(chưa có novel, hãy tạo ở tab Bộ truyện)</option>";
   if (cur && data.novels[+cur]) $("#t_ser").value = cur; trSer();
 }
+const Q25=window.KQuality;
+const iq=Q25.mount($("#i_retry25").parentElement,()=> "book:"+(data?.novels?.[+$("#i_ser").value]?.slug||"import"));
+const tq=Q25.mount($("#t_pol2").parentElement,()=> "book:"+(trSlug||"single"));
 function trSer() {
-  if (trSlug) trDraft(); const s = data.novels[+$("#t_ser").value]; trSlug = s ? s.slug : null; if (!s) return;
+  if (trSlug) trDraft(); const s = data.novels[+$("#t_ser").value]; trSlug = s ? s.slug : null; tq.sync(true); if (!s) return;
   let d = {}; try { d = JSON.parse(ls.get("dr:" + s.slug) || "{}") } catch (e) {}
   const vs = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))]; $("#t_vols").innerHTML = vs.map(v => `<option value="${esc(v)}">`).join("");
   $("#t_title").value = d.t || ""; $("#t_vol").value = d.v ?? (s.chapters.length ? (s.chapters[s.chapters.length - 1].vol || "") : "");
@@ -1498,9 +1502,10 @@ const TRL = {
 };
 const TRH = { keep3: "giữ -senpai, -sama, -chan khi mang sắc thái; bỏ -san, -kun và thay bằng xưng hô Việt", keep: "giữ nguyên các hậu tố -san, -kun, -chan, -senpai, -sama", drop: "bỏ hết các hậu tố, thay bằng xưng hô Việt" };
 const trDlg = () => $("#t_dlg").value === "dash" ? "mỗi lời thoại mở đầu bằng gạch ngang và dấu cách \"– \"; chuyển 「」“” sang quy ước này; thoại và hành động trong cùng một đoạn gốc vẫn giữ trong một đoạn (– Muốn chết! – Hắn nổi giận, vung tay…)" : "lời thoại đặt trong ngoặc kép \"…\"; chuyển 「」“” thành ngoặc kép; 『』 (tên riêng, trích dẫn, giọng qua điện thoại) dùng ngoặc kép bên trong";
-function trSys() {
+function trSys(q=tq,title=$("#t_title").value) {
+  const profile=q.prompt(title);
   const src = $("#t_src").value, g = TRG[$("#t_genre").value] || TRG.auto, gl = trGl(), nt = $("#t_notes").value.trim(), br = $("#t_brief").value.trim(), st = $("#t_style").value.trim();
-  return `Bạn là dịch giả truyện chuyên nghiệp, dịch ${src} sang tiếng Việt. Bản dịch phải đọc như truyện viết bằng tiếng Việt: đúng nghĩa, đúng giọng nhân vật, nhất quán từ đầu đến cuối.
+  return profile+"\n"+`Bạn là dịch giả truyện chuyên nghiệp, dịch ${src} sang tiếng Việt. Bản dịch phải đọc như truyện viết bằng tiếng Việt: đúng nghĩa, đúng giọng nhân vật, nhất quán từ đầu đến cuối.
 
 NGUYÊN TẮC
 1. Dịch ý theo câu, không dịch từng chữ. Được đảo trật tự, tách câu dài, gộp câu vụn cho tự nhiên, nhưng không thêm, không bớt ý, không bỏ sót câu nào.
@@ -1509,8 +1514,8 @@ NGUYÊN TẮC
 4. Bỏ đại từ thừa. Tránh văn dịch: "một cách + tính từ", "việc" đầu câu, nhiều "của" liên tiếp, "bị/được" thừa, "điều đó", "nó" chỉ sự việc, "đã" ở mọi câu, lặp "anh ấy/cô ấy", lặp dẫn thoại "cô ấy nói", lặp một từ cảm xúc trong cùng đoạn.
 5. Từ tượng thanh, tượng hình chuyển thành từ Việt (ドキドキ → thình thịch, ニヤニヤ → cười nham nhở, ぎゅっ → ôm chặt), không phiên âm. Chơi chữ: ưu tiên giữ được cái hay, cái buồn cười.
 6. Hội thoại: ${trDlg()}.
-7. Câu quá mơ hồ: dịch theo cách hiểu hợp lý nhất và thêm [?] ở cuối câu đó. Dòng có dạng [img:...] là ảnh minh họa: chép lại y nguyên thành một đoạn riêng, không dịch.
-${TRL[src] ? "8. " + TRL[src] + "\n" : ""}${/Nhật/.test(src) ? "9. Hậu tố gọi tên tiếng Nhật: " + (TRH[$("#t_hon").value] || TRH.keep3) + ".\n" : ""}
+7. Giữ nguyên mức độ mơ hồ. Không thêm chú thích hay suy diễn chi tiết. Dòng có dạng [img:...] là ảnh minh họa: chép lại y nguyên thành một đoạn riêng, không dịch.
+${TRL[src] ? "8. " + TRL[src] + "\n" : ""}${(/Nhật/.test(src)||q.jp()) ? "9. Hậu tố gọi tên tiếng Nhật: " + (TRH[$("#t_hon").value] || TRH.keep3) + ".\n" : ""}
 THỂ LOẠI VÀ VĂN PHONG: ${g[1]}${st ? "\nYÊU CẦU THÊM VỀ VĂN PHONG: " + st : ""}
 ${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}${nt ? "\nGHI CHÚ CỦA NGƯỜI DỊCH CHO BỘ NÀY, BẮT BUỘC THEO:\n" + nt + "\n" : ""}${br ? "\nPHÂN TÍCH CHƯƠNG NÀY (nhân vật và xưng hô đã chốt, dùng thống nhất cho mọi phần):\n" + br + "\n" : ""}
 Chỉ trả về bản dịch. Không giải thích, không ghi chú, không tự thêm tiêu đề mới, không lặp lại bản gốc, không bọc trong dấu \`\`\`.`;
@@ -1565,7 +1570,7 @@ async function trFixSame(cs) {
 }
 async function trRun(fresh) {
   const raw = $("#t_in").value; if (!raw.trim()) throw new Error("Hãy dán bản gốc vào ô bên trái");
-  const src = trPre(raw), fast = $("#t_mode").value === "fast", cs = chunks(src, fast ? 4200 : 2400), key = hashS(src) + ":" + cs.length + ":" + (fast ? 1 : 0), polish = $("#t_pol2").checked;
+  const src = trPre(raw), fast = $("#t_mode").value === "fast", cs = chunks(src, fast ? 4200 : 2400), key = hashS(JSON.stringify([src,tq.prompt($("#t_title").value),trSlug,trGl(),$("#t_notes").value,TRSET.map(id=>$("#"+id).value)])) + ":" + cs.length + ":" + (fast ? 1 : 0), polish = $("#t_pol2").checked;
   if (fresh || TRP.k !== key || TRP.parts.length !== cs.length) TRP = { k: key, parts: Array(cs.length).fill("") };
   trStop = false; const t0 = Date.now(), out = $("#t_out"), prog = m => $("#t_prog").textContent = m;
   if ($("#t_bon").checked && !$("#t_brief").value.trim()) { prog("Đang đọc trước cả chương để chốt nhân vật, xưng hô và thuật ngữ..."); try { await trBrief(src) } catch (e) { log("Bỏ qua bước phân tích chương: " + e.message) } }
@@ -1579,7 +1584,7 @@ async function trRun(fresh) {
       const k = todo.shift(), ctx = fast ? (cs[k - 1] ? trParas(cs[k - 1]).slice(-2).join("\n").slice(-600) : "") : (TRP.parts[k - 1] ? trParas(TRP.parts[k - 1]).slice(-3).join("\n").slice(-900) : "");
       try {
         let t = await gem(trUser(cs[k], ctx), { sys, onDelta: s => { live[k] = s; paintSoon() } });
-        if (polish && !trStop) { prog(`Đang trau chuốt phần ${k + 1}/${cs.length}...`); try { t = await gem(trPolishUser(cs[k], trClean(t)), { sys, onDelta: s => { live[k] = s; paintSoon() } }) } catch (e) {} }
+        if (polish && !trStop) { prog(`Đang trau chuốt phần ${k + 1}/${cs.length}...`); try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys, onDelta: s => { live[k] = s; paintSoon() } })) } catch (e) {} }
         TRP.parts[k] = trClean(t); delete live[k]; paintSoon(); trDraft(); status();
       } catch (e) { delete live[k]; if (e.needsManual) e.message += " Cần dịch thủ công phần này. Bản gốc vẫn ở ô nhập.";
         err = err || Object.assign(new Error(`Lỗi ở phần ${k + 1}/${cs.length}: ${e.message}`), { needsManual: e.needsManual }); paintSoon() }
@@ -1591,6 +1596,8 @@ async function trRun(fresh) {
   if (err) throw new Error(err.message.replace(/[.\s]*$/, ".") + (miss ? ` Còn ${miss} phần chưa dịch, bấm Dịch tiếp để dịch nốt.` : ""));
   if (miss) { prog(`Đã dừng. Xong ${doneN()}/${cs.length} phần, bấm Dịch tiếp để dịch nốt.`); return }
   let nfix = 0; try { prog("Đang kiểm tra dòng nào còn sót chưa dịch (ví dụ tên chương)..."); nfix = await trFixSame(cs); if (nfix) { paint(); trDraft() } } catch (e) { log("Chưa dịch lại được dòng bị sót: " + e.message) }
+  tq.reset(); const draft=out.value; TRP.parts=TRP.parts.map((t,i)=>Q25.clean(cs[i],t)); paint(); trDraft();
+  await tq.check(src,draft,gem,str=>Q25.focus(out,str),$("#t_title").value,()=>trStop);
   prog(`✅ Đã dịch xong ${cs.length} phần trong ${trSec(t0)} (dịch vụ cuối: ${trLastBy})${nfix ? `, dịch bổ sung ${nfix} dòng bị sót` : ""}. Đọc lại và chỉnh sửa trước khi đăng.`);
 }
 async function trGo(fresh) { trBusy(true); $("#t_stop").hidden = false; try { await trRun(fresh) } catch (e) { $("#t_prog").textContent = "❌ " + e.message; log("❌ " + e.message) } trBusy(false); $("#t_stop").hidden = true }
@@ -1607,7 +1614,7 @@ $("#t_polish").onclick = async () => {
   trBusy(true); const sys = trSys(), cs = chunks(txt, 3000), res = [];
   try {
     for (let k = 0; k < cs.length; k++) { $("#t_prog").textContent = `Đang trau chuốt ${k + 1}/${cs.length}...`; res.push(trClean(await gem(`Biên tập đoạn dịch tiếng Việt sau cho mượt và tự nhiên như truyện viết bằng tiếng Việt: sửa câu còn mùi văn dịch, lặp từ, xưng hô thiếu nhất quán. Không đổi nghĩa, không thêm hay bớt ý, giữ đúng số đoạn. Chỉ trả về đoạn đã biên tập.\n"""\n${cs[k]}\n"""`, { sys }))) }
-    const t = res.join("\n\n"); o.value = whole ? t : o.value.slice(0, a) + t + o.value.slice(b); trDraft(); trCount(); $("#t_prog").textContent = "✅ Đã trau chuốt. Bấm Ctrl+Z trong ô bản dịch nếu muốn quay lại bản cũ."; log("✅ Đã trau chuốt bản dịch.");
+    const t = Q25.clean(txt,Q25.choose(txt,txt,res.join("\n\n"))); o.value = whole ? t : o.value.slice(0, a) + t + o.value.slice(b); trDraft(); trCount(); $("#t_prog").textContent = "✅ Đã trau chuốt. Bấm Ctrl+Z trong ô bản dịch nếu muốn quay lại bản cũ."; log("✅ Đã trau chuốt bản dịch.");
   } catch (e) { $("#t_prog").textContent = "❌ " + e.message } trBusy(false);
 };
 $("#t_bnew").onclick = async () => { const src = trPre($("#t_in").value); if (!src.trim()) return log("Hãy dán bản gốc trước"); trBusy(true); $("#t_prog").textContent = "Đang phân tích chương..."; try { await trBrief(src); $("#t_prog").textContent = "✅ Đã phân tích chương. Sửa lại nếu cần, bản dịch sẽ theo ghi chú này." } catch (e) { $("#t_prog").textContent = "❌ " + e.message } trBusy(false) };
