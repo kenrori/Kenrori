@@ -18059,6 +18059,93 @@
  "videos": [],
  "projects": [
   {
+   "title": "https://tokyo-tosho.net/",
+   "cat": "Torrent Site",
+   "kind": "website",
+   "own": false,
+   "icon": "https://www.tokyotosho.info/favicon.ico",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.tokyotosho.info/"
+    }
+   ],
+   "desc": "",
+   "tags": [
+    "torrent",
+    "anime",
+    "manga",
+    "download",
+    "p2p"
+   ],
+   "why": "",
+   "howto": ""
+  },
+  {
+   "title": "nyaa.land",
+   "cat": "Torrent Site",
+   "kind": "website",
+   "own": false,
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://nyaa.land/"
+    }
+   ],
+   "desc": "Trang web chia sẻ torrent chuyên về nội dung anime, manga và văn hóa phẩm châu Á.",
+   "tags": [
+    "torrent",
+    "anime",
+    "manga",
+    "download",
+    "p2p"
+   ],
+   "why": "",
+   "howto": ""
+  },
+  {
+   "title": "sukebei.nyaa.si",
+   "cat": "Torrent Site",
+   "kind": "website",
+   "own": false,
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://sukebei.nyaa.si/"
+    }
+   ],
+   "desc": "",
+   "tags": [
+    "torrent",
+    "anime",
+    "manga",
+    "download",
+    "p2p"
+   ],
+   "why": "",
+   "howto": ""
+  },
+  {
+   "title": "www.1337xx.to",
+   "cat": "Torrent Site",
+   "kind": "website",
+   "own": false,
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.1337xx.to/"
+    }
+   ],
+   "desc": "",
+   "tags": [
+    "torrent",
+    "download",
+    "p2p"
+   ],
+   "why": "",
+   "howto": ""
+  },
+  {
    "title": "AniList",
    "kind": "website",
    "cat": "Database",
@@ -18612,7 +18699,7 @@
    "cloud": false
   }
  },
- "rev": 1797584622934,
+ "rev": 1797585056968,
  "projectGroups": [
   {
    "name": "Torrent Site",
