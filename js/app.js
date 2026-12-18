@@ -324,7 +324,7 @@ function tiSite(d) {
   });
   if (!links.length) return tiCard(d);
   const host = new URL(links[0].url).hostname.replace(/^www\./, "");
-  const query = [d.title, host, tiCat(d), d.desc, d.why, ...links.map(l => l.label)].join(" ");
+  const query = [d.title, host, tiCat(d), d.desc, d.why, ...(d.tags || []), ...links.map(l => l.label)].join(" ");
   return `<article class="ti ti-site" data-c="${esc(tiCat(d))}" data-q="${esc(query)}" data-o="${+tiOwn(d)}">
     <a class="ti-visit" href="${esc(links[0].url)}" target="_blank" rel="noopener noreferrer">
       <span class="tiic" style="--h:${hue(d.title)}">${d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy">` : esc([...d.title][0] || "?")}</span>
@@ -332,6 +332,7 @@ function tiSite(d) {
     </a>
     ${d.desc ? `<div class="tid md">${mdl(d.desc)}</div><button type="button" class="lnk timore" hidden>Xem thêm</button>` : ""}
     ${d.why ? `<div class="tiw md">${mdl(d.why)}</div>` : ""}
+    ${d.tags?.length ? `<p class="tipl">${d.tags.map(tag => `<span>${esc(tag)}</span>`).join("")}</p>` : ""}
     <div class="ti-extra">${d.price ? `<span>${esc(d.price)}</span>` : ""}${links.slice(1).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}
     ${d.howto ? `<button class="lnk" type="button" onclick="tiHow(${DATA.projects.indexOf(d)})">Hướng dẫn</button>` : ""}</div>
   </article>`;
