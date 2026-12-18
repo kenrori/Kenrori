@@ -3,7 +3,7 @@
    Trong trang quản trị, công cụ dùng các dịch vụ AI đã cài ở mục Dịch chương (truyền vào qua o.ai). */
 (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} } };
+  const LS = { get: k => { try { return (window.K26?.store||localStorage).getItem(k) } catch (e) { return null } }, set: (k, v) => { try { v == null ? (window.K26?.store||localStorage).removeItem(k) : (window.K26?.store||localStorage).setItem(k, v) } catch (e) {} } };
   const PV = {
   gemini: { n: "Gemini", m: "gemini-3.6-flash", h: "(lấy tại aistudio.google.com/apikey)" },
   anthropic: { n: "Claude", m: "claude-sonnet-5-5", h: "(lấy tại platform.claude.com)" },
@@ -235,7 +235,7 @@ ${rules}`;
     return [L.replace(/<\/del>(\s*)<del>/g, "$1"), Rr.replace(/<\/ins>(\s*)<ins>/g, "$1")] }
 
   // Khóa AI của người dùng (lưu ở Công cụ dịch, mục "Khóa AI của bạn"), dùng chung cho rà soát ở trang khác
-  const myKey = () => { try { const p = JSON.parse(localStorage.getItem("kd_prov") || sessionStorage.getItem("kd_prov") || "null"); return p && p.key ? p : null } catch (e) { return null } };
+  const myKey = () => { try { const p = JSON.parse((window.K26?.store||localStorage).getItem("kd_prov") || (window.K26?.store||sessionStorage).getItem("kd_prov") || "null"); return p && p.key ? p : null } catch (e) { return null } };
   const keyAI = async (prompt, q) => { const p = myKey(); if (!p) throw Object.assign(new Error('Chưa có khóa AI. Vào Công cụ dịch, mở mục "Khóa AI của bạn", dán khóa (Gemini có gói miễn phí) rồi quay lại đây.'), { st: 0 }); return callOne(p, prompt, q) };
   const keyCost = e => { const p = myKey(); if (!p) return 'Chưa có khóa AI: <a href="#dich">vào Công cụ dịch để dán khóa</a> (Gemini có gói miễn phí).'; const pr = PRICE(p.model), free = p.type === "gemini" || p.type === "groq";
     if (pr && !pr[0] && !pr[1]) return "Chi phí: model miễn phí."; if (!pr) return `Chi phí: chưa có bảng giá cho model ${esc(p.model || "")}${free ? "; gói miễn phí thì không mất tiền" : ""}.`;
@@ -339,7 +339,7 @@ Chỉ trả về bản dịch đã sửa, không giải thích, không đánh d�
   /* ----- Giao diện ----- */
   let STOP = false;
   const SVC = ["gemini", "groq", "openrouter", "openai", "anthropic"];
-  const myProv = () => { try { const p = JSON.parse(LS.get("kd_prov") || sessionStorage.getItem("kd_prov") || "null"); return p && p.key ? p : null } catch (e) { return null } };
+  const myProv = () => { try { const p = JSON.parse(LS.get("kd_prov") || (window.K26?.store||sessionStorage).getItem("kd_prov") || "null"); return p && p.key ? p : null } catch (e) { return null } };
   function mount(el, o = {}) {
     const admin = !!o.ai, st = (() => { try { return JSON.parse(LS.get("kd_set") || "{}") } catch (e) { return {} } })(), sv = () => LS.set("kd_set", JSON.stringify(st));
     const P0 = myProv() || { type: "gemini", key: "", model: PV.gemini.m };
@@ -390,6 +390,8 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     $("#kd_gl").value = LS.get("kd_gl") || ""; $("#kd_gl").oninput = () => { LS.set("kd_gl", $("#kd_gl").value); st.gl = !!$("#kd_gl").value.trim(); sv(); keepW() };
     $("#kd_style").value = st.style || ""; $("#kd_style").oninput = () => { st.style = $("#kd_style").value; sv() };
     const quality=window.KQuality, qa=quality?.mount($("#kd_in").closest(".tdxg"),()=>admin?"admin":"project:"+pjCur());
+    let story,partial26;
+    if($("#kd_rem")){ $("#kd_rem").checked=!!LS.get("kd_prov")&&!window.K26?.cafe; if(window.K26?.cafe)$("#kd_rem").disabled=true }
     const hon = () => { const s = $("#kd_src").value; $("#kd_honw").hidden = !(qa?.jp() || s === "tiếng Nhật" || (s === "auto" && /[぀-ヿ]/.test(inp.value))) };
     const cnt = () => { const n = inp.value.length; $("#kd_n").textContent = n ? `${n.toLocaleString("vi-VN")} ký tự` : ""; hon(); estSoon() };
     /* Ước tính trước khi dịch: số token và chi phí theo model đang chọn */
@@ -423,8 +425,8 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
       how();
       $("#kd_type").onchange = () => { $("#kd_model").value = PV[$("#kd_type").value].m; ml(); how() };
       $("#kd_save").onclick = async () => { const p = { type: $("#kd_type").value, model: $("#kd_model").value.trim() || PV[$("#kd_type").value].m, key: $("#kd_key").value.trim() }, m = $("#kd_kmsg"); if (!p.key) { m.textContent = "Hãy dán khóa trước."; return }
-        const sv = $("#kd_save"); sv.disabled = true; m.textContent = "Đang thử khóa (tối đa 40 giây)..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!", { timeout: 40000 }); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; estSoon(); $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { if (e.st === -3) { LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? sessionStorage.removeItem("kd_prov") : sessionStorage.setItem("kd_prov", JSON.stringify(p)) } catch (e2) {} $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false; m.textContent = "Đã lưu khóa nhưng chưa thử được: " + e.message } else m.textContent = "Chưa dùng được: " + e.message } finally { sv.disabled = false } };
-      $("#kd_del").onclick = () => { LS.set("kd_prov", null); try { sessionStorage.removeItem("kd_prov") } catch (e) {} $("#kd_key").value = ""; $("#kd_ks").textContent = "chưa có"; $("#kd_kmsg").textContent = "Đã xóa khóa khỏi máy này."; $("#kd_del").hidden = true };
+        const sv = $("#kd_save"); sv.disabled = true; m.textContent = "Đang thử khóa (tối đa 40 giây)..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!", { timeout: 40000 }); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? (window.K26?.store||sessionStorage).removeItem("kd_prov") : (window.K26?.store||sessionStorage).setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; estSoon(); $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { if (e.st === -3) { LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? (window.K26?.store||sessionStorage).removeItem("kd_prov") : (window.K26?.store||sessionStorage).setItem("kd_prov", JSON.stringify(p)) } catch (e2) {} $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false; m.textContent = "Đã lưu khóa nhưng chưa thử được: " + e.message } else m.textContent = "Chưa dùng được: " + e.message } finally { sv.disabled = false } };
+      $("#kd_del").onclick = () => { LS.set("kd_prov", null); try { (window.K26?.store||sessionStorage).removeItem("kd_prov") } catch (e) {} $("#kd_key").value = ""; $("#kd_ks").textContent = "chưa có"; $("#kd_kmsg").textContent = "Đã xóa khóa khỏi máy này."; $("#kd_del").hidden = true };
     }
     const ai = o.ai || (async (prompt, q) => { const p = myProv(); if (!p) { const d = $("#kd_set"); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }) } throw new Error("Hãy dán khóa AI ở mục Khóa AI của bạn (Gemini có gói miễn phí), hoặc chọn Dịch nhanh trên máy.") } return callOne(p, prompt, q) });
     const busy = on => { $("#kd_go").disabled = on; $("#kd_stop").hidden = !on; $("#kd_clr").disabled = on };
@@ -435,7 +437,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     /* Bộ nhớ đoạn đã dịch: mỗi đoạn gốc + cài đặt dịch (thể loại, bảng tên, văn phong, model, biên tập lần 2) -> bản dịch.
        Dịch lại thì đoạn nào không đổi được lấy từ đây, chỉ gửi đoạn mới hoặc đã sửa. Lưu trên máy này (IndexedDB), tối đa 4.000 đoạn. */
     const TMX = 4000; let TM = new Map(), tmT = 0, LAST = null;
-    const tmDb = (op, v) => new Promise(ok => { try { const r = indexedDB.open("kenrori-dich-tm", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onerror = () => ok(null);
+    const tmDb = (op, v) => new Promise(ok => { try { if(window.K26?.cafe)return ok(null); const r = indexedDB.open("kenrori-dich-tm", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onerror = () => ok(null);
       r.onsuccess = () => { const tx = r.result.transaction("p", op === "get" ? "readonly" : "readwrite"), os = tx.objectStore("p"), q = op === "get" ? os.get("all") : op === "del" ? os.delete("all") : os.put(v, "all"); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null) } } catch (e) { ok(null) } });
     const tmReady = tmDb("get").then(a => { if (Array.isArray(a)) TM = new Map(a); estSoon() });
     const tmSave = () => { clearTimeout(tmT); tmT = setTimeout(() => tmDb("put", [...TM]), 800) };
@@ -489,18 +491,25 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
         if (!BATCH) USED = { i: 0, o: 0, k: 0 };
         await tmReady; if(!resume)tmEdits(); LAST=null; out.value = "";
         const sys = optSys(src), rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
-        const P = paras(text), kb = tmBase(sys), K = P.map(p => hsh(kb + "\n" + p)), use = tmOn(), V = resume?.kb===kb ? resume.V.slice() : P.map((p, i) => use && TM.has(K[i]) ? TM.get(K[i]) : null), reused = V.filter(x => x != null).length;
+        const memory=story?.prompt(text,BK?.chapters[CUR]?.t)||"";
+        resume??=partial26?.text===text&&tmOn()?partial26:null;
+        const P = paras(text), kb = tmBase(sys+memory), K = P.map(p => hsh(kb + "\n" + p)), use = tmOn(), V = resume?.kb===kb ? resume.V.slice() : P.map((p, i) => use && TM.has(K[i]) ? TM.get(K[i]) : null), reused = V.filter(x => x != null).length;
         // Gom các đoạn chưa có bản dịch liền nhau thành từng nhóm, mỗi nhóm chia phần như cũ (khoảng 2.500 ký tự)
-        const jobs = []; for (let i = 0; i < P.length;) { if (V[i] != null) { i++; continue } let j = i; while (j < P.length && V[j] == null) j++; let at = i; for (const c of chunks(P.slice(i, j).join("\n\n"))) { const n = paras(c).length; jobs.push({ at, n, c }); at += n } i = j }
+        const jobs = []; for (let i = 0; i < P.length;) { if (V[i] != null) { i++; continue } let j = i; while (j < P.length && V[j] == null) j++; let at = i; for (const c of chunks(P.slice(i, j).join("\n\n"),story?K26.size(story.mode()):2500)) { const n = paras(c).length; jobs.push({ at, n, c }); at += n } i = j }
         const show = (k, live) => { out.value = V.map((x, i) => x != null ? x : k != null && i === k ? live : null).filter(x => x != null).join("\n\n") };
         const pre = BK && CUR >= 0 && BATCH ? `Chương ${BATCH}: ` : "", rs = reused ? `, dùng lại ${reused}/${P.length} đoạn đã dịch` : "";
         show();
-        for (let q = 0; q < jobs.length; q++) {
-          if (STOP) break; const { at, n, c } = jobs[q]; prog(pre + (jobs.length > 1 ? `đang dịch phần ${q + 1}/${jobs.length}${rs}...` : `đang dịch${rs}...`)); pbar((PBN + q / jobs.length) / PBT);
-          const pv = V.slice(0, at).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
+        const sequential=async(items,mode,stop,work)=>{for(const q of items){if(stop())break;await work(q,()=>{})}};
+        const started=Date.now();let completed=0;
+        await (window.K26?.pool||sequential)(jobs.map((_,i)=>i),()=>story?.mode(),()=>STOP,async(q,slow)=>{
+          if (STOP) return; const { at, n, c } = jobs[q]; prog(pre + (jobs.length > 1 ? `đang dịch phần ${q + 1}/${jobs.length}${rs}...` : `đang dịch${rs}...`)); pbar((PBN + q / jobs.length) / PBT);
+          const pv = (at&&V[at-1]==null?[]:V.slice(0, at)).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
           const ctx = at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-500)}\n[Đã dịch] …${pv.slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
           let t;
-          try { t = clean(await ai(ctx + c, { sys, onDelta: d => show(at, d) })); addU() }
+          try {
+            const ask=async part=>{const result=await ai(ctx+part,{sys:sys+memory,onDelta:d=>show(at,d)});addU();return result};
+            t=clean(await (story?K26.translate(c,ask,slow):ask(c)));
+          }
           catch (e) {
             checkpoint={kb,V,part:(q+1)+"/"+jobs.length,count:V.filter(x=>x!=null).length};
             if (e.needsManual) {
@@ -511,11 +520,15 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
             throw e;
           }
           if (rev && !STOP) { prog(pre + (jobs.length > 1 ? `Đang biên tập lại phần ${q + 1}/${jobs.length}...` : "Đang biên tập lại...")); let l2 = "";
-            try { const t2 = clean(await ai(`BẢN GỐC:\n${c}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 = d; show(at, l2) } })); addU(); if (t2.length > t.length * .6) t = quality?quality.choose(c,t,t2):t2 } catch (e) { if (e.st === 0) throw e } }
+            try { const t2 = clean(await ai(`BẢN GỐC:\n${c}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2+memory, onDelta: d => { l2 = d; show(at, l2) } })); addU(); if (t2.length > t.length * .6) t = quality?quality.choose(c,t,t2):t2 } catch (e) { if (e.st === 0) throw e } }
           // Bản dịch đủ số đoạn thì ghi từng đoạn vào bộ nhớ; lệch số đoạn thì giữ nguyên cả phần, không ghi nhớ
           const tp = paras(t); if (tp.length === n) tp.forEach((x, i) => { V[at + i] = x; tmSet(K[at + i], x) }); else { V[at] = t; for (let i = 1; i < n; i++) V[at + i] = "" }
-          show();
-        }
+          show();completed++;
+          partial26={text,kb,V};
+          prog(pre+completed+"/"+jobs.length+" phần · còn khoảng "+Math.ceil((Date.now()-started)/1000/completed*(jobs.length-completed))+" giây"+usedTxt());
+          story?.soon();
+        });
+        if(!STOP)partial26=null;
         const draft=V.filter(Boolean).join("\n\n");
         if(quality)V.forEach((x,i)=>{if(x)V[i]=quality.clean(P[i],x)});
         out.value = V.filter(x => x).join("\n\n");
@@ -531,13 +544,13 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
         if (!STOP && out.value.trim()) { saveCurrentChapter(); selectMobileTab("result") }
         prog((STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự${reused === P.length ? ". Cả bài đã dịch trước đó nên lấy lại ngay, không tốn token" : reused ? `. Dùng lại ${reused}/${P.length} đoạn đã dịch, chỉ gửi ${P.length - reused} đoạn` : ""}.`) + usedTxt()); if (!STOP && !quiet) vcRun(true);
         return !STOP;
-      } catch (e) { prog("Lỗi: " + e.message); if(!quiet||!e.needsManual)reportFailure(e,text,checkpoint); if (quiet) throw e; return false } finally { busy(false); if (!BATCH) pbar(null); keepW(); estSoon() }
+      } catch (e) { prog("Lỗi: " + e.message); if(checkpoint){checkpoint.V=checkpoint.V.slice();checkpoint.count=checkpoint.V.filter(x=>x!=null).length} if(!quiet||!e.needsManual)reportFailure(e,text,checkpoint); if (quiet) throw e; return false } finally { busy(false); story?.soon(); if (!BATCH) pbar(null); keepW(); estSoon() }
     }
     /* ---------- Nhập file, chia chương, dịch hàng loạt ---------- */
     let BK = null, CUR = -1, BATCH = "", PBN = 0, PBT = 1;
     const pbar = f => { const b = $("#kd_pb"); if (f == null) { b.hidden = true; return } b.hidden = false; b.firstChild.style.width = Math.max(2, Math.min(100, f * 100)).toFixed(1) + "%" };
     /* Lưu phiên làm việc: chữ đang dịch (localStorage) và cả bộ đã nhập (IndexedDB), tải lại trang không mất */
-    const idb = (op, v, key = "bk") => new Promise(ok => { try { const r = indexedDB.open("kenrori-dich", 1); r.onupgradeneeded = () => r.result.createObjectStore("w"); r.onerror = () => ok(null);
+    const idb = (op, v, key = "bk") => new Promise(ok => { try { if(window.K26?.cafe)return ok(null); const r = indexedDB.open("kenrori-dich", 1); r.onupgradeneeded = () => r.result.createObjectStore("w"); r.onerror = () => ok(null);
       r.onsuccess = () => { const db = r.result, tx = db.transaction("w", op === "get" ? "readonly" : "readwrite"), os = tx.objectStore("w"), q = op === "get" ? os.get(key) : op === "del" ? os.delete(key) : os.put(v, key); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null) } } catch (e) { ok(null) } });
     let kt = 0; const keepW = () => { clearTimeout(kt); kt = setTimeout(() => { const w = { i: inp.value, o: out.value }; if (w.i.length + w.o.length < 400000) LS.set("kd_work", w.i || w.o ? JSON.stringify(w) : null); if (BK) idb("put", { BK, CUR }); pjTouch() }, 600) };
     inp.addEventListener("input", keepW); out.addEventListener("input", keepW);
@@ -610,7 +623,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
     };
     const view = i => { clearFailure(); LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.manualDraft || c.out || ""; cnt(); bkDraw(); prog(c.manual ? `Cần dịch thủ công · ${c.manual}. Nhập bản dịch vào ô kết quả rồi bấm Xác nhận đã dịch.` : c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
     out.addEventListener("input", () => {
-      const c = BK?.chapters[CUR];
+      partial26=null; const c = BK?.chapters[CUR];
       if (!c || inp.value !== c.text) return;
       c.edited=true; if (c.manual) c.manualDraft = out.value;
       else if (c.out != null) c.out = out.value;
@@ -657,7 +670,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
           for (let n = 0; n < L.length; n++) { if (STOP) break; const c = L[n], i = C.indexOf(c); CUR = i; BATCH = `${n + 1}/${L.length}`; PBN = n; PBT = L.length; inp.value = c.text; out.value = ""; cnt(); bkDraw();
             try {
               if (!await runTr(true)) break;
-              c.out = out.value;
+              c.out = out.value; await story?.save();
             } catch (e) {
               if (!e.needsManual) throw e;
               c.manual = [e.code, e.manualPart].filter(Boolean).join(" · ");
@@ -755,7 +768,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
       $("#kd_pjd").disabled = false }
     function pjTouch() { if (!PJ) return; const a = pjL(), p = a.find(x => x.id === pjCur()); if (!p) return; Object.assign(p, pjMeta(), { at: Date.now() }); pjSetL(a); pjDraw() }
     const pjAutoName = t => { const a = pjL(), p = a.find(x => x.id === pjCur()); if (p && t && /^Dự án (đầu tiên|mới)( \d+)?$/.test(p.name)) { p.name = String(t).slice(0, 80); pjSetL(a); pjDraw() } };
-    const pjApply = s => { clearFailure(); s = s || {}; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, s.st || {}); st.gl = !!String(s.gl || "").trim(); sv();
+    const pjApply = s => { clearFailure(); partial26=null; story?.sync(); s = s || {}; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, s.st || {}); st.gl = !!String(s.gl || "").trim(); sv();
       [["kd_src", "src"], ["kd_genre", "genre"], ["kd_dlg", "dlg"], ["kd_hon", "hon"], ["kd_eng", "eng"]].forEach(([id, k]) => { const x = $("#" + id); if (!x) return; if (st[k] && [...x.options].some(op => op.value === st[k])) x.value = st[k]; else x.selectedIndex = 0 });
       $("#kd_rev").checked = !!st.rev; $("#kd_style").value = st.style || ""; $("#kd_gl").value = s.gl || ""; LS.set("kd_gl", s.gl || null); $("#kd_gl").closest("details").open = st.gl;
       if (!$("#kd_rvw").hidden) { RVW.toggle(); const b = $("#kd_rvb"); b.classList.remove("on"); b.setAttribute("aria-expanded", false) } $("#kd_vc").hidden = true;
@@ -808,6 +821,16 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
       pjTouch() };
     (async () => { try { const w = JSON.parse(LS.get("kd_work") || "null"); if (w && !inp.value && !out.value) { inp.value = w.i || ""; out.value = w.o || ""; cnt() } } catch (e) {}
       const r = await idb("get"); if (r && r.BK && !BK) { BK = r.BK; CUR = r.CUR; bkDraw(); $("#kd_fm").textContent = `Đã mở lại bộ "${BK.title}" từ lần trước (đã dịch ${BK.chapters.filter(c => c.out).length}/${BK.chapters.length} chương).` } pjInit(); qa?.sync(true) })();
+    story=window.K26?.mount($(".kq25")||$(".tdxg"),{
+      kind:admin?"quick":"reader",scope:()=>admin?"Dịch nhanh":pjCur()||"Bản dịch",label:()=>BK?.title?.slice(0,96)||"Bản dịch",
+      client:()=>admin?o.cloudClient?.():window.ST?.client(),ai,busy:()=>!!BATCH||$("#kd_go").disabled,
+      snapshot:()=>({...snap(),st:Object.fromEntries(["src","genre","dlg","hon","eng","rev","style","gl"].map(k=>[k,st[k]])),partial26,quality:qa?.export()}),
+      restore:s=>{pjApply(s);partial26=s.partial26;qa?.restore(s.quality);bkDraw()},
+      chapters:()=>BK?BK.chapters.map((c,i)=>({title:c.t,read:()=>c.out||c.text})):
+        [{title:"Bản hiện tại",read:()=>out.value||inp.value}]
+    });
+    el.addEventListener("input",e=>{if(!e.target.closest(".kt26")&&e.target.id!=="kd_key")story?.soon()});
+    $("#kd_file").addEventListener("change",()=>story?.soon());
     $("#kd_cp").onclick = async () => { if (!out.value) return; try { await navigator.clipboard.writeText(out.value); prog("Đã sao chép bản dịch.") } catch (e) { out.select(); document.execCommand("copy"); prog("Đã sao chép bản dịch.") } };
     $("#kd_dl").onclick = () => { if (!out.value.trim()) { prog("Chưa có bản dịch để tải."); return } const f = $("#kd_dlf").value; LS.set("kd_fmt", f);
       const c = BK && CUR >= 0 ? BK.chapters[CUR] : null, first = out.value.trim().split("\n")[0].trim(), t = c ? (c.tt || c.t) : (first.length <= 60 ? first : "Bản dịch");
