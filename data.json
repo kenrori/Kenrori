@@ -12180,6 +12180,41 @@
    "sched": "",
    "format": "Light Novel",
    "cover": "images/osananajimi-wa-sasoeba-itsu-de-mo-dekiru-kankei-bia-mxdwaf9r.jpg"
+  },
+  {
+   "slug": "shinmai-maou-no-keiyakusha",
+   "chapters": [],
+   "title": "Shinmai Maou No Keiyakusha",
+   "orig": "新妹魔王の契約者",
+   "alts": [
+    "Người Khế Ước Của Em Gái Tân Ma Vương"
+   ],
+   "artist": "Nekosuke Ookuma",
+   "author": "Tetsuto Uesu",
+   "country": "",
+   "age": "18",
+   "status": "Hoàn thành",
+   "genres": [
+    "Lãng mạn",
+    "Học đường",
+    "Fantasy",
+    "Ecchi",
+    "Romance",
+    "Action",
+    "Harem",
+    "Hành động"
+   ],
+   "desc": "",
+   "src": "",
+   "team": [
+    {
+     "r": "",
+     "n": "Darkwing - Valvrareteam"
+    }
+   ],
+   "prog": "13/13",
+   "sched": "",
+   "format": "Light Novel"
   }
  ],
  "manga": [
@@ -17476,5 +17511,5 @@
    "cloud": false
   }
  },
- "rev": 1797560634221
+ "rev": 1797561015839
 }
