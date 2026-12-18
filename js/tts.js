@@ -227,11 +227,25 @@
     const noVi = A.eng === "sys" && !sysVoice();
     const sub = need ? `Máy chưa có giọng tiếng Việt. Tải giọng nữ của web (${PIPER.mb} MB, chỉ tải một lần) để nghe?`
       : msg ? esc(msg) : `${playing ? "Đang đọc" : "Tạm dừng ở"} đoạn ${i + 1}/${n} · ${esc(engName(A.eng))}${noVi ? ' · <a href="#cai-dat/nghe">Máy chưa có giọng tiếng Việt</a>' : ""}`;
-    B.innerHTML = `<div class="ttsp" style="--p:${dlPct >= 0 ? dlPct : pct}%"></div><div class="ttsm"><span class="ttst"><b>${esc(A.title || "Chương này")}</b><small>${sub}</small></span>
+    const markup = `<div class="ttsp" style="--p:${dlPct >= 0 ? dlPct : pct}%"></div><div class="ttsm"><span class="ttst"><b>${esc(A.title || "Chương này")}</b><small>${sub}</small></span>
 <button type="button" class="ttsi" data-t="x" title="Tắt nghe truyện" aria-label="Tắt nghe truyện">${svg("x")}</button></div>
 ${need ? `<div class="ttsc"><button type="button" class="btn ttsdl" data-t="dl">Tải giọng và nghe</button><button type="button" class="ttsch" data-t="st">Chọn giọng khác</button></div>` : `<div class="ttsc"><button type="button" class="ttsch ttsvoice" data-t="voice" title="Chọn giọng đọc" aria-label="Đổi giọng đọc">${esc(engName(A.eng))}</button><button type="button" class="ttsch" data-t="rt" title="Tốc độ đọc" aria-label="Tốc độ đọc ${c.rate} lần">${(+c.rate).toString().replace(".", ",")}x</button>
 <button type="button" class="ttsi" data-t="pv" title="Đoạn trước" aria-label="Đoạn trước">${svg("prev")}</button><button type="button" class="ttsi big" data-t="pp" title="${playing ? "Tạm dừng" : "Đọc tiếp"}" aria-label="${playing ? "Tạm dừng" : "Đọc tiếp"}">${svg(playing ? "pause" : "play")}</button><button type="button" class="ttsi" data-t="nx" title="Đoạn sau" aria-label="Đoạn sau">${svg("next")}</button>
 <button type="button" class="ttsch" data-t="sl" title="Hẹn giờ tắt" aria-label="Hẹn giờ tắt: ${left}">${esc(left)}</button><button type="button" class="ttsi sm" data-t="st" title="Cài đặt nghe truyện" aria-label="Cài đặt nghe truyện">${svg("gear")}</button></div>`}`;
+    // Preserve the voice button and focus across progress redraws.
+    const controls = B.querySelector?.(".ttsc");
+    if (!need && controls?.querySelector('[data-t="voice"]')) {
+      const next = document.createElement("div");
+      next.innerHTML = markup;
+      B.querySelector(".ttsp").style.cssText = next.querySelector(".ttsp").style.cssText;
+      B.querySelector(".ttst").innerHTML = next.querySelector(".ttst").innerHTML;
+      for (const btn of next.querySelectorAll(".ttsc button")) {
+        const old = controls.querySelector('[data-t="' + btn.dataset.t + '"]');
+        if (!old) continue;
+        if (old.innerHTML !== btn.innerHTML) old.innerHTML = btn.innerHTML;
+        for (const a of btn.attributes) if(old.getAttribute(a.name)!==a.value) old.setAttribute(a.name,a.value);
+      }
+    } else B.innerHTML = markup;
     dockRefresh?.();
     msg = m !== undefined && /chuyển|hết giờ|hết chương|đăng nhập|hết lượt|bận|lỗi|chặn|không/i.test(m) ? msg : dlPct >= 0 ? msg : "";
     try { if (navigator.mediaSession) navigator.mediaSession.playbackState = playing ? "playing" : "paused" } catch (e) {}
