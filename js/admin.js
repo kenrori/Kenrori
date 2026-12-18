@@ -105,22 +105,72 @@ const feedXml = () => {
 /* Viết hoa chữ cái đầu mỗi chữ trong tên truyện và tên chương (khi bật "Cách hiện tên"). Chạy mỗi lần lưu. */
 const tcap = t => typeof t === "string" ? t.split(/(\s+)/).map(w => w.replace(/^([^\p{L}\p{N}]*)(\p{Ll})/u, (m, a, b) => a + b.toLocaleUpperCase("vi"))).join("") : t;
 function tcapAll() { let n = 0; for (const k of Object.values(KEYS)) for (const s of data[k] || []) { const t = tcap(s.title); if (t !== s.title) { s.title = t; n++ } for (const c of s.chapters || []) { const u = tcap(c.t); if (u !== c.t) { c.t = u; n++ } } } return n }
-/* ===== Báo chương mới lên Discord (webhook khóa bằng PIN, chỉ lưu trên máy này) ===== */
+/* ===== Báo chương mới lên Discord (webhook theo tài khoản hoặc bản cục bộ khóa PIN) ===== */
 const DCRX = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+(?:\?thread_id=\d+)?$/;
 // Tìm link webhook trong chữ đã dán (kể cả có khoảng trắng, dấu / cuối, /api/v10/ hay ?thread_id=...), trả về dạng chuẩn
 const dcParse = raw => { const m = /https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/(\d+)\/([\w-]+)\/?(?:\?[^\s]*)?/.exec(String(raw || "").replace(/\s+/g, "")); if (!m) return ""; const th = /[?&]thread_id=(\d+)/.exec(m[0]); return `https://discord.com/api/webhooks/${m[1]}/${m[2]}${th ? "?thread_id=" + th[1] : ""}` };
 let DCW = null, DCK = null, DCHOLD = false; // DCW: {url, on, all}; DCK: các chương đã biết, để chỉ báo chương mới
 const dcId = (s, c) => s.slug + "|" + (c.ck || c.file || (c.pages && c.pages[0]) || ((c.vol || "") + "/" + c.t));
 function dcKnown() { DCK = new Set(); for (const k of Object.values(KEYS)) for (const s of data[k] || []) for (const c of s.chapters || []) DCK.add(dcId(s, c)) }
-async function dcLoad() { DCW = null; try { const o = JSON.parse(ls.get("dcwh") || "null"); if (o && sessionPin) DCW = JSON.parse(await unseal(sessionPin, o)) } catch (e) {} dcUI() }
-function dcUI() {
-  if (!$("#dc_url")) return; const on = !!(DCW && DCW.url);
-  $("#dc_url").value = ""; $("#dc_url").placeholder = on ? "Đã lưu một webhook trên máy này. Dán link mới để thay." : "https://discord.com/api/webhooks/...";
-  $("#dc_on").checked = !DCW || DCW.on !== false; $("#dc_all").checked = !!(DCW && DCW.all);
-  $("#dc_st").textContent = on ? (DCW.on === false ? "Đang tắt" : "Đang bật: mỗi lần đăng chương sẽ báo lên Discord") : "Chưa cài"; $("#dc_st").className = "dcst" + (on && DCW.on !== false ? " on" : "");
-  $("#dc_test").disabled = $("#dc_del").disabled = !on;
+let dcOwner="",dcMode="loading",dcReady=Promise.resolve();
+async function dcRemote(action,options={}){
+  const sb=await client26();
+  const user=(await sb?.auth.getSession())?.data?.session?.user;
+  if(!user||user.id!==dcOwner)throw Error("Tài khoản đã thay đổi. Đăng nhập lại để tải webhook.");
+  const {data:res,error}=await sb.functions.invoke("discord-notify",{body:{...options,action,revision:DCW?.revision||null}});
+  if(error){
+    const status=error.context?.status;
+    throw Error(status===409?"Cấu hình Discord đã đổi trên máy khác. Bấm Tải lại.":status===403?"Cần tài khoản quản trị Kenrori.":"Chưa kết nối được kho Discord. Bấm Tải lại.");
+  }
+  if(!res||res.error)throw Error("Chưa nhận được xác nhận từ kho Discord.");
+  return res;
 }
-async function dcSend(body) {
+function dcFromServer(res){
+  return res.configured?{remote:true,revision:res.revision,on:res.on,all:res.all}:null;
+}
+async function dcLoad(){
+  dcMode="loading";DCW=null;dcOwner="";dcUI();dcErr("");
+  let old=null;
+  try{
+    const encrypted=JSON.parse(ls.get("dcwh")||"null");
+    if(encrypted&&sessionPin){
+      const obj=JSON.parse(await unseal(sessionPin,encrypted));
+      if(DCRX.test(obj.url))old=obj;
+    }
+  }catch{}
+  try{
+    const sb=await client26();
+    const user=(await sb?.auth.getSession())?.data?.session?.user;
+    if(!user){dcMode="local";DCW=old}
+    else{
+      dcOwner=user.id;
+      const res=await dcRemote("status");
+      dcMode="account";DCW=dcFromServer(res)||old;
+
+    }
+  }catch(e){dcMode="error";dcErr(e.message)}
+  dcUI();
+}
+function dcUI(){
+  if(!$("#dc_url"))return;
+  const on=!!DCW,cloud=dcMode==="account";
+  $("#dc_url").value="";
+  $("#dc_url").placeholder=on?"Đã cấu hình. Chỉ dán nếu muốn thay webhook.":"https://discord.com/api/webhooks/...";
+  $("#dc_on").checked=DCW?.on!==false;$("#dc_all").checked=!!DCW?.all;
+  $("#dc_st").textContent=dcMode==="loading"?"Đang tải…":dcMode==="error"?"Chưa tải được cấu hình":
+    (on?(DCW.on?"Đang bật":"Đang tắt"):"Chưa cài")+" · "+
+    (DCW?.remote?"Đã lưu theo tài khoản":cloud?(on?"Có bản trên máy. Bấm Lưu theo tài khoản để chuyển.":"Sẵn sàng lưu theo tài khoản"):"Chỉ trên máy này. Đăng nhập tài khoản quản trị Kenrori để đồng bộ.");
+  $("#dc_st").className="dcst"+(DCW?.on?" on":"");
+  $("#dc_save").textContent=cloud?"Lưu theo tài khoản":"Lưu trên máy này";
+  $("#dc_save").disabled=dcMode==="loading"||dcMode==="error";
+  $("#dc_reload").disabled=dcMode==="loading";
+  $("#dc_test").disabled=$("#dc_del").disabled=!on;
+}
+async function dcSend(body,test=false){
+  if(DCW.remote){
+    const r=await dcRemote(test?"test":"send",{username:body.username,embeds:body.embeds});
+    if(!r.ok)throw Error("Discord trả lỗi "+r.status);return;
+  }
   const r = await fetch(DCW.url + (DCW.url.includes("?") ? "&" : "?") + "wait=true", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(r.status === 404 ? "Webhook không còn tồn tại (có thể đã bị xóa trong Discord)" : "Discord trả lỗi " + r.status);
 }
@@ -128,7 +178,7 @@ const absU = u => !u ? "" : /^https?:\/\//.test(u) ? u : siteBase() + u.replace(
 async function dcNotify() {
   if (DCHOLD) return; if (!DCK) return dcKnown(); const fresh = new Map();
   for (const [k, kind] of [["novels", "novel"], ["manga", "manga"]]) for (const s of data[k] || []) s.chapters.forEach((c, j) => { const id = dcId(s, c); if (!DCK.has(id)) { DCK.add(id); if (!fresh.has(s)) fresh.set(s, { kind, L: [] }); fresh.get(s).L.push([c, j]) } });
-  if (!fresh.size || !DCW || !DCW.url || DCW.on === false) return;
+  if(!fresh.size)return; await dcReady; if(dcMode==="error"){log("Đã lưu chương nhưng chưa tải được cấu hình Discord.");return} if(!DCW?.on)return;
   const S = data.site || {}, col = { novel: 0xff00ff, manga: 0x2bb6a3 };
   const embeds = [...fresh].slice(0, 10).map(([s, { kind, L }]) => {
     const base = siteBase() + `#${kind}/${s.slug}`, head = L.slice(0, 8).map(([c, j]) => `[${(c.vol ? c.vol + " · " : "") + c.t}](${base}/${j})`).join("\n");
@@ -224,7 +274,7 @@ async function connect(c, after) {
     if (cfg.only) { document.querySelectorAll("#tabs button[data-k]").forEach(b => { if (!["dash", "ws", "dich"].includes(b.dataset.k)) b.hidden = true }); document.querySelectorAll("#tabs .tg").forEach(g => g.hidden = true); $("#ws_new").hidden = true; document.body.classList.add("only") }
     if (after) await after();
     $("#login").hidden = $("#setup").hidden = true; $("#bye").hidden = false; $("#app").hidden = false; $("#gate").hidden = true; $("#c_date").value = $("#j_date").value = $("#t_date").value = new Date().toISOString().slice(0, 10);
-    fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcLoad(); r2Load(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
+    fillSel(); manage(); siteLoad(); trLoadKey(); glLoad(); dcKnown(); dcReady=dcLoad(); r2Load(); relUI(); log("✅ Đã đăng nhập. Chọn mục cần thêm."); deepLink();
   });
 }
 /* ----- Nhớ đăng nhập: PIN được mã hóa bằng một khóa không xuất ra được (giữ trong IndexedDB của trình duyệt),
@@ -2421,17 +2471,39 @@ $("#mb_go").onclick = () => run(async () => {
 ["c_title", "c_vol", "c_text"].forEach(id => $("#" + id)?.addEventListener("input", chdSave));
 const dcErr = m => { const e = $("#dc_err"); if (e) { e.textContent = m || ""; e.hidden = !m } };
 $("#dc_url") && $("#dc_url").addEventListener("input", () => dcErr(""));
-$("#dc_save") && ($("#dc_save").onclick = () => run(async () => {
-  try {
-    if (!sessionPin) throw new Error("Hãy đăng xuất rồi đăng nhập lại bằng PIN để lưu webhook.");
+$("#dc_reload").onclick=()=>{dcReady=dcLoad()};
+$("#dc_save").onclick=()=>run(async()=>{
+  try{
     needHttps();
-    const raw = $("#dc_url").value.trim(); if (!raw && !(DCW && DCW.url)) throw new Error("Hãy dán link webhook Discord vào ô trên.");
-    const u = raw ? dcParse(raw) : ""; if (raw && !u) throw new Error("Đây không phải link webhook Discord. Link đúng có dạng https://discord.com/api/webhooks/số/mã. Trong Discord: Cài đặt kênh > Tích hợp > Webhook > chọn webhook > Sao chép URL Webhook.");
-    DCW = { url: u || DCW.url, on: $("#dc_on").checked, all: $("#dc_all").checked }; ls.set("dcwh", JSON.stringify(await seal(sessionPin, JSON.stringify(DCW)))); dcErr(""); log("✅ Đã lưu webhook trên máy này. Bấm Gửi tin thử để kiểm tra.");
-  } catch (e) { dcErr(e.message); throw e }
-}).then(dcUI));
-$("#dc_test") && ($("#dc_test").onclick = () => run(async () => { if (!DCW || !DCW.url) throw new Error("Chưa có webhook"); dcErr(""); const S = data.site || {}; await dcSend({ username: (S.about && S.about.name) || "Kenrori", embeds: [{ title: "Thử kết nối", description: "Nếu bạn thấy tin này, web sẽ tự báo vào kênh này mỗi khi đăng chương mới.", url: siteBase(), color: 0xff00ff }] }); log("✅ Đã gửi tin thử. Mở Discord để xem.") }).then(dcUI));
-$("#dc_del") && ($("#dc_del").onclick = () => { if (!confirm("Xóa webhook Discord khỏi máy này?")) return; ls.del("dcwh"); DCW = null; dcUI(); log("✅ Đã xóa webhook.") });
+    const raw=$("#dc_url").value.trim(),url=raw?dcParse(raw):DCW?.url;
+    if(raw&&!url)throw Error("Link webhook Discord không hợp lệ.");
+    if(!url&&!DCW?.remote)throw Error("Hãy dán link webhook Discord.");
+    const settings={on:$("#dc_on").checked,all:$("#dc_all").checked};
+    if(dcMode==="account"){
+      const saved=dcFromServer(await dcRemote("save",{...settings,url}));
+      if(!saved)throw Error("Chưa lưu được webhook.");
+      DCW=saved;ls.del("dcwh");
+    }else{
+      if(dcMode!=="local"||!sessionPin)throw Error("Tải lại tài khoản trước khi lưu.");
+      const local={...settings,url};
+      if(!lsTry("dcwh",JSON.stringify(await seal(sessionPin,JSON.stringify(local)))))throw Error("Không thể lưu trên máy.");
+      DCW=local;
+    }
+    dcErr("");dcUI();log(DCW.remote?"✅ Đã lưu webhook theo tài khoản.":"Đã lưu trên máy này.");
+  }catch(e){dcErr(e.message);throw e}
+});
+$("#dc_test").onclick=()=>run(async()=>{
+  if(!DCW)throw Error("Chưa có webhook");dcErr("");
+  await dcSend({username:data.site?.about?.name||"Kenrori",embeds:[{title:"Thử kết nối",description:"Kenrori đã kết nối với Discord.",url:siteBase(),color:0xff00ff}]},true);
+  log("✅ Đã gửi tin thử.");
+});
+$("#dc_del").onclick=async()=>{
+  if(!DCW||!confirm(DCW.remote?"Xóa cấu hình webhook của tài khoản trên mọi máy?":"Xóa webhook trên máy này?"))return;
+  await run(async()=>{
+    if(DCW.remote)await dcRemote("delete");
+    else ls.del("dcwh");DCW=null;dcErr("");log("Đã xóa cấu hình webhook.");
+  });dcUI();
+};
 
 /* ===== Dấu trang xuất chương từ Hako ===== */
 let HKC = null;
