@@ -13246,7 +13246,8 @@
    "format": "Light Novel",
    "cover": "images/shinmai-maou-no-keiyakusha-bia-mxsdtobc.jpg",
    "vc": {
-    "Tập 1": "images/shinmai-maou-no-keiyakusha-tap-1-mxsesmmt.jpg"
+    "Tập 1": "images/shinmai-maou-no-keiyakusha-tap-1-mxsesmmt.jpg",
+    "Tập 2": "images/shinmai-maou-no-keiyakusha-tap-2-mxsesvsh.jpg"
    }
   }
  ],
@@ -18544,5 +18545,5 @@
    "cloud": false
   }
  },
- "rev": 1797563331174
+ "rev": 1797563343065
 }
