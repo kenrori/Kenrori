@@ -1119,33 +1119,48 @@ $("#i_titles").onclick = async () => {
 };
 async function impTrOne(x, n, N, t0) {
   const src = (x.orig || x).body.map(l => { const m = IMGM.exec(l); return m ? `[img:${m[1]}]` : l }).join("\n"), fast = $("#t_mode").value === "fast";
-  const memory=import26.prompt(src,x.t), block=(!$("#i_retry25").checked&&x.resume26?.block)||K26.size(import26.mode());
-  const cs = chunks(trPre(src), block), key = "itr:260:" + hashS(JSON.stringify([src,trSlug,memory,block,iq.prompt(x.t),TRSET.map(id=>$("#"+id).value),$("#t_notes").value,$("#i_tbr").checked])) + ":" + cs.length, C = (!$("#i_retry25").checked && (x.resume26?.key===key?x.resume26.C:lsJ(key))) || { parts: [] }, name = `Chương ${n + 1}/${N} "${x.t.slice(0, 40)}"`;
+  const held=x.resume26?.C?.external;
+  const memory=import26.prompt(src,x.t), block=((held||!$("#i_retry25").checked)&&x.resume26?.block)||K26.size(import26.mode());
+  const cs = chunks(trPre(src), block), key = "itr:260:" + hashS(JSON.stringify([src,trSlug,memory,block,iq.prompt(x.t),TRSET.map(id=>$("#"+id).value),$("#t_notes").value,$("#i_tbr").checked])) + ":" + cs.length, C = held?x.resume26.C:(!$("#i_retry25").checked && (x.resume26?.key===key?x.resume26.C:lsJ(key))) || { parts: [] }, name = `Chương ${n + 1}/${N} "${x.t.slice(0, 40)}"`;
   if (!cs.length) return true;
-  if ($("#i_tbr").checked && !C.brief) {
+  if (!held && $("#i_tbr").checked && !C.brief) {
     iProg(`${name}: đang đọc trước để chốt nhân vật và xưng hô...`);
     try { await trBrief(trPre(src)); C.brief = $("#t_brief").value; const k = glAddFrom(C.brief); if (k) log(`Thêm ${k} tên mới vào bảng tên từ ${x.t.slice(0, 40)}.`); lsTry(key, JSON.stringify(C)) } catch (e) { log("Bỏ qua bước đọc trước của " + x.t.slice(0, 40) + ": " + e.message) }
   }
   $("#t_brief").value = C.brief || ""; const sys = trSys(iq,x.t,src)+memory, pol = $("#t_pol2").checked;
   x.resume26={key,C,block};
   const started=Date.now(),initial=C.parts.filter(Boolean).length;
-  await K26.pool(cs.map((_,k)=>k).filter(k=>!C.parts[k]),import26.mode,()=>trStop,async(k,slow)=>{
+  await K26.pool(cs.map((_,k)=>k).filter(k=>!C.parts[k]&&!C.external?.[k]),import26.mode,()=>trStop,async(k,slow)=>{
     const count=C.parts.filter(Boolean).length;
     const eta=count>initial?Math.round((Date.now()-started)/1000/(count-initial)*(cs.length-count)):null;
     x.trp = `Đang dịch ${k + 1}/${cs.length}`; impRender();
     iProg(`${name}: phần ${k + 1}/${cs.length}${eta!=null?", còn khoảng "+eta+" giây":""}, đã chạy ${trSec(t0)}${trLastBy ? ". Dịch vụ: " + trLastBy : ""}`);
-    const ctx = C.parts[k - 1] ? trParas(C.parts[k - 1]).slice(-3).join("\n").slice(-900) : (cs[k-1]||"").slice(-900);
+    const ctx = C.external?.[k-1]?"":C.parts[k - 1] ? trParas(C.parts[k - 1]).slice(-3).join("\n").slice(-900) : (cs[k-1]||"").slice(-900);
     let t;
     try { t = await K26.translate(cs[k],part=>gem(trUser(part,ctx),{sys,onRate:slow}),slow) }
     catch (e) {
-      if (e.needsManual) e.manualPart = `phần ${k + 1}/${cs.length}`;
+      if(e.needsManual){
+        (C.external??={})[k]={code:e.code||"MANUAL",draft:""};
+        x.orig??={t:x.t,body:x.body,w:x.w};
+        x.manual="Chờ nhập ngoài";x.on=false;
+        import26.soon();return;
+      }
       throw e;
     }
     if (pol && !trStop && (import26.mode()==="careful"||Q25.inspect(cs[k],t).length)) { try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys })) } catch (e) {} }
-    C.parts[k] = trClean(t); if (!lsTry(key, JSON.stringify(C)) && !impTrOne.warn) { impTrOne.warn = 1; log("Bộ nhớ trình duyệt đã đầy, phần đã dịch chỉ giữ tới khi đóng trang. Nhớ đăng trước khi đóng.") }
+    C.parts[k] = trClean(t); if (!C.external && !lsTry(key, JSON.stringify(C)) && !impTrOne.warn) { impTrOne.warn = 1; log("Bộ nhớ trình duyệt đã đầy, phần đã dịch chỉ giữ tới khi đóng trang. Nhớ đăng trước khi đóng.") }
     import26.soon();
   });
+  if(C.external&&Object.keys(C.external).length){
+    const failed=Object.keys(C.external).map(k=>Number(k)+1).join(", ");
+    throw Object.assign(Error("Chờ nhập ngoài"),{needsManual:true,code:"Nhập ngoài",manualPart:"phần "+failed+"/"+cs.length});
+  }
   if(cs.some((_,i)=>!C.parts[i]))return false;
+  return finish261(x,src,C);
+}
+async function finish261(x,src,C){
+  if(C.locked){x.ed=1;x.externalLocked=true;x.on=false;delete x.manual}
+
   delete x.resume26;
   // Ghép bản dịch, đưa ảnh về đúng chỗ (ảnh AI làm rơi thì đặt lại theo vị trí tương ứng)
   const draft=C.parts.join("\n\n"); let out = trParas(Q25.clean(src,draft)); const seen = new Set();
@@ -1153,14 +1168,14 @@ async function impTrOne(x, n, N, t0) {
   const sb = (x.orig || x).body;
   x.imgs.forEach((_, j) => { if (seen.has(j)) return; const at = sb.findIndex(l => l === "\u0000IMG" + j); out.splice(Math.round(Math.max(0, at) / Math.max(1, sb.length) * out.length), 0, "\u0000IMG" + j) });
   x.orig ??= { t: x.t, body: x.body, w: x.w }; x.body = out; x.w = out.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length; x.tr = 1; delete x.trp;
-  await iq.check(src,draft,gem,str=>{const i=IMP.indexOf(x);if(i>=0&&!IE){ieOpen(i);Q25.focus($("#ie_text"),str)}},x.t,()=>trStop);
+  await iq.check(src,draft,C.locked?null:gem,str=>{const i=IMP.indexOf(x);if(i>=0&&!IE){ieOpen(i);Q25.focus($("#ie_text"),str)}},x.t,()=>trStop);
   return true;
 }
 $("#i_tgo").onclick = async () => {
   if (impTrOn) return; impTrSync();
   if (!PROV.some(p => p.on)) return log("❌ Chưa bật dịch vụ AI nào. Bấm nút AI ở góc trên để thêm key (Gemini có gói miễn phí).");
-  const L = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && x.type === "text" && (!x.tr || ($("#i_retry25").checked && !x.ed)) && !x.manual);
-  if (!L.length) return log(IMP.some(x => x.manual && x.on) ? "Chương cần dịch thủ công đã được bỏ qua. Bấm Sửa để nhập bản dịch." : IMP.some(x => x.tr) ? "Các chương đã chọn đều đã dịch xong." : "Hãy chọn ít nhất một chương chữ để dịch.");
+  const L = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && x.type === "text" && (!x.tr || ($("#i_retry25").checked && !x.ed)) && !x.manual && !x.externalLocked);
+  if (!L.length) return log(IMP.some(x => x.manual && x.on) ? "Chương cần dịch thủ công đã được bỏ qua. Bấm Xử lý phần bị lỗi để nhập bản dịch." : IMP.some(x => x.tr) ? "Các chương đã chọn đều đã dịch xong." : "Hãy chọn ít nhất một chương chữ để dịch.");
   const fast = $("#t_mode").value === "fast", chars = L.reduce((a, [x]) => a + x.body.filter(l => !IMGM.test(l)).join("").length, 0);
   const LT = impTitleQueue();
   const calls = L.reduce((a, [x]) => a + chunks(trPre(x.body.join("\n")), K26.size(import26.mode())).length, 0) * ($("#t_pol2").checked ? 2 : 1) + ($("#i_tbr").checked ? L.length : 0) + Math.ceil(LT.length/12);
@@ -1190,15 +1205,15 @@ $("#i_tgo").onclick = async () => {
   const left = L.length - ok - manual;
   const missingTitles = LT.filter(b=>b.x.titleIssue).length;
   if (missingTitles) log(`Còn ${missingTitles} tên chưa dịch. Bấm Chỉ dịch tên chương để thử lại.`);
-  if (manual) log(`${manual} chương cần dịch thủ công. Bấm Sửa để nhập bản dịch, sau đó chọn lại để đăng.`);
+  if (manual) log(`${manual} chương cần dịch thủ công. Bấm Xử lý phần bị lỗi để nhập bản dịch, sau đó chọn lại để đăng.`);
   if (err) { iProg(`❌ ${err.message} Đã dịch xong ${ok}/${L.length} chương, bấm Dịch các chương đã chọn để dịch tiếp.`); log("❌ " + err.message) }
-  else if (manual && !left) iProg(`Đã dịch ${ok}/${L.length} chương. Cần dịch thủ công ${manual} chương. Bấm Sửa ở chương được đánh dấu.`);
+  else if (manual && !left) iProg(`Đã dịch ${ok}/${L.length} chương. Cần dịch thủ công ${manual} chương. Bấm Xử lý phần bị lỗi.`);
   else if (left) iProg(`Đã dừng. Xong ${ok}/${L.length} chương, bấm Dịch các chương đã chọn để dịch tiếp.`);
   else if (missingTitles) iProg(`Đã dịch nội dung ${ok} chương. Còn ${missingTitles} tên chưa dịch. Bấm Chỉ dịch tên chương.`);
   else { iProg(`✅ Đã dịch xong ${ok} chương trong ${trSec(t0)}. Bấm Xem ở từng chương để đọc soát, rồi bấm Đăng các chương đã chọn.`); log(`✅ Đã dịch ${ok} chương. Nhớ bấm Lưu bảng tên lên repo trong mục Dịch chương nếu muốn giữ bảng tên mới.`) }
 };
 $("#i_tstop").onclick = () => { trStop = true; iProg("Đang dừng sau khi xong phần đang dịch...") };
-$("#i_tundo").onclick = () => { if (impTrOn || !confirm("Bỏ bản dịch của tất cả chương và trở về bản gốc? (Phần đã dịch vẫn được nhớ, bấm Dịch lại sẽ lấy ra ngay.)")) return; IMP.forEach(x => { if (x.orig) { x.t = x.orig.t; x.body = x.orig.body; x.w = x.orig.w; delete x.orig; delete x.tr; delete x.titleDone; delete x.titleIssue; delete x.manual } }); impRender(); impTrSync(); iProg("") };
+$("#i_tundo").onclick = () => { if (impTrOn || !confirm("Bỏ bản dịch chưa khóa và trở về bản gốc? (Phần đã dịch vẫn được nhớ, bấm Dịch lại sẽ lấy ra ngay.)")) return; IMP.forEach(x => { if (x.orig&&!x.externalLocked&&!x.resume26?.C?.locked) { x.t = x.orig.t; x.body = x.orig.body; x.w = x.orig.w; delete x.orig; delete x.tr; delete x.titleDone; delete x.titleIssue; delete x.manual;delete x.resume26;delete x.externalLocked } }); impRender(); impTrSync(); import26.soon(); iProg("") };
 $("#i_ser").addEventListener("change", impTrSync);
 /* ===== Bộ đồ thêm cho trợ lý Kiku ===== */
 function kkoRender() {
@@ -1486,24 +1501,25 @@ function callOne(p, prompt, o = {}) {
 async function gem(prompt, o = {}) {
   const L = PROV.map((p, i) => [p, i]).filter(([p]) => p.on);
   if (!L.length) throw new Error("Chưa có dịch vụ AI nào đang bật. Bấm nút AI ở góc trên để thêm.");
-  const errs = new Map();
-  for (let round = 0; round < 3; round++) {
-    for (const [p, i] of L) {
-      if ((pvCool[i] || 0) > Date.now()) continue;
-      try { const t = await callOne(p, prompt, { ...o, managedRetry: true }); trLastBy = pvName(p); return t }
-      catch (e) {
-        if(e.st===429)o.onRate?.();
-        if (e.partial || e.code) {
-          e.message = pvName(p) + ": " + e.message;
-          throw e;
-        }
-        errs.set(i, pvName(p) + ": " + e.message); pvCool[i] = Date.now() + (e.st === 429 || e.st >= 500 || e.st === 0 || e.st === -2 ? 60e3 : e.st === -1 ? 0 : 600e3); if (trStop) throw new Error([...errs.values()].join(" | ")) }
+  const attempt=async()=>{
+    let last;
+    for(const [p] of L){
+      if(o.cancel?.())throw Error("Đã dừng");
+      try{
+        const t=await callOne(p,prompt,{...o,managedRetry:true});
+        trLastBy=pvName(p);return t;
+      }catch(e){
+        if([429,502,503,504,529].includes(e.st))o.onRate?.();
+        e.message=pvName(p)+": "+e.message;
+        if(e.partial||e.needsManual||e.code&&![429,500,502,503,504,529].includes(e.st))throw e;
+        if(!last||[502,503,504,529].includes(e.st))last=e;
+      }
     }
-    const wait = Math.ceil((Math.min(...L.map(([, i]) => pvCool[i] || 0)) - Date.now()) / 1000);
-    if (wait > 90 || trStop || round === 2) break;
-    for (let s = Math.max(wait, 1); s > 0 && !trStop; s--) { $("#t_prog").textContent = `Các dịch vụ đang bận hoặc hết hạn mức, thử lại sau ${s}s...`; await new Promise(z => setTimeout(z, 1000)) }
-  }
-  throw new Error([...errs.values()].join(" | ") || "Tất cả dịch vụ đang tạm khóa, thử lại sau ít phút.");
+    throw last;
+  };
+  if(o.outerRetry)return attempt();
+  return K26.recover(attempt,{rate:true,cancel:o.cancel||(()=>trStop&& (impTrOn||$("#t_out").readOnly)),
+    notice:o.notice||(m=>impTrOn?iProg(m):$("#t_prog").textContent=m)});
 }
 /* ===== Dịch: lời dặn cho AI ===== */
 const TRG = {
@@ -2236,6 +2252,7 @@ function impVols(segs, name, s, carry) {
   return { n: last ?? n, src, vols: [...new Set(segs.map(g => g.vol).filter(Boolean))] };
 }
 function impRender() {
+  window.parts261?.refresh();
   const sel = IMP.filter(x => x.on), lost = IMP.filter(x => x.type === "text" && x.imgs.length).reduce((a, x) => a + x.imgs.length, 0);
   $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
   $("#i_note").textContent = [IMPINFO, lost ? `Có ${lost} ảnh nằm giữa các chương chữ, sẽ được đăng kèm ngay tại vị trí đó trong chương. Ảnh nằm riêng trong phần "Minh họa" được đăng thành chương minh họa.` : ""].filter(Boolean).join(" ");
@@ -2277,13 +2294,13 @@ $("#i_list").addEventListener("input", e => { const t = e.target; if (t.dataset.
 $("#i_list").addEventListener("change", e => { const t = e.target; if (t.dataset.ion != null) { IMP[+t.dataset.ion].on = t.checked; t.closest(".irow").classList.toggle("off", !t.checked); $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${IMP.filter(x => x.on).length} để đăng` } });
 $("#i_list").addEventListener("click", e => { const bm = e.target.closest("button[data-imu]"); if (bm) { const i = +bm.dataset.imu; impMerge(i - 1, i); impRender(); return log(`✅ Đã gộp vào "${IMP[i - 1].t}"`) } const be = e.target.closest("button[data-ied]"); if (be) return ieOpen(+be.dataset.ied); const b = e.target.closest("button[data-ipv]"); if (!b) return; const x = IMP[+b.dataset.ipv]; x.type === "img" ? preview({ title: x.t, vol: x.vol, imgs: x.imgs }) : preview({ title: x.t, vol: x.vol, text: x.body.map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) });
 // Gộp phần b vào cuối phần a (khi web chia nhầm một chương thành nhiều phần). Dòng bị lấy làm tên phần b được trả lại vào nội dung.
-function impMerge(a, b) { const A = IMP[a], B = IMP[b], off = A.imgs.length, wc = L => L.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length;
+function impMerge(a, b) { if([IMP[a],IMP[b]].some(x=>x.manual||x.resume26))return log("Xử lý các phần còn thiếu trước khi gộp."); const A = IMP[a], B = IMP[b], off = A.imgs.length, wc = L => L.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length;
   const join = (ab, bb, bt) => [...ab, ...(bt ? [bt] : []), ...bb.map(l => l[0] === "\u0000" ? "\u0000IMG" + (off + +l.slice(4)) : l)];
   if (A.orig || B.orig) { const ao = A.orig || A, bo = B.orig || B, body = join(ao.body, bo.body, B.pre ? "" : bo.t); A.orig = { t: ao.t, body, w: wc(body) } }
   A.body = join(A.body, B.body, B.pre ? "" : B.t); A.imgs = [...A.imgs, ...B.imgs]; A.w = wc(A.body); A.type = "text"; A.on = A.on || B.on;
   if (B.manual) A.manual = B.manual;
   if (!(A.tr && B.tr)) delete A.tr; delete A.vc; if (B.ed) A.ed = 1; IMP.splice(b, 1) }
-$("#i_mrg").onclick = () => { const T = IMP.filter(x => x.on && x.type !== "img"); if (T.length < 2) return log("❌ Chọn ít nhất 2 phần chữ để gộp");
+$("#i_mrg").onclick = () => { const T = IMP.filter(x => x.on && x.type !== "img"); if(T.some(x=>x.manual||x.resume26))return log("Xử lý các phần còn thiếu trước khi gộp."); if (T.length < 2) return log("❌ Chọn ít nhất 2 phần chữ để gộp");
   if (!confirm(`Gộp ${T.length} phần đã chọn thành một chương, lấy tên "${T[0].t}"?`)) return;
   for (const x of T.slice(1)) { IMP.splice(IMP.indexOf(x), 1); const a = IMP.indexOf(T[0]); IMP.splice(a + 1, 0, x); impMerge(a, a + 1) } // nối theo đúng thứ tự
   impRender(); log(`✅ Đã gộp thành 1 chương: ${T[0].w.toLocaleString("vi-VN")} chữ`) };
@@ -3107,7 +3124,7 @@ $("#ie_ok").onclick = () => {
     if (x.manual && B.some(l => l.trim() && l[0] !== "\u0000") &&
         B.join("\n") !== x.orig.body.join("\n") &&
         confirm("Bạn đã dịch xong toàn bộ chương này? Chọn OK để bỏ đánh dấu. Hủy để chỉ lưu nháp.")) {
-      delete x.manual;
+      delete x.manual;delete x.resume26;
       x.tr = 1;
       x.on = false;
     }

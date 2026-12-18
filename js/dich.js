@@ -428,7 +428,8 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
         const sv = $("#kd_save"); sv.disabled = true; m.textContent = "Đang thử khóa (tối đa 40 giây)..."; try { await callOne(p, "Dịch sang tiếng Việt, chỉ trả về bản dịch: Good morning!", { timeout: 40000 }); LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? (window.K26?.store||sessionStorage).removeItem("kd_prov") : (window.K26?.store||sessionStorage).setItem("kd_prov", JSON.stringify(p)) } catch (e) {} m.textContent = "Khóa dùng được, đã lưu."; estSoon(); $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false } catch (e) { if (e.st === -3) { LS.set("kd_prov", $("#kd_rem").checked ? JSON.stringify(p) : null); try { $("#kd_rem").checked ? (window.K26?.store||sessionStorage).removeItem("kd_prov") : (window.K26?.store||sessionStorage).setItem("kd_prov", JSON.stringify(p)) } catch (e2) {} $("#kd_ks").textContent = PV[p.type].n + ", đã lưu"; $("#kd_del").hidden = false; m.textContent = "Đã lưu khóa nhưng chưa thử được: " + e.message } else m.textContent = "Chưa dùng được: " + e.message } finally { sv.disabled = false } };
       $("#kd_del").onclick = () => { LS.set("kd_prov", null); try { (window.K26?.store||sessionStorage).removeItem("kd_prov") } catch (e) {} $("#kd_key").value = ""; $("#kd_ks").textContent = "chưa có"; $("#kd_kmsg").textContent = "Đã xóa khóa khỏi máy này."; $("#kd_del").hidden = true };
     }
-    const ai = o.ai || (async (prompt, q) => { const p = myProv(); if (!p) { const d = $("#kd_set"); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }) } throw new Error("Hãy dán khóa AI ở mục Khóa AI của bạn (Gemini có gói miễn phí), hoặc chọn Dịch nhanh trên máy.") } return callOne(p, prompt, q) });
+    const ai = o.ai || (async (prompt, q) => { const p = myProv(); if (!p) { const d = $("#kd_set"); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }) } throw new Error("Hãy dán khóa AI ở mục Khóa AI của bạn (Gemini có gói miễn phí), hoặc chọn Dịch nhanh trên máy.") } if(!window.K26?.recover||q?.outerRetry)return callOne(p,prompt,q);
+      return K26.recover(()=>callOne(p,prompt,{...q,managedRetry:true}),{notice:prog,cancel:()=>STOP,onRate:q?.onRate}) });
     const busy = on => { $("#kd_go").disabled = on; $("#kd_stop").hidden = !on; $("#kd_clr").disabled = on };
     $("#kd_go").onclick = () => runTr();
     // Số token thật mà dịch vụ báo về (Gemini, Claude, OpenAI, OpenRouter có báo; dịch vụ khác thì bỏ qua)
@@ -507,7 +508,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
           const ctx = at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-500)}\n[Đã dịch] …${pv.slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
           let t;
           try {
-            const ask=async part=>{const result=await ai(ctx+part,{sys:sys+memory,onDelta:d=>show(at,d)});addU();return result};
+            const ask=async part=>{const result=await ai(ctx+part,{onRate:slow,sys:sys+memory,onDelta:d=>show(at,d)});addU();return result};
             t=clean(await (story?K26.translate(c,ask,slow):ask(c)));
           }
           catch (e) {
