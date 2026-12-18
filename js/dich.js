@@ -59,6 +59,23 @@ function renderDiagnostics() {
 function failure(code, message) {
   return Object.assign(new PvErr(message + " (" + code + ")", -1), { code });
 }
+// Chỉ dùng mã đã kiểm tra, không đưa phản hồi thô hoặc khóa vào giao diện.
+function serviceError(err) {
+  const status = String(err?.status || err?.type || "");
+  const mapped = new Map([
+    ["RESOURCE_EXHAUSTED",429],["rate_limit_error",429],["UNAVAILABLE",503],
+    ["overloaded_error",529],["INTERNAL",500],["DEADLINE_EXCEEDED",504],
+    ["UNAUTHENTICATED",401],["PERMISSION_DENIED",403],["INVALID_ARGUMENT",400]
+  ]);
+  const http = /^[45]\d{2}$/.test(String(err?.code)) ? Number(err.code) : mapped.get(status);
+  const code = mapped.has(status) ? status : http ? "HTTP "+http : "STREAM_ERROR";
+  const hint = {400:"Yêu cầu không hợp lệ. Kiểm tra model và độ dài văn bản.",
+    401:"Kiểm tra lại khóa API.",403:"Khóa không có quyền truy cập. Kiểm tra quyền dùng model.",
+    429:"Đạt hạn mức hoặc gửi quá nhiều yêu cầu. Đợi rồi thử lại hoặc kiểm tra hạn mức.",
+    504:"Máy chủ phản hồi quá chậm. Hãy thử lại sau."};
+  const msg = hint[http] || (http >= 500 ? "Máy chủ AI gặp lỗi. Hãy thử lại sau." : "Dịch vụ báo lỗi giữa chừng. Chưa xác định được nguyên nhân.");
+  return Object.assign(failure(code,msg),{st:http || -2});
+}
 async function callOne(p, prompt, o = {}) {
   let partial = false;
   const opts = o.onDelta ? { ...o, onDelta(t) { partial = true; o.onDelta(t) } } : o;
@@ -69,6 +86,7 @@ async function callOne(p, prompt, o = {}) {
       const retry = !partial && !attempt && !o.timeout && !o.managedRetry &&
         [0, 500, 502, 503, 504].includes(e.st);
       const code = e.code || ({0:"NETWORK", "-2":"STREAM_ERROR", "-3":"TIMEOUT"})[e.st] || "HTTP " + e.st;
+      e.safeCode = code;
       diagnostics.unshift(new Date().toLocaleTimeString("vi-VN") + " · " +
         (p.type === "gemini" ? "Gemini" : "AI") + " · " + code +
         (partial ? " · Bản dịch chưa hoàn tất" : retry ? " · Thử lại" : ""));
@@ -138,7 +156,7 @@ async function requestTranslation(p, prompt, o) {
     try {
       for (;;) {
         arm(90000); const { done, value } = await rd.read(); buf += done ? dec.decode() + "\n" : dec.decode(value, { stream: true }); let n;
-        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d) continue; if (d === "[DONE]") { finished = true; continue } let j; try { j = JSON.parse(d) } catch (e) { throw failure("INVALID_JSON", "Dữ liệu trả về không hợp lệ.") } if (j.error) throw new PvErr("Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
+        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d) continue; if (d === "[DONE]") { finished = true; continue } let j; try { j = JSON.parse(d) } catch (e) { throw failure("INVALID_JSON", "Dữ liệu trả về không hợp lệ.") } if (j.error) throw serviceError(j.error); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
         if (done) break;
       }
     } catch (e) { clearTimeout(tm); if (e instanceof PvErr) throw e; if (ac.signal.aborted) throw new PvErr("Dịch vụ ngừng trả chữ quá 90 giây, đã dừng", -3); throw new PvErr("Mất kết nối giữa chừng", 0) }
@@ -146,6 +164,7 @@ async function requestTranslation(p, prompt, o) {
   } else {
     try {
       const j = await r.json();
+      if (j?.error) throw serviceError(j.error);
       t = pick(j || {});
       LASTU = uOf(j);
       if (LASTU && o.onUsage) o.onUsage(LASTU);
@@ -427,15 +446,50 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
     const tmOn = () => !$("#kd_tmx") || !$("#kd_tmx").checked;
     // Bạn sửa tay bản dịch rồi dịch lại: các đoạn đã sửa được ghi vào bộ nhớ, lần sau dùng bản đã sửa
     const tmEdits = () => { if (!LAST || out.value === LAST.o) return; const op = paras(out.value); if (op.length !== LAST.v.length) return; op.forEach((x, i) => { if (x !== LAST.v[i] && LAST.k[i]) tmSet(LAST.k[i], x) }) };
-    async function runTr(quiet) {
+    const warning=document.createElement("div");
+    warning.id="kd_failure"; warning.hidden=true; warning.setAttribute("role","alert");
+    warning.style.cssText="border:1px solid #df8840;border-radius:12px;padding:14px;margin:12px 0;overflow-wrap:anywhere;line-height:1.6;background:var(--s1);color:var(--tx)";
+    $(".tdxg").before(warning);
+    const clearFailure=()=>{warning.hidden=true;warning.replaceChildren()};
+    inp.addEventListener("input",clearFailure);
+    function reportFailure(e,text,checkpoint) {
+      const ch=BK?.chapters[CUR], original=out.value, batch=!!BATCH;
+      const title=document.createElement("strong"), info=document.createElement("div");
+      title.textContent="Dịch bị gián đoạn · "+(ch&&ch.text.trim()===text?ch.t+" · ":"")+
+        (checkpoint?"Phần "+checkpoint.part+" · Đã dịch "+checkpoint.count+"/"+checkpoint.V.length+" đoạn":"Chưa hoàn tất");
+      info.textContent=e.message+(e.safeCode&&!e.message.includes(e.safeCode)?" ("+e.safeCode+")":"");
+      warning.replaceChildren(title,info);
+      if(checkpoint&&!e.needsManual){
+        const resume=document.createElement("button");
+        resume.type="button"; resume.className="btn pri"; resume.textContent="Dịch tiếp chương này";
+        resume.onclick=()=>{
+          if($("#kd_go").disabled||BATCH)return;
+          if(inp.value.trim()!==text||ch!==BK?.chapters[CUR])return clearFailure();
+          if(out.value!==original&&!confirm("Dịch tiếp sẽ thay nội dung bạn vừa sửa trong ô kết quả. Tiếp tục?"))return;
+          runTr(false,checkpoint);
+        };
+        warning.append(resume);
+        const note=document.createElement("small");
+        note.style.display="block";
+        note.textContent="Giữ phần đã xong trong tab này. Phần bị ngắt sẽ được dịch lại. Đổi thiết lập có thể phải dịch lại từ đầu."+
+          (batch?" Sau đó bấm Dịch các chương đã chọn để tiếp tục cả tập.":"");
+        warning.append(note);
+      }
+      warning.hidden=false;
+      selectMobileTab("result");
+      warning.scrollIntoView({block:"nearest"});
+    }
+    async function runTr(quiet,resume) {
+      clearFailure();
+      let checkpoint;
       const text = inp.value.trim(); if (!text) { prog("Chưa có chữ để dịch."); inp.focus(); return false }
       const src = $("#kd_src").value === "auto" ? detect(text) : $("#kd_src").value; STOP = false; busy(true);
       try {
         if ($("#kd_eng") && $("#kd_eng").value === "fast") { out.value = ""; out.value = await fastTr(text, src, (m, t) => { prog(m); if (t != null) out.value = t }); if (!STOP && out.value.trim()) { saveCurrentChapter(); selectMobileTab("result") } prog(STOP ? "Đã dừng." : "Xong (dịch nhanh trên máy). Muốn văn mượt hơn thì chọn AI."); return !STOP }
         if (!BATCH) USED = { i: 0, o: 0, k: 0 };
-        await tmReady; tmEdits(); out.value = "";
+        await tmReady; if(!resume)tmEdits(); LAST=null; out.value = "";
         const sys = optSys(src), rev = $("#kd_rev").checked, sys2 = rev ? revOf(sys) : "", clean = x => String(x || "").replace(/^```\w*\n?|\n?```$/g, "").replace(/^=== PHẦN CẦN DỊCH ===\n?/, "").trim();
-        const P = paras(text), kb = tmBase(sys), K = P.map(p => hsh(kb + "\n" + p)), use = tmOn(), V = P.map((p, i) => use && TM.has(K[i]) ? TM.get(K[i]) : null), reused = V.filter(x => x != null).length;
+        const P = paras(text), kb = tmBase(sys), K = P.map(p => hsh(kb + "\n" + p)), use = tmOn(), V = resume?.kb===kb ? resume.V.slice() : P.map((p, i) => use && TM.has(K[i]) ? TM.get(K[i]) : null), reused = V.filter(x => x != null).length;
         // Gom các đoạn chưa có bản dịch liền nhau thành từng nhóm, mỗi nhóm chia phần như cũ (khoảng 2.500 ký tự)
         const jobs = []; for (let i = 0; i < P.length;) { if (V[i] != null) { i++; continue } let j = i; while (j < P.length && V[j] == null) j++; let at = i; for (const c of chunks(P.slice(i, j).join("\n\n"))) { const n = paras(c).length; jobs.push({ at, n, c }); at += n } i = j }
         const show = (k, live) => { out.value = V.map((x, i) => x != null ? x : k != null && i === k ? live : null).filter(x => x != null).join("\n\n") };
@@ -448,6 +502,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
           let t;
           try { t = clean(await ai(ctx + c, { sys, onDelta: d => show(at, d) })); addU() }
           catch (e) {
+            checkpoint={kb,V,part:(q+1)+"/"+jobs.length,count:V.filter(x=>x!=null).length};
             if (e.needsManual) {
               show();
               e.manualPart = `phần ${q + 1}/${jobs.length}`;
@@ -476,7 +531,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
         if (!STOP && out.value.trim()) { saveCurrentChapter(); selectMobileTab("result") }
         prog((STOP ? "Đã dừng." : `Xong, ${out.value.length.toLocaleString("vi-VN")} ký tự${reused === P.length ? ". Cả bài đã dịch trước đó nên lấy lại ngay, không tốn token" : reused ? `. Dùng lại ${reused}/${P.length} đoạn đã dịch, chỉ gửi ${P.length - reused} đoạn` : ""}.`) + usedTxt()); if (!STOP && !quiet) vcRun(true);
         return !STOP;
-      } catch (e) { prog("Lỗi: " + e.message); if (quiet) throw e; return false } finally { busy(false); if (!BATCH) pbar(null); keepW(); estSoon() }
+      } catch (e) { prog("Lỗi: " + e.message); if(!quiet||!e.needsManual)reportFailure(e,text,checkpoint); if (quiet) throw e; return false } finally { busy(false); if (!BATCH) pbar(null); keepW(); estSoon() }
     }
     /* ---------- Nhập file, chia chương, dịch hàng loạt ---------- */
     let BK = null, CUR = -1, BATCH = "", PBN = 0, PBT = 1;
@@ -553,7 +608,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
       bkDraw();
       keepW();
     };
-    const view = i => { LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.manualDraft || c.out || ""; cnt(); bkDraw(); prog(c.manual ? `Cần dịch thủ công · ${c.manual}. Nhập bản dịch vào ô kết quả rồi bấm Xác nhận đã dịch.` : c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
+    const view = i => { clearFailure(); LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.manualDraft || c.out || ""; cnt(); bkDraw(); prog(c.manual ? `Cần dịch thủ công · ${c.manual}. Nhập bản dịch vào ô kết quả rồi bấm Xác nhận đã dịch.` : c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
     out.addEventListener("input", () => {
       const c = BK?.chapters[CUR];
       if (!c || inp.value !== c.text) return;
@@ -679,7 +734,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
         const gl = $("#kd_gl"); gl.value = (gl.value.trim() ? gl.value.trim() + "\n" : "") + add.join("\n"); gl.dispatchEvent(new Event("input")); m.textContent = `Đã thêm ${add.length} tên. Xem lại và sửa cho đúng ý bạn trước khi dịch.` }
       catch (x) { m.textContent = "Lỗi: " + x.message } finally { b.disabled = false } };
     $("#kd_stop").onclick = () => { STOP = true; prog("Đang dừng sau phần hiện tại...") };
-    $("#kd_clr").onclick = () => { LAST = null; inp.value = ""; out.value = ""; prog(""); cnt(); keepW(); inp.focus() };
+    $("#kd_clr").onclick = () => { clearFailure(); LAST = null; inp.value = ""; out.value = ""; prog(""); cnt(); keepW(); inp.focus() };
     inp.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!$("#kd_go").disabled) runTr() } });
     // số tên trong bảng tên
     const glc = () => { const n = glOf($("#kd_gl").value).length; $("#kd_glc").textContent = n ? `${n} tên` : "giữ tên nhân vật nhất quán" }; $("#kd_gl").addEventListener("input", glc); glc();
@@ -700,7 +755,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
       $("#kd_pjd").disabled = false }
     function pjTouch() { if (!PJ) return; const a = pjL(), p = a.find(x => x.id === pjCur()); if (!p) return; Object.assign(p, pjMeta(), { at: Date.now() }); pjSetL(a); pjDraw() }
     const pjAutoName = t => { const a = pjL(), p = a.find(x => x.id === pjCur()); if (p && t && /^Dự án (đầu tiên|mới)( \d+)?$/.test(p.name)) { p.name = String(t).slice(0, 80); pjSetL(a); pjDraw() } };
-    const pjApply = s => { s = s || {}; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, s.st || {}); st.gl = !!String(s.gl || "").trim(); sv();
+    const pjApply = s => { clearFailure(); s = s || {}; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, s.st || {}); st.gl = !!String(s.gl || "").trim(); sv();
       [["kd_src", "src"], ["kd_genre", "genre"], ["kd_dlg", "dlg"], ["kd_hon", "hon"], ["kd_eng", "eng"]].forEach(([id, k]) => { const x = $("#" + id); if (!x) return; if (st[k] && [...x.options].some(op => op.value === st[k])) x.value = st[k]; else x.selectedIndex = 0 });
       $("#kd_rev").checked = !!st.rev; $("#kd_style").value = st.style || ""; $("#kd_gl").value = s.gl || ""; LS.set("kd_gl", s.gl || null); $("#kd_gl").closest("details").open = st.gl;
       if (!$("#kd_rvw").hidden) { RVW.toggle(); const b = $("#kd_rvb"); b.classList.remove("on"); b.setAttribute("aria-expanded", false) } $("#kd_vc").hidden = true;
