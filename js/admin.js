@@ -875,8 +875,13 @@ $("#p-proj").onsubmit = e => { e.preventDefault(); run(async () => {
   const up = async (f, kind) => { const p = `images/projects/${slugify(title)}-${kind}-${rid()}.${(f.name.split(".").pop() || "jpg").toLowerCase()}`; log("Đang tải ảnh..."); await put(p, await fileB64(f), "Ảnh tiện ích: " + title); return p };
   const fi = $("#j_icon").files[0], fm = $("#j_img").files[0];
   if (fi) d.icon = await up(fi, "icon"); if (fm) d.img = await up(fm, "anh");
+  if (!$("#ku-visible").checked) d.hidden = true;
+  if (!fi && kind === "website" && $("#ku-url").dataset.icon) d.icon = $("#ku-url").dataset.icon;
+  const previous = data.projects.slice(), rev = data.rev;
   if (pe != null) data.projects[pe] = d; else data.projects.unshift(d);
-  await save("Tiện ích: " + title); jReset(); done("✅ Đã lưu tiện ích. Web cập nhật sau 1–2 phút.");
+  try { await save("Tiện ích: " + title) }
+  catch (err) { data.projects = previous; data.rev = rev; throw err }
+  jReset(); $("#p-proj").dispatchEvent(new Event("ku-saved")); done("✅ Đã lưu tiện ích. Web cập nhật sau 1–2 phút.");
 }) };
 $("#manage").addEventListener("click", e => {
   const b = e.target.closest("button[data-p]"); if (!b) return; pe = +b.dataset.p; const d = data.projects[pe], own = d.own ?? !d.cat;
@@ -886,7 +891,7 @@ $("#manage").addEventListener("click", e => {
   $("#j_desc").value = d.desc || ""; $("#j_why").value = d.why || ""; $("#j_links").value = (d.links || []).map(l => l.label + " | " + l.url).join("\n"); $("#j_how").value = d.howto || "";
   $("#j_own").checked = own; jOwn(); $("#j_status").value = d.status || "Đang phát triển"; $("#j_ver").value = d.version || ""; $("#j_date").value = d.date || new Date().toISOString().slice(0, 10);
   $("#j_icon").value = ""; $("#j_img").value = ""; $("#j_new").hidden = false;
-  tab("proj"); log("Đang sửa tiện ích: " + d.title + " (chọn ảnh mới nếu muốn đổi)");
+  tab("proj"); $("#p-proj").dispatchEvent(new Event("ku-edit")); log("Đang sửa tiện ích: " + d.title + " (chọn ảnh mới nếu muốn đổi)");
 });
 
 function siteLoad() {

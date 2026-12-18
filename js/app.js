@@ -40,7 +40,7 @@ const I = {
   star: '<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',
   play: '<path d="M7 4v16l13-8z"/>', img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>', share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>', dl: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>', plus: '<path d="M12 5v14M5 12h14"/>'
 };
-DATA.projects ??= [];
+DATA.projects = (DATA.projects || []).filter(d => !d.hidden);
 DATA.site ??= {};
 const KEY = { novel: "novels", manga: "manga" }, app = $("#app"), EMPTY = '<p class="empty">Chưa có nội dung.</p>';
 const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"],
@@ -350,6 +350,7 @@ function tiPage() {
     if (!groups.has(cat)) groups.set(cat, []);
     groups.get(cat).push(d);
   }
+  const layouts = DATA.projectGroups || [];
   const own = list.filter(tiOwn).length;
   const tab = (href, title, count, active) => `<a href="#tien-ich${href}" ${active ? 'aria-current="page"' : ""}>${title} <small>${count}</small></a>`;
   return sec("Tiện ích", null, `<nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", "Công cụ", tools.length, !web)}${tab("/website", "Website", sites.length, web)}</nav>
@@ -357,7 +358,7 @@ function tiPage() {
   <div class="tich" role="group" aria-label="Lọc theo loại"><button type="button" class="fpc on" aria-pressed="true" data-tc="">Tất cả <span>${list.length}</span></button>
   ${[...groups].map(([cat, items]) => `<button type="button" class="fpc" aria-pressed="false" data-tc="${esc(cat)}">${esc(cat)} <span>${items.length}</span></button>`).join("")}
   ${own && own < list.length ? `<button type="button" class="fpc" aria-pressed="false" data-to="1">Kenrori làm <span>${own}</span></button>` : ""}</div></div>
-  <div id="tig" class="${web ? "ti-groups" : "tig"}">${web ? [...groups].map(([cat, items]) => `<section class="ti-group"><h3>${esc(cat)} <small>${items.length}</small></h3><div class="tig">${items.map(tiSite).join("")}</div></section>`).join("") : list.map(tiCard).join("")}</div>
+  <div id="tig" class="${web ? "ti-groups" : "tig"}">${web ? [...groups].map(([cat, items]) => `<section class="ti-group" data-layout="${esc(layouts.find(g=>g.name===cat)?.layout || 'card')}"><h3>${esc(cat)} <small>${items.length}</small></h3><div class="tig">${items.map(tiSite).join("")}</div></section>`).join("") : list.map(tiCard).join("")}</div>
   <p class="empty" id="ti0" role="status" ${list.length ? "hidden" : ""}>${list.length ? "Không có kết quả phù hợp. Thử đổi từ khóa hoặc chọn Tất cả." : "Chưa có mục nào trong nhóm này."}</p>`);
 }
 function tiMore() { // tóm tắt dài: thu gọn 5 dòng, có nút Xem thêm
@@ -1273,7 +1274,7 @@ const loadExtras = () => extrasP ??= Promise.all(EXTRAS.map(f => loadJs(f).catch
 if (ls.get("kx")) loadExtras();
 (async () => {
   try { const r = await fetch("data.json", { cache: "no-cache" }); if (r.ok) Object.assign(DATA, await r.json()) } catch (e) {}
-  DATA.site ??= {}; DATA.projects ??= []; applyTcap(); if (window.KG && KG.addFonts) KG.addFonts(DATA.site.fonts);
+  DATA.site ??= {}; DATA.projects = (DATA.projects || []).filter(d => !d.hidden); applyTcap(); if (window.KG && KG.addFonts) KG.addFonts(DATA.site.fonts);
   if (sbOn()) { ls.set("kx", "1"); await loadExtras() } else ls.del("kx");
   gcInit(); renderSide(); renderAnn(); if (window.ST) ST.initBtn();
   route();

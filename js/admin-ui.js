@@ -242,7 +242,7 @@
   }
 
   /* ---------- Tiện ích, mẹo, liên kết, video: danh sách đang có ngay dưới ô thêm ---------- */
-  const CL = [["p-proj", "projects", "Tiện ích đang có"], ["p-tip", "tips", "Mẹo đang có"], ["p-link", "links", "Liên kết đang có"], ["p-vid", "videos", "Video đang có"]];
+  const CL = [["p-tip", "tips", "Mẹo đang có"], ["p-link", "links", "Liên kết đang có"], ["p-vid", "videos", "Video đang có"]];
   CL.forEach(([pid, k, l]) => { const p = q("#" + pid); if (!p) return; const d = document.createElement("div"); d.className = "clist"; d.dataset.ck = k; d.innerHTML = `<h4>${l} <span class="cnt"></span></h4><div class="lst"></div><h4 class="clnew">Thêm mới hoặc sửa</h4>`; const intro = p.querySelector(":scope > p.mu"); if (intro) intro.after(d); else p.prepend(d) });
   function cRender() {
     if (typeof data === "undefined" || !data) return;
