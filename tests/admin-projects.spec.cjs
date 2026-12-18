@@ -1,0 +1,41 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs'),path=require('node:path');
+const source=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const html=source('admin.html'), js=source('js/admin.js');
+for(const width of [390,1366]) test('Quản lý tiện ích '+width, async ({page})=>{
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.setViewportSize({width,height:900});
+  const form=html.match(/<form class="panel" id="p-proj">[\s\S]*?<\/form>/)[0];
+  await page.setContent('<div id="manage"><button data-p="0">Sửa</button></div>'+form);
+  await page.addStyleTag({content:source('css/admin-projects.css')});
+  await page.addScriptTag({content:`
+    const $=s=>document.querySelector(s),esc=String,log=()=>{},tab=()=>{},cfg={},RUND=0;
+    const data={projects:[{kind:"website",title:"VNDB",cat:"Database",links:[{url:"https://vndb.org",label:"Home"}]},{title:"Editor",cat:"Ứng dụng"}]};
+    const run=fn=>fn(),done=()=>{},save=async()=>{};
+    document.addEventListener("click",e=>{if(e.target.dataset.cp==="0")$("#manage button").click()});
+    ${js.slice(js.indexOf('let pe = null;'),js.indexOf('function siteLoad()'))}
+  `});
+  await page.addScriptTag({content:source('js/admin-projects.js')});
+  await expect(page.locator('#ku-editor')).toBeHidden();
+  await expect(page.locator('#ku-list')).toContainText('Editor');
+  await page.click('[data-ku="website"]');
+  await expect(page.locator('#ku-list')).toContainText('VNDB');
+  await expect(page.locator('#ku-list')).not.toContainText('Editor');
+  await page.click('[data-cp="0"]');
+  await expect(page.locator('#ku-url')).toHaveValue('https://vndb.org');
+  await page.fill('#j_title','Ví dụ');
+  await expect(page.locator('#ku-card')).toContainText('Ví dụ');
+  await page.click('#ku-back');
+  await page.click('#ku-add');
+  await page.fill('#j_title','Test');
+  await page.fill('#ku-url','https://test.org');
+  await page.fill('#j_type','Database');
+  await page.click('#ku-editor .acts button:first-child');
+  await expect(page.locator('#ku-list')).toContainText('Test');
+  await page.click('[data-ku="cats"]');
+  await expect(page.locator('#ku-list')).toContainText('Database');
+  await page.selectOption('[data-layout="0"]','compact');
+  await expect(page.locator('[data-layout="0"]')).toHaveValue('compact');
+  expect(errors).toEqual([]);
+});
