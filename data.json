@@ -11705,7 +11705,955 @@
   },
   {
    "slug": "magika-no-kenshi-to-shoukan-maou",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c1_mxt10pvd/015.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Kiếm Sĩ Tại Phân Khu Phép Thuật",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c2_mxt10qzj.txt",
+     "words": 14590
+    },
+    {
+     "t": "Chương 2: Ngôi Nhà Phù Thủy.",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c3_mxt10r5b.txt",
+     "words": 12218
+    },
+    {
+     "t": "Chương 3: Amasaki Mio.",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c4_mxt10ray.txt",
+     "words": 16161
+    },
+    {
+     "t": "Chương 4: Mô Phỏng Tình Yêu",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c5_mxt10rjm.txt",
+     "words": 14654
+    },
+    {
+     "t": "Chương 5: Sự Ăn Mòn Của Thần.",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c6_mxt10rm9.txt",
+     "words": 16744
+    },
+    {
+     "t": "Chương Kết: Bờ Biển Giữa Mơ Và Thần Thoại.",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c7_mxt10rrn.txt",
+     "words": 4253
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 1",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c8_mxt10rrp.txt",
+     "words": 790
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c9_mxt10rrp/015.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Trước Cơn Bão",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c10_mxt10sml.txt",
+     "words": 18982
+    },
+    {
+     "t": "Chương 2: Khách Đến Từ Thế Giới Bên Ngoài",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c11_mxt10ssw.txt",
+     "words": 14141
+    },
+    {
+     "t": "Chương 3: Nhiệm Vụ, Tái Thử Thách!",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c12_mxt10sup.txt",
+     "words": 16170
+    },
+    {
+     "t": "Chương 4: Mô Phỏng Tình Yêu",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c13_mxt10syp.txt",
+     "words": 11728
+    },
+    {
+     "t": "Chương 5: Tư Cách Của Người Sống",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c14_mxt10t2b.txt",
+     "words": 9977
+    },
+    {
+     "t": "Chương 6: Đêm Đột Kích",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c15_mxt10t4d.txt",
+     "words": 6710
+    },
+    {
+     "t": "Giao Đoạn: Tư Cách Của Nhà Vua",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c16_mxt10t67.txt",
+     "words": 1895
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 2",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c17_mxt10t68.txt",
+     "words": 673
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/003.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/014.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c18_mxt10t69/015.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Đêm Nay Định Mệnh",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c19_mxt10u2h.txt",
+     "words": 16930
+    },
+    {
+     "t": "Chương 2: Truyền Thuyết Kiếm",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c20_mxt10u8h.txt",
+     "words": 18573
+    },
+    {
+     "t": "Chương 3: Cô Gái Bạc Và Kế Hoạch Bóng Tối",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c21_mxt10ucg.txt",
+     "words": 21293
+    },
+    {
+     "t": "Chương 4: Trốn Thoát ~Mô Phỏng Tình Yêu~",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c22_mxt10ugn.txt",
+     "words": 5315
+    },
+    {
+     "t": "Chương 5: Vị Thần Vô Diện",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c23_mxt10ugp.txt",
+     "words": 18723
+    },
+    {
+     "t": "Chương Kết: Bình Minh Ở Dinh Thự Phù Thủy",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c24_mxt10ulf.txt",
+     "words": 5449
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 3",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c25_mxt10un9.txt",
+     "words": 740
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/015.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c26_mxt10una/016.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Đến Cuối Ngày Bình Yên",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c27_mxt10w59.txt",
+     "words": 9396
+    },
+    {
+     "t": "Chương 2: Mở Đầu Giải Đấu Tuyển Chọn",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c28_mxt10w85.txt",
+     "words": 22649
+    },
+    {
+     "t": "Chương 3: Huấn Luyện Đặc Biệt Bí Mật, Tấn Công Bí Mật Và Đêm Ngọt Ngào Bí Mật",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c29_mxt10wf4.txt",
+     "words": 8413
+    },
+    {
+     "t": "Chương 4: Tấn Công Hợp Tác",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c30_mxt10wil.txt",
+     "words": 33022
+    },
+    {
+     "t": "Chương 5: Mô Phỏng Tình Yêu",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c31_mxt10wvy.txt",
+     "words": 13147
+    },
+    {
+     "t": "Chương 6: Thử Thách Của Mặt Trăng",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c32_mxt10x2m.txt",
+     "words": 12076
+    },
+    {
+     "t": "Giao Đoạn: Quyết Tâm Mới",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c33_mxt10x2o.txt",
+     "words": 3019
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 4",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c34_mxt10x2p.txt",
+     "words": 816
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c35_mxt10x2p/015.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Sức Mạnh Đúng Lúc",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c36_mxt10zbf.txt",
+     "words": 24987
+    },
+    {
+     "t": "Chương 2: Nhật Ký Cáo Bị Bỏ Rơi",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c37_mxt10zxc.txt",
+     "words": 10938
+    },
+    {
+     "t": "Chương 3: Kiểm Phiếu",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c38_mxt1109o.txt",
+     "words": 9151
+    },
+    {
+     "t": "Chương 4: Mô Phỏng Tình Yêu",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c39_mxt110hc.txt",
+     "words": 13049
+    },
+    {
+     "t": "Chương 5: Bùng Nổ Chiến Tranh",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c40_mxt110p0.txt",
+     "words": 24407
+    },
+    {
+     "t": "Chương 6: Chiến Dịch Tập Kích Bất Ngờ - Chiến Tranh Phép Thuật・Okehazama",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c41_mxt1115i.txt",
+     "words": 7820
+    },
+    {
+     "t": "Giao Đoạn: Hướng Về Cuộc Hành Hương",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c42_mxt111dv.txt",
+     "words": 5508
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 5",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c43_mxt111m4.txt",
+     "words": 907
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c44_mxt111m5/013.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Đến Biển Đất Đai Trù Phú",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c45_mxt113v5.txt",
+     "words": 15688
+    },
+    {
+     "t": "Chương 2: Nhiệm Vụ Bí Mật - Thâm Nhập Lãnh Thổ Địch",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c46_mxt113zv.txt",
+     "words": 32310
+    },
+    {
+     "t": "Chương 3: Cổng Động Đá Trên Trời ~Mô Phỏng Tình Yêu~",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c47_mxt11448.txt",
+     "words": 11679
+    },
+    {
+     "t": "Chương 4: Hậu Duệ Thần Giáng Thế",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c48_mxt114cq.txt",
+     "words": 14432
+    },
+    {
+     "t": "Chương 5: Đối Đầu Trực Diện ~Chiến Tranh Phép Thuật・Sekigahara~",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c49_mxt114ct.txt",
+     "words": 15259
+    },
+    {
+     "t": "Chương Kết: Quần Đảo Hỗn Loạn",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c50_mxt114gq.txt",
+     "words": 4571
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 6",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c51_mxt114gr.txt",
+     "words": 842
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c52_mxt114gr/015.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Cơ Hội Cuối Cùng - Chiến Hỏa Thoáng Qua",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c53_mxt116wy.txt",
+     "words": 14863
+    },
+    {
+     "t": "Chương 2: Caryatid Học Viện Hiệp Sĩ",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c54_mxt1175i.txt",
+     "words": 22362
+    },
+    {
+     "t": "Chương 3: Hậu Trường",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c55_mxt117uq.txt",
+     "words": 25887
+    },
+    {
+     "t": "Chương 4: Góc Chết - Bóng Tối Duy Nhất Trên Thế Giới",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c56_mxt118k3.txt",
+     "words": 24013
+    },
+    {
+     "t": "Chương 5: Basileus - Các Vị Vua",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c57_mxt118kd.txt",
+     "words": 9882
+    },
+    {
+     "t": "Chương Kết: Đêm Của Trái Tim",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c58_mxt118tt.txt",
+     "words": 1731
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 7",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c59_mxt1191j.txt",
+     "words": 771
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 8",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/004.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/005.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c60_mxt1191j/011.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Đường Tắt Nhanh Nhất Để Trở Nên Mạnh Mẽ",
+     "date": "2026-12-18",
+     "vol": "Quyển 8",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c61_mxt119xu.txt",
+     "words": 22939
+    },
+    {
+     "t": "Chương 2: Khu Rừng Mê Hoặc",
+     "date": "2026-12-18",
+     "vol": "Quyển 8",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c62_mxt11a1c.txt",
+     "words": 19772
+    },
+    {
+     "t": "Chương 3: Mặt Trận Chiến Tranh Liên Tục Thay Đổi",
+     "date": "2026-12-18",
+     "vol": "Quyển 8",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c63_mxt11a33.txt",
+     "words": 15748
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 8",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c64_mxt11a4s.txt",
+     "words": 832
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 9",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c65_mxt11a4s/015.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Trắng Và Đen",
+     "date": "2026-12-18",
+     "vol": "Quyển 9",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c66_mxt11dc9.txt",
+     "words": 30271
+    },
+    {
+     "t": "Chương 2: Bầu Trời Tận Thế",
+     "date": "2026-12-18",
+     "vol": "Quyển 9",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c67_mxt11drm.txt",
+     "words": 40822
+    },
+    {
+     "t": "Chương 3: Nam Và Nữ",
+     "date": "2026-12-18",
+     "vol": "Quyển 9",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c68_mxt11edk.txt",
+     "words": 21702
+    },
+    {
+     "t": "Chương Kết: Cái Nôi",
+     "date": "2026-12-18",
+     "vol": "Quyển 9",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c69_mxt11foi.txt",
+     "words": 6223
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 9",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c70_mxt11fvb.txt",
+     "words": 830
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c71_mxt11fvb/012.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Vua Ra Khơi",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c72_mxt11ir0.txt",
+     "words": 16228
+    },
+    {
+     "t": "Chương 2: Tuyến Đường Biển Nở Rộ (Du Thuyền Harem)",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c73_mxt11j3q.txt",
+     "words": 18565
+    },
+    {
+     "t": "Chương 3: Gặp Gỡ",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c74_mxt11jr3.txt",
+     "words": 19664
+    },
+    {
+     "t": "Chương 4: Quốc Gia Tự Do Và Thịnh Vượng (Utopia)",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c75_mxt11jzp.txt",
+     "words": 19442
+    },
+    {
+     "t": "Chương 5: Nanh Vuốt Ngoại Quốc (Dystopia)",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c76_mxt11k70.txt",
+     "words": 11491
+    },
+    {
+     "t": "Chương 6: Sự Thật Và Phán Xét",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c77_mxt11k75.txt",
+     "words": 14795
+    },
+    {
+     "t": "Chương Kết: Kế Hoạch",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c78_mxt11kpx.txt",
+     "words": 1235
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 10",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c79_mxt11kpx.txt",
+     "words": 904
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 11",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c80_mxt11kpy/015.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Bế Tắc Kéo Dài Và Cuộc Sống Thường Nhật Của Harem",
+     "date": "2026-12-18",
+     "vol": "Quyển 11",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c81_mxt11nlr.txt",
+     "words": 42176
+    },
+    {
+     "t": "Chương 2: Sự Đổ Lỗi Của Kẻ Yếu (Màu Đen)",
+     "date": "2026-12-18",
+     "vol": "Quyển 11",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c82_mxt11o80.txt",
+     "words": 24412
+    },
+    {
+     "t": "Chương 3: Công Và Thủ Giữa Các Thần Thoại",
+     "date": "2026-12-18",
+     "vol": "Quyển 11",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c83_mxt11orv.txt",
+     "words": 11873
+    },
+    {
+     "t": "Chương 4: Hạ Bệ Thần Thoại",
+     "date": "2026-12-18",
+     "vol": "Quyển 11",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c84_mxt11oyw.txt",
+     "words": 20112
+    },
+    {
+     "t": "Chương Kết: Lơ Lửng",
+     "date": "2026-12-18",
+     "vol": "Quyển 11",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c85_mxt11p50.txt",
+     "words": 2968
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 11",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c86_mxt11p52.txt",
+     "words": 930
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/009.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/010.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/011.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/015.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/016.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/017.jpg",
+      "novels/magika-no-kenshi-to-shoukan-maou/c87_mxt11p52/018.jpg"
+     ]
+    },
+    {
+     "t": "Chương 1: Cthulhu Của Đêm Tàn",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c88_mxt11s9k.txt",
+     "words": 21115
+    },
+    {
+     "t": "Chương 2: Thời Khắc Đấu Vật Siêu Hạng Đêm.",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c89_mxt11spm.txt",
+     "words": 25349
+    },
+    {
+     "t": "Chương 3: Tập Kích Đêm",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c90_mxt11teb.txt",
+     "words": 9458
+    },
+    {
+     "t": "Chương 4: Chiến Thuật",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c91_mxt11teg.txt",
+     "words": 12847
+    },
+    {
+     "t": "Chương 5: Đêm Tàn Sao Rơi",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c92_mxt11tsa.txt",
+     "words": 14878
+    },
+    {
+     "t": "Giao Đoạn: Chuyển Sinh Ii - Demon God Chuyển Sinh",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c93_mxt11tzu.txt",
+     "words": 3398
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 13",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c94_mxt11u7e.txt",
+     "words": 793
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "type": "img",
+     "pages": [
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/001.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/002.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/003.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/004.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/005.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/006.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/007.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/008.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/009.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/010.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/011.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/012.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/013.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/014.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/015.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/016.webp",
+      "novels/magika-no-kenshi-to-shoukan-maou/c95_mxt11u7f/017.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Người Chiến Thắng Xứng Đáng",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c96_mxt11vhe.txt",
+     "words": 14019
+    },
+    {
+     "t": "Chương 2: Mục Tiêu Chinh Phục Cuối Cùng",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c97_mxt11vkr.txt",
+     "words": 17226
+    },
+    {
+     "t": "Chương 3: Phán Xét Cuối Cùng",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c98_mxt11vkz.txt",
+     "words": 17245
+    },
+    {
+     "t": "Phần Kết I - Hiện Tại",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c99_mxt11vmo.txt",
+     "words": 7854
+    },
+    {
+     "t": "Phần Kết I - Hiện Tại: Amasaki Mio Dẫn Đầu",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c100_mxt11von.txt",
+     "words": 9363
+    },
+    {
+     "t": "Phần Kết I - Hiện Tại: Koyuki, Thú Cưng Của Biệt Thự Phù Thủy",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c101_mxt11vpk.txt",
+     "words": 4068
+    },
+    {
+     "t": "Phần Kết I - Hiện Tại: Kế Hoạch Hóa Gia Đình Của Otonashi Kaguya",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c102_mxt11vqj.txt",
+     "words": 4922
+    },
+    {
+     "t": "Phần Kết I - Hiện Tại: Hoshikaze Hikaru Luôn Vui Vẻ",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c103_mxt11vrd.txt",
+     "words": 4280
+    },
+    {
+     "t": "Phần Kết I - Hiện Tại: Lễ Hội Đồ Chơi Của Lotte",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c104_mxt11vt2.txt",
+     "words": 2286
+    },
+    {
+     "t": "Phần Kết Ii - Tương Lai",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c105_mxt11vt2.txt",
+     "words": 8076
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-18",
+     "vol": "Quyển 14",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c106_mxt11vua.txt",
+     "words": 2521
+    }
+   ],
    "title": "Magika No Kenshi To Shoukan Maou",
    "orig": "魔技科の剣士と召喚魔王",
    "alts": [],
@@ -18389,7 +19337,7 @@
    "cloud": false
   }
  },
- "rev": 1797599651579,
+ "rev": 1797600714425,
  "projectGroups": [
   {
    "name": "Torrent Site",
