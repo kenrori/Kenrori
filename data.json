@@ -18112,6 +18112,7 @@
   },
   {
    "title": "Copy Mọi Web – Bỏ chặn copy",
+   "kind": "tool",
    "cat": "Userscript",
    "plat": [
     "Windows",
@@ -18611,5 +18612,5 @@
    "cloud": false
   }
  },
- "rev": 1797578683344
+ "rev": 1797584589168
 }
