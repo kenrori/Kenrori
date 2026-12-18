@@ -13244,7 +13244,10 @@
    "prog": "13/13",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/shinmai-maou-no-keiyakusha-bia-mxsdtobc.jpg"
+   "cover": "images/shinmai-maou-no-keiyakusha-bia-mxsdtobc.jpg",
+   "vc": {
+    "Tập 1": "images/shinmai-maou-no-keiyakusha-tap-1-mxsesmmt.jpg"
+   }
   }
  ],
  "manga": [
@@ -18541,5 +18544,5 @@
    "cloud": false
   }
  },
- "rev": 1797563070084
+ "rev": 1797563331174
 }
