@@ -641,7 +641,7 @@ function manage() {
   });
   const grp = [];
   for (const [k, l] of [["projects", "Tiện ích"], ["tips", "Mẹo game"], ["links", "Liên kết"], ["videos", "Video"]]) {
-    const rows = data[k].map((d, i) => [d, i]).filter(([d]) => hit(d)).map(([d, i]) => `<div class="li"><span class="lt">${esc(d.title)}${d.game ? ` <em>${esc(d.game)}</em>` : ""}</span>${k === "projects" ? `<button type="button" class="sec sm" data-p="${i}">Sửa</button>` : ""}<button type="button" class="dng sm" data-d="${k}|${i}">Gỡ</button></div>`).join("");
+    const rows = data[k].map((d, i) => [d, i]).filter(([d]) => hit(d)).map(([d, i]) => `<div class="li"><span class="lt">${esc(d.title)}${k === "projects" ? ` <em>${jIsSite(d) ? "Website" : "Công cụ"} · ${esc(d.cat || d.type || "Khác")}</em>` : ""}${d.game ? ` <em>${esc(d.game)}</em>` : ""}</span>${k === "projects" ? `<button type="button" class="sec sm" data-p="${i}">Sửa</button>` : ""}<button type="button" class="dng sm" data-d="${k}|${i}">Gỡ</button></div>`).join("");
     if (rows) grp.push(`<div class="mgrp"><h4>${l}</h4><div class="lst">${rows}</div></div>`);
   }
   $("#manage").innerHTML = ((out.length ? `<h4 style="margin:0 0 8px">Truyện</h4>${out.join("")}` : "") + grp.join("")) || `<p class="mu">${q ? "Không có mục nào khớp với từ khóa." : "Chưa có nội dung. Bắt đầu bằng mục Bộ truyện."}</p>`;
@@ -840,14 +840,36 @@ function jPlat() { $("#j_plat").innerHTML = PLAT.map(x => `<button type="button"
 $("#j_plat").onclick = e => { const b = e.target.closest("[data-pl]"); if (!b) return; const x = b.dataset.pl; JPL.has(x) ? JPL.delete(x) : JPL.add(x); jPlat() };
 const jOwn = () => document.querySelectorAll("#p-proj .jown").forEach(x => x.hidden = !$("#j_own").checked);
 $("#j_own").onchange = jOwn;
-function jReset() { pe = null; $("#p-proj").reset(); JPL = new Set(); jPlat(); jOwn(); $("#j_date").value = new Date().toISOString().slice(0, 10); $("#j_new").hidden = true }
+const jIsSite = d => d.kind === "website" || (!d.kind && /^(trang web|website)$/i.test(d.cat || d.type));
+function jKind() {
+  const web = $("#j_kind").value === "website";
+  $("#j_read").hidden = !web || pe != null;
+  $("#j_type").setAttribute("list", web ? "j_sites" : "j_types");
+  $("#j_type").placeholder = web ? "Database, Torrent hoặc nhóm mới" : "Phần mềm, Userscript hoặc nhóm mới";
+  $("#j_title").placeholder = web ? "Ví dụ: AniList" : "Ví dụ: Calibre";
+  if (web) {
+    const groups = new Set(["Database", "Torrent", "Đọc truyện", "Dịch thuật", "Game", "Tài nguyên"]);
+    for (const d of data?.projects || []) if (jIsSite(d) && d.cat) groups.add(d.cat);
+    $("#j_sites").replaceChildren(...Array.from(groups, name => new Option(name, name)));
+  }
+}
+$("#j_kind").onchange = () => { $("#j_type").value = ""; jKind() };
+function jReset() { pe = null; $("#p-proj").reset(); jKind(); JPL = new Set(); jPlat(); jOwn(); $("#j_date").value = new Date().toISOString().slice(0, 10); $("#j_new").hidden = true }
 $("#j_new").onclick = () => { jReset(); log("Đang thêm tiện ích mới.") };
 jPlat(); jOwn();
 $("#p-proj").onsubmit = e => { e.preventDefault(); run(async () => {
   const title = $("#j_title").value.trim(); if (!title) throw new Error("Hãy nhập tên tiện ích");
   const links = $("#j_links").value.split("\n").map(l => l.split("|").map(x => x.trim())).filter(([a, b]) => a && /^https?:\/\//.test(b || "")).map(([label, url]) => ({ label, url }));
   const old = pe != null ? data.projects[pe] : {}, own = $("#j_own").checked;
-  const d = { title, cat: $("#j_type").value.trim() || "Khác", price: $("#j_price").value, plat: PLAT.filter(x => JPL.has(x)), desc: $("#j_desc").value.trim(), why: $("#j_why").value.trim(), links, howto: $("#j_how").value.trim(), own, img: old.img || "", icon: old.icon || "" };
+  const kind = $("#j_kind").value;
+  if (kind === "website" && !links.length) throw new Error("Hãy thêm liên kết website theo mẫu Tên | https://example.org");
+  if (kind === "website") {
+    for (const link of links) {
+      try { new URL(link.url) } catch { throw new Error("Địa chỉ website không hợp lệ.") }
+    }
+  }
+  const tags = $("#j_tags").value.split(",").map(t => t.trim()).filter(Boolean);
+  const d = { title, kind, tags, cat: $("#j_type").value.trim() || "Khác", price: $("#j_price").value, plat: PLAT.filter(x => JPL.has(x)), desc: $("#j_desc").value.trim(), why: $("#j_why").value.trim(), links, howto: $("#j_how").value.trim(), own, img: old.img || "", icon: old.icon || "" };
   if (own) Object.assign(d, { status: $("#j_status").value, version: $("#j_ver").value.trim(), date: $("#j_date").value });
   for (const k of Object.keys(d)) if (d[k] === "" || (Array.isArray(d[k]) && !d[k].length)) delete d[k];
   const up = async (f, kind) => { const p = `images/projects/${slugify(title)}-${kind}-${rid()}.${(f.name.split(".").pop() || "jpg").toLowerCase()}`; log("Đang tải ảnh..."); await put(p, await fileB64(f), "Ảnh tiện ích: " + title); return p };
@@ -858,6 +880,8 @@ $("#p-proj").onsubmit = e => { e.preventDefault(); run(async () => {
 }) };
 $("#manage").addEventListener("click", e => {
   const b = e.target.closest("button[data-p]"); if (!b) return; pe = +b.dataset.p; const d = data.projects[pe], own = d.own ?? !d.cat;
+  $("#j_kind").value = jIsSite(d) ? "website" : "tool"; jKind();
+  $("#j_tags").value = (d.tags || []).join(", ");
   $("#j_title").value = d.title; $("#j_type").value = d.cat || d.type || ""; $("#j_price").value = d.price || ""; JPL = new Set(d.plat || []); jPlat();
   $("#j_desc").value = d.desc || ""; $("#j_why").value = d.why || ""; $("#j_links").value = (d.links || []).map(l => l.label + " | " + l.url).join("\n"); $("#j_how").value = d.howto || "";
   $("#j_own").checked = own; jOwn(); $("#j_status").value = d.status || "Đang phát triển"; $("#j_ver").value = d.version || ""; $("#j_date").value = d.date || new Date().toISOString().slice(0, 10);

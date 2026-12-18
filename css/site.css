@@ -1087,3 +1087,23 @@ body.rft-on .reader-floating-time{opacity:1}
  .stcebar{gap:6px 10px}.stcebtn{flex:1 1 auto;justify-content:flex-end}.stcebtn .stcevw{display:none}
  .stf .stcev input#c_v{width:130px}.stcem{gap:6px 12px}
 }
+
+/* Thư viện tiện ích */
+.ti-tabs{display:flex;gap:24px;border-bottom:1px solid var(--bd);margin:0 0 20px}
+.ti-tabs a{display:flex;align-items:center;gap:8px;color:var(--mu);font-weight:700;padding:12px 2px;border-bottom:3px solid transparent;text-decoration:none}
+.ti-tabs [aria-current],.ti-tabs a:hover{color:var(--ac);border-color:currentColor}
+.ti-tabs small,.ti-group h3 small{background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:2px 8px;font-size:.8rem}
+.ti-group{margin:24px 0 32px}
+.ti-group h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.22rem}
+.ti-group h3:before{content:"";width:4px;height:1em;background:var(--ac);border-radius:4px}
+.ti-group h3 small,.ti-name small,.ti-extra{color:var(--mu)}
+.ti-group .tig{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.ti-site{position:relative;overflow-wrap:anywhere}
+.ti-site:hover,.ti-site:focus-within{border-color:var(--ac)}
+.ti-visit{display:flex;gap:12px;align-items:center;color:var(--tx);text-decoration:none}
+.ti-visit .tiic{width:42px;height:42px;font-size:1.25rem}
+.ti-name{flex:1;min-width:0}.ti-name strong,.ti-name small{display:block}
+.ti-visit>span:last-child{color:var(--ac);font-size:1.3rem}
+.ti-extra{display:flex;gap:10px;flex-wrap:wrap;font-size:.9rem}
+.ti-extra:not(:has(*)){display:none}
+@media(max-width:520px){.ti-tabs{gap:16px}.ti-tabs a{flex:1;justify-content:center}.ti-group{margin:18px 0}.ti-group .tig{gap:10px}#tig.tig{grid-template-columns:minmax(0,1fr)}}
