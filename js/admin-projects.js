@@ -18,7 +18,7 @@
     <button type="button" class="sec sm" data-cp="${i}">Sửa</button>
     <button type="button" class="dng sm" data-cd="projects|${i}">Gỡ</button></div>`;
   function draw() {
-    if (!data?.projects) return;
+    if (!data?.projects || !editor.hidden) return;
     const projects = data.projects, cats = tab === "cats";
     for (const b of home.querySelectorAll("[data-ku]")) {
       const k = b.dataset.ku;
@@ -114,6 +114,8 @@
   function fields() {
     const web=$("#j_kind").value==="website";
     $("#ku-urlbox").hidden=!web;
+    url.disabled=!web;
+    $("#ku-title").textContent=(pe==null?"Thêm":"Chỉnh sửa")+(web?" website":" công cụ");
     for(const b of editor.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed",String(b.dataset.part===part));
     for(const cell of editor.querySelector(".g2").children) {
       const id=cell.querySelector("[id]")?.id;
@@ -127,7 +129,7 @@
   function openEditor() {
     version++; home.hidden=true; editor.hidden=false; part="info";
     const d=pe==null?null:data.projects[pe];
-    $("#ku-title").textContent=(d?"Chỉnh sửa":"Thêm") + ($("#j_kind").value==="website"?" website":" công cụ");
+
     $("#ku-visible").checked=!d?.hidden;
     url.value=jIsSite(d||{})?d.links?.[0]?.url||"":""; url.dataset.icon="";
     $("#ku-state").textContent="AI đọc trang HTTPS công khai. Kiểm tra gợi ý trước khi lưu.";
@@ -158,10 +160,11 @@
   $("#ku-ai").onclick=async e=>{
     const btn=e.currentTarget, ticket=version, target=url.value;
     if(!target)return url.focus();
+    if (!confirm("Đọc trang công khai và gửi URL, trích đoạn tới dịch vụ AI đang bật để điền các ô trống?")) return;
     const status=$("#ku-state");btn.disabled=true;status.textContent="Đang đọc website…";
     try {
       const r=await window.kenroriReadSite(target);
-      if(ticket!==version||target!==url.value)return;
+      if(ticket!==version||target!==url.value||$("#j_kind").value!=="website")return;
       for(const k of ["title","type","tags","desc","how","why"]) {
         const field=$("#j_"+k); if(!field.value.trim()) field.value=r[({type:"cat",how:"howto"})[k]||k]||"";
       }

@@ -212,7 +212,7 @@
   let rows = [], busy = false, paused = false, sourceExt = "", tokens = 0;
   const msg = s => get("msg").textContent = s;
   const active = () => PROV.find(p => p.on);
-  window.kenroriReadSite = async raw => {
+  globalThis.kenroriReadSite = async raw => {
     const page = publicPage(raw), provider = active();
     if (!page) throw Error("Cần URL HTTPS công khai.");
     if (!provider) throw Error("Hãy bật dịch vụ AI trong Admin.");
