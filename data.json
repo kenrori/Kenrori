@@ -12183,7 +12183,144 @@
   },
   {
    "slug": "shinmai-maou-no-keiyakusha",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Mở Đầu: Ngày Cậu Có Em Gái",
+     "date": "2026-12-18",
+     "vol": "Tập 1",
+     "file": "novels/shinmai-maou-no-keiyakusha/c1_mxse5h4w.txt",
+     "words": 6094
+    },
+    {
+     "t": "Chương 1: Cách Chinh Phục Cô Em Gái Kế",
+     "date": "2026-12-18",
+     "vol": "Tập 1",
+     "file": "novels/shinmai-maou-no-keiyakusha/c2_mxse5h7j.txt",
+     "words": 12750
+    },
+    {
+     "t": "Chương 2: Khế Ước Chủ-Tớ Đầu Tiên",
+     "date": "2026-12-18",
+     "vol": "Tập 1",
+     "file": "novels/shinmai-maou-no-keiyakusha/c3_mxse5hbk.txt",
+     "words": 13440
+    },
+    {
+     "t": "Chương 3: Tại Ngưỡng Cửa Của Sự Tái Hợp Và Lòng Tin",
+     "date": "2026-12-18",
+     "vol": "Tập 1",
+     "file": "novels/shinmai-maou-no-keiyakusha/c4_mxse5hd5.txt",
+     "words": 20828
+    },
+    {
+     "t": "Chương 4: Cho Đến Khi Nỗi Buồn Của Em Tan Biến.",
+     "date": "2026-12-18",
+     "vol": "Tập 1",
+     "file": "novels/shinmai-maou-no-keiyakusha/c5_mxse5ho0.txt",
+     "words": 12879
+    },
+    {
+     "t": "Chương Kết: Điều Cậu Muốn Bảo Vệ",
+     "date": "2026-12-18",
+     "vol": "Tập 1",
+     "file": "novels/shinmai-maou-no-keiyakusha/c6_mxse5hy4.txt",
+     "words": 6462
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-18",
+     "vol": "Tập 1",
+     "type": "img",
+     "pages": [
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/001.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/002.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/003.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/004.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/005.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/006.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/007.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/008.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/009.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/010.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/011.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/012.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/013.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/014.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/015.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/016.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/017.webp",
+      "novels/shinmai-maou-no-keiyakusha/c7_mxse5hy5/018.webp"
+     ]
+    },
+    {
+     "t": "Mở Đầu: Cô Em Gái Ma Vương Tuyệt Vời Vào Buổi Sáng.",
+     "date": "2026-12-18",
+     "vol": "Tập 2",
+     "file": "novels/shinmai-maou-no-keiyakusha/c8_mxse5jld.txt",
+     "words": 7616
+    },
+    {
+     "t": "Chương 1: Yanikiku (Thịt Nướng) Và Phiên Bản Đặc Biệt Của Tuổi Trẻ",
+     "date": "2026-12-18",
+     "vol": "Tập 2",
+     "file": "novels/shinmai-maou-no-keiyakusha/c9_mxse5jmo.txt",
+     "words": 12868
+    },
+    {
+     "t": "Chương 2: Giữ Cảm Xúc Dâng Trào",
+     "date": "2026-12-18",
+     "vol": "Tập 2",
+     "file": "novels/shinmai-maou-no-keiyakusha/c10_mxse5jp9.txt",
+     "words": 13288
+    },
+    {
+     "t": "Chương 3: Vượt Trên Mối Liên Kết Của Chủ Tớ",
+     "date": "2026-12-18",
+     "vol": "Tập 2",
+     "file": "novels/shinmai-maou-no-keiyakusha/c11_mxse5jru.txt",
+     "words": 16398
+    },
+    {
+     "t": "Chương 4: Đối Mặt Với Quá Khứ Không Thể Đổi Thay",
+     "date": "2026-12-18",
+     "vol": "Tập 2",
+     "file": "novels/shinmai-maou-no-keiyakusha/c12_mxse5jt9.txt",
+     "words": 16450
+    },
+    {
+     "t": "Chương Kết: Khả Năng Trong Tương Lai",
+     "date": "2026-12-18",
+     "vol": "Tập 2",
+     "file": "novels/shinmai-maou-no-keiyakusha/c13_mxse5jvo.txt",
+     "words": 4347
+    },
+    {
+     "t": "Minh Hoạ",
+     "date": "2026-12-18",
+     "vol": "Tập 2",
+     "type": "img",
+     "pages": [
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/001.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/002.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/003.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/004.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/005.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/006.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/007.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/008.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/009.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/010.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/011.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/012.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/013.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/014.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/015.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/016.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/017.webp",
+      "novels/shinmai-maou-no-keiyakusha/c14_mxse5jvp/018.webp"
+     ]
+    }
+   ],
    "title": "Shinmai Maou No Keiyakusha",
    "orig": "新妹魔王の契約者",
    "alts": [
@@ -17512,5 +17649,5 @@
    "cloud": false
   }
  },
- "rev": 1797562018974
+ "rev": 1797562256174
 }
