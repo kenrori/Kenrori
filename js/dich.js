@@ -49,14 +49,66 @@ class PvErr extends Error { constructor(m, st) { super(m); this.st = st } }
 const NOX = new Set(); // dịch vụ không nhận tham số tăng tốc
 let LASTU = null; // số token của lần gọi gần nhất, nếu dịch vụ có báo
 const uOf = j => { if (!j) return null; const g = j.usageMetadata; if (g) return { i: g.promptTokenCount || 0, o: (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) }; const u = j.usage || (j.message && j.message.usage); if (u) return { i: u.prompt_tokens ?? u.input_tokens ?? 0, o: u.completion_tokens ?? u.output_tokens ?? 0 }; return null };
+// Chỉ giữ mã lỗi đã kiểm tra trong RAM. Không ghi nội dung, URL, khóa hay thông báo từ máy chủ.
+const diagnostics = [];
+function renderDiagnostics() {
+  document.querySelectorAll("[data-kd-log]").forEach(el => {
+    el.textContent = diagnostics.join("\n") || "Chưa có lỗi trong phiên này.";
+  });
+}
+function failure(code, message) {
+  return Object.assign(new PvErr(message + " (" + code + ")", -1), { code });
+}
 async function callOne(p, prompt, o = {}) {
+  let partial = false;
+  const opts = o.onDelta ? { ...o, onDelta(t) { partial = true; o.onDelta(t) } } : o;
+  for (let attempt = 0; ; attempt++) {
+    try { return await requestTranslation(p, prompt, opts) }
+    catch (e) {
+      if (!(e instanceof PvErr)) throw e;
+      const retry = !partial && !attempt && !o.timeout && !o.managedRetry &&
+        [0, 500, 502, 503, 504].includes(e.st);
+      const code = e.code || ({0:"NETWORK", "-2":"STREAM_ERROR", "-3":"TIMEOUT"})[e.st] || "HTTP " + e.st;
+      diagnostics.unshift(new Date().toLocaleTimeString("vi-VN") + " · " +
+        (p.type === "gemini" ? "Gemini" : "AI") + " · " + code +
+        (partial ? " · Bản dịch chưa hoàn tất" : retry ? " · Thử lại" : ""));
+      diagnostics.length = Math.min(20, diagnostics.length);
+      renderDiagnostics();
+      if (partial) {
+        e.partial = true;
+        e.message = "Bản dịch chưa hoàn tất. " + e.message;
+      }
+      if (!retry) throw e;
+      await new Promise(resolve => setTimeout(resolve, 1200));
+    }
+  }
+}
+async function requestTranslation(p, prompt, o) {
   LASTU = null;
+  let finished = false;
   const sys = o.sys || "", stream = !!o.onDelta, xk = p.type + "|" + p.model, extra = !NOX.has(xk); let url, headers = { "Content-Type": "application/json" }, body, pick, dpick, hasX = false;
   if (p.type === "gemini") {
     url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`; headers["x-goog-api-key"] = p.key;
     body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } }; if (sys) body.systemInstruction = { parts: [{ text: sys }] };
     if (extra && /2\.5-flash/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingBudget: 0 }; hasX = true } else if (extra && /gemini-3/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingLevel: "low" }; hasX = true }
-    pick = dpick = j => (j.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
+    pick = dpick = j => {
+      const candidate = j.candidates?.[0];
+      const block = j.promptFeedback?.blockReason;
+      const reason = block || candidate?.finishReason;
+      if (reason && (block || reason !== "STOP")) {
+        const code = ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "RECITATION", "SPII",
+          "MAX_TOKENS", "LANGUAGE", "OTHER", "MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL",
+          "MODEL_ARMOR", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT"].includes(reason) ? reason : "UNKNOWN";
+        const message = block ? "Gemini chặn đầu vào." :
+          code === "MAX_TOKENS" ? "Đã đạt giới hạn token. Hãy chia nhỏ đoạn cần dịch." :
+          code === "RECITATION" ? "Gemini dừng vì văn bản trùng với nguồn có sẵn." :
+          ["SAFETY","PROHIBITED_CONTENT","BLOCKLIST","SPII"].includes(code) ?
+            "Gemini chặn đầu ra." : "Gemini dừng trước khi hoàn tất.";
+        throw failure(code, message);
+      }
+      if (reason === "STOP") finished = true;
+      return (candidate?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
+    };
   } else if (p.type === "anthropic") {
     url = "https://api.anthropic.com/v1/messages"; Object.assign(headers, { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" });
     body = { model: p.model, max_tokens: 12000, messages: [{ role: "user", content: prompt }] }; if (sys) body.system = sys; if (stream) body.stream = true;
@@ -74,23 +126,37 @@ async function callOne(p, prompt, o = {}) {
   catch (e) { clearTimeout(tm); if (ac.signal.aborted) throw late(); throw new PvErr("Không kết nối được (mạng, trình chặn quảng cáo, hoặc dịch vụ không cho gọi từ trình duyệt)", 0) }
   if (!r.ok) clearTimeout(tm);
   if (!r.ok) {
-    const j = await r.json().catch(() => ({}));
-    if (r.status === 400 && hasX) { NOX.add(xk); return callOne(p, prompt, o) }
-    throw new PvErr((r.status === 401 || r.status === 403 ? "Key sai hoặc không có quyền. " : r.status === 404 ? "Không tìm thấy model, kiểm tra tên model. " : r.status === 429 ? "Hết hạn mức tạm thời. " : "") + (j.error?.message || j.message || (Array.isArray(j) && j[0]?.error?.message) || "Lỗi " + r.status), r.status);
+    if (r.status === 400 && hasX) { NOX.add(xk); return requestTranslation(p, prompt, o) }
+    const hint = {400:"Yêu cầu không hợp lệ", 401:"Khóa API không hợp lệ", 403:"Không có quyền truy cập", 404:"Không tìm thấy model", 429:"Đã đạt hạn mức hoặc gửi quá nhiều yêu cầu"};
+    throw new PvErr((hint[r.status] || (r.status >= 500 ? "Máy chủ AI gặp lỗi" : "Lỗi API")) + " (HTTP " + r.status + ")", r.status);
   }
   let t = "";
   if (stream && r.body) {
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ""; const U = { i: 0, o: 0 };
     try {
       for (;;) {
-        arm(90000); const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let n;
-        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { continue } if (j.error) throw new PvErr(j.error.message || "Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
+        arm(90000); const { done, value } = await rd.read(); buf += done ? dec.decode() + "\n" : dec.decode(value, { stream: true }); let n;
+        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { throw failure("INVALID_JSON", "Dữ liệu trả về không hợp lệ.") } if (j.error) throw new PvErr("Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
+        if (done) break;
       }
     } catch (e) { clearTimeout(tm); if (e instanceof PvErr) throw e; if (ac.signal.aborted) throw new PvErr("Dịch vụ ngừng trả chữ quá 90 giây, đã dừng", -3); throw new PvErr("Mất kết nối giữa chừng", 0) }
     if (U.i || U.o) LASTU = U;
-  } else { const j = await r.json().catch(() => null); if (!j && ac.signal.aborted) { clearTimeout(tm); throw late() } t = pick(j || {}); LASTU = uOf(j) }
+  } else {
+    try {
+      const j = await r.json();
+      t = pick(j || {});
+      LASTU = uOf(j);
+    } catch (e) {
+      if (e instanceof PvErr) throw e;
+      if (ac.signal.aborted) throw late();
+      throw failure("INVALID_JSON", "Phản hồi API không hợp lệ.");
+    } finally { clearTimeout(tm) }
+  }
   clearTimeout(tm);
-  t = String(t || "").trim(); if (!t) throw new PvErr("Không trả về nội dung (có thể bị bộ lọc nội dung chặn)", -1);
+  t = String(t || "").trim();
+  if (!t) throw failure("EMPTY_RESPONSE", "Không nhận được văn bản. API không nêu lý do.");
+  if (p.type === "gemini" && stream && !finished)
+    throw failure("STREAM_INCOMPLETE", "Luồng Gemini kết thúc thiếu tín hiệu hoàn tất.");
   return t;
 }
 
@@ -257,6 +323,7 @@ Chỉ trả về bản dịch đã sửa, không giải thích, không đánh d�
     const P0 = myProv() || { type: "gemini", key: "", model: PV.gemini.m };
     el.innerHTML = `<div class="tdx">
 <div class="tdxh">${o.title === "" ? "" : `<h2>${o.title || "Công cụ dịch truyện"}</h2>`}<p class="tdxl">${o.lead || "Dán chữ tiếng Nhật, Trung, Anh hoặc Hàn. AI dịch theo văn phong truyện, giữ đúng đoạn, xưng hô tự nhiên. Chữ bạn dán chỉ gửi tới dịch vụ AI bạn chọn, web không lưu lại."}</p></div>
+<details class="tdxd"><summary>Nhật ký lỗi dịch</summary><p data-kd-log style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button type="button" id="kd_clear_log">Xóa nhật ký</button></details>
 ${admin ? `<p class="tdxl tdxai">${o.aiHint || ""}</p>` : `<details class="tdxd" id="kd_set"${P0.key ? "" : " open"}><summary>Khóa AI của bạn <small id="kd_ks">${P0.key ? esc((PV[P0.type] || {}).n || P0.type) + ", đã lưu" : "chưa có"}</small></summary>
 <p class="tdxl">Chưa biết chọn gì thì dùng <b>Gemini</b>: miễn phí, không cần thẻ, dịch tiếng Việt tốt. Hết lượt Gemini trong ngày thì đổi sang <b>Groq</b> hoặc <b>OpenRouter</b> (cũng miễn phí). Muốn văn mượt nhất và chịu trả phí thì dùng <b>Claude</b>. Khóa chỉ lưu trên trình duyệt của bạn và gửi thẳng tới dịch vụ AI, web không thấy khóa.</p>
 <div class="tdxk"><label>Dịch vụ<select id="kd_type">${SVC.map(k => `<option value="${k}"${P0.type === k ? " selected" : ""}>${PV[k].n}</option>`).join("")}</select></label><label>Model<select id="kd_msel"></select><input id="kd_model" value="${esc(P0.model)}" placeholder="Tên model" hidden></label><label class="tdxkk">Khóa<input class="tdxdec" type="text" autocomplete="username" tabindex="-1" aria-hidden="true"><input id="kd_key" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore value="${esc(P0.key)}" placeholder="Dán khóa vào đây"></label></div>
@@ -288,6 +355,8 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
 
 </div>`;
     const $ = s => el.querySelector(s), inp = $("#kd_in"), out = $("#kd_out"), prog = m => { $("#kd_p").textContent = m || "" };
+    renderDiagnostics();
+    $("#kd_clear_log").onclick = () => { diagnostics.length = 0; renderDiagnostics() };
     const selectMobileTab = v => { const grid = $(".tdxg"); if (!grid) return; grid.dataset.mobileTab = v; el.querySelectorAll("[data-kd-tab]").forEach(b => { const active = b.dataset.kdTab === v; b.classList.toggle("on",active); b.setAttribute("aria-selected",String(active)); }) };
     el.querySelectorAll("[data-kd-tab]").forEach(b => b.onclick = () => selectMobileTab(b.dataset.kdTab));
     const advanced = document.createElement("details"); advanced.className = "tdx-advanced"; advanced.innerHTML = "<summary>Tùy chọn dịch nâng cao <small>Thể loại, hội thoại, hậu tố</small></summary>";

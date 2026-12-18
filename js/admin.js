@@ -1327,46 +1327,9 @@ $("#pv_list").addEventListener("click", async e => {
   } catch (err) { log("❌ " + err.message) }
 });
 $("#pv_list").addEventListener("change", async e => { const c = e.target.closest("[data-pon]"); if (!c) return; PROV[+c.dataset.pon].on = c.checked; try { await pvSave() } catch (err) { log("❌ " + err.message) } });
-class PvErr extends Error { constructor(m, st) { super(m); this.st = st } }
-const NOX = new Set(); // dịch vụ không nhận tham số tăng tốc
-async function callOne(p, prompt, o = {}) {
-  const sys = o.sys || "", stream = !!o.onDelta, xk = p.type + "|" + p.model, extra = !NOX.has(xk); let url, headers = { "Content-Type": "application/json" }, body, pick, dpick, hasX = false;
-  if (p.type === "gemini") {
-    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`; headers["x-goog-api-key"] = p.key;
-    body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } }; if (sys) body.systemInstruction = { parts: [{ text: sys }] };
-    if (extra && /2\.5-flash/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingBudget: 0 }; hasX = true } else if (extra && /gemini-3/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingLevel: "low" }; hasX = true }
-    pick = dpick = j => (j.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
-  } else if (p.type === "anthropic") {
-    url = "https://api.anthropic.com/v1/messages"; Object.assign(headers, { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" });
-    body = { model: p.model, max_tokens: 12000, messages: [{ role: "user", content: prompt }] }; if (sys) body.system = sys; if (stream) body.stream = true;
-    pick = j => (j.content || []).map(x => x.text || "").join(""); dpick = j => j.type === "content_block_delta" ? j.delta?.text || "" : "";
-  } else {
-    url = (p.type === "openai" ? "https://api.openai.com/v1" : p.type === "openrouter" ? "https://openrouter.ai/api/v1" : p.type === "groq" ? PV.groq.url : p.url) + "/chat/completions";
-    if (p.key) headers.Authorization = "Bearer " + p.key; if (p.type === "openrouter") headers["X-Title"] = "Kenrori";
-    body = { model: p.model, messages: [...(sys ? [{ role: "system", content: sys }] : []), { role: "user", content: prompt }] }; if (p.type !== "openai") body.temperature = 0.4; if (stream) body.stream = true;
-    if (extra && p.type === "openai" && /^(gpt-5|gpt-6|o\d)/.test(p.model)) { body.reasoning_effort = "low"; hasX = true }
-    pick = j => j.choices?.[0]?.message?.content || ""; dpick = j => j.choices?.[0]?.delta?.content || "";
-  }
-  let r;
-  try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) }) }
-  catch (e) { throw new PvErr("Không kết nối được (mạng, trình chặn quảng cáo, hoặc dịch vụ không cho gọi từ trình duyệt)", 0) }
-  if (!r.ok) {
-    const j = await r.json().catch(() => ({}));
-    if (r.status === 400 && hasX) { NOX.add(xk); return callOne(p, prompt, o) }
-    throw new PvErr((r.status === 401 || r.status === 403 ? "Key sai hoặc không có quyền. " : r.status === 404 ? "Không tìm thấy model, kiểm tra tên model. " : r.status === 429 ? "Hết hạn mức tạm thời. " : "") + (j.error?.message || j.message || (Array.isArray(j) && j[0]?.error?.message) || "Lỗi " + r.status), r.status);
-  }
-  let t = "";
-  if (stream && r.body) {
-    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
-    try {
-      for (;;) {
-        const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let n;
-        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { continue } if (j.error) throw new PvErr(j.error.message || "Dịch vụ báo lỗi giữa chừng", -2); const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
-      }
-    } catch (e) { if (e instanceof PvErr) throw e; throw new PvErr("Mất kết nối giữa chừng", 0) }
-  } else t = pick(await r.json().catch(() => ({})));
-  t = String(t || "").trim(); if (!t) throw new PvErr("Không trả về nội dung (có thể bị bộ lọc nội dung chặn)", -1);
-  return t;
+// Dùng chung bộ đọc phản hồi và nhật ký với công cụ dịch.
+function callOne(p, prompt, o = {}) {
+  return window.KDICH.callOne(p, prompt, o);
 }
 async function gem(prompt, o = {}) {
   const L = PROV.map((p, i) => [p, i]).filter(([p]) => p.on);
@@ -1375,8 +1338,13 @@ async function gem(prompt, o = {}) {
   for (let round = 0; round < 3; round++) {
     for (const [p, i] of L) {
       if ((pvCool[i] || 0) > Date.now()) continue;
-      try { const t = await callOne(p, prompt, o); trLastBy = pvName(p); return t }
-      catch (e) { errs.set(i, pvName(p) + ": " + e.message); pvCool[i] = Date.now() + (e.st === 429 || e.st >= 500 || e.st === 0 || e.st === -2 ? 60e3 : e.st === -1 ? 0 : 600e3); if (trStop) throw new Error([...errs.values()].join(" | ")) }
+      try { const t = await callOne(p, prompt, { ...o, managedRetry: true }); trLastBy = pvName(p); return t }
+      catch (e) {
+        if (e.partial || e.code) {
+          e.message = pvName(p) + ": " + e.message;
+          throw e;
+        }
+        errs.set(i, pvName(p) + ": " + e.message); pvCool[i] = Date.now() + (e.st === 429 || e.st >= 500 || e.st === 0 || e.st === -2 ? 60e3 : e.st === -1 ? 0 : 600e3); if (trStop) throw new Error([...errs.values()].join(" | ")) }
     }
     const wait = Math.ceil((Math.min(...L.map(([, i]) => pvCool[i] || 0)) - Date.now()) / 1000);
     if (wait > 90 || trStop || round === 2) break;
