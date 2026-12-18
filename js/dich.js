@@ -146,6 +146,7 @@ async function requestTranslation(p, prompt, o) {
       const j = await r.json();
       t = pick(j || {});
       LASTU = uOf(j);
+      if (LASTU && o.onUsage) o.onUsage(LASTU);
     } catch (e) {
       if (e instanceof PvErr) throw e;
       if (ac.signal.aborted) throw late();
