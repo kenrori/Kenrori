@@ -90,9 +90,11 @@ async function requestTranslation(p, prompt, o) {
   if (p.type === "gemini") {
     url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`; headers["x-goog-api-key"] = p.key;
     body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } }; if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+    if (o.urlContext) body.tools = [{ url_context: {} }];
     if (extra && /2\.5-flash/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingBudget: 0 }; hasX = true } else if (extra && /gemini-3/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingLevel: "low" }; hasX = true }
     pick = dpick = j => {
       const candidate = j.candidates?.[0];
+      if (o.onContext) o.onContext(candidate?.urlContextMetadata);
       const block = j.promptFeedback?.blockReason;
       const reason = block || candidate?.finishReason;
       if (reason && (block || reason !== "STOP")) {

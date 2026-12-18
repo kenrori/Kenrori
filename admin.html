@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin.css?v=20261214s2">
-<link rel="stylesheet" href="css/admin-bulk.css?v=20261218i">
+<link rel="stylesheet" href="css/admin-bulk.css?v=20261218web">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -196,6 +196,7 @@
 <div class="full"><label for="j_desc">Nó là gì <small>(một hai câu)</small></label><textarea id="j_desc" placeholder="Phần mềm quản lý và chuyển đổi sách điện tử, đọc được EPUB, MOBI, PDF."></textarea></div>
 <div class="full"><label for="j_why">Vì sao nên dùng <small>(cảm nhận của bạn, không bắt buộc)</small></label><textarea id="j_why" placeholder="Mình dùng để đổi file EPUB sang định dạng đọc trên Kindle, chỉ mất vài giây."></textarea></div>
 <div class="full"><label for="j_links">Nút liên kết <small>(mỗi dòng: Tên nút | https://link)</small></label><textarea id="j_links" placeholder="Trang chủ | https://calibre-ebook.com&#10;Tải về | https://calibre-ebook.com/download"></textarea></div>
+<div class="full"><button class="sec" id="j_read" type="button" hidden>Đọc website từ liên kết đầu tiên</button></div>
 <div class="full"><label for="j_how">Hướng dẫn sử dụng <small>(không bắt buộc; dán thẳng từ Gemini hay ChatGPT được: các bước 1, 2, 3, gạch đầu dòng, **chữ đậm** và link đều tự hiện gọn trong khung hướng dẫn)</small></label><textarea id="j_how"></textarea></div>
 <div><label for="j_icon">Biểu tượng <small>(ảnh vuông, không bắt buộc)</small></label><input id="j_icon" type="file" accept="image/*"></div>
 <div><label for="j_img">Ảnh minh họa <small>(ảnh ngang, không bắt buộc)</small></label><input id="j_img" type="file" accept="image/*"></div>
@@ -334,10 +335,10 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/dich.js?v=20261218i"></script>
+<script src="js/dich.js?v=20261218web"></script>
 <script src="js/vncheck.js?v=20261209d"></script>
-<script src="js/admin.js?v=20261218i"></script>
-<script src="js/admin-bulk.js?v=20261218i"></script>
+<script src="js/admin.js?v=20261218web"></script>
+<script src="js/admin-bulk.js?v=20261218web"></script>
 <script defer src="js/admin-desktop.js?v=20261213a3"></script>
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>
 <script defer src="js/admin-ui.js?v=20261214s2"></script>
