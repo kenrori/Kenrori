@@ -1,6 +1,6 @@
 /* Kenrori: trang quản trị */
 const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) {} }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} }, del: k => { try { localStorage.removeItem(k) } catch (e) {} } };
+const ls = { get: k => { try { return (window.K26?.store||localStorage).getItem(k) } catch (e) {} }, set: (k, v) => { try { (window.K26?.store||localStorage).setItem(k, v) } catch (e) {} }, del: k => { try { (window.K26?.store||localStorage).removeItem(k) } catch (e) {} } };
 const KEYS = { novel: "novels", manga: "manga" }, log = m => { const el = $("#log"), ok = /^✅/.test(m), er = /^❌/.test(m); el.textContent = String(m).replace(/^(✅|❌)\s*/, ""); el.className = ok ? "ok" : er ? "err" : ""; clearTimeout(log.t); log.t = setTimeout(() => el.classList.add("fade"), ok ? 4000 : er ? 9000 : 6000) };
 const slugify = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const b64t = t => { const b = new TextEncoder().encode(String(t).normalize("NFC")); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s) };
@@ -230,7 +230,7 @@ async function connect(c, after) {
 /* ----- Nhớ đăng nhập: PIN được mã hóa bằng một khóa không xuất ra được (giữ trong IndexedDB của trình duyệt),
    nên tải lại trang không phải nhập PIN nữa. Bản sao dữ liệu trình duyệt không đọc được PIN; hết 7 ngày hoặc bấm Đăng xuất là xóa. ----- */
 const KEEP_MS = 7 * 864e5;
-const kdb = () => new Promise((ok, no) => { const r = indexedDB.open("kadm", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
+const kdb = () => new Promise((ok, no) => { if(window.K26?.cafe)return no(Error("Phiên máy công cộng")); const r = indexedDB.open("kadm", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
 const kdo = async (mode, f) => { const db = await kdb(); return new Promise((ok, no) => { const t = db.transaction("k", mode), q = f(t.objectStore("k")); t.oncomplete = () => { db.close(); ok(q && q.result) }; t.onerror = () => { db.close(); no(t.error) } }) };
 async function keepSet(pin, kind) {
   try { const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -275,7 +275,7 @@ $("#a_go").onclick = async () => {
     const d = await (await fetch("data.json?v=" + Date.now(), { cache: "no-store" })).json(), S = (d.site || {}).sb || {};
     if (!/^https:\/\//.test(S.url || "") || !S.key) throw new Error("Web chưa kết nối Supabase nên chưa dùng được cách này.");
     if (!(window.supabase && window.supabase.createClient)) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được thư viện Supabase. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) });
-    const sb = window.supabase.createClient(S.url, S.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    const sb = window.supabase.createClient(S.url, S.key, { auth: { persistSession: true, ...window.K26?.auth, autoRefreshToken: true, detectSessionInUrl: false } });
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { say('Bạn chưa đăng nhập tài khoản web trên trình duyệt này. <a href="index.html#viet/dang-nhap">Đăng nhập trên web</a> rồi quay lại trang này.'); B.disabled = false; return }
     const { data: pf0 } = await sb.from("profiles").select("role,display_name").eq("id", session.user.id).maybeSingle(); const pf = pf0 || {};
@@ -327,7 +327,7 @@ $("#tabs").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b
 function kdOpen() {
   const el = $("#kdich"); if (!el || el.dataset.on || !window.KDICH) return; el.dataset.on = "1"; let setGl = null;
   const on = PROV.filter(p => p.on).length;
-  KDICH.mount(el, { title: "", lead: "Dịch nhanh một đoạn bất kỳ (tin tức, lời tác giả, đoạn truyện chưa muốn đăng) mà không cần tạo chương. Muốn dịch và đăng thành chương thì dùng Dịch chương mới trong từng bộ.",
+  KDICH.mount(el, { cloudClient:client26,title: "", lead: "Dịch nhanh một đoạn bất kỳ (tin tức, lời tác giả, đoạn truyện chưa muốn đăng) mà không cần tạo chương. Muốn dịch và đăng thành chương thì dùng Dịch chương mới trong từng bộ.",
     ai: (prompt, q) => gem(prompt, q), aiHint: on ? `Đang dùng ${on} dịch vụ AI đã cài ở nút AI góc trên. Dịch vụ đầu tiên lỗi thì tự chuyển sang dịch vụ kế tiếp.` : 'Chưa bật dịch vụ AI nào. Bấm nút AI ở góc trên để thêm khóa (Gemini có gói miễn phí).',
     glPick: `<label class="tdxst">Lấy bảng tên của một bộ<select id="kd_glser"><option value="">Chọn bộ truyện</option>${data.novels.map(s => canEd(s) ? `<option value="${esc(s.slug)}">${esc(s.title)}</option>` : "").join("")}</select></label>`,
     setGl: f => { setGl = f } });
@@ -899,7 +899,7 @@ function siteLoad() {
   $("#tcap").checked = S.tcap !== false; $("#vid_on").checked = !!S.vid; $("#blog_on").checked = S.blog !== false; $("#tips_on").checked = S.tips === true; $("#tts_cloud").checked = !!(S.tts && S.tts.cloud); $("#agetags").value = Object.entries(S.ageTags && typeof S.ageTags === "object" ? S.ageTags : { "Ecchi": 16, "Gore": 16, "Mature": 18, "Adult": 18, "Smut": 18, "Người lớn": 18, "18+": 18 }).map(([k, v]) => k + ": " + v).join("\n"); fnRender(); const K = S.kiku || {}; $("#kk_on").checked = K.on !== false; $("#kk_name").value = K.name || ""; $("#kk_ai").checked = !!K.ai; kkoRender();
   $("#a_text").value = S.announce?.text || ""; $("#a_url").value = S.announce?.url || ""; $("#b_name").value = A.name || ""; $("#b_intro").value = A.intro || ""; $("#b_dc").value = A.discord || "";
   $("#b_ct").value = (A.contacts || []).map(c => c.label + " | " + c.url).join("\n");
-  $("#g_repo").value = G.repo || ""; $("#g_rid").value = G.repoId || ""; $("#g_cat").value = G.category || ""; $("#g_cid").value = G.categoryId || ""; $("#w_url").value = S.url || ""; $("#b_rep").value = S.report || ""; $("#gc_code").value = gcCode(S.gc); $("#sb_url").value = (S.sb || {}).url || ""; $("#sb_key").value = (S.sb || {}).key || ""; $("#st_rules").value = S.rules || ""; $("#cm_mode").value = S.cmt || "anon"; $("#gp_key").value = S.giphy || ""; $("#st_on").checked = S.st === true; try { $("#cm_pw").value = localStorage.getItem("cmtMod") || "" } catch (e) {} stkRender();
+  $("#g_repo").value = G.repo || ""; $("#g_rid").value = G.repoId || ""; $("#g_cat").value = G.category || ""; $("#g_cid").value = G.categoryId || ""; $("#w_url").value = S.url || ""; $("#b_rep").value = S.report || ""; $("#gc_code").value = gcCode(S.gc); $("#sb_url").value = (S.sb || {}).url || ""; $("#sb_key").value = (S.sb || {}).key || ""; $("#st_rules").value = S.rules || ""; $("#cm_mode").value = S.cmt || "anon"; $("#gp_key").value = S.giphy || ""; $("#st_on").checked = S.st === true; try { $("#cm_pw").value = (window.K26?.store||localStorage).getItem("cmtMod") || "" } catch (e) {} stkRender();
 }
 /* ===== Phông chữ cho danh hiệu ===== */
 const FN_SAMPLE = "Hắc Kiếm Sĩ · ẤN THIÊN KIẾM Ỷ · Quỹ Đạo";
@@ -994,19 +994,30 @@ $("#up_go").onclick = () => run(async () => {
 });
 /* ===== Dịch cả tập ngay sau khi nhập file ===== */
 const IMGM = /^\u0000IMG(\d+)$/;
+let import26,single26,cloud26;
+async function client26(){
+  if(cfg.sb)return cfg.sb;
+  if(cloud26)return cloud26;
+  const S=data?.site?.sb;if(!S?.url||!S.key)return;
+  if(!window.supabase?.createClient)await new Promise((ok,no)=>{
+    const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    sc.onload=ok;sc.onerror=()=>no(Error("Không tải được Supabase"));document.head.append(sc)
+  });
+  return cloud26=window.supabase.createClient(S.url,S.key,{auth:{...K26.auth,detectSessionInUrl:false}});
+}
 let impTrOn = false;
 const iProg = m => { $("#i_tprog").textContent = m };
 function impTrSync() { // dùng chung cài đặt và bảng tên với mục Dịch chương, theo đúng bộ đang nhập
   if ($("#i_ser").value !== "" && $("#t_ser").value !== $("#i_ser").value && data.novels[+$("#i_ser").value]) { $("#t_ser").value = $("#i_ser").value; trSer() }
   for (const [a, b] of [["i_tsrc", "t_src"], ["i_tgen", "t_genre"]]) { if (!$("#" + a).options.length) $("#" + a).innerHTML = $("#" + b).innerHTML; $("#" + a).value = $("#" + b).value }
-  iq.sync(true); const n = trGl().length, on = PROV.filter(p => p.on).length;
+  import26?.sync(); iq.sync(true); const n = trGl().length, on = PROV.filter(p => p.on).length;
   $("#i_trsum").textContent = on ? `${n ? `Bảng tên của bộ có ${n} tên. ` : "Bộ này chưa có bảng tên, sẽ tự tạo khi dịch. "}Đang bật ${on} dịch vụ AI.` : "Chưa bật dịch vụ AI nào. Bấm Cài đặt dịch vụ AI (hoặc nút AI ở góc trên) để thêm key.";
   $("#i_tundo").hidden = !IMP.some(x => x.orig);
 }
 [["i_tsrc", "t_src"], ["i_tgen", "t_genre"]].forEach(([a, b]) => $("#" + a).addEventListener("change", () => { $("#" + b).value = $("#" + a).value; $("#" + b).dispatchEvent(new Event("change")) }));
 function impBusy(on) { impTrOn = on; ["i_retry25", "i_tgo", "i_titles", "i_pub", "i_go", "i_tundo"].forEach(id => $("#" + id).disabled = on); $("#i_tstop").hidden = !on }
-const lsTry = (k, v) => { try { localStorage.setItem(k, v); return true } catch (e) { return false } };
-const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || "null") } catch (e) { return null } };
+const lsTry = (k, v) => { try { (window.K26?.store||localStorage).setItem(k, v); return true } catch (e) { return false } };
+const lsJ = k => { try { return JSON.parse((window.K26?.store||localStorage).getItem(k) || "null") } catch (e) { return null } };
 function glAddFrom(brief) { // thêm tên mới trong phần phân tích vào bảng tên, không hỏi lại
   const have = new Set(trGl().map(([x]) => x)), add = []; let sec = "";
   for (const l of String(brief).split("\n")) {
@@ -1108,27 +1119,34 @@ $("#i_titles").onclick = async () => {
 };
 async function impTrOne(x, n, N, t0) {
   const src = (x.orig || x).body.map(l => { const m = IMGM.exec(l); return m ? `[img:${m[1]}]` : l }).join("\n"), fast = $("#t_mode").value === "fast";
-  const cs = chunks(trPre(src), fast ? 4200 : 2400), key = "itr:250:" + hashS(JSON.stringify([src,trSlug,iq.prompt(x.t),TRSET.map(id=>$("#"+id).value),$("#t_notes").value,$("#i_tbr").checked])) + ":" + cs.length, C = (!$("#i_retry25").checked && lsJ(key)) || { parts: [] }, name = `Chương ${n + 1}/${N} "${x.t.slice(0, 40)}"`;
+  const memory=import26.prompt(src,x.t), block=K26.size(import26.mode());
+  const cs = chunks(trPre(src), block), key = "itr:260:" + hashS(JSON.stringify([src,trSlug,memory,block,iq.prompt(x.t),TRSET.map(id=>$("#"+id).value),$("#t_notes").value,$("#i_tbr").checked])) + ":" + cs.length, C = (!$("#i_retry25").checked && (x.resume26?.key===key?x.resume26.C:lsJ(key))) || { parts: [] }, name = `Chương ${n + 1}/${N} "${x.t.slice(0, 40)}"`;
   if (!cs.length) return true;
   if ($("#i_tbr").checked && !C.brief) {
     iProg(`${name}: đang đọc trước để chốt nhân vật và xưng hô...`);
     try { await trBrief(trPre(src)); C.brief = $("#t_brief").value; const k = glAddFrom(C.brief); if (k) log(`Thêm ${k} tên mới vào bảng tên từ ${x.t.slice(0, 40)}.`); lsTry(key, JSON.stringify(C)) } catch (e) { log("Bỏ qua bước đọc trước của " + x.t.slice(0, 40) + ": " + e.message) }
   }
-  $("#t_brief").value = C.brief || ""; const sys = trSys(iq,x.t), pol = $("#t_pol2").checked;
-  for (let k = 0; k < cs.length; k++) {
-    if (C.parts[k]) continue; if (trStop) return false;
+  $("#t_brief").value = C.brief || ""; const sys = trSys(iq,x.t)+memory, pol = $("#t_pol2").checked;
+  x.resume26={key,C};
+  const started=Date.now(),initial=C.parts.filter(Boolean).length;
+  await K26.pool(cs.map((_,k)=>k).filter(k=>!C.parts[k]),import26.mode,()=>trStop,async(k,slow)=>{
+    const count=C.parts.filter(Boolean).length;
+    const eta=count>initial?Math.round((Date.now()-started)/1000/(count-initial)*(cs.length-count)):null;
     x.trp = `Đang dịch ${k + 1}/${cs.length}`; impRender();
-    iProg(`${name}: phần ${k + 1}/${cs.length}, đã chạy ${trSec(t0)}${trLastBy ? ". Dịch vụ: " + trLastBy : ""}`);
-    const ctx = C.parts[k - 1] ? trParas(C.parts[k - 1]).slice(-3).join("\n").slice(-900) : "";
+    iProg(`${name}: phần ${k + 1}/${cs.length}${eta!=null?", còn khoảng "+eta+" giây":""}, đã chạy ${trSec(t0)}${trLastBy ? ". Dịch vụ: " + trLastBy : ""}`);
+    const ctx = C.parts[k - 1] ? trParas(C.parts[k - 1]).slice(-3).join("\n").slice(-900) : (cs[k-1]||"").slice(-900);
     let t;
-    try { t = await gem(trUser(cs[k], ctx), { sys }) }
+    try { t = await K26.translate(cs[k],part=>gem(trUser(part,ctx),{sys,onRate:slow}),slow) }
     catch (e) {
       if (e.needsManual) e.manualPart = `phần ${k + 1}/${cs.length}`;
       throw e;
     }
-    if (pol && !trStop) { try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys })) } catch (e) {} }
+    if (pol && !trStop && (import26.mode()==="careful"||Q25.inspect(cs[k],t).length)) { try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys })) } catch (e) {} }
     C.parts[k] = trClean(t); if (!lsTry(key, JSON.stringify(C)) && !impTrOne.warn) { impTrOne.warn = 1; log("Bộ nhớ trình duyệt đã đầy, phần đã dịch chỉ giữ tới khi đóng trang. Nhớ đăng trước khi đóng.") }
-  }
+    import26.soon();
+  });
+  if(cs.some((_,i)=>!C.parts[i]))return false;
+  delete x.resume26;
   // Ghép bản dịch, đưa ảnh về đúng chỗ (ảnh AI làm rơi thì đặt lại theo vị trí tương ứng)
   const draft=C.parts.join("\n\n"); let out = trParas(Q25.clean(src,draft)); const seen = new Set();
   out = out.map(l => { const m = /^\[img:(\d+)\]$/.exec(l.replace(/\s+/g, "")); if (m && x.imgs[+m[1]] != null && !seen.has(+m[1])) { seen.add(+m[1]); return "\u0000IMG" + m[1] } return m ? "" : l }).filter(Boolean);
@@ -1145,7 +1163,7 @@ $("#i_tgo").onclick = async () => {
   if (!L.length) return log(IMP.some(x => x.manual && x.on) ? "Chương cần dịch thủ công đã được bỏ qua. Bấm Sửa để nhập bản dịch." : IMP.some(x => x.tr) ? "Các chương đã chọn đều đã dịch xong." : "Hãy chọn ít nhất một chương chữ để dịch.");
   const fast = $("#t_mode").value === "fast", chars = L.reduce((a, [x]) => a + x.body.filter(l => !IMGM.test(l)).join("").length, 0);
   const LT = impTitleQueue();
-  const calls = L.reduce((a, [x]) => a + chunks(trPre(x.body.join("\n")), fast ? 4200 : 2400).length, 0) * ($("#t_pol2").checked ? 2 : 1) + ($("#i_tbr").checked ? L.length : 0) + Math.ceil(LT.length/12);
+  const calls = L.reduce((a, [x]) => a + chunks(trPre(x.body.join("\n")), K26.size(import26.mode())).length, 0) * ($("#t_pol2").checked ? 2 : 1) + ($("#i_tbr").checked ? L.length : 0) + Math.ceil(LT.length/12);
   if (!confirm(`Dịch ${L.length} chương (${chars.toLocaleString("vi-VN")} ký tự, khoảng ${calls} lượt gọi AI)?\n\nGiữ trang này mở tới khi xong. Nếu bị gián đoạn, nhập lại đúng file này rồi bấm Dịch các chương đã chọn, phần đã dịch được giữ lại.`)) return;
   iq.reset(); trStop = false; impBusy(true); const t0 = Date.now(), brief0 = $("#t_brief").value; let ok = 0, manual = 0, err = null;
   try {
@@ -1163,9 +1181,10 @@ $("#i_tgo").onclick = async () => {
         manual++;
         log(`Chương ${n + 1}/${L.length} cần dịch thủ công · ${x.manual}. Đã giữ bản gốc.`);
       }
-      impRender();
+      impRender(); await import26.save();
     }
   } catch (e) { err = e } finally {
+    await import26.save();
     L.forEach(([x]) => delete x.trp); $("#t_brief").value = brief0; trDraft(); impBusy(false); impRender(); impTrSync();
   }
   const left = L.length - ok - manual;
@@ -1207,9 +1226,9 @@ $("#cm_pwgo").onclick = () => run(async () => {
   if (r.status === 404) throw new Error("Chưa có bình luận trên Supabase. Hãy chạy file binh-luan.sql trước.");
   if (!r.ok) throw new Error("Supabase báo lỗi " + r.status + ". Kiểm tra lại URL và key.");
   if (!(await r.json())) throw new Error("Sai mật khẩu kiểm duyệt, hoặc bạn chưa đặt mật khẩu bằng set_comment_password trong SQL Editor.");
-  localStorage.setItem("cmtMod", pw); log("✅ Mật khẩu đúng và đã lưu trên máy này. Trên web bạn sẽ thấy nút kiểm duyệt dưới mỗi bình luận.");
+  (window.K26?.store||localStorage).setItem("cmtMod", pw); log("✅ Mật khẩu đúng và đã lưu trên máy này. Trên web bạn sẽ thấy nút kiểm duyệt dưới mỗi bình luận.");
 });
-$("#cm_pwx").onclick = () => { try { localStorage.removeItem("cmtMod") } catch (e) {} $("#cm_pw").value = ""; log("✅ Đã xóa mật khẩu kiểm duyệt khỏi máy này.") };
+$("#cm_pwx").onclick = () => { try { (window.K26?.store||localStorage).removeItem("cmtMod") } catch (e) {} $("#cm_pw").value = ""; log("✅ Đã xóa mật khẩu kiểm duyệt khỏi máy này.") };
 const stkOk = p => /^stickers\/[A-Za-z0-9._-]+\.(gif|png|webp|jpg|svg)$/.test(p) || /^https:\/\/cdn\.discordapp\.com\/emojis\/\d{15,21}\.(png|gif|webp)$/.test(p);
 const stkG = x => (x.g || "Nhãn dán").trim() || "Nhãn dán";
 const STKO = new Set(); // các bộ emote đang mở
@@ -1344,7 +1363,7 @@ const Q25=window.KQuality;
 const iq=Q25.mount($("#i_retry25").parentElement,()=> "book:"+(data?.novels?.[+$("#i_ser").value]?.slug||"import"));
 const tq=Q25.mount($("#t_pol2").parentElement,()=> "book:"+(trSlug||"single"));
 function trSer() {
-  if (trSlug) trDraft(); const s = data.novels[+$("#t_ser").value]; trSlug = s ? s.slug : null; tq.sync(true); if (!s) return;
+  if (trSlug) trDraft(); const s = data.novels[+$("#t_ser").value]; trSlug = s ? s.slug : null; single26?.sync(); tq.sync(true); if (!s) return;
   let d = {}; try { d = JSON.parse(ls.get("dr:" + s.slug) || "{}") } catch (e) {}
   const vs = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))]; $("#t_vols").innerHTML = vs.map(v => `<option value="${esc(v)}">`).join("");
   $("#t_title").value = d.t || ""; $("#t_vol").value = d.v ?? (s.chapters.length ? (s.chapters[s.chapters.length - 1].vol || "") : "");
@@ -1473,6 +1492,7 @@ async function gem(prompt, o = {}) {
       if ((pvCool[i] || 0) > Date.now()) continue;
       try { const t = await callOne(p, prompt, { ...o, managedRetry: true }); trLastBy = pvName(p); return t }
       catch (e) {
+        if(e.st===429)o.onRate?.();
         if (e.partial || e.code) {
           e.message = pvName(p) + ": " + e.message;
           throw e;
@@ -1503,7 +1523,7 @@ const TRL = {
 const TRH = { keep3: "giữ -senpai, -sama, -chan khi mang sắc thái; bỏ -san, -kun và thay bằng xưng hô Việt", keep: "giữ nguyên các hậu tố -san, -kun, -chan, -senpai, -sama", drop: "bỏ hết các hậu tố, thay bằng xưng hô Việt" };
 const trDlg = () => $("#t_dlg").value === "dash" ? "mỗi lời thoại mở đầu bằng gạch ngang và dấu cách \"– \"; chuyển 「」“” sang quy ước này; thoại và hành động trong cùng một đoạn gốc vẫn giữ trong một đoạn (– Muốn chết! – Hắn nổi giận, vung tay…)" : "lời thoại đặt trong ngoặc kép \"…\"; chuyển 「」“” thành ngoặc kép; 『』 (tên riêng, trích dẫn, giọng qua điện thoại) dùng ngoặc kép bên trong";
 function trSys(q=tq,title=$("#t_title").value) {
-  const profile=q.prompt(title);
+  const profile=q.prompt(title)+(q===tq?single26.prompt($("#t_in").value,title):"");
   const src = $("#t_src").value, g = TRG[$("#t_genre").value] || TRG.auto, gl = trGl(), nt = $("#t_notes").value.trim(), br = $("#t_brief").value.trim(), st = $("#t_style").value.trim();
   return profile+"\n"+`Bạn là dịch giả truyện chuyên nghiệp, dịch ${src} sang tiếng Việt. Bản dịch phải đọc như truyện viết bằng tiếng Việt: đúng nghĩa, đúng giọng nhân vật, nhất quán từ đầu đến cuối.
 
@@ -1570,7 +1590,7 @@ async function trFixSame(cs) {
 }
 async function trRun(fresh) {
   const raw = $("#t_in").value; if (!raw.trim()) throw new Error("Hãy dán bản gốc vào ô bên trái");
-  const src = trPre(raw), fast = $("#t_mode").value === "fast", cs = chunks(src, fast ? 4200 : 2400), key = hashS(JSON.stringify([src,tq.prompt($("#t_title").value),trSlug,trGl(),$("#t_notes").value,TRSET.map(id=>$("#"+id).value)])) + ":" + cs.length + ":" + (fast ? 1 : 0), polish = $("#t_pol2").checked;
+  const src = trPre(raw), fast = single26.mode()!=="careful", cs = chunks(src,K26.size(single26.mode())), key = hashS(JSON.stringify([src,single26.mode(),single26.prompt(src,$("#t_title").value),tq.prompt($("#t_title").value),trSlug,trGl(),$("#t_notes").value,TRSET.map(id=>$("#"+id).value)])) + ":" + cs.length + ":" + (fast ? 1 : 0), polish = $("#t_pol2").checked;
   if (fresh || TRP.k !== key || TRP.parts.length !== cs.length) TRP = { k: key, parts: Array(cs.length).fill("") };
   trStop = false; const t0 = Date.now(), out = $("#t_out"), prog = m => $("#t_prog").textContent = m;
   if ($("#t_bon").checked && !$("#t_brief").value.trim()) { prog("Đang đọc trước cả chương để chốt nhân vật, xưng hô và thuật ngữ..."); try { await trBrief(src) } catch (e) { log("Bỏ qua bước phân tích chương: " + e.message) } }
@@ -1583,14 +1603,14 @@ async function trRun(fresh) {
     while (todo.length && !trStop && !err) {
       const k = todo.shift(), ctx = fast ? (cs[k - 1] ? trParas(cs[k - 1]).slice(-2).join("\n").slice(-600) : "") : (TRP.parts[k - 1] ? trParas(TRP.parts[k - 1]).slice(-3).join("\n").slice(-900) : "");
       try {
-        let t = await gem(trUser(cs[k], ctx), { sys, onDelta: s => { live[k] = s; paintSoon() } });
+        let t = await K26.translate(cs[k],part=>gem(trUser(part,ctx),{sys,onDelta:s=>{live[k]=s;paintSoon()}}),()=>{});
         if (polish && !trStop) { prog(`Đang trau chuốt phần ${k + 1}/${cs.length}...`); try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys, onDelta: s => { live[k] = s; paintSoon() } })) } catch (e) {} }
-        TRP.parts[k] = trClean(t); delete live[k]; paintSoon(); trDraft(); status();
+        TRP.parts[k] = trClean(t); single26.soon(); delete live[k]; paintSoon(); trDraft(); status();
       } catch (e) { delete live[k]; if (e.needsManual) e.message += " Cần dịch thủ công phần này. Bản gốc vẫn ở ô nhập.";
         err = err || Object.assign(new Error(`Lỗi ở phần ${k + 1}/${cs.length}: ${e.message}`), { needsManual: e.needsManual }); paintSoon() }
     }
   };
-  try { await Promise.all(Array.from({ length: fast ? Math.min(3, todo.length || 1) : 1 }, worker)) } finally { cancelAnimationFrame(raf); paint(); out.readOnly = false; trDraft() }
+  try { await Promise.all(Array.from({ length: Math.min(K26.width(single26.mode()),todo.length||1) }, worker)) } finally { cancelAnimationFrame(raf); paint(); out.readOnly = false; trDraft(); single26.soon() }
   const miss = cs.length - doneN();
   if (err?.needsManual) throw err;
   if (err) throw new Error(err.message.replace(/[.\s]*$/, ".") + (miss ? ` Còn ${miss} phần chưa dịch, bấm Dịch tiếp để dịch nốt.` : ""));
@@ -1741,7 +1761,7 @@ ${rec.length ? `<h4>Chương mới đăng</h4><div class="lst">${rec.slice(0, 8)
   const S = [...data.novels.map((s, i) => ["novels", s, i]), ...data.manga.map((s, i) => ["manga", s, i])];
   const nch = S.reduce((a, [, s]) => a + s.chapters.length, 0), nw = data.novels.reduce((a, s) => a + s.chapters.reduce((b, c) => b + (c.words || 0), 0), 0);
   const rec = []; S.forEach(([k, s, i]) => s.chapters.forEach((c, j) => rec.push({ k, s, i, c, j }))); rec.sort((a, b) => (b.c.date || "").localeCompare(a.c.date || "") || b.j - a.j);
-  const drafts = []; try { for (let x = 0; x < localStorage.length; x++) { const key = localStorage.key(x); if (!key.startsWith("dr:")) continue; const d = JSON.parse(localStorage.getItem(key) || "{}"); if ((d.i || "").trim() || (d.o || "").trim()) drafts.push({ s: data.novels.find(n => n.slug === key.slice(3)), slug: key.slice(3), d }) } } catch (e) {}
+  const drafts = []; try { for (let x = 0; x < (window.K26?.store||localStorage).length; x++) { const key = (window.K26?.store||localStorage).key(x); if (!key.startsWith("dr:")) continue; const d = JSON.parse((window.K26?.store||localStorage).getItem(key) || "{}"); if ((d.i || "").trim() || (d.o || "").trim()) drafts.push({ s: data.novels.find(n => n.slug === key.slice(3)), slug: key.slice(3), d }) } } catch (e) {}
   const qa = [["series", "Thêm bộ truyện mới", "$('#ws_new').click()"], ["chap", "Đăng chương", "tab('ws');wsHome('chap')"], ["tr", "Dịch chương mới", "tab('ws');wsHome('tr')"], ["man", "Quản lý nội dung", "tab('man')"]];
   const bw = bkDays() == null || bkDays() > 7;
   const nIss = issues().length, wk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), nNew = rec.filter(r => (r.c.date || "") >= wk).length, bd = bkDays();
@@ -1761,7 +1781,7 @@ function dGo(id) { const e = document.getElementById(id); if (!e) return; e.scro
 let STP = null;
 async function stPanel(force) {
   const el = $("#stp"); if (!el) return;
-  const sb = data.site?.sb || {}, on = !!data.site?.st, ok = /^https:\/\//.test(sb.url || "") && !!sb.key, pw = localStorage.getItem("cmtMod") || "";
+  const sb = data.site?.sb || {}, on = !!data.site?.st, ok = /^https:\/\//.test(sb.url || "") && !!sb.key, pw = (window.K26?.store||localStorage).getItem("cmtMod") || "";
   const site = "index.html", ln = (h, t, c = "") => `<a class="${c}" href="${site}${h}" target="_blank" rel="noopener">${t}</a>`;
   const head = `<div class="stph"><h3>Khu Sáng tác</h3><span class="lc ${on && ok ? "ok" : ""}">${on && ok ? "Đang bật" : "Đang tắt"}</span></div>`;
   if (!ok) { el.innerHTML = head + `<p class="mu">Kết nối Supabase để người đọc tự đăng truyện, bình luận và để bạn quản lý tài khoản tác giả ở đây.</p><button type="button" onclick="tab('site')">Mở Cài đặt trang web</button>`; return }
@@ -2219,7 +2239,7 @@ function impRender() {
   const sel = IMP.filter(x => x.on), lost = IMP.filter(x => x.type === "text" && x.imgs.length).reduce((a, x) => a + x.imgs.length, 0);
   $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
   $("#i_note").textContent = [IMPINFO, lost ? `Có ${lost} ảnh nằm giữa các chương chữ, sẽ được đăng kèm ngay tại vị trí đó trong chương. Ảnh nằm riêng trong phần "Minh họa" được đăng thành chương minh họa.` : ""].filter(Boolean).join(" ");
-  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.titleIssue ? `<em class="itg scw">Tên: ${esc(x.titleIssue)}</em>` : ""}${x.manual ? `<em class="itg scw">Cần dịch thủ công · ${esc(x.manual)}</em>` : x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${x.vc} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button>${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}</span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
+  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.titleIssue ? `<em class="itg scw">Tên: ${esc(x.titleIssue)}</em>` : ""}${x.manual ? `<em class="itg scw">Cần dịch thủ công · ${esc(x.manual)}</em>` : x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${Number(x.vc)} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button>${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}</span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
 }
 $("#i_go").onclick = () => run(async () => {
   if (!data.novels[+$("#i_ser").value]) throw new Error("Hãy tạo bộ truyện (novel) trước ở mục Bộ truyện");
@@ -2249,7 +2269,7 @@ $("#i_go").onclick = () => run(async () => {
     const nfc = IMP.filter(x => x.fc).length; if (nfc) info.push(`${nfc} file Word/chữ được nhận là mỗi file một chương (trong file chỉ có một tiêu đề chương, các mục "Phần 1, Phần 2..." giữ nguyên bên trong chương)`);
   }
   if ($("#i_tidy").checked) { const r = tidyTitles(IMP, [...new Set([s.title, ...IMP.map(x => (x.vol || "").trim())].filter(Boolean))]); if (r.n) info.push(`Đã dọn tên ${r.n} chương${r.strip.length ? ` (bỏ phần đầu lặp lại "${r.strip.join('", "')}")` : ""}, số ở đầu tên đổi thành "Chương N: tên"`) }
-  $("#i_res").hidden = false; $("#i_tprog").textContent = ""; setTimeout(impTrSync, 0); $("#i_vols").innerHTML = [...new Set([...s.chapters.map(c => (c.vol || "").trim()), ...IMP.map(x => x.vol)].filter(Boolean))].map(v => `<option value="${esc(v)}">`).join(""); IMPINFO = info.join(". ") + "."; impRender();
+  import26?.soon(); $("#i_res").hidden = false; $("#i_tprog").textContent = ""; setTimeout(impTrSync, 0); $("#i_vols").innerHTML = [...new Set([...s.chapters.map(c => (c.vol || "").trim()), ...IMP.map(x => x.vol)].filter(Boolean))].map(v => `<option value="${esc(v)}">`).join(""); IMPINFO = info.join(". ") + "."; impRender();
   log(`✅ Đã chia thành ${IMP.length} phần (${useH ? "theo tiêu đề trong file" : "theo từ khóa"}). ${IMP.some(x => !x.vol) ? "Có phần chưa có tập, hãy điền ở cột Tập. " : ""}Hãy xem lại trước khi đăng.`);
   if (IMP.length === 1) log("Chỉ tìm thấy 1 phần. Thử đổi cách chia hoặc thêm từ khóa trong mục Cách chia chương.");
 });
@@ -3255,3 +3275,44 @@ $("#fnb_res").addEventListener("click", e => {
     for (const x of L) { n++; log(`Đang lưu ${n}/${L.length}: ${x.c.t}...`); const t = fnTidy(x.out); if (x.c.text !== undefined) x.c.text = t; else await put(x.c.file, b64t(t), "Chú thích: " + x.c.t); x.c.words = trWords(t) }
     await save(`Chú thích từ Hako: ${s.title}`); FNB.R = null; fnbDraw(); WS.W = null; wsDraw(); log(`✅ Đã cập nhật chú thích cho ${L.length} chương.`) });
 });
+
+// Never serialize provider, GitHub or login settings.
+if(window.K26){
+  if(K26.cafe){
+    document.querySelectorAll(".keep input").forEach(x=>{x.checked=false;x.disabled=true});
+    $("#ktCafe").textContent="Đang dùng máy công cộng · đăng nhập web";
+  }
+  function attach26(batch){
+    const serie=()=>data?.novels?.[+$(batch?"#i_ser":"#t_ser").value];
+    const quality=batch?iq:tq;
+    const fields=[...TRSET,"t_notes","t_gl",...(batch?["i_tbr"]:["t_title","t_vol","t_in","t_out","t_brief"])];
+    const ws=K26.mount(batch?$("#i_file").parentElement.parentElement:$("#t_in").closest(".trgrid"),{
+      kind:batch?"volume":"chapter",bound:true,scope:()=>serie()?.slug,
+      client:client26,ai:gem,busy:()=>impTrOn||$("#t_out").readOnly,
+      chapters:()=> (serie()?.chapters||[]).filter(c=>!c.pages&&c.type!=="img").map(c=>({
+        id:c.file,title:[c.vol,c.t].filter(Boolean).join(" · "),raw:c.t,read:()=>c.text??getText(c.file)
+      })),
+      snapshot:()=>({quality:quality.export(),fields:Object.fromEntries(fields.map(id=>{
+        const f=$("#"+id);return [id,f.type==="checkbox"?f.checked:f.value]
+      })),work:batch?IMP:TRP}),
+      restore:d=>{
+        if(batch){
+          if(!Array.isArray(d.work)||d.work.some(x=>!Array.isArray(x.imgs)||x.imgs.some(u=>!/^data:image\/(png|jpg|jpeg|gif|webp|avif|bmp);base64,[a-z0-9+/=]+$/i.test(u))))throw Error("Ảnh trong kho không hợp lệ.");
+          impTrSync();IMP=d.work; for(const x of IMP){delete x.trp; x.w=Number(x.w)||0}$("#i_res").hidden=!IMP.length;$("#i_retry25").checked=false;IMPINFO="Đã mở kho riêng";
+        }else TRP=d.work;
+        for(const id of fields){
+          const f=$("#"+id);if(f.type==="checkbox")f.checked=!!d.fields[id];else f.value=d.fields[id]||"";
+        }
+        quality.restore(d.quality);
+        if(batch){impRender();impTrSync()}else{trCount();trDraft()}
+      }
+    });
+    return ws;
+  }
+  import26=attach26(true);single26=attach26(false);
+  document.addEventListener("input",e=>{
+    if(e.target.closest("#i_res")||e.target.id==="ie_text")import26.soon();
+    if(e.target.id?.startsWith("t_"))single26.soon();
+  });
+  $("#ie_ok")?.addEventListener("click",()=>import26.soon());
+}

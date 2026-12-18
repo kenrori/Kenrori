@@ -27,7 +27,7 @@
 <label for="g_p">Đặt mã PIN <small>(ít nhất 6 ký tự, nên dài hơn)</small></label><input id="g_p" type="password" autocomplete="new-password">
 <label class="ck keep"><input type="checkbox" id="g_keep" checked> Nhớ đăng nhập trên máy này 7 ngày</label><small class="mu" style="display:block;margin:2px 0 8px 26px">Đừng bật trên máy dùng chung.</small>
 <button id="g_go">Lưu và đăng nhập</button></details>
-<div class="gatecard" id="acct"><h3>Quản trị viên, người được giao truyện</h3><p class="mu">Dùng tài khoản web để sửa truyện, chương và dịch truyện. Quản trị viên sửa được mọi bộ; thành viên được giao chỉ sửa được bộ của mình. Không cần mã GitHub.</p>
+<a href="index.html?cafe=1#viet/dang-nhap" id="ktCafe">Máy công cộng · đăng nhập Kenrori trước</a><div class="gatecard" id="acct"><h3>Quản trị viên, người được giao truyện</h3><p class="mu">Dùng tài khoản web để sửa truyện, chương và dịch truyện. Quản trị viên sửa được mọi bộ; thành viên được giao chỉ sửa được bộ của mình. Không cần mã GitHub.</p>
 <button type="button" id="a_go" class="sec">Đăng nhập bằng tài khoản web</button>
 <div id="a_pinw" hidden><label for="a_pin" id="a_pinl">Mã PIN trên máy này</label><input id="a_pin" type="password" autocomplete="off"> <small class="mu" id="a_pinh"></small><label class="ck keep"><input type="checkbox" id="a_keep" checked> Nhớ đăng nhập trên máy này 7 ngày</label><small class="mu" style="display:block;margin:2px 0 8px 26px">Đừng bật trên máy dùng chung.</small><button type="button" id="a_ok">Vào trang quản trị</button></div>
 <p class="mu" id="a_msg" role="status"></p></div>
@@ -128,7 +128,7 @@
 <div><label for="t_genre">Thể loại <small>(quyết định văn phong và xưng hô)</small></label><select id="t_genre"><option value="auto">Tự nhận theo nội dung</option><option value="ln">Light novel học đường, romcom, đời thường</option><option value="isekai">Isekai, fantasy</option><option value="tienhiep">Tiên hiệp, huyền huyễn, kiếm hiệp, cổ đại</option><option value="dothi">Đô thị, ngôn tình hiện đại</option><option value="litrpg">Web novel tiếng Anh (litRPG, hệ thống)</option></select></div>
 <div><label for="t_dlg">Lời thoại</label><select id="t_dlg"><option value="quote">Trong ngoặc kép: "Chào cậu."</option><option value="dash">Gạch đầu dòng: – Chào cậu.</option></select></div>
 <div><label for="t_hon">Hậu tố tên tiếng Nhật</label><select id="t_hon"><option value="keep3">Giữ -senpai, -sama, -chan; bỏ -san, -kun</option><option value="keep">Giữ tất cả (-san, -kun...)</option><option value="drop">Bỏ tất cả</option></select></div>
-<div><label for="t_mode">Tốc độ</label><select id="t_mode"><option value="fast">Nhanh: chia phần lớn, dịch 3 phần cùng lúc</option><option value="careful">Kỹ: dịch lần lượt, nối mạch từng phần</option></select></div>
+<div hidden><label for="t_mode">Tốc độ</label><select id="t_mode"><option selected value="balanced">Cân bằng</option><option value="fast">Nhanh: chia phần lớn, dịch 3 phần cùng lúc</option><option value="careful">Kỹ: dịch lần lượt, nối mạch từng phần</option></select></div>
 <div><label for="t_style">Yêu cầu thêm về văn phong <small>(không bắt buộc)</small></label><input id="t_style" placeholder="Ví dụ: giọng hài hước, giữ từ chửi ở mức nhẹ"></div>
 <div class="full"><label class="ck"><input type="checkbox" id="t_bon" checked> Đọc trước cả chương để chốt nhân vật, xưng hô và tên mới rồi mới dịch <small>(khuyên dùng, thêm khoảng 10 giây)</small></label>
 <label class="ck"><input type="checkbox" id="t_pol2"> Trau chuốt lần 2 sau khi dịch <small>(mượt hơn nhưng chậm gấp đôi và tốn gấp đôi lượt gọi)</small></label></div></div>
@@ -346,10 +346,11 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/translation-quality.js?v=250"></script>
-<script src="js/dich.js?v=20261218kt251"></script>
+<script src="js/story.js?v=260"></script>
+<script src="js/translation-quality.js?v=260"></script>
+<script src="js/dich.js?v=20261218kt260"></script>
 <script src="js/vncheck.js?v=20261209d"></script>
-<script src="js/admin.js?v=20261218kt250"></script>
+<script src="js/admin.js?v=20261218kt260"></script>
 <script src="js/admin-bulk.js?v=20261218ku"></script>
 <script defer src="js/admin-desktop.js?v=20261213a3"></script>
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>

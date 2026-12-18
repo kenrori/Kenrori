@@ -1,4 +1,4 @@
-/* Kenrori Translator 2.5.0 */
+/* Kenrori Translator 2.6.0 */
 (() => {
   const policy = 'Khi dịch và biên tập, giữ cả sự mơ hồ của nguyên tác. Không tự thêm thông tin, thương hiệu, cách liên lạc, tiền tệ, giới tính, chú thích hay Việt hóa bối cảnh. exchange contact → trao đổi thông tin liên lạc, không suy diễn ứng dụng hay số điện thoại. Giữ đúng tên riêng, đơn vị, phủ định và quan hệ nhân vật. Không tự chèn dấu nghi vấn trong ngoặc vuông.';
   const brands = /\b(?:Zalo|LINE|WhatsApp|WeChat|Telegram|Instagram|Facebook|Messenger|iPhone|Twitter|TikTok|Discord|Gmail|VND|USD|JPY)\b|[₫¥$€]|đồng Việt Nam|yên Nhật/giu;
@@ -23,7 +23,7 @@
   function mount(anchor,scope) {
     const box=document.createElement('div');
     box.className='kq25';
-    box.innerHTML='<details><summary>Chất lượng dịch · 2.5.0</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px"><label>Văn phong<select><option>Light Novel</option><option>Sát nguyên tác</option><option>Văn học</option><option>Dịch nhanh</option></select></label><label>Ngôn ngữ nguyên tác<input placeholder="Ví dụ Nhật"></label><label>Bối cảnh<input placeholder="Ví dụ Tokyo hiện đại"></label><label>Kiểm tra<select><option>Tiêu chuẩn</option><option>Cơ bản</option><option>Chuyên sâu</option></select></label></div><label>Xưng hô từng chiều · mỗi dòng một quy tắc<textarea rows="3" placeholder="Ai → Shunta | em – anh | riêng tư từ chương 3 | khóa&#10;Shunta → Ai | tôi – em | ở trường"></textarea></label><small>Lưu trên thiết bị theo bộ hoặc dự án. Cơ bản kiểm tra tại máy. Tiêu chuẩn chỉ gửi đoạn nghi vấn, Chuyên sâu gửi cả bài theo nhóm cho AI. Mỗi nhóm tốn thêm một lượt ngoài dự toán.</small></details><div aria-live="polite"></div>';
+    box.innerHTML='<details><summary>Chất lượng dịch · 2.6.0</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px"><label>Văn phong<select><option>Light Novel</option><option>Sát nguyên tác</option><option>Văn học</option><option>Dịch nhanh</option></select></label><label>Ngôn ngữ nguyên tác<input placeholder="Ví dụ Nhật"></label><label>Bối cảnh<input placeholder="Ví dụ Tokyo hiện đại"></label><label>Kiểm tra<select><option>Tiêu chuẩn</option><option>Cơ bản</option><option>Chuyên sâu</option></select></label></div><label>Xưng hô từng chiều · mỗi dòng một quy tắc<textarea rows="3" placeholder="Ai → Shunta | em – anh | riêng tư từ chương 3 | khóa&#10;Shunta → Ai | tôi – em | ở trường"></textarea></label><small>Lưu trên thiết bị theo bộ hoặc dự án. Cơ bản kiểm tra tại máy. Tiêu chuẩn chỉ gửi đoạn nghi vấn, Chuyên sâu gửi cả bài theo nhóm cho AI. Mỗi nhóm tốn thêm một lượt ngoài dự toán.</small></details><div aria-live="polite"></div>';
     box.style.cssText='min-width:0;width:100%;margin:8px 0;overflow-wrap:anywhere';
     anchor.before(box);
     const fields=[...box.querySelectorAll('select,input,textarea')], board=box.lastElementChild;
@@ -34,11 +34,11 @@
       if(key===k&&!force)return;
       if(key!==k)reset();
       key=k; let saved;
-      try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+      try{saved=JSON.parse((window.K26?.store||localStorage).getItem(key))}catch{}
       fields.forEach((f,i)=>f.value=saved?.[i]??f.options?.[0].value??'');
     }
     const values=()=>fields.map(f=>f.value.trim());
-    box.oninput=()=>{try{localStorage.setItem(key,JSON.stringify(values()))}catch{board.textContent='Chưa lưu được thiết lập.'}};
+    box.oninput=()=>{try{(window.K26?.store||localStorage).setItem(key,JSON.stringify(values()))}catch{board.textContent='Chưa lưu được thiết lập.'}};
     box.firstChild.ontoggle=()=>sync(true);
     sync();
     function prompt(chapter=''){
@@ -79,7 +79,7 @@
       }
       board.append(d);
     }
-    return {prompt,check,reset,sync,jp:()=>/nhật|japan/i.test(values().slice(1,3).join(' '))};
+    return {export:values,restore(v){if(Array.isArray(v)){sync();fields.forEach((f,i)=>f.value=v[i]??"");box.oninput()}},prompt,check,reset,sync,jp:()=>/nhật|japan/i.test(values().slice(1,3).join(' '))};
   }
   function focus(field,str){
     const pos=field.value.indexOf(str);
