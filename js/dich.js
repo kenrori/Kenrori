@@ -104,7 +104,7 @@ async function requestTranslation(p, prompt, o) {
           code === "RECITATION" ? "Gemini dừng vì văn bản trùng với nguồn có sẵn." :
           ["SAFETY","PROHIBITED_CONTENT","BLOCKLIST","SPII"].includes(code) ?
             "Gemini chặn đầu ra." : "Gemini dừng trước khi hoàn tất.";
-        throw failure(code, message);
+        throw Object.assign(failure(code, message), { needsManual: !!block || ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "RECITATION", "SPII", "MODEL_ARMOR"].includes(code) });
       }
       if (reason === "STOP") finished = true;
       return (candidate?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
@@ -441,7 +441,16 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
           if (STOP) break; const { at, n, c } = jobs[q]; prog(pre + (jobs.length > 1 ? `đang dịch phần ${q + 1}/${jobs.length}${rs}...` : `đang dịch${rs}...`)); pbar((PBN + q / jobs.length) / PBT);
           const pv = V.slice(0, at).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
           const ctx = at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-500)}\n[Đã dịch] …${pv.slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : "";
-          let live = ""; let t = clean(await ai(ctx + c, { sys, onDelta: d => { live = d; show(at, live) } })); addU();
+          let t;
+          try { t = clean(await ai(ctx + c, { sys, onDelta: d => show(at, d) })); addU() }
+          catch (e) {
+            if (e.needsManual) {
+              show();
+              e.manualPart = `phần ${q + 1}/${jobs.length}`;
+              e.message += " Cần dịch thủ công " + e.manualPart + ".";
+            }
+            throw e;
+          }
           if (rev && !STOP) { prog(pre + (jobs.length > 1 ? `Đang biên tập lại phần ${q + 1}/${jobs.length}...` : "Đang biên tập lại...")); let l2 = "";
             try { const t2 = clean(await ai(`BẢN GỐC:\n${c}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2, onDelta: d => { l2 = d; show(at, l2) } })); addU(); if (t2.length > t.length * .6) t = t2 } catch (e) { if (e.st === 0) throw e } }
           // Bản dịch đủ số đoạn thì ghi từng đoạn vào bộ nhớ; lệch số đoạn thì giữ nguyên cả phần, không ghi nhớ
@@ -516,20 +525,27 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
     const bkDraw = () => { const b = $("#kd_bk"); if (!BK) { b.hidden = true; return } b.hidden = false; keepW();
       const ol0 = b.querySelector(".tdxbl"), st0 = ol0 ? ol0.scrollTop : 0; // giữ chỗ đang cuộn trong danh sách chương
       const C = BK.chapters, sel = C.filter(c => c.on).length, done = C.filter(c => c.out).length;
-      b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small>${(() => { const L = C.filter(c => c.on && !c.out); if (!L.length || ($("#kd_eng") && $("#kd_eng").value === "fast")) return ""; const k = [L.length, L.reduce((a, c) => a + c.text.length, 0), C.indexOf(L[0]), curModel(), $("#kd_rev").checked, $("#kd_src").value, $("#kd_genre").value, $("#kd_gl").value.length, TM.size].join("|"); if (bkEM.k !== k) { const e = estOf(L.map(c => c.text).join("\n\n")); bkEM = { k, v: `<small class="tdxl tdxbe">Dịch ${L.length} chương chưa dịch: khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} nhận về. ${costLine(e, "")}</small>` } } return bkEM.v })()}</div>
-<span class="tdxa"><button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng</button></span></div>
-<ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>`;
+      b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small>${(() => { const L = C.filter(c => c.on && !c.out && !c.manual); if (!L.length || ($("#kd_eng") && $("#kd_eng").value === "fast")) return ""; const k = [L.length, L.reduce((a, c) => a + c.text.length, 0), C.indexOf(L[0]), curModel(), $("#kd_rev").checked, $("#kd_src").value, $("#kd_genre").value, $("#kd_gl").value.length, TM.size].join("|"); if (bkEM.k !== k) { const e = estOf(L.map(c => c.text).join("\n\n")); bkEM = { k, v: `<small class="tdxl tdxbe">Dịch ${L.length} chương chưa dịch: khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} nhận về. ${costLine(e, "")}</small>` } } return bkEM.v })()}</div>
+<span class="tdxa">${C[CUR]?.manual && !BATCH ? '<button type="button" class="btn" data-b="manual">Xác nhận đã dịch</button>' : ""}<button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng</button></span></div>
+<ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự</small><span class="tdxbs">${c.manual ? `Cần dịch thủ công · ${esc(c.manual)}` : c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>`;
       const ol = b.querySelector(".tdxbl"); if (ol) { ol.scrollTop = st0; const cur = BATCH && ol.querySelector("li.on"); if (cur && (cur.offsetTop < ol.scrollTop || cur.offsetTop + cur.offsetHeight > ol.scrollTop + ol.clientHeight)) ol.scrollTop = cur.offsetTop - ol.clientHeight / 3 } };
     const saveCurrentChapter = () => {
-      if (STOP || BATCH || !BK || CUR < 0 || !out.value.trim()) return;
+      if (BATCH || !BK || CUR < 0 || !out.value.trim()) return;
       const c = BK.chapters[CUR];
       if (!c || inp.value.trim() !== c.text.trim()) return;
       c.out = out.value;
+      delete c.manual;
+      delete c.manualDraft;
       bkDraw();
       keepW();
     };
-    const view = i => { LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.out || ""; cnt(); bkDraw(); prog(c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
-    out.addEventListener("input", () => { if (BK && CUR >= 0 && BK.chapters[CUR].out != null && inp.value === BK.chapters[CUR].text) BK.chapters[CUR].out = out.value });
+    const view = i => { LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.manualDraft || c.out || ""; cnt(); bkDraw(); prog(c.manual ? `Cần dịch thủ công · ${c.manual}. Nhập bản dịch vào ô kết quả rồi bấm Xác nhận đã dịch.` : c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
+    out.addEventListener("input", () => {
+      const c = BK?.chapters[CUR];
+      if (!c || inp.value !== c.text) return;
+      if (c.manual) c.manualDraft = out.value;
+      else if (c.out != null) c.out = out.value;
+    });
     $("#kd_file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadFile(f) };
     ["dragover", "dragenter"].forEach(ev => inp.addEventListener(ev, e => { if ([...(e.dataTransfer.types || [])].includes("Files")) { e.preventDefault(); inp.classList.add("tdxdrop") } }));
     ["dragleave", "drop"].forEach(ev => inp.addEventListener(ev, () => inp.classList.remove("tdxdrop")));
@@ -550,17 +566,37 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
       if (v) { view(+v.dataset.v); return }
       if (!b) return; const k = b.dataset.b, C = BK.chapters;
       if (k === "x") { if (BATCH) STOP = true; BK = null; CUR = -1; bkDraw(); $("#kd_fm").textContent = ""; idb("del"); pjTouch(); return }
+      if (k === "manual") {
+        const c = C[CUR];
+        if (!c?.manual || inp.value !== c.text || !out.value.trim()) return prog("Hãy nhập bản dịch cho đúng chương.");
+        delete c.manualDraft;
+        saveCurrentChapter();
+        prog("Đã lưu bản dịch thủ công.");
+        return;
+      }
       if (k === "all") { const on = C.some(c => !c.on); C.forEach(c => c.on = on); bkDraw(); return }
       if (k === "dl") { const f = $("#kd_bkf").value; LS.set("kd_fmt", f); exportAs(f, BK.title, C.filter(c => c.out).map(c => ({ t: c.tt || c.t, text: c.out }))); return }
       if (k === "go") {
-        const L = C.filter(c => c.on && !c.out); if (!L.length) { prog("Các chương đã chọn đều đã dịch. Muốn dịch lại chương nào thì bấm tên chương rồi bấm Dịch."); return }
+        const L = C.filter(c => c.on && !c.out && !c.manual); if (!L.length) { prog("Không còn chương để dịch tự động. Bấm tên chương cần dịch thủ công để sửa."); return }
         const eng = $("#kd_eng") && $("#kd_eng").value === "fast";
         if (!eng && L.length > 15) { const e = estOf(L.map(c => c.text).join("\n\n")); e.n = L.reduce((a, c) => a + chunks(c.text).length, 0); if (!confirm(`Dịch ${L.length} chương: ước tính khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về, tức khoảng ${e.n * ($("#kd_rev").checked ? 2 : 1)} lượt gọi AI. ${costLine(e, "Chi phí: ").replace(/<[^>]+>/g, "")}\nGói Gemini miễn phí có giới hạn lượt mỗi ngày, hết lượt thì web dừng và giữ lại các chương đã dịch. Tiếp tục?`)) return }
+        let manual = 0;
         STOP = false; BATCH = "0/" + L.length; USED = { i: 0, o: 0, k: 0 };
         try { if (!eng && L.some(c => !c.tt)) { prog("Đang dịch tên các chương..."); try { await tTitles(L.filter(c => !c.tt)) } catch (x) { if (x.st === 0) throw x } }
           for (let n = 0; n < L.length; n++) { if (STOP) break; const c = L[n], i = C.indexOf(c); CUR = i; BATCH = `${n + 1}/${L.length}`; PBN = n; PBT = L.length; inp.value = c.text; out.value = ""; cnt(); bkDraw();
-            const ok = await runTr(true); if (!ok) break; c.out = out.value; bkDraw() }
-          prog((STOP ? `Đã dừng. Đã dịch ${C.filter(c => c.out).length}/${C.length} chương.` : `Xong ${L.length} chương. Bấm "Tải bản dịch" để lưu về máy.`) + usedTxt());
+            try {
+              if (!await runTr(true)) break;
+              c.out = out.value;
+            } catch (e) {
+              if (!e.needsManual) throw e;
+              c.manual = [e.code, e.manualPart].filter(Boolean).join(" · ");
+              c.manualDraft = out.value;
+              c.on = false;
+              manual++;
+            }
+            bkDraw();
+          }
+          prog((STOP ? `Đã dừng. Đã dịch ${C.filter(c => c.out).length}/${C.length} chương.` : `Xong ${L.length - manual} chương, ${manual} chương cần dịch thủ công. Bấm "Tải bản dịch" để lưu về máy.`) + usedTxt());
         } catch (x) { prog(`Dừng ở chương ${BATCH}: ${x.message}. Các chương đã dịch vẫn còn, bấm Dịch lại để làm tiếp.`) } finally { BATCH = ""; PBN = 0; PBT = 1; pbar(null); bkDraw() }
       } });
     /* Soát chính tả: bộ soát trên máy (nhanh, miễn phí) + soát thêm bằng AI */

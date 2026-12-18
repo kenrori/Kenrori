@@ -448,7 +448,7 @@ async function mtApply(M) {
   let desc = M.desc;
   if (desc && $("#mt_ai").checked && !M.descVi && PROV.some(p => p.on)) {
     log("Đang dịch tóm tắt sang tiếng Việt...");
-    try { desc = (await gem(`Dịch phần giới thiệu truyện sau sang tiếng Việt tự nhiên, giữ nguyên tên riêng theo cách đọc thông dụng (tên Nhật để romaji, tên Trung để Hán Việt). Chỉ trả về bản dịch, không thêm lời dẫn.\n\n${desc}`)).trim() } catch (e) { log("Chưa dịch được tóm tắt: " + e.message) }
+    try { desc = (await gem(`Dịch phần giới thiệu truyện sau sang tiếng Việt tự nhiên, giữ nguyên tên riêng theo cách đọc thông dụng (tên Nhật để romaji, tên Trung để Hán Việt). Chỉ trả về bản dịch, không thêm lời dẫn.\n\n${desc}`)).trim() } catch (e) { log(e.needsManual ? `Tóm tắt cần dịch thủ công (${e.code}). Đã giữ nội dung gốc.` : "Chưa dịch được tóm tắt: " + e.message) }
   }
   if (set("s_desc", desc)) did.push("tóm tắt");
   if (M.cover && (!$("#s_cover").files.length || over)) {
@@ -1014,7 +1014,12 @@ async function impTrOne(x, n, N, t0) {
     x.trp = `Đang dịch ${k + 1}/${cs.length}`; impRender();
     iProg(`${name}: phần ${k + 1}/${cs.length}, đã chạy ${trSec(t0)}${trLastBy ? ". Dịch vụ: " + trLastBy : ""}`);
     const ctx = C.parts[k - 1] ? trParas(C.parts[k - 1]).slice(-3).join("\n").slice(-900) : "";
-    let t = await gem(trUser(cs[k], ctx), { sys });
+    let t;
+    try { t = await gem(trUser(cs[k], ctx), { sys }) }
+    catch (e) {
+      if (e.needsManual) e.manualPart = `phần ${k + 1}/${cs.length}`;
+      throw e;
+    }
     if (pol && !trStop) { try { t = await gem(trPolishUser(cs[k], trClean(t)), { sys }) } catch (e) {} }
     C.parts[k] = trClean(t); if (!lsTry(key, JSON.stringify(C)) && !impTrOne.warn) { impTrOne.warn = 1; log("Bộ nhớ trình duyệt đã đầy, phần đã dịch chỉ giữ tới khi đóng trang. Nhớ đăng trước khi đóng.") }
   }
@@ -1029,27 +1034,42 @@ async function impTrOne(x, n, N, t0) {
 $("#i_tgo").onclick = async () => {
   if (impTrOn) return; impTrSync();
   if (!PROV.some(p => p.on)) return log("❌ Chưa bật dịch vụ AI nào. Bấm nút AI ở góc trên để thêm key (Gemini có gói miễn phí).");
-  const L = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && x.type === "text" && !x.tr);
-  if (!L.length) return log(IMP.some(x => x.tr) ? "Các chương đã chọn đều đã dịch xong." : "Hãy chọn ít nhất một chương chữ để dịch.");
+  const L = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && x.type === "text" && !x.tr && !x.manual);
+  if (!L.length) return log(IMP.some(x => x.manual && x.on) ? "Chương cần dịch thủ công đã được bỏ qua. Bấm Sửa để nhập bản dịch." : IMP.some(x => x.tr) ? "Các chương đã chọn đều đã dịch xong." : "Hãy chọn ít nhất một chương chữ để dịch.");
   const fast = $("#t_mode").value === "fast", chars = L.reduce((a, [x]) => a + x.body.filter(l => !IMGM.test(l)).join("").length, 0);
   const calls = L.reduce((a, [x]) => a + chunks(trPre(x.body.join("\n")), fast ? 4200 : 2400).length, 0) * ($("#t_pol2").checked ? 2 : 1) + ($("#i_tbr").checked ? L.length : 0) + 1;
   if (!confirm(`Dịch ${L.length} chương (${chars.toLocaleString("vi-VN")} ký tự, khoảng ${calls} lượt gọi AI)?\n\nGiữ trang này mở tới khi xong. Nếu bị gián đoạn, nhập lại đúng file này rồi bấm Dịch các chương đã chọn, phần đã dịch được giữ lại.`)) return;
-  trStop = false; impBusy(true); const t0 = Date.now(), brief0 = $("#t_brief").value; let ok = 0, err = null;
+  trStop = false; impBusy(true); const t0 = Date.now(), brief0 = $("#t_brief").value; let ok = 0, manual = 0, err = null;
   try {
-    const LT = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && !x.orig); // tên chương (cả chương minh họa) dịch một lượt
+    const LT = IMP.map((x, i) => [x, i]).filter(([x]) => x.on && !x.orig && !x.manual); // tên chương (cả chương minh họa) dịch một lượt
     try { if (LT.length) await impTitles(LT) } catch (e) { log("Chưa dịch được tên chương, giữ tên gốc: " + e.message) }
     impRender();
-    for (const [n, [x]] of L.entries()) { if (trStop) break; if (await impTrOne(x, n, L.length, t0)) ok++; impRender() }
+    for (const [n, [x]] of L.entries()) { 
+      if (trStop) break;
+      try { if (await impTrOne(x, n, L.length, t0)) ok++ }
+      catch (e) {
+        if (!e.needsManual) throw e;
+        x.orig ??= { t: x.t, body: x.body, w: x.w };
+        x.manual = [e.code, e.manualPart].filter(Boolean).join(" · ");
+        x.on = false;
+        delete x.trp;
+        manual++;
+        log(`Chương ${n + 1}/${L.length} cần dịch thủ công · ${x.manual}. Đã giữ bản gốc.`);
+      }
+      impRender();
+    }
   } catch (e) { err = e } finally {
     L.forEach(([x]) => delete x.trp); $("#t_brief").value = brief0; trDraft(); impBusy(false); impRender(); impTrSync();
   }
-  const left = L.length - ok;
+  const left = L.length - ok - manual;
+  if (manual) log(`${manual} chương cần dịch thủ công. Bấm Sửa để nhập bản dịch, sau đó chọn lại để đăng.`);
   if (err) { iProg(`❌ ${err.message} Đã dịch xong ${ok}/${L.length} chương, bấm Dịch các chương đã chọn để dịch tiếp.`); log("❌ " + err.message) }
+  else if (manual && !left) iProg(`Đã dịch ${ok}/${L.length} chương. Cần dịch thủ công ${manual} chương. Bấm Sửa ở chương được đánh dấu.`);
   else if (left) iProg(`Đã dừng. Xong ${ok}/${L.length} chương, bấm Dịch các chương đã chọn để dịch tiếp.`);
   else { iProg(`✅ Đã dịch xong ${ok} chương trong ${trSec(t0)}. Bấm Xem ở từng chương để đọc soát, rồi bấm Đăng các chương đã chọn.`); log(`✅ Đã dịch ${ok} chương. Nhớ bấm Lưu bảng tên lên repo trong mục Dịch chương nếu muốn giữ bảng tên mới.`) }
 };
 $("#i_tstop").onclick = () => { trStop = true; iProg("Đang dừng sau khi xong phần đang dịch...") };
-$("#i_tundo").onclick = () => { if (impTrOn || !confirm("Bỏ bản dịch của tất cả chương và trở về bản gốc? (Phần đã dịch vẫn được nhớ, bấm Dịch lại sẽ lấy ra ngay.)")) return; IMP.forEach(x => { if (x.orig) { x.t = x.orig.t; x.body = x.orig.body; x.w = x.orig.w; delete x.orig; delete x.tr } }); impRender(); impTrSync(); iProg("") };
+$("#i_tundo").onclick = () => { if (impTrOn || !confirm("Bỏ bản dịch của tất cả chương và trở về bản gốc? (Phần đã dịch vẫn được nhớ, bấm Dịch lại sẽ lấy ra ngay.)")) return; IMP.forEach(x => { if (x.orig) { x.t = x.orig.t; x.body = x.orig.body; x.w = x.orig.w; delete x.orig; delete x.tr; delete x.manual } }); impRender(); impTrSync(); iProg("") };
 $("#i_ser").addEventListener("change", impTrSync);
 /* ===== Bộ đồ thêm cho trợ lý Kiku ===== */
 function kkoRender() {
@@ -1452,11 +1472,13 @@ async function trRun(fresh) {
         let t = await gem(trUser(cs[k], ctx), { sys, onDelta: s => { live[k] = s; paintSoon() } });
         if (polish && !trStop) { prog(`Đang trau chuốt phần ${k + 1}/${cs.length}...`); try { t = await gem(trPolishUser(cs[k], trClean(t)), { sys, onDelta: s => { live[k] = s; paintSoon() } }) } catch (e) {} }
         TRP.parts[k] = trClean(t); delete live[k]; paintSoon(); trDraft(); status();
-      } catch (e) { delete live[k]; err = err || new Error(`Lỗi ở phần ${k + 1}/${cs.length}: ${e.message}`); paintSoon() }
+      } catch (e) { delete live[k]; if (e.needsManual) e.message += " Cần dịch thủ công phần này. Bản gốc vẫn ở ô nhập.";
+        err = err || Object.assign(new Error(`Lỗi ở phần ${k + 1}/${cs.length}: ${e.message}`), { needsManual: e.needsManual }); paintSoon() }
     }
   };
   try { await Promise.all(Array.from({ length: fast ? Math.min(3, todo.length || 1) : 1 }, worker)) } finally { cancelAnimationFrame(raf); paint(); out.readOnly = false; trDraft() }
   const miss = cs.length - doneN();
+  if (err?.needsManual) throw err;
   if (err) throw new Error(err.message.replace(/[.\s]*$/, ".") + (miss ? ` Còn ${miss} phần chưa dịch, bấm Dịch tiếp để dịch nốt.` : ""));
   if (miss) { prog(`Đã dừng. Xong ${doneN()}/${cs.length} phần, bấm Dịch tiếp để dịch nốt.`); return }
   let nfix = 0; try { prog("Đang kiểm tra dòng nào còn sót chưa dịch (ví dụ tên chương)..."); nfix = await trFixSame(cs); if (nfix) { paint(); trDraft() } } catch (e) { log("Chưa dịch lại được dòng bị sót: " + e.message) }
@@ -2081,7 +2103,7 @@ function impRender() {
   const sel = IMP.filter(x => x.on), lost = IMP.filter(x => x.type === "text" && x.imgs.length).reduce((a, x) => a + x.imgs.length, 0);
   $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
   $("#i_note").textContent = [IMPINFO, lost ? `Có ${lost} ảnh nằm giữa các chương chữ, sẽ được đăng kèm ngay tại vị trí đó trong chương. Ảnh nằm riêng trong phần "Minh họa" được đăng thành chương minh họa.` : ""].filter(Boolean).join(" ");
-  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${x.vc} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button>${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}</span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
+  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.manual ? `<em class="itg scw">Cần dịch thủ công · ${esc(x.manual)}</em>` : x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${x.vc} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button>${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}</span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
 }
 $("#i_go").onclick = () => run(async () => {
   if (!data.novels[+$("#i_ser").value]) throw new Error("Hãy tạo bộ truyện (novel) trước ở mục Bộ truyện");
@@ -2123,6 +2145,7 @@ function impMerge(a, b) { const A = IMP[a], B = IMP[b], off = A.imgs.length, wc 
   const join = (ab, bb, bt) => [...ab, ...(bt ? [bt] : []), ...bb.map(l => l[0] === "\u0000" ? "\u0000IMG" + (off + +l.slice(4)) : l)];
   if (A.orig || B.orig) { const ao = A.orig || A, bo = B.orig || B, body = join(ao.body, bo.body, B.pre ? "" : bo.t); A.orig = { t: ao.t, body, w: wc(body) } }
   A.body = join(A.body, B.body, B.pre ? "" : B.t); A.imgs = [...A.imgs, ...B.imgs]; A.w = wc(A.body); A.type = "text"; A.on = A.on || B.on;
+  if (B.manual) A.manual = B.manual;
   if (!(A.tr && B.tr)) delete A.tr; delete A.vc; if (B.ed) A.ed = 1; IMP.splice(b, 1) }
 $("#i_mrg").onclick = () => { const T = IMP.filter(x => x.on && x.type !== "img"); if (T.length < 2) return log("❌ Chọn ít nhất 2 phần chữ để gộp");
   if (!confirm(`Gộp ${T.length} phần đã chọn thành một chương, lấy tên "${T[0].t}"?`)) return;
@@ -2133,7 +2156,8 @@ $("#i_bulkgo").onclick = () => { const v = $("#i_bulk").value.trim(), L = IMP.fi
 $("#i_all").onclick = () => { IMP.forEach(x => x.on = true); impRender() }; $("#i_none").onclick = () => { IMP.forEach(x => x.on = false); impRender() };
 $("#i_pub").onclick = () => {
   const s = data.novels[+$("#i_ser").value]; if (!s) return log("❌ Hãy chọn bộ truyện");
-  let L = IMP.filter(x => x.on && x.t.trim()); const dup = $("#i_dup").checked, have = new Set(s.chapters.map(c => (c.vol || "") + "|" + c.t)), skip = dup ? L.filter(x => have.has(x.vol.trim() + "|" + x.t.trim())).length : 0;
+  if (IMP.some(x => x.on && x.manual)) log("Đã loại các chương cần dịch thủ công khỏi danh sách đăng.");
+  let L = IMP.filter(x => x.on && !x.manual && x.t.trim()); const dup = $("#i_dup").checked, have = new Set(s.chapters.map(c => (c.vol || "") + "|" + c.t)), skip = dup ? L.filter(x => have.has(x.vol.trim() + "|" + x.t.trim())).length : 0;
   if (dup) L = L.filter(x => !have.has(x.vol.trim() + "|" + x.t.trim()));
   if (!L.length) return log(skip ? "❌ Tất cả chương đã chọn đều đã có trong bộ" : "❌ Chưa chọn chương nào");
   if (!confirm(`Đăng ${L.length} chương vào "${s.title}"?${skip ? `\n(Bỏ qua ${skip} chương trùng tên đã có.)` : ""}`)) return;
@@ -2942,7 +2966,16 @@ $("#ie_ok").onclick = () => {
   if (!IE) return; const x = IMP[IE.i], t = $("#ie_t").value.trim();
   if (!t) return $("#ie_t").focus();
   if (x.type === "img") { const ch0 = ieDirty(); x.imgs = IE.imgs.map(k => x.imgs[k]); x.body = x.imgs.map((_, k) => "\u0000IMG" + k); IE.dirty = ch0; if (!x.imgs.length) x.on = false; x.w = 0 }
-  else { const B = ieParse(x, $("#ie_text").value); x.body = B; x.w = B.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length; if (!B.length) x.on = false }
+  else { const B = ieParse(x, $("#ie_text").value);
+    if (x.manual && !B.length) return log("Hãy giữ nội dung gốc hoặc nhập bản dịch.");
+    if (x.manual && B.some(l => l.trim() && l[0] !== "\u0000") &&
+        B.join("\n") !== x.orig.body.join("\n") &&
+        confirm("Bạn đã dịch xong toàn bộ chương này? Chọn OK để bỏ đánh dấu. Hủy để chỉ lưu nháp.")) {
+      delete x.manual;
+      x.tr = 1;
+      x.on = false;
+    }
+    x.body = B; x.w = B.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length; if (!B.length) x.on = false }
   const ch = ieDirty(); x.t = t.slice(0, 200); x.vol = $("#ie_vol").value.trim(); if (ch) x.ed = 1; if (x.vc != null && x.type === "text") x.vc = vcCount(x);
   ieClose(false); impRender(); log(ch ? `✅ Đã lưu thay đổi cho "${x.t}". Chương sẽ được đăng theo bản đã sửa.` : "Không có gì thay đổi.");
 };
