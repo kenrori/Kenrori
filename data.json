@@ -18082,7 +18082,7 @@
    "date": "2026-11-30"
   },
   {
-   "title": "Tải truyện → EPUB/Word/TXT/PDF",
+   "title": "Ken NovelFetch",
    "cat": "Userscript",
    "desc": "Tải light novel / web novel về EPUB, Word, TXT, PDF hoặc gửi thẳng lên web Kenrori. Hỗ trợ Novest, Hako/DocLN, Baka-Tsuki, Syosetu, Kakuyomu và bật được cho trang bất kỳ (trang Trung Quốc…).",
    "links": [
@@ -18559,5 +18559,5 @@
    "cloud": false
   }
  },
- "rev": 1797578237808
+ "rev": 1797578479313
 }
