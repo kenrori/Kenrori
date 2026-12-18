@@ -187,7 +187,8 @@
 
 <form class="panel" id="p-proj"><h3>Tiện ích</h3><p class="mu">Công cụ, trang web, phần mềm hay ho bạn muốn giới thiệu cho người đọc, kể cả thứ bạn tự làm. Thêm mới ở đây, hoặc bấm Sửa ở danh sách ngay bên dưới để chỉnh mục có sẵn.</p>
 <div class="g2"><div class="full"><label for="j_title">Tên</label><input id="j_title" placeholder="Ví dụ: Calibre"></div>
-<div><label for="j_type">Loại</label><input id="j_type" list="j_types" placeholder="Phần mềm, Trang web..."><datalist id="j_types"><option>Phần mềm</option><option>Trang web</option><option>Tiện ích trình duyệt</option><option>Ứng dụng điện thoại</option><option>Công cụ dịch</option><option>Userscript</option><option>Mod game</option><option>Font chữ</option><option>Khác</option></datalist></div>
+<div class="full"><label for="j_kind">Khu vực</label><select id="j_kind"><option value="tool">Công cụ</option><option value="website">Website</option></select></div>
+<div><label for="j_type">Danh mục</label><input id="j_type" list="j_types" placeholder="Chọn hoặc nhập danh mục mới"><datalist id="j_types"><option>Phần mềm</option><option>Tiện ích trình duyệt</option><option>Ứng dụng điện thoại</option><option>Công cụ dịch</option><option>Userscript</option><option>Mod game</option><option>Font chữ</option><option>Khác</option></datalist><datalist id="j_sites"></datalist></div>
 <div><label for="j_price">Giá</label><select id="j_price"><option value="">Không ghi</option><option>Miễn phí</option><option>Có bản miễn phí</option><option>Trả phí</option></select></div>
 <div class="full"><label>Dùng được trên</label><div class="chips" id="j_plat" role="group" aria-label="Nền tảng"></div></div>
 <div class="full"><label for="j_desc">Nó là gì <small>(một hai câu)</small></label><textarea id="j_desc" placeholder="Phần mềm quản lý và chuyển đổi sách điện tử, đọc được EPUB, MOBI, PDF."></textarea></div>
@@ -333,7 +334,7 @@
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
 <script src="js/dich.js?v=20261218b"></script>
 <script src="js/vncheck.js?v=20261209d"></script>
-<script src="js/admin.js?v=20261218b"></script>
+<script src="js/admin.js?v=20261218ti"></script>
 <script defer src="js/admin-desktop.js?v=20261213a3"></script>
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>
 <script defer src="js/admin-ui.js?v=20261214s2"></script>
