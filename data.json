@@ -18059,6 +18059,58 @@
  "videos": [],
  "projects": [
   {
+   "title": "AniList",
+   "kind": "website",
+   "cat": "Database",
+   "desc": "Tra cứu anime, manga, nhân vật và theo dõi tiến độ đọc.",
+   "own": false,
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://anilist.co/"
+    }
+   ]
+  },
+  {
+   "title": "VNDB",
+   "kind": "website",
+   "cat": "Database",
+   "desc": "Tra cứu visual novel theo nhà phát triển, nhân vật và bản phát hành.",
+   "own": false,
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://vndb.org/"
+    }
+   ]
+  },
+  {
+   "title": "Ubuntu",
+   "kind": "website",
+   "cat": "Torrent",
+   "desc": "Tải bộ cài Ubuntu bằng BitTorrent từ trang chính thức.",
+   "own": false,
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://ubuntu.com/download/alternative-downloads"
+    }
+   ]
+  },
+  {
+   "title": "Debian",
+   "kind": "website",
+   "cat": "Torrent",
+   "desc": "Chọn bộ cài Debian theo kiến trúc máy và tải bằng BitTorrent.",
+   "own": false,
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.debian.org/CD/torrent-cd/"
+    }
+   ]
+  },
+  {
    "title": "Copy Mọi Web – Bỏ chặn copy",
    "cat": "Userscript",
    "plat": [
