@@ -12071,6 +12071,20 @@
      "words": 832
     },
     {
+     "t": "Chương 1: Con Đường Tắt Tốt Nhất Để Trở Nên Mạnh Mẽ",
+     "date": "2026-12-18",
+     "vol": "Tập 8",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c57_mxsziwaa.txt",
+     "words": 23534
+    },
+    {
+     "t": "Chương 2: Rừng Mê Hoặc",
+     "date": "2026-12-18",
+     "vol": "Tập 8",
+     "file": "novels/magika-no-kenshi-to-shoukan-maou/c58_mxsziweh.txt",
+     "words": 20359
+    },
+    {
      "t": "Chương 3: Tiền Tuyến Liên Tục Thay Đổi",
      "date": "2026-12-18",
      "vol": "Tập 8",
@@ -12097,20 +12111,6 @@
      "vol": "Tập 8",
      "file": "novels/magika-no-kenshi-to-shoukan-maou/c56_mxsxx0mq.txt",
      "words": 848
-    },
-    {
-     "t": "Chương 1: Con Đường Tắt Tốt Nhất Để Trở Nên Mạnh Mẽ",
-     "date": "2026-12-18",
-     "vol": "Tập 8",
-     "file": "novels/magika-no-kenshi-to-shoukan-maou/c57_mxsziwaa.txt",
-     "words": 23534
-    },
-    {
-     "t": "Chương 2: Rừng Mê Hoặc",
-     "date": "2026-12-18",
-     "vol": "Tập 8",
-     "file": "novels/magika-no-kenshi-to-shoukan-maou/c58_mxsziweh.txt",
-     "words": 20359
     }
    ],
    "title": "Magika No Kenshi To Shoukan Maou",
@@ -18795,7 +18795,7 @@
    "cloud": false
   }
  },
- "rev": 1797598149510,
+ "rev": 1797598181318,
  "projectGroups": [
   {
    "name": "Torrent Site",
