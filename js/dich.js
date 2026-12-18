@@ -138,7 +138,7 @@ async function requestTranslation(p, prompt, o) {
     try {
       for (;;) {
         arm(90000); const { done, value } = await rd.read(); buf += done ? dec.decode() + "\n" : dec.decode(value, { stream: true }); let n;
-        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { throw failure("INVALID_JSON", "Dữ liệu trả về không hợp lệ.") } if (j.error) throw new PvErr("Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
+        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d) continue; if (d === "[DONE]") { finished = true; continue } let j; try { j = JSON.parse(d) } catch (e) { throw failure("INVALID_JSON", "Dữ liệu trả về không hợp lệ.") } if (j.error) throw new PvErr("Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
         if (done) break;
       }
     } catch (e) { clearTimeout(tm); if (e instanceof PvErr) throw e; if (ac.signal.aborted) throw new PvErr("Dịch vụ ngừng trả chữ quá 90 giây, đã dừng", -3); throw new PvErr("Mất kết nối giữa chừng", 0) }
