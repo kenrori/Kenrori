@@ -184,6 +184,7 @@
 <label class="ck"><input type="checkbox" id="i_retry25"> Dịch lại chương đã chọn, bỏ qua bộ nhớ và giữ chương đã sửa tay</label>
 <label class="ck"><input type="checkbox" id="i_tbr" checked> Đọc trước từng chương để chốt nhân vật và xưng hô, tự thêm tên mới vào bảng tên <small>(chậm hơn một chút nhưng cả tập dùng tên thống nhất)</small></label>
 <div class="acts"><button type="button" id="i_tgo">Dịch các chương đã chọn</button><button type="button" class="sec" id="i_titles">Chỉ dịch tên chương</button><button type="button" class="sec" id="i_tstop" hidden>Dừng</button><button type="button" class="sec" id="i_tundo" hidden>Bỏ bản dịch, về bản gốc</button></div>
+<div id="external261"></div>
 <p class="mu itp" id="i_tprog" aria-live="polite"></p></div>
 <div id="i_list" class="ilist"></div>
 <div class="acts"><button type="button" id="i_pub">Đăng các chương đã chọn</button></div></div></div>
@@ -346,11 +347,12 @@
 <div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
 <div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
 <input type="file" id="bk_in" accept=".json,application/json" hidden>
-<script src="js/story.js?v=260"></script>
+<script src="js/story.js?v=261"></script>
 <script src="js/translation-quality.js?v=260"></script>
-<script src="js/dich.js?v=20261218kt260"></script>
+<script src="js/dich.js?v=20261218kt261"></script>
 <script src="js/vncheck.js?v=20261209d"></script>
-<script src="js/admin.js?v=20261218kt260"></script>
+<script src="js/admin.js?v=20261218kt261"></script>
+<script src="js/external-parts.js?v=261"></script>
 <script src="js/admin-bulk.js?v=20261218ku"></script>
 <script defer src="js/admin-desktop.js?v=20261213a3"></script>
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>
