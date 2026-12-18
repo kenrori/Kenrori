@@ -304,9 +304,13 @@ const teamOf = t => {
 const teamHtml = (team, kind) => `<ol class="team${team.length > 1 ? " tl" : ""}">${team.map(teamOf).map(x => `<li class="tm${x.now ? " now" : ""}"><span class="tma" style="--h:${hue(x.n)}" aria-hidden="true">${esc([...x.n][0] || "?")}</span><div class="tmb"><b>${esc(x.n)}</b>${x.role || x.grp ? `<small>${esc([x.role, x.grp].filter(Boolean).join(", "))}</small>` : ""}${x.r || x.now ? `<span class="tmr">${esc(kind === "manga" ? x.r : x.r)}${x.now ? `<i>Đang thực hiện</i>` : ""}</span>` : ""}</div></li>`).join("")}</ol>`;
 const tiOwn = d => d.own ?? !d.cat; // mục cũ (thời còn là "Dự án") là đồ Kenrori tự làm
 const tiCat = d => d.cat || d.type || "Khác";
+function tiIcon(d) {
+  const initial = esc([...d.title][0] || "?");
+  return d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling.hidden=false;this.remove()"><span hidden>${initial}</span>` : initial;
+}
 const tiCard = (d, i) => {
   const links = (d.links || []).filter(l => /^https?:\/\//.test(l.url)), own = tiOwn(d), plat = d.plat || [];
-  const icon = d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc([...d.title][0] || "?")}'">` : esc([...d.title][0] || "?");
+  const icon = tiIcon(d);
   return `<article class="ti" data-c="${esc(tiCat(d))}" data-o="${own ? 1 : 0}" data-q="${esc([d.title, tiCat(d), d.desc, d.why, ...plat].join(" ").toLowerCase())}">
 ${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
 <div class="tih"><span class="tiic" style="--h:${hue(d.title)}">${icon}</span><div class="tin"><h3>${esc(d.title)}</h3><div class="tim"><span class="ticat">${esc(tiCat(d))}</span>${d.price ? `<span class="tipr${/miễn phí/i.test(d.price) && !/có bản/i.test(d.price) ? " free" : ""}">${esc(d.price)}</span>` : ""}${own ? `<span class="tiown">Kenrori làm</span>` : ""}</div></div></div>
@@ -316,22 +320,54 @@ ${d.why ? `<div class="tiw md"><b>Vì sao nên dùng:</b> ${mdl(d.why)}</div>` :
 ${own && (d.status || d.version || d.date) ? `<p class="tiv">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.version ? `<span>Bản ${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</p>` : ""}
 ${links.length || d.howto ? `<div class="acts">${links.map((l, j) => `<a class="btn${j ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}${d.howto ? `<button type="button" class="btn tihow" onclick="tiHow(${DATA.projects.indexOf(d)})">${ic(I.info)}Hướng dẫn sử dụng</button>` : ""}</div>` : ""}</article>`;
 };
+const tiWeb = d => d.kind === "website" || (!d.kind && /^(trang web|website)$/i.test(tiCat(d)));
+const tiFold = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+function tiSite(d) {
+  const links = (d.links || []).filter(l => {
+    try { return /^https?:\/\//i.test(l.url) && !!new URL(l.url).hostname } catch { return false }
+  });
+  if (!links.length) return tiCard(d);
+  const host = new URL(links[0].url).hostname.replace(/^www\./, "");
+  const query = [d.title, host, tiCat(d), d.desc, d.why, ...(d.tags || []), ...links.map(l => l.label)].join(" ");
+  return `<article class="ti ti-site" data-c="${esc(tiCat(d))}" data-q="${esc(query)}" data-o="${+tiOwn(d)}">
+    <a class="ti-visit" href="${esc(links[0].url)}" target="_blank" rel="noopener noreferrer">
+      <span class="tiic" style="--h:${hue(d.title)}">${tiIcon(d)}</span>
+      <span class="ti-name"><strong>${esc(d.title)}</strong><small>${esc(host)}</small></span><span aria-hidden="true">↗</span>
+    </a>
+    ${d.desc ? `<div class="tid md">${mdl(d.desc)}</div><button type="button" class="lnk timore" hidden>Xem thêm</button>` : ""}
+    ${d.why ? `<div class="tiw md">${mdl(d.why)}</div>` : ""}
+    ${d.tags?.length ? `<p class="tipl">${d.tags.map(tag => `<span>${esc(tag)}</span>`).join("")}</p>` : ""}
+    <div class="ti-extra">${d.price ? `<span>${esc(d.price)}</span>` : ""}${links.slice(1).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}
+    ${d.howto ? `<button class="lnk" type="button" onclick="tiHow(${DATA.projects.indexOf(d)})">Hướng dẫn</button>` : ""}</div>
+  </article>`;
+}
 function tiPage() {
-  const L = DATA.projects; if (!L.length) return sec("Tiện ích", null, `<p class="lead">Những công cụ, trang web và phần mềm hay ho Kenrori muốn chia sẻ.</p>` + EMPTY);
-  const cats = [...L.reduce((m, d) => m.set(tiCat(d), (m.get(tiCat(d)) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]), own = L.filter(tiOwn).length;
-  return sec("Tiện ích", null, `<p class="lead">Những công cụ, trang web và phần mềm hay ho Kenrori muốn chia sẻ.</p>
-<div class="tibar" id="tibar"><label class="tis"><span class="sr">Tìm tiện ích</span>${ic(I.search)}<input id="tiq" type="search" placeholder="Tìm theo tên hoặc công dụng"></label>
-<div class="tich" role="group" aria-label="Lọc theo loại"><button type="button" class="fpc on" data-tc="">Tất cả <span>${L.length}</span></button>${cats.length > 1 ? cats.map(([c, n]) => `<button type="button" class="fpc" data-tc="${esc(c)}">${esc(c)} <span>${n}</span></button>`).join("") : ""}${own && own < L.length ? `<button type="button" class="fpc" data-to="1">Kenrori làm <span>${own}</span></button>` : ""}</div></div>
-<div class="tig" id="tig">${L.map(tiCard).join("")}</div><p class="empty" id="ti0" hidden>Không có tiện ích nào khớp.</p>`);
+  const web = routeHash().split("/")[1] === "website";
+  const sites = DATA.projects.filter(tiWeb), tools = DATA.projects.filter(d => !tiWeb(d));
+  const list = web ? sites : tools, groups = new Map();
+  for (const d of list) {
+    const cat = tiCat(d);
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(d);
+  }
+  const own = list.filter(tiOwn).length;
+  const tab = (href, title, count, active) => `<a href="#tien-ich${href}" ${active ? 'aria-current="page"' : ""}>${title} <small>${count}</small></a>`;
+  return sec("Tiện ích", null, `<nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", "Công cụ", tools.length, !web)}${tab("/website", "Website", sites.length, web)}</nav>
+  <div class="tibar" id="tibar"><label class="tis">${ic(I.search)}<input id="tiq" type="search" aria-label="Tìm tiện ích" placeholder="${web ? "Tìm website, tên miền hoặc chủ đề" : "Tìm theo tên hoặc công dụng"}"></label>
+  <div class="tich" role="group" aria-label="Lọc theo loại"><button type="button" class="fpc on" aria-pressed="true" data-tc="">Tất cả <span>${list.length}</span></button>
+  ${[...groups].map(([cat, items]) => `<button type="button" class="fpc" aria-pressed="false" data-tc="${esc(cat)}">${esc(cat)} <span>${items.length}</span></button>`).join("")}
+  ${own && own < list.length ? `<button type="button" class="fpc" aria-pressed="false" data-to="1">Kenrori làm <span>${own}</span></button>` : ""}</div></div>
+  <div id="tig" class="${web ? "ti-groups" : "tig"}">${web ? [...groups].map(([cat, items]) => `<section class="ti-group"><h3>${esc(cat)} <small>${items.length}</small></h3><div class="tig">${items.map(tiSite).join("")}</div></section>`).join("") : list.map(tiCard).join("")}</div>
+  <p class="empty" id="ti0" role="status" ${list.length ? "hidden" : ""}>${list.length ? "Không có kết quả phù hợp. Thử đổi từ khóa hoặc chọn Tất cả." : "Chưa có mục nào trong nhóm này."}</p>`);
 }
 function tiMore() { // tóm tắt dài: thu gọn 5 dòng, có nút Xem thêm
-  document.querySelectorAll(".ti .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } });
+  document.querySelectorAll(".ti .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = !el.classList.contains("open") && el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } });
 }
 function tiInit() {
   let c = "", o = false; const q = $("#tiq");
-  const go = () => { const t = q.value.trim().toLowerCase(); let n = 0; document.querySelectorAll("#tig .ti").forEach(x => { const v = (!c || x.dataset.c === c) && (!o || x.dataset.o === "1") && (!t || x.dataset.q.includes(t)); x.hidden = !v; if (v) n++ }); $("#ti0").hidden = n > 0 };
+  const go = () => { const t = tiFold(q.value.trim()); let n = 0; document.querySelectorAll("#tig .ti").forEach(x => { const v = (!c || x.dataset.c === c) && (!o || x.dataset.o === "1") && (!t || tiFold(x.dataset.q).includes(t)); x.hidden = !v; if (v) n++ }); $("#ti0").hidden = n > 0; document.querySelectorAll("#tig .ti-group").forEach(group => { const count = group.querySelectorAll(".ti:not([hidden])").length; group.hidden = !count; group.querySelector("h3 small").textContent = count }); tiMore() };
   q.oninput = go; tiMore();
-  $("#tibar").onclick = e => { const b = e.target.closest(".fpc"); if (!b) return; c = b.dataset.tc || ""; o = !!b.dataset.to; document.querySelectorAll("#tibar .fpc").forEach(x => x.classList.toggle("on", x === b)); go() };
+  $("#tibar").onclick = e => { const b = e.target.closest(".fpc"); if (!b) return; c = b.dataset.tc || ""; o = !!b.dataset.to; document.querySelectorAll("#tibar .fpc").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)) }); go() };
 }
 const projCard = d => `<div class="card pj">${d.img ? `<img class="pi" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<h3>${esc(d.title)}</h3><div class="meta">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.type ? `<span class="pill">${esc(d.type)}</span>` : ""}${d.version ? `<span>v${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</div><p>${esc(d.desc)}</p><div class="acts">${(d.links || []).filter(l => /^https?:\/\//.test(l.url)).map((l, i) => `<a class="btn${i ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>${d.howto ? `<details><summary>Hướng dẫn sử dụng</summary><p class="sum">${esc(d.howto)}</p></details>` : ""}</div>`;
 const reading = (n = 8) => { const a = []; for (const { k, s } of allS()) { const l = ls.get(k + ":" + s.slug); if (l != null && s.chapters[+l]) a.push({ k, s, l: +l, t: +(ls.get("t:" + k + ":" + s.slug) || 0) }) } return a.sort((x, y) => y.t - x.t).slice(0, n) };

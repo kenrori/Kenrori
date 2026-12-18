@@ -90,9 +90,11 @@ async function requestTranslation(p, prompt, o) {
   if (p.type === "gemini") {
     url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`; headers["x-goog-api-key"] = p.key;
     body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } }; if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+    if (o.urlContext) body.tools = [{ url_context: {} }];
     if (extra && /2\.5-flash/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingBudget: 0 }; hasX = true } else if (extra && /gemini-3/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingLevel: "low" }; hasX = true }
     pick = dpick = j => {
       const candidate = j.candidates?.[0];
+      if (o.onContext) o.onContext(candidate?.urlContextMetadata);
       const block = j.promptFeedback?.blockReason;
       const reason = block || candidate?.finishReason;
       if (reason && (block || reason !== "STOP")) {
@@ -136,7 +138,7 @@ async function requestTranslation(p, prompt, o) {
     try {
       for (;;) {
         arm(90000); const { done, value } = await rd.read(); buf += done ? dec.decode() + "\n" : dec.decode(value, { stream: true }); let n;
-        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d || d === "[DONE]") continue; let j; try { j = JSON.parse(d) } catch (e) { throw failure("INVALID_JSON", "Dữ liệu trả về không hợp lệ.") } if (j.error) throw new PvErr("Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
+        while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1); if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (!d) continue; if (d === "[DONE]") { finished = true; continue } let j; try { j = JSON.parse(d) } catch (e) { throw failure("INVALID_JSON", "Dữ liệu trả về không hợp lệ.") } if (j.error) throw new PvErr("Dịch vụ báo lỗi giữa chừng", -2); const uu = uOf(j); if (uu) { if (uu.i) U.i = uu.i; if (uu.o) U.o = uu.o } const x = dpick(j); if (x) { t += x; o.onDelta(t) } }
         if (done) break;
       }
     } catch (e) { clearTimeout(tm); if (e instanceof PvErr) throw e; if (ac.signal.aborted) throw new PvErr("Dịch vụ ngừng trả chữ quá 90 giây, đã dừng", -3); throw new PvErr("Mất kết nối giữa chừng", 0) }
@@ -146,6 +148,7 @@ async function requestTranslation(p, prompt, o) {
       const j = await r.json();
       t = pick(j || {});
       LASTU = uOf(j);
+      if (LASTU && o.onUsage) o.onUsage(LASTU);
     } catch (e) {
       if (e instanceof PvErr) throw e;
       if (ac.signal.aborted) throw late();
