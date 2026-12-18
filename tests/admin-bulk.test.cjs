@@ -70,3 +70,57 @@ test("Duyệt hàng loạt, dừng, tiếp tục, phục hồi sau lỗi lưu",a
   assert.equal(stored,1);assert.equal(data.projects.length,6);
   assert.equal(get("save").disabled,true);
 });
+const {publicPage,iconURL,retrieved,inspect}=require("../js/admin-bulk.js");
+test("Chỉ đọc HTTPS, loại thông tin truy vấn và địa chỉ nội bộ",()=>{
+  assert.equal(publicPage("https://a.org/info?key=secret#s"),"https://a.org/info");
+  for(const u of ["http://a.org","https://localhost","https://127.0.0.1","https://a.internal","https://user:pass@a.org","https://a.org:8443"]) assert.equal(publicPage(u),"");
+});
+test("Favicon tương đối, không chấp nhận nguồn khác",()=>{
+  const page="https://a.org/dir/about";
+  assert.equal(iconURL("../img/logo.png?v=3",page),"https://a.org/img/logo.png");
+  for(const u of ["data:text/html,abc","//other.org/icon","javascript:bad",null]) assert.equal(iconURL(u,page),"");
+});
+test("Chỉ xác nhận khi URL Context báo thành công đúng trang",()=>{
+  const page="https://a.org/";
+  const meta={urlMetadata:[{urlRetrievalStatus:"URL_RETRIEVAL_STATUS_SUCCESS",retrievedUrl:page}]};
+  assert.ok(retrieved(meta,page));
+  assert.ok(!retrieved(meta,"https://b.org/"));
+  meta.urlMetadata[0].urlRetrievalStatus="URL_RETRIEVAL_STATUS_ERROR";
+  assert.ok(!retrieved(meta,page));assert.ok(!retrieved(null,page));
+});
+test("HTML, fallback favicon.ico, ảnh lỗi, CORS và không ghi đè tên đã nhập",async t=>{
+  const original={fetch:global.fetch,document:global.document,Image:global.Image};
+  t.after(()=>Object.assign(global,original));
+  const urls=[];
+  global.Image=class {set src(v){urls.push(v);this.naturalWidth=32;queueMicrotask(()=>v.endsWith(".ico")?this.onload():this.onerror())}};
+  global.document={createElement:()=>({content:{
+    querySelector:s=>s==="title"?{textContent:"Web A"}:null,
+    querySelectorAll:s=>s.startsWith("link")?[{getAttribute:()=>"/missing.png"}]:s.startsWith("h1")?[{textContent:"Hello"}]:[]
+  }})};
+  let options;
+  global.fetch=async (url,o)=>{options=o;return new Response("<title>Web A</title>",{headers:{"content-type":"text/html"}})};
+  const r=prepare([{url:"https://a.org/"}],[])[0];
+  assert.equal((await inspect(r)).excerpt,"Hello");assert.equal(r.title,"Web A");
+  assert.equal(options.credentials,"omit");assert.equal(options.redirect,"error");
+  assert.deepEqual(urls,["https://a.org/missing.png","https://a.org/favicon.ico"]);
+  r.cat="Test";assert.equal(project(r).icon,urls[1]);
+  global.fetch=async()=>{throw Error("CORS")};
+  global.Image=class {set src(s){queueMicrotask(()=>this.onerror())}};
+  assert.equal(await inspect(r),undefined);assert.equal(r.icon,"");assert.equal(r.title,"Web A");
+  assert.equal(project(r).icon,undefined);
+});
+test("Gemini bật tools riêng cho nhập web, giữ yêu cầu dịch cũ",async()=>{
+  const vm=require("node:vm"),fs=require("node:fs"),requests=[];
+  const ctx={window:{},document:{createElement:()=>({}),head:{append(){},appendChild(){}},querySelectorAll:()=>[]},setTimeout,clearTimeout,AbortController,
+    fetch:async (url,opt)=>{
+      requests.push(JSON.parse(opt.body));
+      return new Response(JSON.stringify({candidates:[{content:{parts:[{text:"ok"}]},finishReason:"STOP",urlContextMetadata:{urlMetadata:[{retrievedUrl:"https://a.org/",urlRetrievalStatus:"URL_RETRIEVAL_STATUS_SUCCESS"}]}}]}))
+    }};
+  vm.runInNewContext(fs.readFileSync(require.resolve("../js/dich.js"),"utf8"),ctx);
+  const p={model:"gemini-3.5-flash-lite",type:"gemini",key:"fake"};
+  let ok=false;
+  await ctx.window.KDICH.callOne(p,"test",{urlContext:true,onContext:m=>ok=retrieved(m,"https://a.org/")});
+  assert.ok(ok);assert.deepEqual(requests[0].tools,[{url_context:{}}]);
+  await ctx.window.KDICH.callOne(p,"test");
+  assert.equal(requests[1].tools,undefined);
+});

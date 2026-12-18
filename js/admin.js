@@ -843,6 +843,7 @@ $("#j_own").onchange = jOwn;
 const jIsSite = d => d.kind === "website" || (!d.kind && /^(trang web|website)$/i.test(d.cat || d.type));
 function jKind() {
   const web = $("#j_kind").value === "website";
+  $("#j_read").hidden = !web || pe != null;
   $("#j_type").setAttribute("list", web ? "j_sites" : "j_types");
   $("#j_type").placeholder = web ? "Database, Torrent hoặc nhóm mới" : "Phần mềm, Userscript hoặc nhóm mới";
   $("#j_title").placeholder = web ? "Ví dụ: AniList" : "Ví dụ: Calibre";

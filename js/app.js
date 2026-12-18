@@ -304,9 +304,13 @@ const teamOf = t => {
 const teamHtml = (team, kind) => `<ol class="team${team.length > 1 ? " tl" : ""}">${team.map(teamOf).map(x => `<li class="tm${x.now ? " now" : ""}"><span class="tma" style="--h:${hue(x.n)}" aria-hidden="true">${esc([...x.n][0] || "?")}</span><div class="tmb"><b>${esc(x.n)}</b>${x.role || x.grp ? `<small>${esc([x.role, x.grp].filter(Boolean).join(", "))}</small>` : ""}${x.r || x.now ? `<span class="tmr">${esc(kind === "manga" ? x.r : x.r)}${x.now ? `<i>Đang thực hiện</i>` : ""}</span>` : ""}</div></li>`).join("")}</ol>`;
 const tiOwn = d => d.own ?? !d.cat; // mục cũ (thời còn là "Dự án") là đồ Kenrori tự làm
 const tiCat = d => d.cat || d.type || "Khác";
+function tiIcon(d) {
+  const initial = esc([...d.title][0] || "?");
+  return d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling.hidden=false;this.remove()"><span hidden>${initial}</span>` : initial;
+}
 const tiCard = (d, i) => {
   const links = (d.links || []).filter(l => /^https?:\/\//.test(l.url)), own = tiOwn(d), plat = d.plat || [];
-  const icon = d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc([...d.title][0] || "?")}'">` : esc([...d.title][0] || "?");
+  const icon = tiIcon(d);
   return `<article class="ti" data-c="${esc(tiCat(d))}" data-o="${own ? 1 : 0}" data-q="${esc([d.title, tiCat(d), d.desc, d.why, ...plat].join(" ").toLowerCase())}">
 ${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
 <div class="tih"><span class="tiic" style="--h:${hue(d.title)}">${icon}</span><div class="tin"><h3>${esc(d.title)}</h3><div class="tim"><span class="ticat">${esc(tiCat(d))}</span>${d.price ? `<span class="tipr${/miễn phí/i.test(d.price) && !/có bản/i.test(d.price) ? " free" : ""}">${esc(d.price)}</span>` : ""}${own ? `<span class="tiown">Kenrori làm</span>` : ""}</div></div></div>
@@ -327,7 +331,7 @@ function tiSite(d) {
   const query = [d.title, host, tiCat(d), d.desc, d.why, ...(d.tags || []), ...links.map(l => l.label)].join(" ");
   return `<article class="ti ti-site" data-c="${esc(tiCat(d))}" data-q="${esc(query)}" data-o="${+tiOwn(d)}">
     <a class="ti-visit" href="${esc(links[0].url)}" target="_blank" rel="noopener noreferrer">
-      <span class="tiic" style="--h:${hue(d.title)}">${d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy">` : esc([...d.title][0] || "?")}</span>
+      <span class="tiic" style="--h:${hue(d.title)}">${tiIcon(d)}</span>
       <span class="ti-name"><strong>${esc(d.title)}</strong><small>${esc(host)}</small></span><span aria-hidden="true">↗</span>
     </a>
     ${d.desc ? `<div class="tid md">${mdl(d.desc)}</div><button type="button" class="lnk timore" hidden>Xem thêm</button>` : ""}
