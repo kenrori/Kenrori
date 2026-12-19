@@ -215,7 +215,7 @@ QUY TẮC BẮT BUỘC
 - Khi giải thích, chỉ ra chỗ khó đọc và cách sửa cụ thể. Ví dụ: "Ba câu liền đều bắt đầu bằng tên nhân vật. Lược tên ở câu thứ hai để tránh lặp." Tránh thuật ngữ chuyên môn và lời nhận xét mơ hồ.
 - Giữ nguyên nội dung và tình tiết: không thêm chi tiết, không bỏ ý, không đổi kết quả của cảnh.
 - Giữ nguyên tên riêng, cách xưng hô giữa các nhân vật, giọng riêng của từng nhân vật.
-- Không gộp, không tách đoạn. Giữ nguyên số trong ngoặc vuông, kể cả khi số không liên tiếp. Chỉ chế độ góp ý được bỏ qua đoạn ổn.
+- Không gộp, không tách đoạn. Chỉ ghi nhãn [số đoạn] một lần ở đầu dòng, không chèn nhãn vào nội dung. Giữ nguyên số trong ngoặc vuông, kể cả khi số không liên tiếp. Chỉ chế độ góp ý được bỏ qua đoạn ổn.
 - Giữ kiểu dấu lời thoại đang dùng (ngoặc kép hay gạch ngang).
 ${o.hasSrc ? "- Có BẢN GỐC đi kèm, cùng số đoạn: dùng để kiểm tra nghĩa. Bản dịch sai hoặc thiếu nghĩa thì sửa cho đúng bản gốc, nhưng vẫn viết như văn Việt.\n" : ""}
 THỂ LOẠI VÀ VĂN PHONG HƯỚNG TỚI: ${g[1]}${o.style ? "\nYÊU CẦU THÊM: " + o.style : ""}${o.sample ? "\nVĂN MẪU (bắt chước nhịp câu, độ dài câu, cách dùng từ của đoạn này; không chép nội dung của nó):\n<<<\n" + String(o.sample).slice(0, 2500) + "\n>>>" : ""}
@@ -236,6 +236,15 @@ ${rules}`;
       if (!/^(?:ngh?|ch|gh|gi|kh|nh|ph|qu|th|tr|[bcdghklmnpqrstvx])?[aeiouy]{1,3}(?:ch|ng|nh|[cmnpt])?$/.test(w) && ++unusual >= 2) return true;
     }
     return false;
+  }
+  // Đã tách nhãn ngoài. Bỏ nhãn AI lặp lại, giữ số và chú thích của tác giả.
+  function rvText(text, draft, id) {
+    const prefix = new RegExp("^\\[\\s*" + id + "\\s*\\]\\s*");
+    while (prefix.test(text) && !prefix.test(draft.trimStart())) text = text.replace(prefix, "");
+    const refs = value => value.match(/\[\s*\d+\s*\]/g) || [];
+    if (refs(text).join() !== refs(draft).join()) return "";
+    if (prefix.test(draft.trimStart()) && !prefix.test(text)) return "";
+    return text;
   }
   // Chạy rà soát: Q = các đoạn cần rà, P = bản gốc cùng số đoạn (hoặc null). Trả về [{s: đề xuất, n: góp ý, e: lỗi}]
   async function rvRun({ Q, P, o, ai, prog, stopped, onUse }) { const R = Q.map(() => ({})), G = []; let cur = [], len = 0;
@@ -271,10 +280,12 @@ ${rules}`;
           const line = M.get(i);
           if (o.lv === "note" && M.size && !M.has(i)) { R[i] = {}; continue }
           const fields = (line || "").split("|||").map(x => x.trim());
+          fields[0] = rvText(fields[0], o.lv === "note" ? "" : Q[i], i + 1);
+          if (fields.length === 2) fields[1] = rvText(fields[1], "", i + 1);
           if (fields.length !== (o.lv === "coach" ? 2 : 1) || fields.some(x => !x || rvForeign(x, Q[i], names))) {
             R[i] = { e: "AI chưa trả lời đúng mẫu bằng tiếng Việt. Đã giữ nguyên đoạn này." };
             bad.push(i);
-          } else R[i] = o.lv === "note" ? { n: line } : o.lv === "coach" ? { s: fields[0], why: fields[1] } : { s: line };
+          } else R[i] = o.lv === "note" ? { n: fields[0] } : o.lv === "coach" ? { s: fields[0], why: fields[1] } : { s: fields[0] };
         }
       } catch (e) {
         if (e.st === 0 && !retry) throw e;

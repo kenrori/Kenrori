@@ -59,3 +59,16 @@ test("stop, service failures and truncated lines never overwrite draft", async (
   const {calls}=await run("light",["[1] 她走了"],{stopped:()=>++count>1});
   assert.equal(calls.length,1);
 });
+test("paragraph 51: repeated label alone is not an edit", async () => {
+  const Q = Array(51).fill("Cô nhìn ra cửa.");
+  const reply = Q.map((q,i)=> "["+(i+1)+"] "+(i===50?"[51][51] ":"")+q).join("\n");
+  const {result,used} = await run("polish",[reply],{Q});
+  assert.equal(used,1);
+  assert.equal(result[50].s,Q[50]);
+});
+test("preserve real references, reject invented and missing references", async () => {
+  const Q = ["[1] Cô đi.", "Anh đến.[12]", "Em về."];
+  const {result} = await run("light",["[1] [1] Cô về.\n[2] Anh về.\n[3] [9] Em đi.","[2] Anh về.\n[3] Em đi.[3]"],{Q});
+  assert.equal(result[0].s,"[1] Cô về.");
+  assert.ok(result[1].e && result[2].e);
+});
