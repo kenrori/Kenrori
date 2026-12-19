@@ -211,29 +211,81 @@ TRẢ LỜI: mỗi góp ý một dòng, dạng "[số đoạn] Vấn đề: … 
 TRẢ LỜI: mỗi đoạn đúng một dòng, bắt đầu bằng [số đoạn], đủ tất cả các đoạn và đúng thứ tự, kể cả đoạn không cần sửa (chép lại nguyên văn). Không giải thích, không thêm dòng nào khác.`;
     return `Bạn là biên tập viên văn học tiếng Việt. Bạn rà soát văn phong các đoạn truyện được đánh số [1], [2]…
 QUY TẮC BẮT BUỘC
+- Viết cả bản sửa, nhận xét, lý do và ví dụ bằng tiếng Việt giản dị. Chỉ giữ tên riêng và thuật ngữ đã có trong bản thảo hoặc cột đích của bảng tên. Không chép tiếng Anh hay chữ Hán từ bản đối chiếu.
+- Khi giải thích, chỉ ra chỗ khó đọc và cách sửa cụ thể. Ví dụ: "Ba câu liền đều bắt đầu bằng tên nhân vật. Lược tên ở câu thứ hai để tránh lặp." Tránh thuật ngữ chuyên môn và lời nhận xét mơ hồ.
 - Giữ nguyên nội dung và tình tiết: không thêm chi tiết, không bỏ ý, không đổi kết quả của cảnh.
 - Giữ nguyên tên riêng, cách xưng hô giữa các nhân vật, giọng riêng của từng nhân vật.
-- Không gộp, không tách đoạn: số đoạn trả về phải đúng bằng số đoạn nhận vào.
+- Không gộp, không tách đoạn. Giữ nguyên số trong ngoặc vuông, kể cả khi số không liên tiếp. Chỉ chế độ góp ý được bỏ qua đoạn ổn.
 - Giữ kiểu dấu lời thoại đang dùng (ngoặc kép hay gạch ngang).
 ${o.hasSrc ? "- Có BẢN GỐC đi kèm, cùng số đoạn: dùng để kiểm tra nghĩa. Bản dịch sai hoặc thiếu nghĩa thì sửa cho đúng bản gốc, nhưng vẫn viết như văn Việt.\n" : ""}
 THỂ LOẠI VÀ VĂN PHONG HƯỚNG TỚI: ${g[1]}${o.style ? "\nYÊU CẦU THÊM: " + o.style : ""}${o.sample ? "\nVĂN MẪU (bắt chước nhịp câu, độ dài câu, cách dùng từ của đoạn này; không chép nội dung của nó):\n<<<\n" + String(o.sample).slice(0, 2500) + "\n>>>" : ""}
 ${gl.length ? "\nBẢNG TÊN RIÊNG, PHẢI GIỮ ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}
 ${rules}`;
   }
+  // Chỉ đối chiếu với đoạn tiếng Việt và cột đích, không lấy từ bản gốc ngoại ngữ.
+  function rvForeign(value, draft, names) {
+    const words = t => t.normalize("NFC").toLowerCase().match(/\p{Script=Han}+|\p{L}+/gu) || [];
+    const known = new Set([...words(draft), ...names]);
+    let unusual = 0;
+    for (const w of words(value)) {
+      if (known.has(w)) continue;
+      if (/\p{Script=Han}/u.test(w)) return true;
+      if (!/^[a-z]+$/.test(w)) continue;
+      if (/^(the|this|that|these|there|here|of|is|are|was|were|has|have|and|or|but|for|with|from|your|you|she|they|it|should|could|would|more|too|very|please|use|better|good|great|issues|changes|keep|original|show|tell|pacing|flow|tone|voice|style|word|choice|sentence|structure|grammar|prose|dialogue|character|repetition|redundant|awkward|natural|clarity|rewrite|remove|avoid|improve|suggestion|feedback|reason|plot|pov|context|emotion|rhythm|impact|repetitive|passive|active|smooth|transition|description|telling|showing|redundancy|readability)$/.test(w)) return true;
+      // Cụm từ mới không giống âm tiết Việt. Cho phép một từ lẻ như tên viết tắt.
+      if (!/^(?:ngh?|ch|gh|gi|kh|nh|ph|qu|th|tr|[bcdghklmnpqrstvx])?[aeiouy]{1,3}(?:ch|ng|nh|[cmnpt])?$/.test(w) && ++unusual >= 2) return true;
+    }
+    return false;
+  }
   // Chạy rà soát: Q = các đoạn cần rà, P = bản gốc cùng số đoạn (hoặc null). Trả về [{s: đề xuất, n: góp ý, e: lỗi}]
   async function rvRun({ Q, P, o, ai, prog, stopped, onUse }) { const R = Q.map(() => ({})), G = []; let cur = [], len = 0;
     Q.forEach((q, i) => { if (cur.length && len + q.length > 1800) { G.push(cur); cur = []; len = 0 } cur.push(i); len += q.length }); if (cur.length) G.push(cur);
     const sys = rvSys({ ...o, hasSrc: !!P });
-    for (let k = 0; k < G.length; k++) { if (stopped()) break; const I = G[k]; prog(k, G.length);
+    const names = glOf(o.gl).flatMap(([, v]) => v.normalize("NFC").toLowerCase().match(/\p{Script=Han}+|\p{L}+/gu) || []);
+    async function review(I, retry) {
       const msg = (P ? "BẢN GỐC (chỉ để đối chiếu nghĩa):\n" + I.map(i => `[${i + 1}] ${P[i]}`).join("\n") + "\n\n" : "") + (o.lv === "note" ? "CÁC ĐOẠN CẦN GÓP Ý:\n" : "CÁC ĐOẠN CẦN RÀ SOÁT:\n") + I.map(i => `[${i + 1}] ${Q[i]}`).join("\n");
-      try { const t = String(await ai(msg, { sys }) || ""); if (onUse) onUse(); const M = {}; let last = null;
-        t.replace(/\r/g, "").split("\n").forEach(l => { const m = l.match(/^\s*\[(\d+)\]\s?(.*)$/); if (m) { last = +m[1] - 1; M[last] = (M[last] ? M[last] + " " : "") + m[2].trim() } else if (last != null && l.trim() && !/^```/.test(l)) M[last] += " " + l.trim() });
-        I.forEach(i => { if(o.lv==="coach"){
-          const fields=(M[i]||"").split("|||").map(x=>x.trim());
-          if(fields.length!==2||!fields[0]||!fields[1])R[i].e="Thiếu bản sửa hoặc lý do. Giữ nguyên đoạn.";
-          else {R[i].s=fields[0];R[i].why=fields[1]}
-        }else if (o.lv === "note") { if (M[i]) R[i].n = M[i] } else if (M[i] && M[i].trim()) R[i].s = M[i].trim(); else R[i].e = "AI bỏ sót đoạn này, giữ nguyên" });
-      } catch (e) { if (e.st === 0) throw e; I.forEach(i => R[i].e = "AI không rà được đoạn này" + (e.message ? ": " + String(e.message).slice(0, 120) : "")) }
+      const bad = [];
+      try {
+        const prompt = retry ? sys + "\nLần trước trả lời sai ngôn ngữ hoặc định dạng. Hãy rà lại các đoạn dưới đây bằng tiếng Việt dễ hiểu, giữ đúng số đoạn đã cho và đúng mẫu. Tự kiểm tra từng dòng trước khi gửi." : sys;
+        const t = String(await ai(msg, { sys: prompt }) || "").trim();
+        if (onUse) onUse();
+        if (o.lv === "note" && /^KHÔNG CÓ[.!]?$/iu.test(t)) {
+          I.forEach(i => R[i] = {});
+          return;
+        }
+        const M = new Map();
+        let last = null;
+        for (const line of t.split(/\r?\n/)) {
+          const m = line.match(/^\s*\[(\d+)\]\s*(.+)$/);
+          if (!m) {
+            // Không đưa một phần câu bị xuống dòng vào bản thảo.
+            if (last !== null && line.trim() && !line.trim().startsWith("```")) M.set(last, "");
+            continue;
+          }
+          last = +m[1]-1;
+          if (!I.includes(last)) continue;
+          const i = last;
+          M.set(i, M.has(i) ? "" : m[2].trim());
+        }
+        for (const i of I) {
+          const line = M.get(i);
+          if (o.lv === "note" && M.size && !M.has(i)) { R[i] = {}; continue }
+          const fields = (line || "").split("|||").map(x => x.trim());
+          if (fields.length !== (o.lv === "coach" ? 2 : 1) || fields.some(x => !x || rvForeign(x, Q[i], names))) {
+            R[i] = { e: "AI chưa trả lời đúng mẫu bằng tiếng Việt. Đã giữ nguyên đoạn này." };
+            bad.push(i);
+          } else R[i] = o.lv === "note" ? { n: line } : o.lv === "coach" ? { s: fields[0], why: fields[1] } : { s: line };
+        }
+      } catch (e) {
+        if (e.st === 0 && !retry) throw e;
+        I.forEach(i => R[i] = { e: "AI không rà được đoạn này. Đã giữ nguyên bản thảo." });
+        return;
+      }
+      if (!retry && bad.length && !stopped()) await review(bad, true);
+    }
+    for (let k = 0; k < G.length && !stopped(); k++) {
+      prog(k, G.length);
+      await review(G[k], false);
     }
     return R;
   }
@@ -276,7 +328,7 @@ ${own ? '<label class="tdxrst">Yêu cầu thêm về văn phong <small>(không b
       if (cfg.getSrc) { const P = srcP(), cb = $$('[data-r="src"]'), si = $$('[data-r="si"]'); if (!P.length) { cb.checked = false; cb.disabled = true; si.textContent = "Không có bản gốc nên AI chỉ trau chuốt tiếng Việt, không kiểm được dịch đúng hay sai nghĩa." } else if (P.length !== Q.length) { cb.checked = false; cb.disabled = true; si.textContent = `Bản gốc có ${P.length} đoạn, bản dịch có ${Q.length} đoạn nên không ghép đối chiếu được. AI chỉ trau chuốt tiếng Việt.` } else { cb.disabled = false; si.textContent = cb.checked ? "AI đọc cả bản gốc để sửa luôn chỗ dịch sai hoặc thiếu nghĩa." : "Đã tắt đối chiếu: AI chỉ trau chuốt tiếng Việt." } }
       if (!Q.length) { e.hidden = true; return } const txt = Q.join("\n"), P = useSrc(), sy = rvSys({ ...opt(), hasSrc: !!P }), nG = Math.max(1, Math.ceil(txt.length / 1800));
       const est = { i: nG * viTok(sy.length) + viTok(txt.length) + (P ? tokOf(P.join("\n")) : 0), o: opt().lv === "note" ? Math.round(viTok(txt.length) * .2) : viTok(txt.length) };
-      e.hidden = false; e.innerHTML = `<b>Ước tính:</b> ${Q.length} đoạn, khoảng ${fmtTok(est.i)} token gửi đi, ${fmtTok(est.o)} token nhận về. ${cfg.cost ? cfg.cost(est) : keyCost(est)}` };
+      e.hidden = false; e.innerHTML = `<b>Ước tính:</b> ${Q.length} đoạn, khoảng ${fmtTok(est.i)} token gửi đi, ${fmtTok(est.o)} token nhận về. ${cfg.cost ? cfg.cost(est) : keyCost(est)} Nếu AI trả sai ngôn ngữ hoặc mẫu, mỗi nhóm có thể tốn thêm một lượt để rà lại các đoạn lỗi.` };
     box.addEventListener("change", e => { if (e.target.dataset.r !== undefined) info() }); $$('[data-r="m"]').addEventListener("input", info); if (own) $$('[data-r="st"]').addEventListener("input", info);
     const open = on => { ON = on; box.hidden = !on; if (on) { info(); box.scrollIntoView({ block: "start", behavior: "smooth" }) } else if (cfg.onClose) cfg.onClose() };
     $$('[data-r="x"]').onclick = () => open(false);
@@ -290,7 +342,7 @@ ${own ? '<label class="tdxrst">Yêu cầu thêm về văn phong <small>(không b
       if (current.length !== RV.Q.length) { $$('[data-r="p"]').textContent = "Văn bản đã bị đổi số đoạn sau khi rà soát, hãy rà soát lại để khỏi thay nhầm đoạn."; return false } if (cfg.items) { cfg.put(i, v,undo); return true } const cur = split(); cur.L[cur.I[i]] = v; cfg.setText(cur.L.join("\n")); return true };
     const draw = () => { const b = $$('[data-r="res"]'); if (!RV) { b.innerHTML = ""; return } const { Q, R, lv } = RV, A = RV.st;
       if (lv === "note") { const N = R.map((r, i) => [r, i]).filter(([r]) => r.n || r.e), k = N.filter(([r]) => r.n).length;
-        b.innerHTML = `<p class="tdxl"><b>${k ? `AI góp ý ${k}/${Q.length} đoạn.` : "AI không thấy đoạn nào cần sửa."}</b>${k ? " Bạn tự sửa trong ô nội dung theo góp ý." : ""}</p><ol class="tdxsl">${N.map(([r, i]) => `<li class="${r.e ? "fl" : ""}"><span class="tdxsn">${i + 1}</span><div class="tdxsp">${esc(Q[i])}</div><div class="tdxrn">${r.e ? `<small class="tdxsf">${esc(r.e)}</small>` : esc(r.n).replace(/\s*\|\s*Gợi ý:/, "<br><b>Gợi ý:</b>").replace(/^Vấn đề:/, "<b>Vấn đề:</b>")}</div></li>`).join("")}</ol>`; return }
+        b.innerHTML = `<p class="tdxl"><b>${k ? `AI góp ý ${k}/${Q.length} đoạn.` : N.length || STOPR ? "Chưa rà xong tất cả các đoạn." : "AI không thấy đoạn nào cần sửa."}</b>${k ? " Bạn tự sửa trong ô nội dung theo góp ý." : ""}</p><ol class="tdxsl">${N.map(([r, i]) => `<li class="${r.e ? "fl" : ""}"><span class="tdxsn">${i + 1}</span><div class="tdxsp">${esc(Q[i])}</div><div class="tdxrn">${r.e ? `<small class="tdxsf">${esc(r.e)}</small>` : esc(r.n).replace(/\s*\|\s*Gợi ý:/, "<br><b>Gợi ý:</b>").replace(/^Vấn đề:/, "<b>Vấn đề:</b>")}</div></li>`).join("")}</ol>`; return }
       const C = R.map((r, i) => [r, i]).filter(([r, i]) => r.e || (r.s && r.s !== Q[i])), pend = C.filter(([r, i]) => !r.e && !A[i]).length;
       b.innerHTML = `<div class="tdxsh"><div><b>AI đề xuất sửa ${C.filter(([r]) => !r.e).length}/${Q.length} đoạn</b><small class="tdxl">Chữ gạch là chữ bị bỏ, chữ tô màu là chữ AI thêm. Bấm Nhận để thay vào ${cfg.what || "văn bản"}.${C.some(([r]) => r.e) ? " Đoạn AI không rà được vẫn giữ nguyên." : ""}</small></div>${pend ? `<span class="tdxa"><button type="button" class="btn pri" data-r="all">Nhận tất cả đoạn không cảnh báo</button><button type="button" class="btn" data-r="none">Bỏ tất cả</button></span>` : ""}</div>
 <ol class="tdxsl">${C.map(([r, i]) => { if (r.e) return `<li class="fl"><span class="tdxsn">${i + 1}</span><div class="tdxsp">${esc(Q[i])}</div><div><small class="tdxsf">${esc(r.e)}</small></div></li>`; const [l, rr] = wdiff(Q[i], r.s), f = flag(Q[i], r.s) || (RV.fm[i] ? "Đoạn này có chữ đậm, nghiêng hoặc màu; nhận sửa sẽ bỏ định dạng của đoạn" : ""), st = A[i];
