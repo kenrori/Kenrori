@@ -17,11 +17,11 @@ window.KTranslator = function(root, api) {
   $(".tdxh h2").textContent = "Kenrori Translator 3.0";
   $(".tdxh p").textContent = "Nhập truyện hoặc dán văn bản. Ba chế độ dùng chung bản dịch. Chỉ gửi nội dung tới AI khi bạn chạy tác vụ AI.";
   const options = node("details","ktr-options");
-  options.append(node("summary","","Thiết lập dịch · Bảng tên · Bộ nhớ truyện"));
+  options.append(node("summary","","Ngôn ngữ · Bảng tên · Bộ nhớ truyện"));
   const group = node("div","ktr-controls");
   options.append(group);
   for (const child of [...root.children]) {
-    if (child.matches(".tdxo,.tdx-advanced,.tdxd:not(#kd_set),.kt26,.kq25")) group.append(child);
+    if (child.matches(".tdxo,.tdxd:not(#kd_set),.kt26,.kq25")) group.append(child);
   }
   $("#kd_pjw").after(options);
   const nav = node("div","ktr-nav");
@@ -94,7 +94,7 @@ window.KTranslator = function(root, api) {
     }
     chapter.hidden = !c.book;
     workspace.classList.toggle("has-book",!!c.book);
-    if (c.book && newBook) chapter.open = innerWidth >= 1150;
+    if (c.book && newBook) chapter.open = true;
     title.textContent = current ? current.tt || current.t : c.book?.title || "";
     if (mode === "check" && changed) draw();
   }

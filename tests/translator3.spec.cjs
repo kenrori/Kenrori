@@ -39,6 +39,9 @@ test("Translator 3.0 · nhập TXT và giữ bản sửa riêng từng chương"
   await start(page,390);
   await page.setInputFiles("#kd_file",{name:"book.txt",mimeType:"text/plain",buffer:Buffer.from("Chapter 1\n"+"Sample. ".repeat(120)+"\nChapter 2\n"+"Other. ".repeat(120))});
   await expect(page.locator("#kd_bk [data-v]")).toHaveCount(2);
+  await expect(page.locator("#kd_bk [data-v]").first()).toBeVisible();
+  await page.locator(".ktr-book summary").click();
+  await expect(page.locator("#kd_bk [data-v]").first()).toBeHidden();
   await page.locator(".ktr-book summary").click();
   await page.locator(".ktr-nav button").nth(1).click();
   await page.fill("#kd_out","Chương một");
