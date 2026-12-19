@@ -1,0 +1,95 @@
+name: Graphify knowledge graph
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'tools/graphify']
+    paths:
+      - 'js/**'
+      - 'sw.js'
+      - 'supabase/functions/**'
+      - '.github/graphify/build.py'
+      - '.github/graphify/test_build.py'
+      - '.github/workflows/graphify.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: graphify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GRAPHIFY_BACKEND: none
+      GRAPHIFY_QUERY_LOG_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /js/
+            /sw.js
+            /supabase/functions/
+            /.github/graphify/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test publication policy
+        run: python -m unittest discover -s .github/graphify -p 'test_*.py'
+      - name: Install pinned Graphify CLI
+        run: python -m pip install 'graphifyy==0.9.131'
+      - name: Build isolated code-only graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          python .github/graphify/build.py stage "$GITHUB_WORKSPACE" "$RUNNER_TEMP/kenrori-graph-source"
+          cd "$RUNNER_TEMP/kenrori-graph-source"
+          graphify extract . --code-only
+          graphify cluster-only . --no-label
+      - name: Validate outputs before publication
+        run: |
+          python .github/graphify/build.py validate "$RUNNER_TEMP/kenrori-graph-source/graphify-out" "$RUNNER_TEMP/graphify-public" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kenrori-graphify
+          path: ${{ runner.temp }}/graphify-public/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/graphify/
+      - uses: actions/download-artifact@v4
+        with:
+          name: kenrori-graphify
+          path: ${{ runner.temp }}/graphify-public
+      - name: Publish only report and graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat "$RUNNER_TEMP/graphify-public/SOURCE_COMMIT.txt")" = "$GITHUB_SHA"
+          mkdir -p .github/graphify/output
+          for file in GRAPH_REPORT.md graph.json SOURCE_COMMIT.txt; do
+            cp "$RUNNER_TEMP/graphify-public/$file" ".github/graphify/output/$file"
+          done
+          git add -- .github/graphify/output/GRAPH_REPORT.md .github/graphify/output/graph.json .github/graphify/output/SOURCE_COMMIT.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(graphify): refresh codebase context'
+          git push origin HEAD:main
