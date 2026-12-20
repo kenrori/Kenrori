@@ -49,7 +49,7 @@ test("3.1 · hồ sơ đi vào yêu cầu dịch, bộ nhớ đệm phân biệt
    window.fetch=async(url,init)=>{
      const body=JSON.parse(init.body);
      prompts.push(body.systemInstruction.parts[0].text);
-     const data={candidates:[{content:{parts:[{text:"Anh đến.\\n\\nChào."}]},finishReason:"STOP"}]};
+     const data={candidates:[{content:{parts:[{text:"Anh đến.\n\nChào."}]},finishReason:"STOP"}]};
      return new Response("data: "+JSON.stringify(data)+"\n\n",{headers:{"content-type":"text/event-stream"}});
    };
    KDICH.mount(document.querySelector("#kdw"));
