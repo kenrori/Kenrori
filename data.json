@@ -14080,134 +14080,6 @@
      ]
     },
     {
-     "t": "Life.0",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c301_mxvwojpj.txt",
-     "words": 2072
-    },
-    {
-     "t": "Life.1: Ác Ma Thượng Cấp Hyoudou Issei",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c302_mxvwojpk.txt",
-     "words": 9883
-    },
-    {
-     "t": "Life.2: Thật Khó Để Làm Một Ác Ma Thượng Cấp Với Giấc Mơ Vua Harem",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c303_mxvwojtr.txt",
-     "words": 9949
-    },
-    {
-     "t": "Life 3: Người Bạn Mới Của Chúng Tôi Là Nàng Ca Sĩ Bí Ẩn",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c304_mxvwojtt.txt",
-     "words": 10972
-    },
-    {
-     "t": "Life 4: Tôi Sẽ Luôn Cứu Bạn Mình!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c305_mxvwojxr.txt",
-     "words": 4910
-    },
-    {
-     "t": "- Những Chiến Binh Của Giáo Hội",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c306_mxvwojxt.txt",
-     "words": 1818
-    },
-    {
-     "t": "Life.5: Tôi Sẽ Đánh Bại Cả Thần Linh!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c307_mxvwojxu.txt",
-     "words": 6298
-    },
-    {
-     "t": "New Life",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c308_mxvwojzr.txt",
-     "words": 2151
-    },
-    {
-     "t": "Lời Bạt",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c309_mxvwok1l.txt",
-     "words": 1712
-    },
-    {
-     "t": "Minh Họa",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "type": "img",
-     "pages": [
-      "novels/high-school-dxd/c310_mxvwok1l/001.webp",
-      "novels/high-school-dxd/c310_mxvwok1l/002.webp",
-      "novels/high-school-dxd/c310_mxvwok1l/003.webp",
-      "novels/high-school-dxd/c310_mxvwok1l/004.webp",
-      "novels/high-school-dxd/c310_mxvwok1l/005.webp",
-      "novels/high-school-dxd/c310_mxvwok1l/006.webp",
-      "novels/high-school-dxd/c310_mxvwok1l/007.webp"
-     ]
-    },
-    {
-     "t": "Life.2: Thật Khó Để Làm Một Ác Ma Thượng Cấp Với Giấc Mơ Vua Harem",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c552_mxvx37cm.txt",
-     "words": 9949
-    },
-    {
-     "t": "Life 3: Người Bạn Mới Của Chúng Tôi Là Nàng Ca Sĩ Bí Ẩn",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c553_mxvx37cp.txt",
-     "words": 10972
-    },
-    {
-     "t": "Life 4: Tôi Sẽ Luôn Cứu Bạn Mình!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c554_mxvx37hb.txt",
-     "words": 4910
-    },
-    {
-     "t": "- Những Chiến Binh Của Giáo Hội",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c555_mxvx37hc.txt",
-     "words": 1818
-    },
-    {
-     "t": "Life.5: Tôi Sẽ Đánh Bại Cả Thần Linh!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "file": "novels/high-school-dxd/c556_mxvx37hd.txt",
-     "words": 6298
-    },
-    {
-     "t": "Minh Họa",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
-     "type": "img",
-     "pages": [
-      "novels/high-school-dxd/c557_mxvx37jp/001.webp",
-      "novels/high-school-dxd/c557_mxvx37jp/002.webp",
-      "novels/high-school-dxd/c557_mxvx37jp/003.webp",
-      "novels/high-school-dxd/c557_mxvx37jp/004.webp",
-      "novels/high-school-dxd/c557_mxvx37jp/005.webp",
-      "novels/high-school-dxd/c557_mxvx37jp/006.webp",
-      "novels/high-school-dxd/c557_mxvx37jp/007.webp"
-     ]
-    },
-    {
      "t": "Life 0",
      "date": "2026-12-20",
      "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
@@ -14376,264 +14248,6 @@
       "novels/high-school-dxd/c394_mxvx2naj/009.webp",
       "novels/high-school-dxd/c394_mxvx2naj/010.webp",
       "novels/high-school-dxd/c394_mxvx2naj/011.webp"
-     ]
-    },
-    {
-     "t": "Life.0",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c311_mxvwokm5.txt",
-     "words": 2567
-    },
-    {
-     "t": "Life 1: Công Việc Đầu Tiên Của Ingvild!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c312_mxvwokm6.txt",
-     "words": 8299
-    },
-    {
-     "t": "Life.2: Trận Chiến Thật Sự Của Giải Rating Game Thế Giới, Bắt Đầu!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c313_mxvwoknz.txt",
-     "words": 6826
-    },
-    {
-     "t": "- Người Hâm Mộ",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c314_mxvwoko0.txt",
-     "words": 1516
-    },
-    {
-     "t": "Life.3: Chuẩn Bị Trước Trận Đấu!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c315_mxvwoko1.txt",
-     "words": 13861
-    },
-    {
-     "t": "- Thành Viên Đội",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c316_mxvwokps.txt",
-     "words": 123
-    },
-    {
-     "t": "Life.D×D & Data.X×X",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c317_mxvwokps.txt",
-     "words": 1475
-    },
-    {
-     "t": "- Phụ Huynh 1",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c318_mxvwokpt.txt",
-     "words": 664
-    },
-    {
-     "t": "Life.4: Trận Đấu Bắt Đầu!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c319_mxvwokpt.txt",
-     "words": 3991
-    },
-    {
-     "t": "- Middle Game.",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c320_mxvwokpu.txt",
-     "words": 8814
-    },
-    {
-     "t": "- Sisters.",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c321_mxvwokyg.txt",
-     "words": 1343
-    },
-    {
-     "t": "Life.Friend VS Knight.Friend - Hyoudou Issei Và Kiba Yuuto",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c322_mxvwokyg.txt",
-     "words": 3178
-    },
-    {
-     "t": "- Power Within Force. Thiên Giới Bạo Cử Và Trảm Kích Công Chúa",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c323_mxvwokyi.txt",
-     "words": 2281
-    },
-    {
-     "t": "- Oppai Dragon VS Switch Hime - Như Đã Hứa, Tôi Đến Để Bảo Vệ Em!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c324_mxvwol3n.txt",
-     "words": 2441
-    },
-    {
-     "t": "- Durandal",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c325_mxvwol3o.txt",
-     "words": 339
-    },
-    {
-     "t": "- Phụ Huynh 2",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c326_mxvwol3o.txt",
-     "words": 745
-    },
-    {
-     "t": "Next Life. Dù Thắng Lợi Hay Thua Cuộc",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c327_mxvwol3o.txt",
-     "words": 1968
-    },
-    {
-     "t": "- Thần Địa Ngục",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c328_mxvwol5a.txt",
-     "words": 1689
-    },
-    {
-     "t": "Life.???????????????????",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c329_mxvwol5b.txt",
-     "words": 81
-    },
-    {
-     "t": "Lời Bạt",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c330_mxvwol5b.txt",
-     "words": 450
-    },
-    {
-     "t": "Minh Họa",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "type": "img",
-     "pages": [
-      "novels/high-school-dxd/c331_mxvwol5b/001.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/002.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/003.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/004.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/005.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/006.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/007.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/008.webp",
-      "novels/high-school-dxd/c331_mxvwol5b/009.webp"
-     ]
-    },
-    {
-     "t": "Life 1: Công Việc Đầu Tiên Của Ingvild!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c558_mxvx386t.txt",
-     "words": 8299
-    },
-    {
-     "t": "Life.2: Trận Chiến Thật Sự Của Giải Rating Game Thế Giới, Bắt Đầu!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c559_mxvx388q.txt",
-     "words": 6826
-    },
-    {
-     "t": "- Người Hâm Mộ",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c560_mxvx388t.txt",
-     "words": 1516
-    },
-    {
-     "t": "Life.3: Chuẩn Bị Trước Trận Đấu!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c561_mxvx388t.txt",
-     "words": 13861
-    },
-    {
-     "t": "- Thành Viên Đội",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c562_mxvx38aw.txt",
-     "words": 123
-    },
-    {
-     "t": "- Phụ Huynh 1",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c563_mxvx38aw.txt",
-     "words": 664
-    },
-    {
-     "t": "Life.4: Trận Đấu Bắt Đầu!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c564_mxvx38aw.txt",
-     "words": 3991
-    },
-    {
-     "t": "Life.Friend VS Knight.Friend - Hyoudou Issei Và Kiba Yuuto",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c565_mxvx38ay.txt",
-     "words": 3178
-    },
-    {
-     "t": "- Power Within Force. Thiên Giới Bạo Cử Và Trảm Kích Công Chúa",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c566_mxvx38az.txt",
-     "words": 2281
-    },
-    {
-     "t": "- Oppai Dragon VS Switch Hime - Như Đã Hứa, Tôi Đến Để Bảo Vệ Em!",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c567_mxvx38h8.txt",
-     "words": 2441
-    },
-    {
-     "t": "- Phụ Huynh 2",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c568_mxvx38h9.txt",
-     "words": 745
-    },
-    {
-     "t": "Next Life. Dù Thắng Lợi Hay Thua Cuộc",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "file": "novels/high-school-dxd/c569_mxvx38ha.txt",
-     "words": 1968
-    },
-    {
-     "t": "Minh Họa",
-     "date": "2026-12-20",
-     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
-     "type": "img",
-     "pages": [
-      "novels/high-school-dxd/c570_mxvx38j4/001.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/002.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/003.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/004.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/005.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/006.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/007.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/008.webp",
-      "novels/high-school-dxd/c570_mxvx38j4/009.webp"
      ]
     },
     {
@@ -18128,6 +17742,392 @@
      ]
     },
     {
+     "t": "Life.0",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c301_mxvwojpj.txt",
+     "words": 2072
+    },
+    {
+     "t": "Life.1: Ác Ma Thượng Cấp Hyoudou Issei",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c302_mxvwojpk.txt",
+     "words": 9883
+    },
+    {
+     "t": "Life.2: Thật Khó Để Làm Một Ác Ma Thượng Cấp Với Giấc Mơ Vua Harem",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c303_mxvwojtr.txt",
+     "words": 9949
+    },
+    {
+     "t": "Life 3: Người Bạn Mới Của Chúng Tôi Là Nàng Ca Sĩ Bí Ẩn",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c304_mxvwojtt.txt",
+     "words": 10972
+    },
+    {
+     "t": "Life 4: Tôi Sẽ Luôn Cứu Bạn Mình!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c305_mxvwojxr.txt",
+     "words": 4910
+    },
+    {
+     "t": "- Những Chiến Binh Của Giáo Hội",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c306_mxvwojxt.txt",
+     "words": 1818
+    },
+    {
+     "t": "Life.5: Tôi Sẽ Đánh Bại Cả Thần Linh!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c307_mxvwojxu.txt",
+     "words": 6298
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c308_mxvwojzr.txt",
+     "words": 2151
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c309_mxvwok1l.txt",
+     "words": 1712
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c310_mxvwok1l/001.webp",
+      "novels/high-school-dxd/c310_mxvwok1l/002.webp",
+      "novels/high-school-dxd/c310_mxvwok1l/003.webp",
+      "novels/high-school-dxd/c310_mxvwok1l/004.webp",
+      "novels/high-school-dxd/c310_mxvwok1l/005.webp",
+      "novels/high-school-dxd/c310_mxvwok1l/006.webp",
+      "novels/high-school-dxd/c310_mxvwok1l/007.webp"
+     ]
+    },
+    {
+     "t": "Life.2: Thật Khó Để Làm Một Ác Ma Thượng Cấp Với Giấc Mơ Vua Harem",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c552_mxvx37cm.txt",
+     "words": 9949
+    },
+    {
+     "t": "Life 3: Người Bạn Mới Của Chúng Tôi Là Nàng Ca Sĩ Bí Ẩn",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c553_mxvx37cp.txt",
+     "words": 10972
+    },
+    {
+     "t": "Life 4: Tôi Sẽ Luôn Cứu Bạn Mình!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c554_mxvx37hb.txt",
+     "words": 4910
+    },
+    {
+     "t": "- Những Chiến Binh Của Giáo Hội",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c555_mxvx37hc.txt",
+     "words": 1818
+    },
+    {
+     "t": "Life.5: Tôi Sẽ Đánh Bại Cả Thần Linh!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c556_mxvx37hd.txt",
+     "words": 6298
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c557_mxvx37jp/001.webp",
+      "novels/high-school-dxd/c557_mxvx37jp/002.webp",
+      "novels/high-school-dxd/c557_mxvx37jp/003.webp",
+      "novels/high-school-dxd/c557_mxvx37jp/004.webp",
+      "novels/high-school-dxd/c557_mxvx37jp/005.webp",
+      "novels/high-school-dxd/c557_mxvx37jp/006.webp",
+      "novels/high-school-dxd/c557_mxvx37jp/007.webp"
+     ]
+    },
+    {
+     "t": "Life.0",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c311_mxvwokm5.txt",
+     "words": 2567
+    },
+    {
+     "t": "Life 1: Công Việc Đầu Tiên Của Ingvild!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c312_mxvwokm6.txt",
+     "words": 8299
+    },
+    {
+     "t": "Life.2: Trận Chiến Thật Sự Của Giải Rating Game Thế Giới, Bắt Đầu!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c313_mxvwoknz.txt",
+     "words": 6826
+    },
+    {
+     "t": "- Người Hâm Mộ",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c314_mxvwoko0.txt",
+     "words": 1516
+    },
+    {
+     "t": "Life.3: Chuẩn Bị Trước Trận Đấu!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c315_mxvwoko1.txt",
+     "words": 13861
+    },
+    {
+     "t": "- Thành Viên Đội",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c316_mxvwokps.txt",
+     "words": 123
+    },
+    {
+     "t": "Life.D×D & Data.X×X",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c317_mxvwokps.txt",
+     "words": 1475
+    },
+    {
+     "t": "- Phụ Huynh 1",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c318_mxvwokpt.txt",
+     "words": 664
+    },
+    {
+     "t": "Life.4: Trận Đấu Bắt Đầu!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c319_mxvwokpt.txt",
+     "words": 3991
+    },
+    {
+     "t": "- Middle Game.",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c320_mxvwokpu.txt",
+     "words": 8814
+    },
+    {
+     "t": "- Sisters.",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c321_mxvwokyg.txt",
+     "words": 1343
+    },
+    {
+     "t": "Life.Friend VS Knight.Friend - Hyoudou Issei Và Kiba Yuuto",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c322_mxvwokyg.txt",
+     "words": 3178
+    },
+    {
+     "t": "- Power Within Force. Thiên Giới Bạo Cử Và Trảm Kích Công Chúa",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c323_mxvwokyi.txt",
+     "words": 2281
+    },
+    {
+     "t": "- Oppai Dragon VS Switch Hime - Như Đã Hứa, Tôi Đến Để Bảo Vệ Em!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c324_mxvwol3n.txt",
+     "words": 2441
+    },
+    {
+     "t": "- Durandal",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c325_mxvwol3o.txt",
+     "words": 339
+    },
+    {
+     "t": "- Phụ Huynh 2",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c326_mxvwol3o.txt",
+     "words": 745
+    },
+    {
+     "t": "Next Life. Dù Thắng Lợi Hay Thua Cuộc",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c327_mxvwol3o.txt",
+     "words": 1968
+    },
+    {
+     "t": "- Thần Địa Ngục",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c328_mxvwol5a.txt",
+     "words": 1689
+    },
+    {
+     "t": "Life.???????????????????",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c329_mxvwol5b.txt",
+     "words": 81
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c330_mxvwol5b.txt",
+     "words": 450
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c331_mxvwol5b/001.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/002.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/003.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/004.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/005.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/006.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/007.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/008.webp",
+      "novels/high-school-dxd/c331_mxvwol5b/009.webp"
+     ]
+    },
+    {
+     "t": "Life 1: Công Việc Đầu Tiên Của Ingvild!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c558_mxvx386t.txt",
+     "words": 8299
+    },
+    {
+     "t": "Life.2: Trận Chiến Thật Sự Của Giải Rating Game Thế Giới, Bắt Đầu!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c559_mxvx388q.txt",
+     "words": 6826
+    },
+    {
+     "t": "- Người Hâm Mộ",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c560_mxvx388t.txt",
+     "words": 1516
+    },
+    {
+     "t": "Life.3: Chuẩn Bị Trước Trận Đấu!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c561_mxvx388t.txt",
+     "words": 13861
+    },
+    {
+     "t": "- Thành Viên Đội",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c562_mxvx38aw.txt",
+     "words": 123
+    },
+    {
+     "t": "- Phụ Huynh 1",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c563_mxvx38aw.txt",
+     "words": 664
+    },
+    {
+     "t": "Life.4: Trận Đấu Bắt Đầu!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c564_mxvx38aw.txt",
+     "words": 3991
+    },
+    {
+     "t": "Life.Friend VS Knight.Friend - Hyoudou Issei Và Kiba Yuuto",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c565_mxvx38ay.txt",
+     "words": 3178
+    },
+    {
+     "t": "- Power Within Force. Thiên Giới Bạo Cử Và Trảm Kích Công Chúa",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c566_mxvx38az.txt",
+     "words": 2281
+    },
+    {
+     "t": "- Oppai Dragon VS Switch Hime - Như Đã Hứa, Tôi Đến Để Bảo Vệ Em!",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c567_mxvx38h8.txt",
+     "words": 2441
+    },
+    {
+     "t": "- Phụ Huynh 2",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c568_mxvx38h9.txt",
+     "words": 745
+    },
+    {
+     "t": "Next Life. Dù Thắng Lợi Hay Thua Cuộc",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c569_mxvx38ha.txt",
+     "words": 1968
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-20",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c570_mxvx38j4/001.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/002.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/003.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/004.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/005.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/006.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/007.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/008.webp",
+      "novels/high-school-dxd/c570_mxvx38j4/009.webp"
+     ]
+    },
+    {
      "t": "Welsh Dragon Và Crescent Circle Dragon",
      "date": "2026-12-20",
      "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
@@ -19418,7 +19418,7 @@
    "cloud": false
   }
  },
- "rev": 1797775885395,
+ "rev": 1797795984073,
  "projectGroups": [
   {
    "name": "Torrent Site",
