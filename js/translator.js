@@ -14,7 +14,7 @@ window.KTranslator = function(root, api) {
     b.type = "button"; b.onclick = handler; return b;
   }
   root.classList.add("ktr");
-  $(".tdxh h2").textContent = "Kenrori Translator 3.0";
+  $(".tdxh h2").textContent = "Kenrori Translator 3.1";
   $(".tdxh p").textContent = "Nhập truyện hoặc dán văn bản. Ba chế độ dùng chung bản dịch. Chỉ gửi nội dung tới AI khi bạn chạy tác vụ AI.";
   const options = node("details","ktr-options");
   options.append(node("summary","","Ngôn ngữ · Bảng tên · Bộ nhớ truyện"));
