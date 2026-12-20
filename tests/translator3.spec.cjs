@@ -46,6 +46,8 @@ test("Translator 3.0 · nhập TXT và giữ bản sửa riêng từng chương"
   await page.locator(".ktr-nav button").nth(1).click();
   await page.fill("#kd_out","Chương một");
   await page.locator('#kd_bk [data-v="1"]').click();
+  await expect(page.locator("#kd_bk li.on [data-v]")).toHaveAttribute("data-v","1");
+  await expect(page.locator("#kd_in")).toHaveValue(/Other\./);
   await expect(page.locator("#kd_out")).toHaveValue("");
   await page.fill("#kd_out","Chương hai");
   await page.locator('#kd_bk [data-v="0"]').click();

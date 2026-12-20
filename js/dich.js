@@ -719,7 +719,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
       bkDraw();
       keepW();
     };
-    const view = i => { clearFailure(); LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.manualDraft || c.out || ""; cnt(); bkDraw(); prog(c.manual ? `Cần dịch thủ công · ${c.manual}. Nhập bản dịch vào ô kết quả rồi bấm Xác nhận đã dịch.` : c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); inp.scrollIntoView({ block: "nearest", behavior: "smooth" }) };
+    const view = i => { clearFailure(); LAST = null; CUR = i; const c = BK.chapters[i]; inp.value = c.text; out.value = c.manualDraft || c.out || ""; cnt(); bkDraw(); prog(c.manual ? `Cần dịch thủ công · ${c.manual}. Nhập bản dịch vào ô kết quả rồi bấm Xác nhận đã dịch.` : c.out ? "Bản dịch đã lưu của chương này. Sửa thoải mái." : ""); if (inp.getClientRects().length) inp.scrollIntoView({ block: "nearest", behavior: "instant" }) };
     out.addEventListener("input", () => {
       partial26=null; const c = BK?.chapters[CUR];
       if (!c || inp.value !== c.text) return;
