@@ -1,0 +1,30 @@
+const {test,expect}=require('@playwright/test');
+const BASE='http://127.0.0.1:8080/admin.html';
+const vols=[['Tập 1',3],['Shin Tập 1',2],['Tập 2',4],['Shin Tập 2',2]];
+const chapters=[];let n=0;for(const [v,k] of vols)for(let i=0;i<k;i++){n++;chapters.push({t:'Chương '+n,vol:v,file:'novels/x/'+n+'.txt',words:100})}
+const D={site:{},novels:[{slug:'x',title:'Bộ thử',chapters}],manga:[]};
+const order=page=>page.evaluate(()=>[...document.querySelectorAll('#ws_list .vg')].map(g=>g.dataset.v));
+for(const w of [1280,390])test('Đổi thứ tự cả tập, giữ thứ tự chương bên trong '+w,async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>{const u=new URL(r.request().url());return u.origin==='http://127.0.0.1:8080'&&['GET','HEAD'].includes(r.request().method())?r.continue():r.abort()});
+ await page.setViewportSize({width:w,height:844});
+ await page.goto(BASE,{waitUntil:'domcontentloaded'});
+ await page.evaluate(d=>{document.querySelector('#gate').hidden=true;document.querySelector('#app').hidden=false;data=d;wsOpen('novels',0)},D);
+ await expect(page.locator('[data-vmv="0|-1"]')).toBeDisabled();
+ await expect(page.locator('[data-vmv="3|1"]')).toBeDisabled();
+ await page.click('[data-vmv="1|1"]');
+ expect(await order(page)).toEqual(['Tập 1','Tập 2','Shin Tập 1','Shin Tập 2']);
+ page.once('dialog',d=>d.accept('1'));
+ await page.click('[data-vto="3"]');
+ expect(await order(page)).toEqual(['Shin Tập 2','Tập 1','Tập 2','Shin Tập 1']);
+ page.once('dialog',d=>d.accept('99'));
+ await page.click('[data-vto="0"]');
+ expect(await order(page)).toEqual(['Shin Tập 2','Tập 1','Tập 2','Shin Tập 1']);
+ const titles=await page.evaluate(()=>WS.W.map(c=>c.t));
+ expect(titles).toEqual(['Chương 10','Chương 11','Chương 1','Chương 2','Chương 3','Chương 6','Chương 7','Chương 8','Chương 9','Chương 4','Chương 5']);
+ expect(await page.evaluate(()=>[WS.dirty,data.novels[0].chapters[0].t])).toEqual([true,'Chương 1']);
+ await expect(page.locator('#ws_dirty')).toBeVisible();
+ const box=await page.locator('#ws_list .vg').first().boundingBox();
+ expect(box.width).toBeLessThanOrEqual(w);
+ expect(errors).toEqual([]);
+});
