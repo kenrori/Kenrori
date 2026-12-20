@@ -1,0 +1,30 @@
+# Bản đồ mã nguồn Kenrori
+
+## Trước khi sửa nhiều module
+
+Đọc [báo cáo Graphify](.github/graphify/output/GRAPH_REPORT.md) và [commit nguồn](.github/graphify/output/SOURCE_COMMIT.txt). So sánh với nhánh đang làm, chú ý các tệp nguồn đã thay đổi. Commit chỉ cập nhật đồ thị có thể làm hai mã commit khác nhau. Nếu đồ thị thiếu hoặc cũ, tra mã nguồn trực tiếp.
+
+Đồ thị chỉ hỗ trợ định vị. Kiểm tra lại script nạp động, sự kiện DOM, global JavaScript và tương tác Supabase. HTML, CSS, SQL không nằm trong đồ thị. Không chỉnh tay đầu ra hay commit cache. Tuân thủ [phạm vi lập chỉ mục](.github/graphify/README.md).
+
+## Điểm vào và ranh giới
+
+| Phạm vi | Mã cần đọc | Cần kiểm tra |
+| --- | --- | --- |
+| Website tĩnh | [index.html](index.html), [app.js](js/app.js), [site.css](css/site.css) | Thứ tự script, chuyển trang và phiên bản tài nguyên |
+| Quản trị | [admin.html](admin.html), [admin.js](js/admin.js) | Script và tham số riêng của trang quản trị |
+| Biên dịch | [dich.js](js/dich.js), [translator.js](js/translator.js), [translator.css](css/translator.css) | Chuyển chế độ, lưu chương, giới hạn phạm vi giao diện công khai |
+| Bộ nhớ và chất lượng | [story.js](js/story.js), [translation-quality.js](js/translation-quality.js) | Dự án hiện tại, khôi phục, xung đột khi đổi thiết bị |
+| Sáng tác | [sangtac.js](js/sangtac.js), [dich.js](js/dich.js) | Rà soát chung và bảo toàn nội dung sửa tay |
+| Ứng dụng cài đặt | [sw.js](sw.js) | Tải lại và bộ nhớ đệm khi đổi phiên bản |
+
+## Luồng Translator
+
+Trang `#dich` tạo `#kdw`. Bộ định tuyến nạp `js/dich.js` rồi gọi `KDICH.mount`. Công cụ công khai gắn `KTranslator` khi module có mặt. Cả ba chế độ đọc cùng `#kd_in` và `#kd_out`. Khi ghi từ chế độ Kiểm duyệt, phát sự kiện input để cập nhật lưu bản dịch. Dấu duyệt theo phiên khác với nội dung dự án đã lưu.
+
+Biên tập dùng `rvMount` và `rvRun` chung với Sáng tác và quản trị. Sửa bộ phân tích phản hồi cần thử cả ba nơi. Kiểm tra các đường dẫn nạp trực tiếp và nạp động trước khi đổi tham số phiên bản.
+
+## Kiểm thử theo phạm vi
+
+- [Chuyển chế độ](tests/translator3.spec.cjs), [giao diện nhỏ và lưu chương](tests/ux-translation.spec.cjs).
+- [Khôi phục sau lỗi dịch](tests/translation-failure.spec.cjs), [đồng bộ giữa hai máy](tests/story.spec.cjs).
+- [Sáng tác và Discord](tests/author-discord.spec.cjs), [lọc ngôn ngữ](tests/review-vietnamese.test.cjs).
