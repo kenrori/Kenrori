@@ -18770,7 +18770,8 @@
    "prog": "",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/high-school-dxd-bia-mxvwbii3.jpg"
+   "cover": "images/high-school-dxd-bia-mxvwbii3.jpg",
+   "side": "pos"
   }
  ],
  "manga": [],
@@ -19417,7 +19418,7 @@
    "cloud": false
   }
  },
- "rev": 1797775460725,
+ "rev": 1797775885395,
  "projectGroups": [
   {
    "name": "Torrent Site",
