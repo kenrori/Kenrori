@@ -77,6 +77,8 @@ Truyện chữ hiển thị **thời gian đọc còn lại** dưới thông tin
 
 ## Về mã nguồn
 
+Bắt đầu ở [Hướng dẫn đóng góp](CONTRIBUTING.md). Xem [kiến trúc](ARCHITECTURE.md), [quy chuẩn giao diện](DESIGN_SYSTEM.md), [lộ trình](ROADMAP.md), [bàn giao công việc](TASKS.md) và [lịch sử cập nhật](CHANGELOG.md).
+
 Web chạy hoàn toàn miễn phí: trang tĩnh trên **GitHub Pages**, còn tài khoản, bình luận, Sáng tác, Blog và Tu luyện lưu trên **Supabase**.
 
 | Tệp, thư mục | Dùng để |
