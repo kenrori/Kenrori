@@ -13967,6 +13967,46 @@
     "Light": "images/shinmai-maou-no-keiyakusha-light-mxsexnm8.jpg",
     "Sweet": "images/shinmai-maou-no-keiyakusha-sweet-mxsexvtr.jpg"
    }
+  },
+  {
+   "slug": "high-school-dxd",
+   "chapters": [],
+   "title": "High School DxD",
+   "orig": "ハイスクールD×D",
+   "alts": [],
+   "artist": "Miyama-Zero",
+   "author": "Ichiei Ishibumi",
+   "country": "jp",
+   "age": "",
+   "status": "Đang dịch",
+   "genres": [
+    "Lãng mạn",
+    "Học đường",
+    "Fantasy",
+    "Harem",
+    "Drama",
+    "Romance",
+    "Ecchi",
+    "Action",
+    "Comedy",
+    "Hài hước"
+   ],
+   "desc": "Tên cúng cơm của tôi là Hyoudou Issei, một thằng nam sinh năm hai trung học bình thường như bao thằng khác, tiện thể nói luôn là tôi chưa từng có ghệ. Nhưng trời ko phụ lòng người, một thằng như tôi cuối cùng cũng đã có bạn gái. Xin lỗi nhé các chiến hữu, tôi sẽ tiến xa hơn các bạn trên con đường trở thành “người lớn”! — Đó là những gì đã xảy ra,nhưng làm thế quái nào mà tôi lại bị giết bới chính bạn gái của tôi!? Tôi vẫn chưa hưởng được “xơ muối” gì cả! Ông trời thật là không có mắt! Số phận run rủi thế nào, tôi được cứu sống bởi cô gái đẹp nhất trường, Rias Gremory-senpai. Tôi đã rất sốc khi biết sự thật rằng cô ấy không phải là một vị thần mà là một con quỷ. “Cậu đã được tái sinh thành quỷ! Từ giờ cậu sẽ phục vụ tôi!”. Bị thu hút bởi sự đối đãi và trên hết là cặp “hàng” khủng của Senpai, cuộc sống như một con quỷ của tôi bắt đầu. Vì những lý do ở trên, cuộc chiến tình yêu học đường hài hước, ảo tung chảo nhưng không kém phần hổ báo và thú tính bắt đầu từ đây!",
+   "src": "",
+   "team": [
+    {
+     "r": "Dịch giả + Biên tập",
+     "n": "Darkwing - Valvrareteam"
+    },
+    {
+     "r": "Dịch giả",
+     "n": "Redgrave - Valvrareteam"
+    }
+   ],
+   "prog": "",
+   "sched": "",
+   "format": "Light Novel",
+   "cover": "images/high-school-dxd-bia-mxvwbii3.jpg"
   }
  ],
  "manga": [],
@@ -14613,7 +14653,7 @@
    "cloud": false
   }
  },
- "rev": 1797665389891,
+ "rev": 1797774164816,
  "projectGroups": [
   {
    "name": "Torrent Site",
