@@ -972,12 +972,14 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
         else { const id = pjId(); pjSetL([{ id, name: "Dự án mới", at: Date.now(), g: 0, d: 0, t: 0 }]); LS.set("kd_pj", id); qa?.sync(true); pjApply({ st: keepSt() }); pjTouch() }
         pjMsg(`Đã xóa dự án "${old}".`) };
     }
+    // Establish the project before Story Memory mounts, even while IndexedDB is loading.
     const pjInit = () => { if (!PJ) return; const a = pjL();
       if (!a.length) { const id = pjId(); pjSetL([{ id, name: (BK && BK.title) || "Dự án đầu tiên", at: Date.now(), ...pjMeta() }]); LS.set("kd_pj", id) }
       else if (!a.some(x => x.id === pjCur())) LS.set("kd_pj", a[a.length - 1].id);
-      pjTouch() };
+      return !a.length };
+    const firstProject = pjInit();
     (async () => { try { const w = JSON.parse(LS.get("kd_work") || "null"); if (w && !inp.value && !out.value) { inp.value = w.i || ""; out.value = w.o || ""; cnt() } } catch (e) {}
-      const r = await idb("get"); if (r && r.BK && !BK) { BK = r.BK; CUR = r.CUR; bkDraw(); $("#kd_fm").textContent = `Đã mở lại bộ "${BK.title}" từ lần trước (đã dịch ${BK.chapters.filter(c => c.out).length}/${BK.chapters.length} chương).` } pjInit(); qa?.sync(true) })();
+      const r = await idb("get"); if (r && r.BK && !BK) { BK = r.BK; CUR = r.CUR; bkDraw(); $("#kd_fm").textContent = `Đã mở lại bộ "${BK.title}" từ lần trước (đã dịch ${BK.chapters.filter(c => c.out).length}/${BK.chapters.length} chương).` } if (firstProject && BK?.title) pjAutoName(BK.title); pjTouch(); qa?.sync(true) })();
     story=window.K26?.mount($(".kq25")||$(".tdxg"),{
       kind:admin?"quick":"reader",current:current31,scope:()=>admin?"Dịch nhanh":pjCur()||"Bản dịch",label:()=>BK?.title?.slice(0,96)||"Bản dịch",
       client:()=>admin?o.cloudClient?.():window.ST?.client(),ai,busy:()=>!!BATCH||$("#kd_go").disabled,
@@ -986,6 +988,8 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
       chapters:()=>BK?BK.chapters.map((c,i)=>({title:c.t,read:()=>c.out||c.text})):
         [{title:"Bản hiện tại",read:()=>out.value||inp.value}]
     });
+    // A queued details toggle must not clear the first edit.
+    story?.sync();
     el.addEventListener("input",e=>{if(!e.target.closest(".kt26")&&e.target.id!=="kd_key")story?.soon()});
     $("#kd_file").addEventListener("change",()=>story?.soon());
     $("#kd_cp").onclick = async () => { if (!out.value) return; try { await navigator.clipboard.writeText(out.value); prog("Đã sao chép bản dịch.") } catch (e) { out.select(); document.execCommand("copy"); prog("Đã sao chép bản dịch.") } };
