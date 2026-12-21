@@ -1,4 +1,4 @@
-# Graph Report - kenrori-graph-source  (2026-12-20)
+# Graph Report - kenrori-graph-source  (2026-12-21)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
