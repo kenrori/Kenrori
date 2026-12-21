@@ -233,7 +233,9 @@ function ageGate(kind, s) {
   return `<section class="sec agate"><div class="agi a${a}">${a}+</div><h1>Truyện dành cho người từ ${a} tuổi</h1><p>"${esc(s.title)}" ${why.length ? `có thể loại ${why.map(esc).join(", ")}, nên` : ""} có nội dung chỉ phù hợp với người từ ${a} tuổi trở lên. Máy này sẽ nhớ lựa chọn của bạn trong 30 ngày.</p><div class="acts"><button class="btn pri" onclick="ageYes(${a})">Tôi đủ ${a} tuổi, tiếp tục</button><a class="btn" href="#${kind === "manga" ? "manga" : isWN(s) ? "webnovel" : "novels"}">Quay lại</a></div></section>`;
 }
 function ageYes(a) { const n = String(Date.now()); ss2.set("age" + (a >= 18 ? 18 : 16), "1"); ls.set("age" + (a >= 18 ? 18 : 16), n); if (a >= 18) { ss2.set("age16", "1"); ls.set("age16", n) } route() }
-const card = (k, s) => `<a class="sc" href="#${k}/${s.slug}"><div class="cover" style="--h:${hue(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b>${ageBadge(s)}${obi(s)}</div><div class="ct" title="${esc(s.title)}${s.orig ? "\n" + esc(s.orig) : ""}">${esc(s.title)}</div><small>${stDot(s)}<span>${fmtOf(k, s)}</span></small></a>`;
+/* x: dòng phụ (chương mới nhất), chỉ hiện khi thẻ nằm ngang trên điện thoại */
+const card = (k, s, x = "") => `<a class="sc" href="#${k}/${s.slug}"><div class="cover" style="--h:${hue(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b>${ageBadge(s)}${obi(s)}</div><div class="ct" title="${esc(s.title)}${s.orig ? "\n" + esc(s.orig) : ""}">${esc(s.title)}</div>${x}<small>${stDot(s)}<span>${fmtOf(k, s)}</span></small></a>`;
+const cardX = s => { const c = newest(s); return c ? `<span class="scx">${esc(c.t)}</span>` : "" };
 const gridOf = (k, a) => a.length ? `<div class="series">${byNew(a).map(s => card(k, s)).join("")}</div>` : EMPTY;
 const recent = n => { const a = []; for (const { k, s } of allS()) s.chapters.forEach((c, i) => a.push({ k, s, c, i })); return a.sort((x, y) => (y.c.date || "").localeCompare(x.c.date || "") || y.i - x.i).slice(0, n) };
 const rdSet = (k, s) => { try { const a = JSON.parse(ls.get("r:" + k + ":" + s.slug) || "[]"); return Array.isArray(a) ? [...new Set(a.filter(x => Number.isInteger(x) && x >= 0 && x < s.chapters.length))] : [] } catch (e) { return [] } };
@@ -457,23 +459,26 @@ function fpPage(key) {
   const G = [...gc].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "vi"));
   const row = (id, lbl, body, n) => n ? `<div class="fpr" id="${id}"><span class="fpl">${lbl}</span><div class="fpv">${body}</div></div>` : "";
   return `<section class="sec fpg" id="fpg" style="--fc:${col}"><header class="fph"><i class="fsh-t" aria-hidden="true"></i><h1>${label}</h1></header>
-<div class="fpf" role="search">
+${fpNav(key)}<div class="fpf" role="search">
 <div class="fpt"><label class="fpq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="fpq" type="search" placeholder="Tìm trong ${label}: tên, tên khác, tác giả" aria-label="Tìm trong ${label}"></label>
-<label class="fps"><span>Sắp xếp</span><select id="fpsort"><option value="upd">Mới cập nhật</option><option value="new">Mới thêm</option><option value="az">Tên A đến Z</option><option value="ch">Nhiều chương nhất</option></select></label></div>
-${row("fpr-st", "Tình trạng", STL.filter(([v]) => sc.get(v)).map(([v, l]) => chip("st", v, l, sc.get(v))).join(""), sc.size)}
+<label class="fps"><span>Sắp xếp</span><select id="fpsort"><option value="upd">Mới cập nhật</option><option value="new">Mới thêm</option><option value="az">Tên A đến Z</option><option value="ch">Nhiều chương nhất</option></select></label><button type="button" class="btn fpo" id="fpo" aria-expanded="false" aria-controls="fpmore" onclick="fpOpen()">Bộ lọc<em id="fpon" hidden></em></button></div>
+<div class="fpmore" id="fpmore">${row("fpr-st", "Tình trạng", STL.filter(([v]) => sc.get(v)).map(([v, l]) => chip("st", v, l, sc.get(v))).join(""), sc.size)}
 ${row("fpr-c", "Quốc gia", CTRY.filter(([v]) => cc.get(v)).map(([v, l]) => chip("c", v, l, cc.get(v))).join(""), cc.size)}
-${row("fpr-g", "Thể loại", G.map(([g, n], j) => chip("g", g, g, n).replace('class="fpc"', `class="fpc${j >= 14 ? " fpx" : ""}"`)).join("") + (G.length > 14 ? `<button type="button" class="fpm" id="fpm">Thêm ${G.length - 14} thể loại</button>` : ""), G.length)}
+${row("fpr-g", "Thể loại", G.map(([g, n], j) => chip("g", g, g, n).replace('class="fpc"', `class="fpc${j >= 14 ? " fpx" : ""}"`)).join("") + (G.length > 14 ? `<button type="button" class="fpm" id="fpm">Thêm ${G.length - 14} thể loại</button>` : ""), G.length)}</div>
 </div>
 <div class="fpb"><p class="fpn" id="fpn" aria-live="polite"></p><button type="button" class="lnk" id="fprs" hidden>Xóa bộ lọc</button></div>
 <div id="fpres"></div></section>`;
 }
+/* Điện thoại: thẻ chuyển giữa các loại truyện, bộ lọc gập lại để thấy truyện ngay */
+const fpNav = key => { const T = FMTS.map(([f, l, h, c]) => [h, l, c, FPG[h][3]().length]).filter(([h, , , n]) => n || h === key); return T.length > 1 ? `<nav class="utabs fstabs fpnav" aria-label="Loại truyện">${T.map(([h, l, c, n]) => `<a href="#${h}" class="${h === key ? "on" : ""}"${h === key ? ' aria-current="page"' : ""} style="--tc:${c}"><i aria-hidden="true"></i>${l}<em>${n}</em></a>`).join("")}</nav>` : "" };
+function fpOpen() { const f = $(".fpf"), o = f.classList.toggle("open"); $("#fpo").setAttribute("aria-expanded", o) }
 function fpRun() {
   const L = FPG[FPK][3](), q = FPS.q.trim().toLowerCase(), on = FPS.st.length + FPS.c.length + FPS.g.length + (q ? 1 : 0);
   const R = L.filter(({ k, s }) => (!q || JSON.stringify([s.title, s.orig, s.alts, s.author, s.artist]).toLowerCase().includes(q)) && (!FPS.st.length || FPS.st.includes(STC(s.status))) && (!FPS.c.length || FPS.c.includes(ctryOf(k, s))) && FPS.g.every(g => (s.genres || []).includes(g)));
   const srt = { upd: (x, y) => latest(y.s).localeCompare(latest(x.s)), new: (x, y) => first(y.s).localeCompare(first(x.s)), az: (x, y) => x.s.title.localeCompare(y.s.title, "vi"), ch: (x, y) => y.s.chapters.length - x.s.chapters.length }[FPS.sort];
   if (srt) R.sort(srt); ls.set("fp:" + FPK, JSON.stringify(FPS));
-  $("#fpn").textContent = on ? `${R.length} / ${L.length} bộ phù hợp` : `${L.length} bộ`; $("#fprs").hidden = !on;
-  $("#fpres").innerHTML = R.length ? `<div class="series">${R.map(({ k, s }) => card(k, s)).join("")}</div>` : `<div class="fpe"><b>Không có bộ nào khớp</b><p>Bỏ bớt một vài lựa chọn ở trên để thấy thêm truyện.</p><button type="button" class="btn" onclick="fpReset()">Xóa bộ lọc</button></div>`;
+  $("#fpn").textContent = on ? `${R.length} / ${L.length} bộ phù hợp` : `${L.length} bộ`; $("#fprs").hidden = !on; const nf = on - (q ? 1 : 0); $("#fpon").textContent = nf; $("#fpon").hidden = !nf;
+  $("#fpres").innerHTML = R.length ? `<div class="series${R.length < 3 ? " few" : ""}">${R.map(({ k, s }) => card(k, s, cardX(s))).join("")}</div>` : `<div class="fpe"><b>Không có bộ nào khớp</b><p>Bỏ bớt một vài lựa chọn ở trên để thấy thêm truyện.</p><button type="button" class="btn" onclick="fpReset()">Xóa bộ lọc</button></div>`;
   document.querySelectorAll(".fpc").forEach(b => { const v = FPS[b.dataset.f].includes(b.dataset.v); b.classList.toggle("on", v); b.setAttribute("aria-pressed", v) });
   if (FPS.g.length) document.querySelectorAll(".fpc.fpx.on").forEach(() => $("#fpr-g")?.classList.add("all"));
 }
@@ -520,12 +525,12 @@ function fmtShelf(f, label, more, col, desc, L) {
   if (!L.length) return "";
   const fi = Math.max(0, L.findIndex(x => ageOf(x.s).a < 18)); L = [L[fi], ...L.filter((_, j) => j !== fi)];
   const [{ k, s }, ...rest] = L, lc = newest(s), [rh, rl] = resumeHref(k, s), G = (s.genres || []).slice(0, 3);
-  const feat = `<article class="fsf"><a class="fsc" href="#${k}/${s.slug}" aria-label="${esc(s.title)}"><span class="cover" style="--h:${hue(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b></span></a>
-<div class="fsi"><span class="fsk">Mới cập nhật${lc && lc.date ? `, ${ago(lc.date).toLowerCase()}` : ""}</span><h3><a href="#${k}/${s.slug}">${esc(s.title)}</a></h3>${s.orig ? `<p class="fso" lang="${hasJP(s.orig) ? "ja" : "vi"}">${esc(s.orig)}</p>` : ""}
+  const feat = `<article class="fsf${s.title.length > 34 ? " lt" : ""}"><a class="fsc" href="#${k}/${s.slug}" aria-label="${esc(s.title)}"><span class="cover" style="--h:${hue(s.title)}">${imgTag(s.cover)}<b>${esc(s.title)}</b></span></a>
+<div class="fsi"><span class="fsk">${lc && lc.date ? `<span><span class="fskl">Mới cập nhật, </span>${ago(lc.date).toLowerCase()}</span>` : "Mới cập nhật"}</span><h3><a href="#${k}/${s.slug}">${esc(s.title)}</a></h3>${s.orig ? `<p class="fso" lang="${hasJP(s.orig) ? "ja" : "vi"}">${esc(s.orig)}</p>` : ""}
 ${G.length ? `<div class="fsgn">${G.map(g => `<a class="pill" href="${gHref(g)}">${esc(g)}</a>`).join("")}</div>` : ""}${s.desc ? `<p class="fsd">${esc(s.desc)}</p>` : ""}
 ${lc ? `<a class="fsl" href="#${k}/${s.slug}/${s.chapters.indexOf(lc)}"><span>Chương mới nhất</span><b>${esc((lc.vol ? lc.vol + " · " : "") + lc.t)}</b></a>` : ""}
 <div class="fsa"><a class="btn pri" href="${rh}">${rl}</a><a class="btn" href="#${k}/${s.slug}">Xem chi tiết</a></div></div></article>`;
-  return `<div class="fsh-b${rest.length ? "" : " solo"}">${feat}${rest.length ? `<div class="fsg">${rest.slice(0, 8).map(({ k, s }) => card(k, s)).join("")}</div>` : ""}</div>`;
+  return `<div class="fsh-b${rest.length ? "" : " solo"}">${feat}${rest.length ? `<div class="fsg${rest.length < 3 ? " few" : ""}">${rest.slice(0, 8).map(({ k, s }) => card(k, s, cardX(s))).join("")}</div>` : ""}</div>`;
 }
 /* Kệ truyện trên trang chủ: một khối duy nhất, đổi loại bằng thẻ (trước là 3 khối lớn nối nhau) */
 function fmtTabs(S) {
