@@ -39,11 +39,11 @@ test("3.1 · xem trước đúng thứ tự, khôi phục hồ sơ và xóa ng�
  await expect(preview).not.toHaveAttribute("open","");
 });
 
-test("3.1 · hồ sơ đi vào yêu cầu dịch, bộ nhớ đệm phân biệt cảnh",async({page})=>{
+for(const immediate of [true,false]) test("3.1 · hồ sơ đi vào yêu cầu dịch, bộ nhớ đệm phân biệt cảnh"+(immediate?" · nhập ngay":""),async({page})=>{
  await page.goto("/");
  await page.setContent('<div id="kdw"></div>');
  for(const path of ["js/story.js","js/translation-quality.js","js/translator.js","js/dich.js"])await page.addScriptTag({path});
- await page.evaluate(()=>{
+ await page.evaluate(immediate=>{
    localStorage.setItem("kd_prov",JSON.stringify({type:"gemini",key:"mock",model:"gemini-3.5-flash-lite"}));
    window.prompts=[];
    window.fetch=async(url,init)=>{
@@ -53,11 +53,21 @@ test("3.1 · hồ sơ đi vào yêu cầu dịch, bộ nhớ đệm phân biệt
      return new Response("data: "+JSON.stringify(data)+"\n\n",{headers:{"content-type":"text/event-stream"}});
    };
    KDICH.mount(document.querySelector("#kdw"));
- });
+   if(immediate){
+     const box=document.querySelector(".kt26");
+     box.open=true;
+     const field=box.querySelector("textarea");
+     field.value="Shunta gọi Ai là em";
+     field.dispatchEvent(new Event("input",{bubbles:true}));
+   }
+ },immediate);
  await expect(page.locator("#kd_pj option").first()).toBeAttached();
  await page.locator(".ktr-options > summary").click();
+ if(!immediate){
  await page.locator(".kt26 > summary").click();
  await page.locator(".kt26 textarea").first().fill("Shunta gọi Ai là em");
+ }
+ await expect(page.locator(".kt26 textarea").first()).toHaveValue("Shunta gọi Ai là em");
  const run=async text=>{
    await page.fill("#kd_in",text);
    await page.click("#kd_go");
