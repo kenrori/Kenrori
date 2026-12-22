@@ -159,7 +159,7 @@ window.KTranslator = function(root, api) {
   const progress = node("small","");
   chapter.firstChild.append(" ",progress);
   // Danh sách chương nằm trên ô chữ khi dùng điện thoại: chọn xong thì đưa tới chương đó
-  book.addEventListener("click",e=>{ if (phone.matches && !locked && e.target.closest("[data-v]")) chap.scrollIntoView({block:"start"}) });
+  book.addEventListener("click",e=>{ if (e.isTrusted && phone.matches && !locked && e.target.closest("[data-v]")) chap.scrollIntoView({block:"start"}) }); // nút chương trước, chương sau thì đang ở đúng chỗ rồi
   const chap = node("div","ktr-chap"), title = node("strong","ktr-title");
   const jump = step => { if (!locked) book.querySelector('[data-v="'+(api.context().index+step)+'"]')?.click() };
   const before = button("",()=>jump(-1)), after = button("",()=>jump(1));
