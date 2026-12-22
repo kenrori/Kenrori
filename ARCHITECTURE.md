@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | Website tĩnh | [index.html](index.html), [app.js](js/app.js), [site.css](css/site.css) | Thứ tự script, chuyển trang và phiên bản tài nguyên |
 | Quản trị | [admin.html](admin.html), [admin.js](js/admin.js) | Script và tham số riêng của trang quản trị |
-| Biên dịch | [dich.js](js/dich.js), [translator.js](js/translator.js), [translator.css](css/translator.css) | Chuyển chế độ, lưu chương, giới hạn phạm vi giao diện công khai |
+| Biên dịch | [dich.js](js/dich.js), [translator.js](js/translator.js), [translator.css](css/translator.css) | translator.js chỉ xếp lại ô của dich.js thành ba bước và bảng Cài đặt, trang quản trị không dùng. Chuyển bước, lưu chương, ô thiếu khóa AI |
 | Bộ nhớ và chất lượng | [story.js](js/story.js), [translation-quality.js](js/translation-quality.js) | Dự án hiện tại, khôi phục, xung đột khi đổi thiết bị |
 | Sáng tác | [sangtac.js](js/sangtac.js), [dich.js](js/dich.js) | Rà soát chung và bảo toàn nội dung sửa tay |
-| Bộ công cụ | [cong-cu.js](js/cong-cu.js), [cong-cu.css](css/cong-cu.css) | Trang `#cong-cu` nạp động. Phóng ảnh lấy `engine.js`, `ui.js` từ kho Kenrori-Upscaler trên GitHub Pages, sửa cách gọi phải khớp README bên đó |
+| Công cụ | [cong-cu.js](js/cong-cu.js), [cong-cu.css](css/cong-cu.css), [img/cong-cu](img/cong-cu) | Trang `#cong-cu` nạp động. Phóng ảnh lấy `engine.js`, `ui.js` từ kho Kenrori-Upscaler trên GitHub Pages, sửa cách gọi phải khớp README bên đó |
 | Ứng dụng cài đặt | [sw.js](sw.js) | Tải lại và bộ nhớ đệm khi đổi phiên bản |
 
 ## Luồng Translator
