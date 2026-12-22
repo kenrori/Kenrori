@@ -19016,7 +19016,7 @@
    "category": "",
    "categoryId": ""
   },
-  "url": "",
+  "url": "https://kenrori.pages.dev/",
   "report": "",
   "sb": {
    "url": "https://vbcsyjxlqtafiuvemxdt.supabase.co",
@@ -19416,9 +19416,13 @@
   "r2on": true,
   "tts": {
    "cloud": false
+  },
+  "seirin": {
+   "on": true,
+   "ai": false
   }
  },
- "rev": 1797795984073,
+ "rev": 1797935984580,
  "projectGroups": [
   {
    "name": "Torrent Site",
