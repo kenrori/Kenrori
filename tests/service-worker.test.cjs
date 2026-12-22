@@ -52,9 +52,26 @@ function harness(network = async () => new Response('online')) {
 
 test('offline navigation serves the cached app shell under a subdirectory', async () => {
   const h = harness(async () => { throw new Error('offline'); });
-  await (await h.caches.open(h.SHELL)).put('./index.html', new Response('<main>saved shell</main>'));
+  await (await h.caches.open(h.SHELL)).put('./', new Response('<main>saved shell</main>'));
   const event = h.dispatch({ url: scope + 'reader', method: 'GET', mode: 'navigate' });
   assert.equal(await (await event.response).text(), '<main>saved shell</main>');
+});
+
+test('offline start from an installed icon at /index.html opens the page saved at the root', async () => {
+  const h = harness(async () => { throw new Error('offline'); });
+  await (await h.caches.open(h.SHELL)).put('./', new Response('<main>saved shell</main>'));
+  const event = h.dispatch({ url: scope + 'index.html', method: 'GET', mode: 'navigate' });
+  assert.equal(await (await event.response).text(), '<main>saved shell</main>');
+});
+
+test('the shell never precaches a path that Cloudflare Pages redirects', () => {
+  const list = /const SHELL_FILES = \[([^\]]*)\]/.exec(source)[1];
+  assert.doesNotMatch(list, /\.html"/);
+});
+
+test('admin stays out of the cache with and without .html', () => {
+  const h = harness();
+  for (const name of ['admin.html', 'admin']) assert.equal(h.dispatch({ url: scope + name, method: 'GET', mode: 'navigate' }).response, undefined, name);
 });
 
 test('offline versioned code resolves the canonical cached URL', async () => {
