@@ -25,10 +25,14 @@ async function acctCall(body) {
 const api = (p, o = {}) => ghFetch(`contents/${p}` + (o.q ? o.q + "&_=" + Date.now() : ""), { m: o.m, body: o.body });
 /* ===== Gom nhiều file vào một lần lưu (một commit), web cập nhật nhanh hơn ===== */
 let STAGE = null, RUND = 0, NOJ = false, WATCH = null;
-const ghx = async (path, o = {}, tries = 0) => { const r = await ghFetch(path, o); const j = await r.json().catch(() => ({}));
+// GitHub thỉnh thoảng trả lỗi 5xx rồi tự hết: chờ một chút và thử lại. Các bước ghi ở đây lặp lại được, không tạo ra bản thừa trên web
+const GHW = [1500, 4000, 9000], ghWait = async (st, n) => { log(`GitHub đang trục trặc (lỗi ${st}), thử lại lần ${n + 1}/${GHW.length}...`); await new Promise(z => setTimeout(z, GHW[n])) };
+const ghDown = st => `GitHub đang trục trặc (lỗi ${st}) nên chưa lưu được. Đợi vài phút rồi bấm lưu lại nhé.`;
+const ghx = async (path, o = {}, tries = 0, bad = 0) => { const r = await ghFetch(path, o); const j = await r.json().catch(() => ({}));
+  if (r.status >= 500) { if (bad < GHW.length) { await ghWait(r.status, bad); return ghx(path, o, tries, bad + 1) } const e = new Error(ghDown(r.status)); e.st = r.status; throw e }
   if ((r.status === 403 || r.status === 429) && /rate limit|secondary/i.test(j.message || "") && tries < 6) { // GitHub yêu cầu chậm lại: chờ rồi thử tiếp
     const ra = +r.headers.get("retry-after") || 0, rs = +r.headers.get("x-ratelimit-reset") || 0, w = Math.min(15 * 60, Math.max(ra, rs && +r.headers.get("x-ratelimit-remaining") === 0 ? rs - Date.now() / 1000 : 0, 60 * (tries + 1)));
-    log(`GitHub yêu cầu chậm lại, chờ ${w >= 120 ? Math.ceil(w / 60) + " phút" : Math.ceil(w) + " giây"} rồi làm tiếp...`); await new Promise(z => setTimeout(z, w * 1000)); return ghx(path, o, tries + 1);
+    log(`GitHub yêu cầu chậm lại, chờ ${w >= 120 ? Math.ceil(w / 60) + " phút" : Math.ceil(w) + " giây"} rồi làm tiếp...`); await new Promise(z => setTimeout(z, w * 1000)); return ghx(path, o, tries + 1, bad);
   }
   if (!r.ok) { const e = new Error(j.message || "GitHub báo lỗi " + r.status); e.st = r.status; throw e } return j };
 async function flush(msg) {
@@ -44,10 +48,15 @@ async function flush(msg) {
     tree = new Array(L.length); let k = 0, done = 0; const worker = async () => { while (k < L.length) { const i = k++; if (L[i].sha !== undefined) { tree[i] = { path: L[i].path, mode: "100644", type: "blob", sha: L[i].sha }; done++; continue } const b = await ghx("git/blobs", { m: "POST", body: { content: L[i].b64, encoding: "base64" } }); tree[i] = { path: L[i].path, mode: "100644", type: "blob", sha: b.sha }; done++; if (L.length > 3) log(`Đang lưu ${done}/${L.length} file lên GitHub...`) } };
     await Promise.all(Array.from({ length: Math.min(4, L.length) }, worker));
   } catch (e) { if (L.some(f => f.sha !== undefined)) throw e; for (const f of L) await putNow(f.path, f.b64, f.msg || msg); return } // dự phòng: lưu từng file như cũ
-  for (let t = 0; t < 4; t++) {
-    const ref = await ghx(`git/ref/heads/${encodeURIComponent(cfg.b)}`), base = ref.object.sha, bc = await ghx(`git/commits/${base}`);
-    const tr = await ghx("git/trees", { m: "POST", body: { base_tree: bc.tree.sha, tree } }), c = await ghx("git/commits", { m: "POST", body: { message: msg || L[0].msg || "Cập nhật", tree: tr.sha, parents: [base] } });
-    try { await ghx(`git/refs/heads/${encodeURIComponent(cfg.b)}`, { m: "PATCH", body: { sha: c.sha, force: false } }); return } catch (e) { if (e.st !== 422 || t === 3) throw e; await new Promise(z => setTimeout(z, 600)) }
+  try {
+    for (let t = 0; t < 4; t++) {
+      const ref = await ghx(`git/ref/heads/${encodeURIComponent(cfg.b)}`), base = ref.object.sha, bc = await ghx(`git/commits/${base}`);
+      const tr = await ghx("git/trees", { m: "POST", body: { base_tree: bc.tree.sha, tree } }), c = await ghx("git/commits", { m: "POST", body: { message: msg || L[0].msg || "Cập nhật", tree: tr.sha, parents: [base] } });
+      try { await ghx(`git/refs/heads/${encodeURIComponent(cfg.b)}`, { m: "PATCH", body: { sha: c.sha, force: false } }); return } catch (e) { if (e.st !== 422 || t === 3) throw e; await new Promise(z => setTimeout(z, 600)) }
+    }
+  } catch (e) { // cách gom một lần vẫn lỗi 5xx sau khi đã thử lại: ít file thì lưu từng file bằng đường khác của GitHub
+    if (!(e.st >= 500) || L.length > 5 || L.some(f => f.sha !== undefined)) throw e;
+    for (const f of L) await putNow(f.path, f.b64, f.msg || msg);
   }
 }
 async function put(path, content, msg) { if (STAGE) { STAGE.push({ path, b64: content, msg }); return } return putNow(path, content, msg) }
@@ -64,13 +73,15 @@ function watchLive(rev) {
 // File trên 1 MB: GitHub không gửi kèm nội dung, phải tải riêng bản thô
 async function ghText(r, path) { const j = await r.json(); if (j.content && j.encoding === "base64") return t64(j.content); return getText(path) }
 async function putNow(path, content, msg) {
-  for (let t = 0; t < 3; t++) {
+  for (let t = 0, bad = 0; t < 3; t++) {
     let sha; const g = await api(path, { q: "?ref=" + cfg.b });
+    if (g.status >= 500) { if (bad < GHW.length) { await ghWait(g.status, bad++); t--; continue } throw new Error(ghDown(g.status)) }
     if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error("Không đọc được " + path + " (" + g.status + ")");
     const r = await api(path, { m: "PUT", body: { message: msg, content, branch: cfg.b, sha } });
     if (r.ok) return;
     const j = await r.json().catch(() => ({}));
     if (r.status === 409 && t < 2) { await new Promise(res => setTimeout(res, 800)); continue }
+    if (r.status >= 500) { if (bad < GHW.length) { await ghWait(r.status, bad++); t--; continue } throw new Error(ghDown(r.status)) }
     throw new Error(j.message || "Lỗi " + r.status);
   }
 }
