@@ -9,9 +9,11 @@
   const S = {
     up: '<path d="M4 14v6h6M20 10V4h-6M20 4l-7 7M4 20l7-7"/>', zip: '<path d="M4 9h6V3M20 15h-6v6M10 9 3 2M14 15l7 7"/>', trans: I.trans, img: I.img, x: '<path d="M6 6l12 12M18 6 6 18"/>', dl: I.dl, plus: I.plus, eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
   };
+  // Nhân vật là Kiku, linh vật của web. Tranh "phong-truoc" cỡ 168 × 90, "phong-sau" là chính nó qua công cụ phóng 4 lần
+  const IMG = "img/cong-cu/";
   const T = [
-    { id: "phong-anh", t: "Phóng to ảnh", d: "Phóng tranh, anime, manga lên 2 hoặc 4 lần bằng AI mà vẫn nét.", pick: "Chọn ảnh", art: '<span class="bc-a up" aria-hidden="true"><i></i><i></i></span>', mount: mUp },
-    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", d: "Làm nhẹ nhiều ảnh một lúc, đổi qua lại WebP, JPG và PNG.", pick: "Chọn nhiều ảnh", many: true, art: '<span class="bc-a zip" aria-hidden="true"><span><i style="--w:100%">PNG<b>2,5 MB</b></i><i style="--w:11%">JPG<b>93 KB</b></i><i style="--w:5%">WebP<b>37 KB</b></i></span></span>', mount: mZip }
+    { id: "phong-anh", t: "Phóng to ảnh", icon: S.up, pick: "Chọn ảnh", art: `<span class="bc-a up" aria-hidden="true"><img src="${IMG}phong-sau.webp" alt="" width="672" height="360"><img src="${IMG}phong-truoc.webp" alt="" width="168" height="90"><i></i></span>`, mount: mUp },
+    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", icon: S.zip, pick: "Chọn ảnh", many: true, art: `<span class="bc-a zip" aria-hidden="true">${["PNG", "JPG", "WebP"].map(n => `<span><img src="img/kiku/cu-happy.webp" alt="" width="375" height="415"><b>${n}</b></span>`).join("")}</span>`, mount: mZip }
   ];
   // Hai trang mở đôi, dòng gốc và dòng dịch đi thành cặp (câu mẫu tự viết)
   const PAIR = [["雨が降っていた。", "Trời đang mưa."], ["アリスは傘を閉じて、静かにドアを開けた。", "Alice gập ô lại, khẽ khàng mở cửa."], ["「ただいま」", "“Em về rồi đây.”"]];
@@ -28,12 +30,13 @@
     css(); leave(); const t = T.find(x => x.id === id);
     if (!t) {
       const p = doing(); document.title = "Công cụ | Kenrori";
-      el.innerHTML = `<header class="bc-h"><h1>Công cụ</h1><p>Đồ nghề miễn phí cho người dịch, tác giả và độc giả. Ảnh được xử lý ngay trên máy bạn, không gửi đi đâu.</p></header>
-<div class="bc-g"><article class="bc-c big"><div class="bc-t"><h2><a href="#dich">Dịch truyện</a></h2><p>Dịch truyện tiếng Nhật, Trung, Anh, Hàn sang tiếng Việt bằng AI, rồi biên tập và duyệt từng đoạn. Mỗi bộ có bảng tên riêng để tên nhân vật luôn thống nhất.</p>
-${p ? `<p class="bc-go2"><b>${esc(p.name)}</b><span>Đã dịch ${+p.d || 0}/${+p.t} chương</span><progress max="${+p.t}" value="${+p.d || 0}" aria-label="Tiến độ dịch"></progress></p>` : ""}<span class="btn pri" aria-hidden="true">${ic(S.trans)}${p ? "Dịch tiếp" : "Bắt đầu dịch"}</span></div>
+      el.innerHTML = `<header class="bc-h"><h1>Công cụ</h1></header>
+<div class="bc-g"><article class="bc-c big"><div class="bc-t"><h2><a href="#dich"><i class="bc-k">${ic(S.trans)}</i>Dịch truyện</a></h2>
+${p ? `<p class="bc-go2"><b>${esc(p.name)}</b><span>${+p.d || 0}/${+p.t} chương</span><progress max="${+p.t}" value="${+p.d || 0}" aria-label="Tiến độ dịch"></progress></p>` : ""}<span class="btn pri" aria-hidden="true">${ic(I.play)}${p ? "Dịch tiếp" : "Bắt đầu dịch"}</span></div>
+<img class="bc-ki" src="img/kiku/cu-working.webp" alt="" width="418" height="414">
 <div class="bc-a tr" aria-hidden="true"><div><b>Bản gốc</b>${PAIR.map(x => `<span lang="ja">${x[0]}</span>`).join("")}</div><div><b>Bản dịch</b>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div></article>
-${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}">${x.t}</a></h2><p>${x.d}</p><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
-<a class="bc-m" href="#tien-ich">${ic(I.spark)}<span><b>Tiện ích</b><small>Phần mềm, tiện ích trình duyệt và website hữu ích khác do Kenrori giới thiệu.</small></span>${ic('<path d="m9 6 6 6-6 6"/>')}</a>`;
+${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}"><i class="bc-k">${ic(x.icon)}</i>${x.t}</a></h2><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
+<a class="bc-m" href="#tien-ich"><i class="bc-k">${ic(I.spark)}</i><b>Tiện ích</b>${ic('<path d="m9 6 6 6-6 6"/>')}</a>`;
       // Chọn hoặc thả ảnh ngay tại đây là vào thẳng công cụ, khỏi mở trang rồi mới chọn
       el.querySelectorAll("[data-id]").forEach(c => {
         const go = F => { const L = [...F].filter(f => /^image\//.test(f.type)); if (L.length) send(c.dataset.id, L); else toast("Hãy chọn tệp ảnh PNG, JPG hoặc WebP.") }, files = e => [...(e.dataTransfer?.types || [])].includes("Files");
@@ -43,7 +46,7 @@ ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t">
       return;
     }
     document.title = `${t.t} | Kenrori`;
-    el.innerHTML = `<header class="bc-h"><a class="bc-b" href="#cong-cu">${ic(I.prev)}Công cụ</a><h1>${t.t}</h1><p>${t.d}</p></header><div class="bc-w"></div>`;
+    el.innerHTML = `<header class="bc-h"><a class="bc-b" href="#cong-cu">${ic(I.prev)}Công cụ</a><h1>${t.t}</h1></header><div class="bc-w"></div>`;
     const p = pass && pass.id === id ? pass.files : null; pass = null; t.mount(el.querySelector(".bc-w"), p, ++seq);
   }
 
