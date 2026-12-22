@@ -196,11 +196,11 @@
     // Gộp các mục nhỏ cùng chủ đề vào một thẻ; tiêu đề cũ thành tiêu đề khối nhỏ bên trong (ô tìm vẫn tìm được)
     const MERGE = [
       ["Thông báo đầu trang", "Chung", [/^Thông báo đầu trang/]],
-      ["Thông tin nhóm", "Chung", [/^Giới thiệu và liên hệ/, /^Địa chỉ web cho RSS/]],
+      ["Thông tin nhóm", "Chung", [/^Giới thiệu và liên hệ/, /^Địa chỉ web/]],
       ["Hiển thị trên web", "Chung", [/^Mục trên menu/, /^Cách hiện tên/, /^Phông chữ cho danh hiệu/]],
       ["Bình luận", "Cộng đồng", [/^Bình luận/, /^Kiểm duyệt bình luận/, /^Emote cho bình luận/]],
       ["Khu Sáng tác", "Cộng đồng", [/^Khu Sáng tác/]],
-      ["Mascot Seirin", "Cộng đồng", [/^Trợ lý ở góc web/, /trợ lý/i]],
+      ["Mascot Seirin", "Cộng đồng", [/^Mascot Seirin/]],
       ["Cảnh báo độ tuổi theo thể loại", "Cộng đồng", [/^Cảnh báo độ tuổi/]],
       ["Dịch vụ kết nối", "Hệ thống", [/^Supabase/, /^Báo chương mới lên Discord/, /^Thống kê lượt xem/]],
       ["Cập nhật web bằng gói .zip", "Hệ thống", [/gói \.zip|Cập nhật web/]]];
