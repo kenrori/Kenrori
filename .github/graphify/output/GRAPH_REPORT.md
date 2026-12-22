@@ -4,7 +4,7 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1117 nodes · 2715 edges · 58 communities (50 shown, 8 thin omitted)
+- 1117 nodes · 2716 edges · 57 communities (49 shown, 8 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 143 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
@@ -60,11 +60,10 @@
 - Community 48
 - Community 49
 - Community 50
-- Community 51
+- Community 52
 - Community 53
 - Community 54
 - Community 55
-- Community 56
 
 ## God Nodes (most connected - your core abstractions)
 1. `esc()` - 50 edges
@@ -93,7 +92,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (58 total, 8 thin omitted)
+## Communities (57 total, 8 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
@@ -109,27 +108,27 @@ Nodes (59): AGE_DEF, app, applyRS(), applyTcap(), cdDraw(), cdInit(), cdKeep(), 
 
 ### Community 3 - "Community 3"
 Cohesion: 0.07
-Nodes (48): absU(), acctCall(), api(), backupDl(), bkMark(), bkRepoZip(), connect(), dcId() (+40 more)
+Nodes (48): absU(), api(), backupDl(), bkMark(), bkRepoZip(), connect(), dcId(), dcKnown() (+40 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.08
 Nodes (43): bkDays(), bkLine(), canEd(), chapUI(), chdKey(), chdRestore(), chdSave(), cType() (+35 more)
 
 ### Community 5 - "Community 5"
+Cohesion: 0.12
+Nodes (38): acctCall(), dataAt(), dataRefs(), fileB64(), fmtB(), ghFetch(), ghx(), hdiff() (+30 more)
+
+### Community 6 - "Community 6"
 Cohesion: 0.10
 Nodes (38): attach26(), callOne(), chunks(), gem(), glAddFrom(), hashS(), impRender(), impTitleNumber() (+30 more)
 
-### Community 6 - "Community 6"
+### Community 7 - "Community 7"
 Cohesion: 0.13
 Nodes (35): act(), add(), aiAsk(), ask(), blocked(), bot(), cont(), contR() (+27 more)
 
-### Community 7 - "Community 7"
+### Community 8 - "Community 8"
 Cohesion: 0.14
 Nodes (36): AL(), BG(), chars(), dAch(), dBuff(), dCfg(), dGc(), alTry() (+28 more)
-
-### Community 8 - "Community 8"
-Cohesion: 0.12
-Nodes (36): dataAt(), dataRefs(), fileB64(), fmtB(), ghx(), hdiff(), histLoad(), histOpen() (+28 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.12
@@ -164,12 +163,12 @@ Cohesion: 0.09
 Nodes (26): admLink(), ageGate(), ageMem(), ageOk(), ageYes(), bnav(), bnavOn(), doInstall() (+18 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.17
-Nodes (19): afterBuy(), cropper(), detail(), medal(), pAch(), pBoard(), pCol(), pHist() (+11 more)
+Cohesion: 0.11
+Nodes (25): client26(), dcErr(), dcFromServer(), dcLoad(), dcRemote(), dcSend(), dcUI(), fromB() (+17 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.13
-Nodes (22): fromB(), ghLogin(), kdb(), kdo(), keepDel(), keepGet(), keepSet(), lsk() (+14 more)
+Cohesion: 0.17
+Nodes (19): afterBuy(), cropper(), detail(), medal(), pAch(), pBoard(), pCol(), pHist() (+11 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.19
@@ -237,15 +236,15 @@ Nodes (5): apply(), choose(), collect(), refresh(), validate()
 
 ### Community 36 - "Community 36"
 Cohesion: 0.25
-Nodes (8): impText(), vcbCheck(), vcbDraw(), vcCount(), vcDict(), vcDictAdd(), vcDK(), wsS()
+Nodes (8): fnbDraw(), fnbScan(), fnCanon(), fnOld(), fnPlace(), getText(), hkKey(), vcbText()
 
 ### Community 37 - "Community 37"
-Cohesion: 0.43
-Nodes (6): inspect(), mount(), check(), prompt(), reset(), sync()
+Cohesion: 0.25
+Nodes (8): impText(), vcbCheck(), vcbDraw(), vcCount(), vcDict(), vcDictAdd(), vcDK(), wsS()
 
 ### Community 38 - "Community 38"
-Cohesion: 0.33
-Nodes (7): client26(), dcErr(), dcFromServer(), dcLoad(), dcRemote(), dcSend(), dcUI()
+Cohesion: 0.43
+Nodes (6): inspect(), mount(), check(), prompt(), reset(), sync()
 
 ### Community 39 - "Community 39"
 Cohesion: 0.38
@@ -261,37 +260,33 @@ Nodes (7): allG(), gChips(), gHref(), gMeta(), gOrd(), GREG(), gTag()
 
 ### Community 42 - "Community 42"
 Cohesion: 0.33
-Nodes (6): fnbDraw(), fnbScan(), fnCanon(), fnOld(), fnPlace(), hkKey()
+Nodes (6): mbDraw(), mbGroup(), mbLoad(), mbMB(), mbTitle(), natCmp()
 
 ### Community 43 - "Community 43"
 Cohesion: 0.33
-Nodes (6): mbDraw(), mbGroup(), mbLoad(), mbMB(), mbTitle(), natCmp()
-
-### Community 44 - "Community 44"
-Cohesion: 0.33
 Nodes (6): pvBest(), pvFetchUI(), pvModels(), pvOpt(), vcmp(), vnum()
 
-### Community 45 - "Community 45"
+### Community 44 - "Community 44"
 Cohesion: 0.40
 Nodes (6): relAdd(), relApply(), relName(), relOpts(), relPop(), relUI()
 
-### Community 46 - "Community 46"
+### Community 45 - "Community 45"
 Cohesion: 0.47
 Nodes (4): readAndRefresh(), SHELL_FILES, staleWhileRevalidate(), trim()
 
-### Community 47 - "Community 47"
+### Community 46 - "Community 46"
 Cohesion: 0.40
 Nodes (5): bigCount(), bigHead(), fileTitle(), fold(), oneChap()
 
-### Community 49 - "Community 49"
+### Community 48 - "Community 48"
 Cohesion: 0.50
 Nodes (4): fnId(), hkCode(), rid(), slugify()
 
-### Community 51 - "Community 51"
+### Community 50 - "Community 50"
 Cohesion: 0.67
 Nodes (3): autosize(), trFlag(), trRender()
 
-### Community 53 - "Community 53"
+### Community 52 - "Community 52"
 Cohesion: 0.67
 Nodes (3): jOwn(), jPlat(), jReset()
 
@@ -302,16 +297,16 @@ Nodes (3): jOwn(), jPlat(), jReset()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `jIsSite()` connect `Community 12` to `Community 1`, `Community 4`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.05232323232323232 - nodes in this community are weakly interconnected._
-- **Why does `BM` connect `Community 11` to `Community 0`, `Community 2`, `Community 20`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `fold()` connect `Community 46` to `Community 1`, `Community 8`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.024096385542168676 - nodes in this community are weakly interconnected._
-- **Why does `init()` connect `Community 0` to `Community 11`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `dGc()` connect `Community 8` to `Community 46`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.037023324694557574 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.0673758865248227 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06560283687943262 - nodes in this community are weakly interconnected._
