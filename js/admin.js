@@ -74,11 +74,13 @@ async function putNow(path, content, msg) {
     throw new Error(j.message || "Lỗi " + r.status);
   }
 }
-const siteBase = () => { const S = data.site || {}; let b = (S.url || "").trim(); if (!b) b = cfg.r.toLowerCase() === (cfg.u + ".github.io").toLowerCase() ? `https://${cfg.u}.github.io/` : `https://${cfg.u}.github.io/${cfg.r}/`; return b.endsWith("/") ? b : b + "/" };
+// Địa chỉ chính của web. Ô "Địa chỉ web" trong Cài đặt để trống thì dùng địa chỉ này
+const HOME = "https://kenrori.pages.dev/";
+const siteBase = () => { const S = data.site || {}; let b = (S.url || "").trim(); if (!b) b = `${cfg.u}/${cfg.r}`.toLowerCase() === "kenrori/kenrori" ? HOME : cfg.r.toLowerCase() === (cfg.u + ".github.io").toLowerCase() ? `https://${cfg.u}.github.io/` : `https://${cfg.u}.github.io/${cfg.r}/`; return b.endsWith("/") ? b : b + "/" };
 const shPath = (k, s) => `truyen/${k === "manga" ? "manga-" : ""}${s.slug}.html`;
 const hx = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function shareHtml(k, s) {
-  const base = siteBase(), self = base + shPath(k, s), target = `../index.html#${k}/${s.slug}`, img = s.cover ? (/^https?:/.test(s.cover) ? s.cover : base + s.cover) : "";
+  const base = siteBase(), self = base + shPath(k, s).replace(/\.html$/, ""), target = `../index.html#${k}/${s.slug}`, img = s.cover ? (/^https?:/.test(s.cover) ? s.cover : base + s.cover) : "";
   const fmt = k === "manga" ? "Manga" : s.format || "Light Novel", d = (s.desc || "").replace(/\s+/g, " ").trim(), D = d.length > 200 ? d.slice(0, 197) + "..." : d;
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${hx(s.title)} (${fmt}) | Kenrori</title><meta name="description" content="${hx(D)}"><link rel="canonical" href="${hx(self)}">
@@ -89,13 +91,11 @@ function shareHtml(k, s) {
 <style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6;color:#121316}img{width:180px;border-radius:6px}a{color:#ff00ff;font-weight:700}</style></head>
 <body>${img ? `<img src="${hx(img)}" alt="Bìa ${hx(s.title)}">` : ""}<h1>${hx(s.title)}</h1>${s.orig ? `<p>${hx(s.orig)}</p>` : ""}<p>${fmt}${s.author ? `, tác giả ${hx(s.author)}` : ""}</p><p>${hx(D)}</p><p><a href="${hx(target)}">Đọc trên Kenrori</a></p></body></html>`;
 }
-const sitemapXml = () => { const b = siteBase(), u = [b + "index.html", ...["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => b + shPath(k, s)))]; return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(x => `<url><loc>${hx(x)}</loc></url>`).join("")}</urlset>` };
+const sitemapXml = () => { const b = siteBase(), u = [b, ...["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => b + shPath(k, s).replace(/\.html$/, "")))]; return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(x => `<url><loc>${hx(x)}</loc></url>`).join("")}</urlset>` };
 async function writeShare(k, s) { if (cfg.acct) return; await put(shPath(k, s), b64t(shareHtml(k, s)), "Trang chia sẻ: " + s.title); await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap") }
 async function writeAllShare() { if (cfg.acct) throw new Error("Chỉ chủ web mới tạo lại trang chia sẻ được."); const L = ["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => [k, s])); for (let i = 0; i < L.length; i++) { log(`Đang tạo trang chia sẻ ${i + 1}/${L.length}...`); await put(shPath(...L[i]), b64t(shareHtml(...L[i])), "Trang chia sẻ: " + L[i][1].title) } await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap"); return L.length }
 const feedXml = () => {
-  const S = data.site || {}; let base = (S.url || "").trim();
-  if (!base) base = cfg.r.toLowerCase() === (cfg.u + ".github.io").toLowerCase() ? `https://${cfg.u}.github.io/` : `https://${cfg.u}.github.io/${cfg.r}/`;
-  if (!base.endsWith("/")) base += "/";
+  const base = siteBase();
   const x = t => String(t ?? "").replace(/[<>&"']/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
   const items = []; for (const k of ["novel", "manga"]) data[KEYS[k]].forEach(s => s.chapters.forEach((c, i) => items.push({ k, s, c, i })));
   items.sort((p, q) => (q.c.date || "").localeCompare(p.c.date || "") || q.i - p.i);
@@ -2808,7 +2808,7 @@ function r2Probe(url) { // ảnh có xem được qua địa chỉ công khai kh
   return new Promise((ok, no) => { const i = new Image(), t = setTimeout(() => no(new Error("Không mở được ảnh qua địa chỉ công khai (quá lâu)")), 20000); i.onload = () => { clearTimeout(t); ok() }; i.onerror = () => { clearTimeout(t); no(new Error("Chưa xem được ảnh qua địa chỉ công khai. Kiểm tra bước 2 (bật R2.dev subdomain) và ô Địa chỉ công khai.")) }; i.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now() });
 }
 async function r2Load() { R2 = null; try { const o = JSON.parse(ls.get("r2k") || "null"); if (o && sessionPin) R2 = JSON.parse(await unseal(sessionPin, o)) } catch (e) {} r2UI() }
-const r2Cors = () => JSON.stringify([{ AllowedOrigins: [location.origin], AllowedMethods: ["GET", "PUT", "DELETE", "HEAD"], AllowedHeaders: ["*"], MaxAgeSeconds: 3600 }], null, 2);
+const r2Cors = () => JSON.stringify([{ AllowedOrigins: [...new Set([new URL(HOME).origin, location.origin])], AllowedMethods: ["GET", "PUT", "DELETE", "HEAD"], AllowedHeaders: ["*"], MaxAgeSeconds: 3600 }], null, 2);
 function r2Count() {
   let on = 0, off = 0; for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (k === "novels" && c.type !== "img") continue; if (!pagesOf(c).length) continue; c.r2 ? on++ : off++ }
   return { on, off };

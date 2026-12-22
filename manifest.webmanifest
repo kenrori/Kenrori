@@ -4,7 +4,7 @@
   "short_name": "Kenrori",
   "description": "Đọc light novel, web novel, manga dịch tiếng Việt, sáng tác, blog và tu luyện cùng Kenrori.",
   "lang": "vi",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#17161f",

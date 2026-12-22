@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://kenrori.github.io/Kenrori/">
+  <a href="https://kenrori.pages.dev/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="img/readme/banner-dark.svg">
       <source media="(prefers-color-scheme: light)" srcset="img/readme/banner-light.svg">
@@ -9,21 +9,21 @@
 </p>
 
 <p align="center">
-  <a href="https://kenrori.github.io/Kenrori/"><img alt="Đọc ngay" src="https://img.shields.io/badge/%C4%90%E1%BB%8Dc_ngay-kenrori.github.io-ff00ff?style=for-the-badge&labelColor=201d2d"></a>
+  <a href="https://kenrori.pages.dev/"><img alt="Đọc ngay" src="https://img.shields.io/badge/%C4%90%E1%BB%8Dc_ngay-kenrori.pages.dev-ff00ff?style=for-the-badge&labelColor=201d2d"></a>
   <img alt="Tiếng Việt" src="https://img.shields.io/badge/Ng%C3%B4n_ng%E1%BB%AF-Ti%E1%BA%BFng_Vi%E1%BB%87t-ff00ff?style=for-the-badge&labelColor=201d2d">
   <img alt="Cài được lên điện thoại" src="https://img.shields.io/badge/PWA-C%C3%A0i_l%C3%AAn_%C4%91i%E1%BB%87n_tho%E1%BA%A1i-ff00ff?style=for-the-badge&labelColor=201d2d">
 </p>
 
 <p align="center">
-  <a href="https://kenrori.github.io/Kenrori/"><b>Trang chủ</b></a>
+  <a href="https://kenrori.pages.dev/"><b>Trang chủ</b></a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://kenrori.github.io/Kenrori/#sang-tac"><b>Sáng tác</b></a>
+  <a href="https://kenrori.pages.dev/#sang-tac"><b>Sáng tác</b></a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://kenrori.github.io/Kenrori/#blog"><b>Blog</b></a>
+  <a href="https://kenrori.pages.dev/#blog"><b>Blog</b></a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://kenrori.github.io/Kenrori/#dich"><b>Công cụ dịch</b></a>
+  <a href="https://kenrori.pages.dev/#dich"><b>Công cụ dịch</b></a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://kenrori.github.io/Kenrori/#tien-ich"><b>Tiện ích</b></a>
+  <a href="https://kenrori.pages.dev/#tien-ich"><b>Tiện ích</b></a>
 </p>
 
 <br>
@@ -61,7 +61,7 @@
 
 ## Bắt đầu đọc
 
-1. Mở **[kenrori.github.io/Kenrori](https://kenrori.github.io/Kenrori/)**.
+1. Mở **[kenrori.pages.dev](https://kenrori.pages.dev/)**.
 2. Chọn một kệ ở thanh bên trái: Light Novel, Web Novel, Manga hoặc Sáng tác.
 3. Vào truyện, bấm **Đọc từ đầu** hoặc **Đọc tiếp**.
 4. Trong chương, bấm **Aa** trên điện thoại hoặc nút tùy chỉnh ở góc dưới trên máy tính để chỉnh chữ và màu nền.
@@ -79,7 +79,7 @@ Truyện chữ hiển thị **thời gian đọc còn lại** dưới thông tin
 
 Bắt đầu ở [Hướng dẫn đóng góp](CONTRIBUTING.md). Xem [kiến trúc](ARCHITECTURE.md), [quy chuẩn giao diện](DESIGN_SYSTEM.md), [lộ trình](ROADMAP.md), [bàn giao công việc](TASKS.md) và [lịch sử cập nhật](CHANGELOG.md).
 
-Web chạy hoàn toàn miễn phí: trang tĩnh trên **GitHub Pages**, còn tài khoản, bình luận, Sáng tác, Blog và Tu luyện lưu trên **Supabase**.
+Web chạy hoàn toàn miễn phí: trang tĩnh trên **Cloudflare Pages** (GitHub Pages giữ bản dự phòng), còn tài khoản, bình luận, Sáng tác, Blog và Tu luyện lưu trên **Supabase**.
 
 | Tệp, thư mục | Dùng để |
 | --- | --- |
@@ -94,7 +94,7 @@ Không có khóa bí mật nào nằm trong repo này. Các khóa quan trọng �
 
 ## Bản quyền
 
-Truyện dịch trên web thuộc về tác giả và nhà xuất bản gốc. Kenrori dịch vì yêu thích, không bán và không thu tiền. Nếu bạn là chủ sở hữu và muốn gỡ một bộ truyện, hãy liên hệ qua trang [Giới thiệu](https://kenrori.github.io/Kenrori/#about), Ken sẽ gỡ sớm nhất có thể.
+Truyện dịch trên web thuộc về tác giả và nhà xuất bản gốc. Kenrori dịch vì yêu thích, không bán và không thu tiền. Nếu bạn là chủ sở hữu và muốn gỡ một bộ truyện, hãy liên hệ qua trang [Giới thiệu](https://kenrori.pages.dev/#about), Ken sẽ gỡ sớm nhất có thể.
 
 Truyện ở mục Sáng tác thuộc về chính người viết.
 
