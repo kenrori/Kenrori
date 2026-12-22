@@ -1,0 +1,53 @@
+const {test,expect}=require('@playwright/test');
+const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
+/* Kho Kenrori-Upscaler được thay bằng bản giả: ở đây chỉ kiểm tra phần gắn vào web */
+const STUB=`window.KUpscaler={mount(el,o){window.__up=[];el.innerHTML='<p id="upok">'+o.base+'</p><button id="upsend">'+o.sendLabel+'</button>';el.querySelector('button').onclick=()=>o.onSend(window.__up[0],'gui-2x.png');return{open(f){window.__up.push(f);el.querySelector('p').dataset.f=f.name},dispose(){window.__gone=(window.__gone||0)+1}}}}`;
+const open=async(page,hash,width,up=true)=>{
+ const d=structuredClone(D);d.site.sb=null;d.site.game=false;const out=[];
+ await page.addInitScript(()=>localStorage.setItem('kiku_off','1'));
+ await page.route('**/*',r=>{const q=r.request(),u=new URL(q.url());
+  if(u.pathname.includes('/Kenrori-Upscaler/')){out.push(u.pathname);if(!up)return r.abort();return r.fulfill({contentType:u.pathname.endsWith('.css')?'text/css':'text/javascript',body:u.pathname.endsWith('ui.js')?STUB:''})}
+  if(u.pathname.endsWith('/data.json'))return r.fulfill({contentType:'application/json',body:JSON.stringify(d)});
+  if(q.method()!=='GET')out.push(q.method()+u.href);
+  return ['127.0.0.1','localhost',''].includes(u.hostname)?r.continue():r.abort()});
+ await page.setViewportSize({width,height:880});await page.goto('/'+hash);return out;
+};
+const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+const make=(page,L)=>page.evaluate(async L=>{const o=[];for(const [name,type,w,h,clear] of L){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(!clear)for(let i=0;i<400;i++){x.fillStyle='hsl('+i*37%360+' 70% '+(20+i%60)+'%)';x.fillRect(i*53%w,i*29%h,w/6,h/6)}else{x.fillStyle='red';x.fillRect(0,0,w/2,h)}
+ const b=await new Promise(r=>c.toBlob(r,type,1));o.push({name,mimeType:type,b64:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)})})}return o},L).then(L=>L.map(f=>({name:f.name,mimeType:f.mimeType,buffer:Buffer.from(f.b64,'base64')})));
+for(const w of [320,1280])test(`Bộ công cụ ${w}px: có trong menu, mở được từng công cụ`,async({page})=>{
+ await open(page,'#cong-cu',w);await expect(page.locator('.bc-c')).toHaveCount(3);await expect(page).toHaveTitle(/Bộ công cụ/);
+ await expect(page.locator('#nv a[data-k="cong-cu"]')).toHaveClass(/on/);await expect(page.locator('#nv a[data-k="dich"]')).toHaveCount(1);expect(await over(page)).toBeLessThanOrEqual(0);
+ await page.locator('.bc-c',{hasText:'Nén'}).click();await expect(page.locator('.bc-z')).toBeVisible();expect(await over(page)).toBeLessThanOrEqual(0);
+ await page.locator('.bc-b').click();await expect(page.locator('.bc-g')).toBeVisible();
+});
+test('Nén ảnh: đổi định dạng, thu nhỏ, bỏ tệp lạ, tải ZIP không trùng tên, không gửi gì lên mạng',async({page})=>{
+ const out=await open(page,'#cong-cu/nen-anh',390);const inp=page.locator('.bc-d input'),go=page.locator('.bc-go');
+ const F=await make(page,[['a.png','image/png',900,600],['a.jpg','image/jpeg',500,700]]);
+ await inp.setInputFiles([...F,{name:'x.txt',mimeType:'text/plain',buffer:Buffer.from('x')}]);
+ await expect(page.locator('.bc-x')).toContainText('Bỏ qua 1 tệp');await expect(go).toBeEnabled({timeout:20000});
+ await page.locator('[data-f="image/jpeg"]').click();await page.locator('#kt_m').selectOption('800');await page.locator('#kt_q').fill('60');
+ await expect(page.locator('.bc-r small').first()).toContainText('800 × 533');await expect(go).toBeEnabled({timeout:20000});await expect(page.locator('.bc-r>b').first()).toHaveText('a.jpg');
+ const [d]=await Promise.all([page.waitForEvent('download'),go.click()]);expect(d.suggestedFilename()).toBe('kenrori-anh.zip');
+ const z=require('node:fs').readFileSync(await d.path());const s=z.toString('latin1');expect(z.readUInt32LE(0)).toBe(0x04034b50);expect(s).toContain('a.jpg');expect(s).toContain('a (2).jpg');
+ expect(await over(page)).toBeLessThanOrEqual(0);expect(out).toEqual([]);
+ await page.locator('.bc-l [data-a="rm"]').first().click();await expect(page.locator('.bc-l li')).toHaveCount(1);await expect(go).toContainText('Tải ảnh');
+ await page.locator('.bc-clr').click();await expect(page.locator('.bc-l li')).toHaveCount(0);await expect(go).toBeDisabled();
+});
+test('Nén ảnh: nền trong suốt thành nền trắng khi đổi sang JPG, ảnh hỏng báo lỗi riêng',async({page})=>{
+ await open(page,'#cong-cu/nen-anh',1280);const F=await make(page,[['clear.png','image/png',40,40,true]]);await page.locator('[data-f="image/jpeg"]').click();
+ await page.locator('.bc-d input').setInputFiles([...F,{name:'hong.png',mimeType:'image/png',buffer:Buffer.from('hong')}]);
+ await expect(page.locator('.bc-r .bad')).toHaveText('Không mở được ảnh này');await expect(page.locator('.bc-go')).toBeEnabled();
+ const px=await page.evaluate(async()=>{const b=await(await fetch(document.querySelector('.bc-l a').href)).blob(),m=await createImageBitmap(b),c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(m,0,0);return [b.type,...x.getImageData(35,20,1,1).data]});
+ expect(px[0]).toBe('image/jpeg');expect(Math.min(px[1],px[2],px[3])).toBeGreaterThan(245);
+});
+test('Hai công cụ chuyển ảnh cho nhau và dọn dẹp khi rời trang',async({page})=>{
+ await open(page,'#cong-cu/nen-anh',390);await page.locator('.bc-d input').setInputFiles(await make(page,[['anh.png','image/png',200,200]]));
+ await page.locator('[data-a="up"]').click();await expect(page.locator('#upok')).toHaveAttribute('data-f','anh.webp');await expect(page.locator('#upok')).toHaveText('https://kenrori.github.io/Kenrori-Upscaler/');
+ await page.locator('#upsend').click();await expect(page.locator('.bc-l li')).toHaveCount(1);await expect(page.locator('.bc-r>b')).toHaveText('gui-2x.webp');expect(await page.evaluate(()=>window.__gone)).toBe(1);
+});
+test('Công cụ phóng ảnh không tải được thì báo và cho thử lại',async({page})=>{
+ await open(page,'#cong-cu/phong-anh',390,false);await expect(page.locator('.bc-e')).toContainText('Chưa mở được');
+ await page.unroute('**/*');await page.route('**/Kenrori-Upscaler/**',r=>r.fulfill({contentType:'text/javascript',body:r.request().url().endsWith('ui.js')?STUB:''}));
+ await page.locator('.bc-e button').click();await expect(page.locator('#upok')).toBeVisible();
+});
