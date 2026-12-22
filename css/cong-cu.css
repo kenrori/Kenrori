@@ -49,7 +49,7 @@ body:has(.bc-g) .kk{display:none}
 @media(max-width:600px){.bc-g{gap:12px}.bc-c{border-radius:18px}.bc-c.big{grid-template-columns:minmax(0,1fr) 148px;grid-template-rows:auto auto;background-size:auto 104%;background-position:22% 0}.bc-c.big .bc-t{gap:13px;padding:18px 0 18px 16px}.bc-c.big h2{font-size:1.24rem}.bc-c.big h2 a{gap:10px}.bc-c.big .bc-k{width:42px;height:42px;border-radius:13px}.bc-c.big .bc-k .i{width:23px;height:23px}.bc-c.big .btn{min-height:46px;padding-inline:16px}.bc-ki{width:172px;margin:6px 0 -14px -16px}
   /* điện thoại: Seirin đứng sau cuốn sách, sách ló lên từ mép dưới với một câu mẫu */
   .bc-c.big .tr{display:grid;grid-column:1/-1;justify-self:center;z-index:2;width:52em;height:14.4em;margin:0;padding:6em 4.4em 0;font-size:min(6.7px,calc((100vw - 40px)/53));transform:none}.bc-a.tr>div,.bc-a.tr>div+div{padding:.4em 0 0;text-align:center}.bc-a.tr [lang]{writing-mode:horizontal-tb;height:auto;line-height:1.6}.bc-a.tr span{font-size:2.1em}.bc-a.tr span+span{display:none}
-  .bc-fly{width:26px}.f1{right:150px;top:9%}.f2{width:24px;right:8px;top:20%}.f3{width:20px;right:158px;top:52%}
+  .bc-fly{width:26px}.f1{top:auto;right:auto;left:calc(50% + 6px);bottom:76px;rotate:14deg}.f2{width:24px;right:8px;top:20%}.f3{display:none}
   .bc-t .bc-go2{gap:5px 8px;font-size:.84rem}.bc-c.big:has(.bc-go2) .bc-ki{width:150px;margin-left:2px}.bc-c.big .bc-t{align-self:center}
   .bc-a.up,.bc-a.zip{height:158px}.bc-a.zip{gap:0;padding:0 4px 9px}.bc-a.zip span{flex:0 0 46%}.bc-a.zip b{padding:1px 6px;font-size:10.5px}.bc-a.zip span+span{flex-basis:28%;margin:0}.bc-a.zip span+span+span{flex-basis:26%}.bc-a.zip img{width:100px}.bc-a.zip span+span img{width:62px}.bc-a.zip span+span+span img{width:40px}
   .bc-c:not(.big) .bc-t{flex-direction:column;align-items:stretch;gap:12px;padding:12px}.bc-c:not(.big) h2{font-size:.98rem}.bc-c:not(.big) h2 a{gap:9px}.bc-c:not(.big) .bc-k{width:36px;height:36px;border-radius:11px}.bc-c:not(.big) .bc-k .i{width:20px;height:20px}.bc-c:not(.big) .btn{justify-content:center;padding-inline:8px}
@@ -58,4 +58,4 @@ body:has(.bc-g) .kk{display:none}
 html:is([data-ktfx=simple],[data-ktfx=off]) :is(.bc-fly,.bc-fly .w){animation:none}
 @media(prefers-reduced-motion:reduce){.bc-a.tr>div+div span,.bc-fly,.bc-fly .w{animation:none}.bc-c img,.bc-a.up i{transition:none!important}}
 /* Màn rất hẹp hoặc chữ lớn: mỗi công cụ một hàng */
-@media(max-width:340px){.bc-g{grid-template-columns:minmax(0,1fr)}.bc-c.big{grid-template-columns:minmax(0,1fr) 110px}.bc-c.big .bc-ki{width:128px;margin:6px 0 -28px -14px}.f1,.f3{display:none}}
+@media(max-width:340px){.bc-g{grid-template-columns:minmax(0,1fr)}.bc-c.big{grid-template-columns:minmax(0,1fr) 110px}.bc-c.big .bc-ki{width:128px;margin:6px 0 -28px -14px}.f1{display:none}}
