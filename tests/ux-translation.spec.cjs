@@ -23,11 +23,12 @@ for (const width of [320, 390]) {
     await expect(src).toBeHidden();
     await page.locator('[data-kd-tab="source"]').click();
     await expect(src).toBeVisible();
-    const advanced=page.locator('.tdx-advanced');
-    await expect(advanced).toBeVisible();
-    await advanced.locator('summary').click();
-    await expect(advanced.locator('#kd_genre')).toBeVisible();
-    await expect(advanced.locator('#kd_dlg')).toBeVisible();
+    await page.locator('.ktr-top [data-kd-open="style"]').click();
+    const settings=page.locator('.ktr-dr');
+    await expect(settings.locator('#kd_genre')).toBeVisible();
+    await expect(settings.locator('#kd_dlg')).toBeVisible();
+    await settings.locator('.ktr-x').click();
+    await expect(settings).toBeHidden();
     expect(errors).toEqual([]); expect(writes).toEqual([]);
     await page.close();
   });

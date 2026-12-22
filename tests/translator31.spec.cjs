@@ -62,12 +62,11 @@ for(const immediate of [true,false]) test("3.1 · hồ sơ đi vào yêu cầu d
    }
  },immediate);
  await expect(page.locator("#kd_pj option").first()).toBeAttached();
- await page.locator(".ktr-options > summary").click();
- if(!immediate){
- await page.locator(".kt26 > summary").click();
- await page.locator(".kt26 textarea").first().fill("Shunta gọi Ai là em");
- }
+ await page.locator('.ktr-top [data-kd-open="style"]').click();
+ await page.locator("#ktr-t-memory").click();
+ if(!immediate)await page.locator(".kt26 textarea").first().fill("Shunta gọi Ai là em");
  await expect(page.locator(".kt26 textarea").first()).toHaveValue("Shunta gọi Ai là em");
+ await page.keyboard.press("Escape");
  const run=async text=>{
    await page.fill("#kd_in",text);
    await page.click("#kd_go");

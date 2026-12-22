@@ -1,20 +1,61 @@
 const {test,expect}=require('@playwright/test');
-test('Công cụ dịch · căn hàng và thu gọn theo chiều rộng',async({page})=>{
-  await page.goto('/');
-  await page.addScriptTag({path:'js/dich.js'});
-  await page.evaluate(()=>{
-    const host=document.createElement('section');
-    host.style.width='94vw'; host.id='kdw';
-    document.body.append(host);
-    KDICH.mount(host);
-    host.querySelector('.kq25 details').open=true;
-  });
-  for(const [width,cols] of [[1440,4],[720,2],[390,1],[1440,4]]){
-    await page.setViewportSize({width,height:900});
-    await expect.poll(()=>page.locator('#kdw .kq25 details > div').first().evaluate(el=>{
-      const r=[...el.querySelectorAll('input,select')].map(e=>e.getBoundingClientRect());
-      const top=id=>document.getElementById(id).getBoundingClientRect().top;
-      return [top("kd_in")===top("kd_out"),new Set(r.map(x=>x.top)).size,Number(Math.max(...r.map(x=>x.width))-Math.min(...r.map(x=>x.width))<1),el.scrollWidth<=el.clientWidth];
-    })).toEqual([cols===4?true:expect.any(Boolean),4/cols,1,true]);
+const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
+const open=async(page,width,{key=true,big=false,book=false}={})=>{
+  const d=structuredClone(D);d.site.sb=null;d.site.game=false;
+  await page.addInitScript(key=>{localStorage.setItem('kiku_off','1');if(key)localStorage.setItem('kd_prov',JSON.stringify({type:'gemini',key:'mock',model:'gemini-3.5-flash-lite'}))},key);
+  await page.route('**/*',r=>{const u=new URL(r.request().url());
+    if(u.pathname.endsWith('/data.json'))return r.fulfill({contentType:'application/json',body:JSON.stringify(d)});
+    return ['127.0.0.1','localhost',''].includes(u.hostname)?r.continue():r.abort()});
+  await page.setViewportSize({width,height:860});await page.goto('/#dich');
+  await expect(page.locator('#kd_pj option').first()).toBeAttached();
+  if(big)await page.addStyleTag({content:'html{font-size:22px!important}'});
+  if(book){await page.setInputFiles('#kd_file',{name:'Tap.txt',mimeType:'text/plain',buffer:Buffer.from([1,2,3].map(i=>'Chapter '+i+'\n'+'Sample line. '.repeat(60)).join('\n'))});await expect(page.locator('#kd_bk [data-v]')).toHaveCount(3)}
+};
+const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+for(const [width,big] of [[320,true],[390,false],[820,false],[1100,true],[1440,false]])test(`Dịch truyện ${width}px${big?' chữ lớn':''}: không tràn ngang ở mọi bước và mọi mục cài đặt`,async({page})=>{
+  await open(page,width,{big,book:true});
+  await page.locator('#kd_out').evaluate(e=>{e.value='Một câu.';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  for(const i of [1,2,0]){await page.locator('.ktr-nav button').nth(i).click();expect(await over(page)).toBeLessThanOrEqual(0)}
+  await page.locator('.ktr-top [data-kd-open="style"]').click();
+  for(const id of ['key','style','names','memory','log']){
+    await page.locator('#ktr-t-'+id).click();await expect(page.locator('#ktr-p-'+id)).toBeVisible();
+    expect(await page.locator('.ktr-dr').evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(0);
   }
+  expect(await over(page)).toBeLessThanOrEqual(0);
+});
+test('Dịch truyện: hai ô chữ thẳng hàng và cao bằng nhau trên máy tính',async({page})=>{
+  await open(page,1440);await page.fill('#kd_in','Hello.\n\nA sentence.');
+  const box=id=>page.locator(id).evaluate(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.height)]});
+  await expect(page.locator('#kd_est')).toBeVisible();expect(await box('#kd_in')).toEqual(await box('#kd_out'));
+});
+test('Dịch truyện: chưa có khóa thì mời cài, bấm Dịch mở đúng mục Khóa AI, không gọi mạng',async({page})=>{
+  await open(page,390,{key:false});const card=page.locator('.ktr-key'),set=page.locator('.ktr-dr');
+  await expect(card).toBeVisible();await expect(set).toBeHidden();
+  await page.fill('#kd_in','Hello.');await page.click('#kd_go');
+  await expect(set).toBeVisible();await expect(page.locator('#kd_key')).toBeVisible();await expect(page.locator('#ktr-t-key')).toHaveAttribute('aria-selected','true');
+  await expect(page.locator('#kd_go')).toBeEnabled();await expect(page.locator('#kd_failure')).toBeHidden();
+  await page.route('https://generativelanguage.googleapis.com/**',r=>r.fulfill({json:{candidates:[{content:{parts:[{text:'Chào buổi sáng!'}]},finishReason:'STOP'}]}}));
+  await page.fill('#kd_key','mock');await page.click('#kd_save');
+  await expect(page.locator('#kd_kmsg')).toContainText('đã lưu');await expect(page.locator('.ktr-ai')).toContainText('Gemini');
+  await page.keyboard.press('Escape');await expect(set).toBeHidden();await expect(card).toBeHidden();
+  await page.locator('.ktr-top [data-kd-open="style"]').click();await page.click('#ktr-t-key');await page.click('#kd_del');await page.click('.ktr-x');await expect(card).toBeVisible();
+});
+test('Dịch truyện: máy tính mở cài đặt vẫn gõ được bản gốc, đóng thì trả con trỏ về nút',async({page})=>{
+  await open(page,1360);const names=page.locator('.ktr-top [data-kd-open="names"]'),set=page.locator('.ktr-dr');
+  await names.click();await page.fill('#kd_gl','Ai = Ái\nBob = Bốp');await expect(names).toContainText('2');
+  await page.fill('#kd_in','Hello.');await expect(set).toBeVisible();
+  await page.locator('#ktr-t-names').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#ktr-t-memory')).toBeFocused();
+  await page.keyboard.press('Escape');await expect(set).toBeHidden();await expect(names).toBeFocused();
+  await names.click();await expect(set).toBeVisible();
+});
+test('Dịch truyện: xóa nhầm lấy lại được, chuyển chương bằng nút, chọn chương trên điện thoại đưa tới ô chữ',async({page})=>{
+  await open(page,390);await page.fill('#kd_in','Hello.');await page.locator('#kd_out').evaluate(e=>{e.value='Xin chào.';e.dispatchEvent(new Event('input',{bubbles:true}))});
+  await page.click('#kd_clr');await expect(page.locator('#kd_in')).toHaveValue('');await page.click('#kd_clr');
+  await expect(page.locator('#kd_in')).toHaveValue('Hello.');await expect(page.locator('#kd_out')).toHaveValue('Xin chào.');await expect(page.locator('#kd_clr')).toHaveText('Xóa');
+  await page.click('#kd_clr');await page.fill('#kd_in','New.');await expect(page.locator('#kd_clr')).toHaveText('Xóa');
+  await page.setInputFiles('#kd_file',{name:'Tap.txt',mimeType:'text/plain',buffer:Buffer.from([1,2,3].map(i=>'Chapter '+i+'\n'+'Sample line. '.repeat(60)).join('\n'))});
+  await expect(page.locator('.ktr-title')).toHaveText('Chapter 1');await expect(page.getByLabel('Chương trước')).toBeDisabled();
+  await page.getByLabel('Chương sau').click();await expect(page.locator('.ktr-title')).toHaveText('Chapter 2');
+  await page.locator('#kd_bk [data-v="2"]').click();await expect(page.locator('.ktr-title')).toHaveText('Chapter 3');await expect(page.getByLabel('Chương sau')).toBeDisabled();
+  await expect(page.locator('.ktr-title')).toBeInViewport();
 });
