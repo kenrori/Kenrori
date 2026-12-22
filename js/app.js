@@ -141,7 +141,7 @@ addEventListener("offline", () => toast("Bạn đang ngoại tuyến. Các chư�
 addEventListener("online", () => toast("Đã có mạng trở lại"));
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 function gcInit() { const c = (DATA.site.gc || "").trim(); if (ADM || !/^[a-z0-9-]+$/i.test(c) || window.goatcounter) return; window.goatcounter = { no_onload: true }; const sc = document.createElement("script"); sc.async = true; sc.src = "//gc.zgo.at/count.js"; sc.dataset.goatcounter = `https://${c}.goatcounter.com/count`; document.head.appendChild(sc) }
-function gcCount() { if (!window.goatcounter) return; const path = location.pathname.replace(/index\.html$/, "") + (location.hash.slice(1) || ""), title = document.title; let n = 0; const go = () => { if (window.goatcounter.count) window.goatcounter.count({ path, title }); else if (n++ < 40) setTimeout(go, 250) }; go() }
+function gcCount() { if (!window.goatcounter) return; const path = "/Kenrori/" + (location.hash.slice(1) || "") /* giữ tên cũ để số lượt xem trước và sau khi đổi tên miền nối liền nhau */, title = document.title; let n = 0; const go = () => { if (window.goatcounter.count) window.goatcounter.count({ path, title }); else if (n++ < 40) setTimeout(go, 250) }; go() }
 function setTitle(a, b, c, s) {
   let t = "";
   if (s) t = c !== undefined && s.chapters[+c] ? `${s.chapters[+c].t}, ${s.title}` : s.title;
