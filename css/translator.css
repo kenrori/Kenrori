@@ -99,7 +99,7 @@
 .ktr-p{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);padding:18px 22px 32px}.ktr-p>*{margin:0;min-width:0}
 .ktr-p :is(label,select,input,textarea){min-width:0;max-width:100%}
 /* Safari tính cả chữ dài bị khuất trong ô chọn vào bề ngang trang, nên nhãn bọc ngoài phải cắt lại. Lề 3px chừa chỗ cho viền khi chọn */
-.ktr .ktr-p label:has(>select),.ktr .tdxpjs{margin:-3px!important;padding:3px;overflow:hidden}
+.ktr .ktr-p label:has(>select),.ktr .tdxpjs{max-width:calc(100% + 6px);margin:-3px!important;padding:3px;overflow:hidden}
 .ktr-p label:not(.tdxrem):not(.btn){display:flex;flex-direction:column;gap:6px;margin:0;color:var(--mu);font-size:.88rem;font-weight:600}
 .ktr-p :is(select,input:not([type=checkbox]):not([type=file]):not(.tdxdec)){width:100%;min-width:0;height:46px;background:var(--s1);font-size:.98rem;font-weight:400}.ktr-p textarea{width:100%;margin:0;background:var(--s1);font-size:.98rem;font-weight:400;line-height:1.7;resize:vertical}
 .ktr-p .btn{min-height:44px;margin:0;border:1px solid var(--bd);background:none;color:var(--tx)}.ktr-p .btn:hover{border-color:var(--ac)}.ktr-p #kd_save{border-color:var(--ac);background:var(--ac);color:var(--aci)}
