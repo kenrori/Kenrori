@@ -78,3 +78,8 @@ test('Seirin: nén ảnh xong thì vui, ảnh hỏng thì báo lỗi',async({pag
   await page.locator('.bc-d input').setInputFiles({name:'x.png',mimeType:'image/png',buffer:Buffer.from('hỏng')});await expect(kk(page)).toHaveAttribute('data-s','error');await expect(page.locator('.bc-r .bad')).toBeVisible();
   await page.locator('.bc-clr').click();await page.locator('.bc-d input').setInputFiles({name:'a.png',mimeType:'image/png',buffer:fs.readFileSync('img/seirin/seirin-idle.png')});await expect(kk(page)).toHaveAttribute('data-s','happy');
 });
+test('Seirin: phần trình bày bị gỡ thì tự gắn lại, ảnh không phình ra che nút',async({page})=>{
+  await open(page,'dich',1360);await expect(page.locator('.ktr-face .kk')).toBeVisible();
+  await page.evaluate(()=>{document.querySelector('#kk-css').remove();window.SEIRIN.place()});await expect(page.locator('#kk-css')).toHaveCount(1);
+  expect((await page.locator('.ktr-face .kk-btn').boundingBox()).width).toBeLessThanOrEqual(110);
+});

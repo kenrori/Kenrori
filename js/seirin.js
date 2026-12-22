@@ -169,8 +169,9 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk.dock:is([data-s=typing],[d
   let panel, log, chips, form, inp, open = false, game = null, busy = false, aiLeft = null, aiHint = false;
   const HIST = []; // lịch sử ngắn gửi cho AI
 
+  const st = document.createElement("style"); st.id = "kk-css"; st.textContent = css;
   function mount() {
-    const st = document.createElement("style"); st.id = "kk-css"; st.textContent = css; document.head.appendChild(st);
+    document.head.appendChild(st);
     root = document.createElement("div"); root.className = "kk"; root.id = "kk";
     root.innerHTML = `<button class="kk-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Trò chuyện với ${esc(NAME())}"><span class="kk-fig">${figHtml}</span><b class="kk-name" aria-hidden="true">${esc(NAME())}</b><i class="kk-dot" aria-hidden="true"></i><svg class="kk-fb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>`;
     root.querySelector("img").addEventListener("error", e => miss(e.target));
@@ -249,6 +250,7 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk.dock:is([data-s=typing],[d
   let dt = 0; const dodgeSoon = (ms = 260) => { clearTimeout(dt); dt = setTimeout(dodge, ms) };
   // Đứng đúng chỗ sau mỗi lần đổi trang. Luôn chỉ có một Seirin
   function place() {
+    if (!st.isConnected) document.head.appendChild(st); // mất phần trình bày thì ảnh gốc 362px che cả trang
     const d = document.querySelector("[data-seirin]"), to = d || document.body; if (root.parentNode !== to) { hideSay(); to.appendChild(root) }
     root.classList.toggle("dock", !!d); document.body.classList.toggle("kk-docked", !!d);
     if (tasks.dich && !document.querySelector("#kdw")) delete tasks.dich; if (tasks.anh && !document.querySelector("#ktools")) delete tasks.anh;
