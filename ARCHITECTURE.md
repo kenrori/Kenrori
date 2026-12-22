@@ -17,6 +17,7 @@
 | Sáng tác | [sangtac.js](js/sangtac.js), [dich.js](js/dich.js) | Rà soát chung và bảo toàn nội dung sửa tay |
 | Công cụ | [cong-cu.js](js/cong-cu.js), [cong-cu.css](css/cong-cu.css), [img/cong-cu](img/cong-cu) | Trang `#cong-cu` nạp động. Phóng ảnh lấy `engine.js`, `ui.js` từ kho Kenrori-Upscaler trên GitHub Pages, sửa cách gọi phải khớp README bên đó |
 | Mascot Seirin | [seirin.js](js/seirin.js), [img/seirin](img/seirin), [SEIRIN_CANON.md](docs/SEIRIN_CANON.md) | Một bản trên mỗi trang. Báo việc thật qua `window.SEI.task`, `window.SEI.flash` (khai báo trong app.js), chỗ đứng riêng là phần tử có `data-seirin`. Ảnh giữ nguyên bản gốc của bộ kit |
+| Nghe truyện | [tts.js](js/tts.js), [hàm tts](supabase/functions/tts/index.ts), [cách cài](docs/NGHE-TRUYEN.md) | Ba nguồn giọng: trong máy, Piper chạy trong trình duyệt, Azure qua Supabase. Khóa Azure chỉ ở máy chủ. Giọng đang chọn lỗi thì tự chuyển sang giọng khác |
 | Đổi tên miền | [chuyen-nha.js](js/chuyen-nha.js) | Chỉ nạp ở `kenrori.github.io` (thông báo, gửi dữ liệu) và ở `kenrori.pages.dev/#chuyen-nha` (nhận). Hai trang nói chuyện bằng `postMessage`, kiểm đúng địa chỉ hai bên. Không gửi phiên đăng nhập. Thêm khóa `localStorage` hay kho IndexedDB mới thì xem lại hàm `merge` |
 | Ứng dụng cài đặt | [sw.js](sw.js) | Tải lại và bộ nhớ đệm khi đổi phiên bản |
 
