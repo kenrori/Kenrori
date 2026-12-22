@@ -26,7 +26,6 @@ for(const w of [360,1280])test(`Trang Sáng tác ${w}px: truyện hiện kèm t�
  const r=page.locator('.swr');await expect(r).toHaveCount(3);
  await expect(r.first().locator('.swa')).toHaveText('Tác Giả Một');await expect(r.first().locator('p')).toHaveText('Giới thiệu của Mưa Trên Phố Dài');
  expect(await page.evaluate(()=>window.__xss)).toBeUndefined();
- await expect(page.locator('.swau a')).toHaveCount(2);
  await expect(page.locator('#sfm')).toBeHidden();await page.locator('#sfo').click();await expect(page.locator('#sfm')).toBeVisible();
  const g=page.locator('#sgen .fc',{hasText:/^Fantasy$/});await g.click();await expect(r).toHaveCount(2);await expect(page.locator('#sfn')).toHaveText('1');await expect(g).toHaveAttribute('aria-pressed','true');
  await g.click();await expect(r).toHaveCount(3);await expect(page.locator('#sfn')).toBeHidden();
@@ -62,7 +61,7 @@ test('Sửa truyện máy tính: mọi nút của chương hiện sẵn, không 
 for(const [h,sel] of [['#sang-tac','.swr'],['#st/w1','#awb .awc'],['#viet','.adw'],['#viet/w/w1','.stli']])test(`Chữ lớn và font dự phòng ở 360px: ${h} không tràn khung`,async({page})=>{
  await open(page,h,360);await page.addStyleTag({content:'html{font-size:20px!important}*{font-family:"DejaVu Sans",Verdana,sans-serif!important}'});
  await expect(page.locator(sel).first()).toBeVisible();
- const bad=await page.evaluate(()=>[...document.querySelectorAll('#app .btn,#app select,#app input,#app .adstat div,#app .swr,#app .adw,#app .awc,#app .stvg,#app .stk')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest('.tptg,.swau,.hero'))return false;const p=e.parentElement.getBoundingClientRect();return r.right>innerWidth+1||r.right>p.right+1}).map(e=>e.className+' '+e.textContent.trim().slice(0,30)));
+ const bad=await page.evaluate(()=>[...document.querySelectorAll('#app .btn,#app select,#app input,#app .adstat div,#app .swr,#app .adw,#app .awc,#app .stvg,#app .stk')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest('.tptg,.hero'))return false;const p=e.parentElement.getBoundingClientRect();return r.right>innerWidth+1||r.right>p.right+1}).map(e=>e.className+' '+e.textContent.trim().slice(0,30)));
  expect(bad).toEqual([]);
  expect(await page.evaluate(()=>{const r=[...document.querySelectorAll('.stk button')].map(e=>e.getBoundingClientRect());return r.every((x,i)=>!i||x.left>=r[i-1].right-1)})).toBe(true);
  expect(await page.evaluate(()=>[...document.querySelectorAll('.adstat b,.awp small,.awp b')].filter(e=>e.getBoundingClientRect().height>parseFloat(getComputedStyle(e).fontSize)*2).length)).toBe(0);expect(await over(page)).toBeLessThanOrEqual(0);
