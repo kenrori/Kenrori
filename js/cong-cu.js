@@ -1,7 +1,8 @@
-/* Kenrori: Bộ công cụ (#cong-cu). Trang chung và các công cụ chạy ngay trên máy người dùng.
+/* Kenrori: Công cụ (#cong-cu). Trang chung và các công cụ chạy ngay trên máy người dùng.
    window.KTOOLS = { mount(el, id), leave(), send(id, files) }
    - Phóng to ảnh: giao diện và AI lấy từ kho Kenrori-Upscaler (KUpscaler.mount), trang này chỉ gắn vào.
    - Nén và đổi định dạng ảnh: viết ngay trong tệp này.
+   - Dịch truyện: trang riêng #dich (js/dich.js, js/translator.js), ở đây chỉ có ô giới thiệu và lối "Dịch tiếp".
    Thêm công cụ mới: thêm một mục vào T và một hàm mount trả về { open(files), dispose() }. */
 (() => {
   const KUP = "https://kenrori.github.io/Kenrori-Upscaler/";
@@ -9,10 +10,13 @@
     up: '<path d="M4 14v6h6M20 10V4h-6M20 4l-7 7M4 20l7-7"/>', zip: '<path d="M4 9h6V3M20 15h-6v6M10 9 3 2M14 15l7 7"/>', trans: I.trans, img: I.img, x: '<path d="M6 6l12 12M18 6 6 18"/>', dl: I.dl, plus: I.plus, eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
   };
   const T = [
-    { id: "phong-anh", t: "Phóng to ảnh", d: "Phóng tranh, anime, manga lên 2 hoặc 4 lần bằng AI mà vẫn nét.", art: '<i class="bc-a up"><b></b><b></b></i>', mount: mUp },
-    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", d: "Làm nhẹ nhiều ảnh một lúc, đổi qua lại WebP, JPG và PNG.", art: '<i class="bc-a zip"><b></b><b></b><b></b></i>', mount: mZip },
-    { href: "#dich", t: "Dịch truyện", d: "Dịch, soát và biên tập chương truyện bằng AI, có bảng thuật ngữ riêng.", art: '<i class="bc-a tr"><b lang="ja">訳</b><b>dịch</b></i>' }
+    { id: "phong-anh", t: "Phóng to ảnh", d: "Phóng tranh, anime, manga lên 2 hoặc 4 lần bằng AI mà vẫn nét.", pick: "Chọn ảnh", art: '<span class="bc-a up" aria-hidden="true"><i></i><i></i></span>', mount: mUp },
+    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", d: "Làm nhẹ nhiều ảnh một lúc, đổi qua lại WebP, JPG và PNG.", pick: "Chọn nhiều ảnh", many: true, art: '<span class="bc-a zip" aria-hidden="true"><span><i style="--w:100%">PNG<b>2,5 MB</b></i><i style="--w:11%">JPG<b>93 KB</b></i><i style="--w:5%">WebP<b>37 KB</b></i></span></span>', mount: mZip }
   ];
+  // Hai trang mở đôi, dòng gốc và dòng dịch đi thành cặp (câu mẫu tự viết)
+  const PAIR = [["雨が降っていた。", "Trời đang mưa."], ["アリスは傘を閉じて、静かにドアを開けた。", "Alice gập ô lại, khẽ khàng mở cửa."], ["「ただいま」", "“Em về rồi đây.”"]];
+  // Bộ đang dịch dở trên máy này, để quay lại làm tiếp bằng một lần bấm
+  function doing() { try { const S = window.K26?.store || localStorage, a = JSON.parse(S.getItem("kd_pjs") || "[]"), p = a.find(x => x.id === S.getItem("kd_pj")); return p && p.t ? p : null } catch (e) { return null } }
   let cur = null, pass = null, seq = 0;
   const css = () => { if (document.getElementById("ktcss")) return; const l = document.createElement("link"); l.id = "ktcss"; l.rel = "stylesheet"; l.href = "css/cong-cu.css" + (VER ? "?v=" + VER : ""); document.head.appendChild(l) };
   const size = b => b < 1000 ? b + " B" : b < 1e6 ? Math.round(b / 1e3).toLocaleString("vi-VN") + " KB" : (b / 1e6).toFixed(b < 1e7 ? 2 : 1).replace(".", ",") + " MB";
@@ -23,14 +27,23 @@
   function mount(el, id) {
     css(); leave(); const t = T.find(x => x.id === id);
     if (!t) {
-      document.title = "Bộ công cụ | Kenrori";
-      el.innerHTML = `<header class="bc-h"><h1>Bộ công cụ</h1><p>Công cụ miễn phí cho người dịch, tác giả và độc giả. Công cụ ảnh chạy ngay trên máy bạn, ảnh không gửi đi đâu.</p></header>
-<div class="bc-g">${T.map(x => `<a class="bc-c" href="${x.href || "#cong-cu/" + x.id}">${x.art}<span><b>${x.t}</b><small>${x.d}</small></span></a>`).join("")}</div>
-<p class="bc-m">Cần phần mềm, tiện ích trình duyệt hoặc website hữu ích khác? Xem <a class="al" href="#tien-ich">Tiện ích</a>.</p>`;
+      const p = doing(); document.title = "Công cụ | Kenrori";
+      el.innerHTML = `<header class="bc-h"><h1>Công cụ</h1><p>Đồ nghề miễn phí cho người dịch, tác giả và độc giả. Ảnh được xử lý ngay trên máy bạn, không gửi đi đâu.</p></header>
+<div class="bc-g"><article class="bc-c big"><div class="bc-t"><h2><a href="#dich">Dịch truyện</a></h2><p>Dịch truyện tiếng Nhật, Trung, Anh, Hàn sang tiếng Việt bằng AI, rồi biên tập và duyệt từng đoạn. Mỗi bộ có bảng tên riêng để tên nhân vật luôn thống nhất.</p>
+${p ? `<p class="bc-go2"><b>${esc(p.name)}</b><span>Đã dịch ${+p.d || 0}/${+p.t} chương</span><progress max="${+p.t}" value="${+p.d || 0}" aria-label="Tiến độ dịch"></progress></p>` : ""}<span class="btn pri" aria-hidden="true">${ic(S.trans)}${p ? "Dịch tiếp" : "Bắt đầu dịch"}</span></div>
+<div class="bc-a tr" aria-hidden="true"><div><b>Bản gốc</b>${PAIR.map(x => `<span lang="ja">${x[0]}</span>`).join("")}</div><div><b>Bản dịch</b>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div></article>
+${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}">${x.t}</a></h2><p>${x.d}</p><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
+<a class="bc-m" href="#tien-ich">${ic(I.spark)}<span><b>Tiện ích</b><small>Phần mềm, tiện ích trình duyệt và website hữu ích khác do Kenrori giới thiệu.</small></span>${ic('<path d="m9 6 6 6-6 6"/>')}</a>`;
+      // Chọn hoặc thả ảnh ngay tại đây là vào thẳng công cụ, khỏi mở trang rồi mới chọn
+      el.querySelectorAll("[data-id]").forEach(c => {
+        const go = F => { const L = [...F].filter(f => /^image\//.test(f.type)); if (L.length) send(c.dataset.id, L); else toast("Hãy chọn tệp ảnh PNG, JPG hoặc WebP.") }, files = e => [...(e.dataTransfer?.types || [])].includes("Files");
+        c.querySelector("input").onchange = e => { if (e.target.files.length) go(e.target.files) };
+        c.ondragover = e => { if (files(e)) { e.preventDefault(); c.classList.add("over") } }; c.ondragleave = e => { if (!c.contains(e.relatedTarget)) c.classList.remove("over") }; c.ondrop = e => { c.classList.remove("over"); if (files(e)) { e.preventDefault(); go(e.dataTransfer.files) } };
+      });
       return;
     }
     document.title = `${t.t} | Kenrori`;
-    el.innerHTML = `<header class="bc-h"><a class="bc-b" href="#cong-cu">${ic(I.prev)}Bộ công cụ</a><h1>${t.t}</h1><p>${t.d}</p></header><div class="bc-w"></div>`;
+    el.innerHTML = `<header class="bc-h"><a class="bc-b" href="#cong-cu">${ic(I.prev)}Công cụ</a><h1>${t.t}</h1><p>${t.d}</p></header><div class="bc-w"></div>`;
     const p = pass && pass.id === id ? pass.files : null; pass = null; t.mount(el.querySelector(".bc-w"), p, ++seq);
   }
 
