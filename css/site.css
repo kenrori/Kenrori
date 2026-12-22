@@ -837,9 +837,9 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 .cdc .btn.sm{background:var(--bg)}.cdc .btn.sm:hover{background:var(--s2)}.cdc .btn.dngb{color:#e5484d}
 .rsmore{display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:10px;border-top:1px solid var(--bd);font-size:.84rem;color:var(--ac)}.rsmore svg{width:15px;height:15px}
 @media(max-width:760px){.cdg{grid-template-columns:minmax(0,1fr);gap:14px}.cdn{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;background:var(--s1);border-radius:12px;padding:4px}.cdn::-webkit-scrollbar{display:none}.cdn a{white-space:nowrap;flex:none}.cdn a.on{box-shadow:none;background:var(--bg)}.cdc{padding:4px 14px 6px}.cdrg input{width:150px}.cdx{flex:1 1 100%;justify-content:flex-start}.cdsw .cdl{flex:1 1 auto}}
-/* Giảm chuyển động và ẩn Kiku (Cài đặt) */
+/* Giảm chuyển động và ẩn Seirin (Cài đặt) */
 .rm *,.rm *::before,.rm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
-.kkoff .kk{display:none!important}
+.kkoff :is(.kk,.ktr-face){display:none!important}
 .cdx .seg button{white-space:nowrap}@media(min-width:761px){.cdx{flex:0 0 auto}}
 .cdbr{margin:8px 0 4px!important;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#fb542b 14%,transparent);color:var(--tx)!important}
 /* Nghe truyện: ô chọn giọng có trạng thái tải */
@@ -894,8 +894,6 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
   #bnav a:active{transform:scale(.94)}
   body.bnh #bnav,body.rdg #bnav,body.so #bnav{transform:translateY(110%)}
   body.bnv main#app{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-  body.bnv:not(.bnh):not(.rdg) .kk{bottom:calc(64px + env(safe-area-inset-bottom))!important}
-  body.bnv .kk{zoom:.72;transition:bottom .25s}
   body.bnv #hb{display:none}
   body.bnv.rdg #hb{display:inline-flex}
   /* ô tìm kiếm: chỉ là kính lúp, chạm vào thì mở rộng hết thanh trên */
@@ -921,7 +919,7 @@ a.logo:hover .lgp1,.brand:hover .lgp1{transform:rotate(-7deg)}a.logo:hover .lgp2
 @media(max-width:760px){
   body.bnv #up{bottom:calc(72px + env(safe-area-inset-bottom));left:14px;right:auto;transition:bottom .25s cubic-bezier(.2,.8,.2,1)}
   body.bnv.bnh #up{bottom:calc(16px + env(safe-area-inset-bottom))}
-  /* Trang viết, sửa chương, sửa bài: thanh Lưu luôn nằm ở đáy màn hình, ẩn thanh điều hướng và Kiku cho đỡ vướng */
+  /* Trang viết, sửa chương, sửa bài: thanh Lưu luôn nằm ở đáy màn hình, ẩn thanh điều hướng và Seirin cho đỡ vướng */
   body:has(.stce) #bnav,body:has(.ble) #bnav{display:none}
   body:has(.stce) .kk,body:has(.ble) .kk{display:none}
   .stce>.acts{position:sticky;bottom:0;z-index:20;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--bd);flex-wrap:nowrap;overflow-x:auto}

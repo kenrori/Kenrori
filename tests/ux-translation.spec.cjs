@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs'), path = require('node:path');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'), 'utf8'));
-catalog.site = { ...catalog.site, sb: {}, gc: '', kiku: { on: false } };
+catalog.site = { ...catalog.site, sb: {}, gc: '', seirin: { on: false } };
 for (const width of [320, 390]) {
   test('mobile translation tabs and advanced settings at '+width+'px', async ({browser}) => {
     const page = await browser.newPage({viewport:{width,height:740},hasTouch:true});
@@ -23,11 +23,12 @@ for (const width of [320, 390]) {
     await expect(src).toBeHidden();
     await page.locator('[data-kd-tab="source"]').click();
     await expect(src).toBeVisible();
-    const advanced=page.locator('.tdx-advanced');
-    await expect(advanced).toBeVisible();
-    await advanced.locator('summary').click();
-    await expect(advanced.locator('#kd_genre')).toBeVisible();
-    await expect(advanced.locator('#kd_dlg')).toBeVisible();
+    await page.locator('.ktr-top [data-kd-open="style"]').click();
+    const settings=page.locator('.ktr-dr');
+    await expect(settings.locator('#kd_genre')).toBeVisible();
+    await expect(settings.locator('#kd_dlg')).toBeVisible();
+    await settings.locator('.ktr-x').click();
+    await expect(settings).toBeHidden();
     expect(errors).toEqual([]); expect(writes).toEqual([]);
     await page.close();
   });

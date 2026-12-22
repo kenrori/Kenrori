@@ -10,7 +10,7 @@ const paragraphs = Array.from({ length: 24 }, (_, i) =>
 ).join('\n\n');
 const fixture = {
   tips: [], links: [], guides: [], videos: [], projects: [], manga: [],
-  site: { tcap: false, kiku: { on: false }, game: false, cmt: 'off', noEpub: true, tts: { cloud: false } },
+  site: { tcap: false, seirin: { on: false }, game: false, cmt: 'off', noEpub: true, tts: { cloud: false } },
   novels: [{
     slug: SLUG, title: 'Truyện để thử trên màn hình nhỏ', author: 'Fixture',
     format: 'Light Novel', status: 'Hoàn thành', genres: [], country: 'vn',

@@ -1,5 +1,5 @@
 /* Kenrori: đọc và tạo file EPUB ngay trên trình duyệt, không cần thư viện ngoài.
-   window.KEPUB = { build, read, save, imgData }
+   window.KEPUB = { zip, build, read, save, imgData }
    - build(o): tạo EPUB 3 (kèm toc.ncx cho máy đọc cũ) từ danh sách chương, trả về Blob.
    - read(file): đọc EPUB thành danh sách chương chữ [{ t, text }], dùng cho Công cụ dịch.
    - imgData(url): tải ảnh về để nhét vào EPUB; ảnh WebP/AVIF đổi sang JPEG cho máy đọc cũ mở được. */
@@ -167,5 +167,5 @@ sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1e
   }
   function saveAs(blob, name) { const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = String(name).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000) }
 
-  window.KEPUB = { build, read, save, saveAs, docx, imgData, esc: X };
+  window.KEPUB = { zip, build, read, save, saveAs, docx, imgData, esc: X };
 })();

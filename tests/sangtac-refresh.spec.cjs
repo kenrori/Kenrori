@@ -14,7 +14,7 @@ const fake=()=>{
 };
 const open=async(page,hash,width)=>{
  const d=structuredClone(D);d.site.sb={url:'https://x.supabase.co',key:'k'};d.site.game=false;
- await page.addInitScript(()=>localStorage.setItem('kiku_off','1'));await page.addInitScript(fake);
+ await page.addInitScript(()=>localStorage.setItem('kk_hide','1'));await page.addInitScript(fake);
  await page.route('**/*',r=>{const u=new URL(r.request().url());
   if(u.pathname.endsWith('/data.json'))return r.fulfill({contentType:'application/json',body:JSON.stringify(d)});
   return u.hostname==='127.0.0.1'||u.hostname==='localhost'?r.continue():r.abort()});

@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs'),path=require('node:path');
 const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../data.json'),'utf8'));
-catalog.site={...catalog.site,sb:{},gc:'',kiku:{on:false}};
+catalog.site={...catalog.site,sb:{},gc:'',seirin:{on:false}};
 for(const device of ['mobile','desktop']) test('catalog and navigation '+device,async({browser})=>{
  const page=await browser.newPage({viewport:device==='mobile'?{width:390,height:844}:{width:1280,height:800}});
  const errors=[],mutations=[];page.on('pageerror',e=>errors.push(e.message));
