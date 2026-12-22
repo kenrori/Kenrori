@@ -15,8 +15,10 @@
     { id: "phong-anh", t: "Phóng to ảnh", icon: S.up, pick: "Chọn ảnh", art: `<span class="bc-a up" aria-hidden="true"><img src="${SE}idle.webp" alt="" width="362" height="362"><img src="${IMG}phong-truoc.webp" alt="" width="72" height="72"><i></i></span>`, mount: mUp },
     { id: "nen-anh", t: "Nén và đổi định dạng ảnh", icon: S.zip, pick: "Chọn ảnh", many: true, art: `<span class="bc-a zip" aria-hidden="true">${["PNG", "JPG", "WebP"].map(n => `<span><img src="${SE}happy.webp" alt="" width="362" height="362"><b>${n}</b></span>`).join("")}</span>`, mount: mZip }
   ];
-  // Hai trang mở đôi, dòng gốc và dòng dịch đi thành cặp (câu mẫu tự viết)
-  const PAIR = [["雨が降っていた。", "Trời đang mưa."], ["アリスは傘を閉じて、静かにドアを開けた。", "Alice gập ô lại, khẽ khàng mở cửa."], ["「ただいま」", "“Em về rồi đây.”"]];
+  // Cuốn sách mở: trang gốc viết dọc như sách Nhật, trang dịch hiện dần từng câu (câu mẫu tự viết)
+  const PAIR = [["雨が降っていた。", "Trời đang mưa."], ["アリスは傘を閉じて、<br>静かにドアを開けた。", "Alice gập ô lại, khẽ khàng mở cửa."], ["「ただいま」", "“Em về rồi đây.”"]];
+  // Bướm phát sáng, cùng họa tiết với nắp máy của Seirin
+  const FLY = [1, 2, 3].map(n => `<svg class="bc-fly f${n}" viewBox="-20 -16 40 32" aria-hidden="true">${["", ' transform="scale(-1 1)"'].map(t => `<g${t}><g class="w"><path d="M1-1C4-14 16-17 18-10 19-4 10 1 1 1Z"/><path d="M1 1C9 1 14 5 11 10 8 14 2 9 1 2Z"/></g></g>`).join("")}<path class="b" d="M0-5V6"/></svg>`).join("");
   // Bộ đang dịch dở trên máy này, để quay lại làm tiếp bằng một lần bấm
   function doing() { try { const S = window.K26?.store || localStorage, a = JSON.parse(S.getItem("kd_pjs") || "[]"), p = a.find(x => x.id === S.getItem("kd_pj")); return p && p.t ? p : null } catch (e) { return null } }
   let cur = null, pass = null, seq = 0, watch = 0;
@@ -34,7 +36,7 @@
 <div class="bc-g"><article class="bc-c big"><div class="bc-t"><h2><a href="#dich"><i class="bc-k">${ic(S.trans)}</i>Dịch truyện</a></h2>
 ${p ? `<p class="bc-go2"><b>${esc(p.name)}</b><span>${+p.d || 0}/${+p.t} chương</span><progress max="${+p.t}" value="${+p.d || 0}" aria-label="Tiến độ dịch"></progress></p>` : ""}<span class="btn pri" aria-hidden="true">${ic(I.play)}${p ? "Dịch tiếp" : "Bắt đầu dịch"}</span></div>
 <img class="bc-ki" src="${SE}typing.webp" alt="" width="362" height="362">
-<div class="bc-a tr" aria-hidden="true"><div><b>Bản gốc</b>${PAIR.map(x => `<span lang="ja">${x[0]}</span>`).join("")}</div><div><b>Bản dịch</b>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div></article>
+<div class="bc-a tr" aria-hidden="true"><div lang="ja">${PAIR.map(x => `<span>${x[0]}</span>`).join("")}</div><div>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div>${FLY}</article>
 ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}"><i class="bc-k">${ic(x.icon)}</i>${x.t}</a></h2><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
 <a class="bc-m" href="#tien-ich"><i class="bc-k">${ic(I.spark)}</i><b>Tiện ích</b>${ic('<path d="m9 6 6 6-6 6"/>')}</a>`;
       // Chọn hoặc thả ảnh ngay tại đây là vào thẳng công cụ, khỏi mở trang rồi mới chọn
