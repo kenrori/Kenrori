@@ -46,7 +46,7 @@ const KEY = { novel: "novels", manga: "manga" }, app = $("#app"), EMPTY = '<p cl
 const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"],
   ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
   ["—", "", "Cộng đồng"], ["tu-luyen", "crown", "Tu luyện"], ["gacha", "cards", "Gacha"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"], ["videos", "video", "Video Vietsub"],
-  ["—", "", "Công cụ"], ["cong-cu", "tool", "Bộ công cụ"], ["dich", "trans", "Công cụ dịch"], ["tien-ich", "spark", "Tiện ích"],
+  ["~", "", ""], ["cong-cu", "tool", "Công cụ"], ["dich", "trans", "Dịch truyện"], ["tien-ich", "spark", "Tiện ích"],
   ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"], ["kiem-duyet/tu-luyen", "gem", "Cửa hàng và Tu luyện"],
   ["~", "", ""], ["cai-dat", "gear", "Cài đặt"]]; // Cửa hàng, Kho đồ, Bảng xếp hạng nằm ở thẻ trong trang Tu luyện
 function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t) } t.textContent = m; t.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500) }
@@ -597,8 +597,8 @@ const P = {
   links: () => sec("Liên kết hữu ích", null, DATA.links.length ? `<div class="grid">${DATA.links.map(R.links).join("")}</div>` : EMPTY),
   videos: () => sec("Video nhạc Vietsub", null, DATA.videos.length ? `<div class="vgrid">${DATA.videos.map(R.videos).join("")}</div>` : EMPTY),
   "tien-ich": tiPage,
-  "cong-cu": () => '<section class="sec" id="ktools"><p class="empty">Đang mở bộ công cụ...</p></section>',
-  dich: () => `<section class="sec" id="kdw"><p class="empty">Đang tải công cụ dịch...</p></section>`,
+  "cong-cu": () => '<section class="sec" id="ktools"><p class="empty">Đang mở công cụ...</p></section>',
+  dich: () => `<section class="sec" id="kdw"><p class="empty">Đang mở Dịch truyện...</p></section>`,
   "cai-dat": () => `<section class="sec cdw" id="cdw"><header class="cdh"><h1>Cài đặt</h1><p>Chỉnh cách đọc, nghe và giao diện theo ý bạn. Cài đặt lưu trên máy và trình duyệt này.</p></header>
 <div class="cdg"><nav class="cdn" aria-label="Mục cài đặt">${[["giao-dien", "Giao diện"], ["doc", "Đọc truyện"], ["nghe", "Nghe truyện"], ...(DATA.site.kiku || {}).on !== false ? [["kiku", "Trợ lý Kiku"]] : [], ["du-lieu", "Dữ liệu trên máy"]].map(([k, l]) => `<a href="#cai-dat/${k}" data-cd="${k}">${l}</a>`).join("")}</nav><div class="cdm" id="cdm"></div></div></section>`,
   about: () => {
