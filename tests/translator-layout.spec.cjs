@@ -11,18 +11,22 @@ const open=async(page,width,{key=true,big=false,book=false}={})=>{
   if(big)await page.addStyleTag({content:'html{font-size:22px!important}'});
   if(book){await page.setInputFiles('#kd_file',{name:'Tap.txt',mimeType:'text/plain',buffer:Buffer.from([1,2,3].map(i=>'Chapter '+i+'\n'+'Sample line. '.repeat(60)).join('\n'))});await expect(page.locator('#kd_bk [data-v]')).toHaveCount(3)}
 };
-const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+// Phần tử làm khung bị rộng quá, tìm bằng cách ẩn thử từng nhánh. Safari tính cả chữ khuất trong ô chọn nên không dò bằng tọa độ được
+const wide=(page,sel)=>page.locator(sel).first().evaluate(e=>{
+  const more=()=>e.scrollWidth-e.clientWidth,n=more();if(n<=0)return '';
+  let at=e,path='';for(;;){const c=[...at.children].find(x=>{const d=x.style.cssText;x.style.setProperty('display','none','important');const ok=more()<n;x.style.cssText=d;return ok});if(!c)return 'thừa '+n+'px'+path;at=c;path+=' > '+(c.id||c.className||c.tagName)}
+});
 for(const [width,big] of [[320,true],[390,false],[820,false],[1100,true],[1440,false]])test(`Dịch truyện ${width}px${big?' chữ lớn':''}: không tràn ngang ở mọi bước và mọi mục cài đặt`,async({page})=>{
+  await page.addInitScript(()=>{localStorage.setItem('kd_pjs',JSON.stringify([{id:'a',name:'Một bộ truyện có cái tên rất dài để thử xem ô chọn có đẩy trang rộng ra không'}]));localStorage.setItem('kd_pj','a')});
   await open(page,width,{big,book:true});
   await page.locator('#kd_out').evaluate(e=>{e.value='Một câu.';e.dispatchEvent(new Event('input',{bubbles:true}))});
-  for(const i of [1,2,0]){await page.locator('.ktr-nav button').nth(i).click();expect(await over(page)).toBeLessThanOrEqual(0)}
+  for(const i of [1,2,0]){await page.locator('.ktr-nav button').nth(i).click();expect(await wide(page,'html')).toBe('')}
   await page.locator('.ktr-top [data-kd-open="style"]').click();
   for(const id of ['key','style','names','memory','log']){
     await page.locator('#ktr-t-'+id).click();await expect(page.locator('#ktr-p-'+id)).toBeVisible();
-    // Nêu tên phần tử lấn ra ngoài để sửa được cả khi chỉ một trình duyệt bị
-    expect(await page.locator('.ktr-dr').evaluate(e=>{const R=e.getBoundingClientRect().right;return e.scrollWidth<=e.clientWidth?[]:[...e.querySelectorAll('*')].filter(x=>x.checkVisibility?.()!==false&&!x.closest('.ktr-drn')&&x.getBoundingClientRect().right>R+1).map(x=>x.tagName+'#'+x.id+'.'+x.className).concat('thừa '+(e.scrollWidth-e.clientWidth))}),id).toEqual([]);
+    for(const type of id==='key'?['gemini','openrouter']:['']){if(type)await page.locator('#kd_type').selectOption(type);expect(await wide(page,'.ktr-dr'),id+' '+type).toBe('')}
   }
-  expect(await over(page)).toBeLessThanOrEqual(0);
+  expect(await wide(page,'html')).toBe('');
 });
 test('Dịch truyện: hai ô chữ thẳng hàng và cao bằng nhau trên máy tính',async({page})=>{
   await open(page,1440);await page.fill('#kd_in','Hello.\n\nA sentence.');
