@@ -1160,8 +1160,8 @@ body.rft-on .reader-floating-time{opacity:1}
   .fsg>.sc{width:auto;min-width:0}
   .fsg:not(.few)>.sc:nth-child(n+7),.fsg:not(.few):not(:has(>:nth-child(6)))>.sc:nth-child(n+4){display:none}
   .fsg .sc small>span:not(.st),.fpg .sc small>span:not(.st){display:none}
-  .fsg .obi,.fpg .obi{left:5px;bottom:5px;max-width:calc(100% - 10px);gap:4px;padding:2px 5px;font-size:.66rem}
-  .fpg .obi em{font-size:.62rem;padding:0 4px}
+  .fsg .obi,.fpg .obi,#fres .obi{left:5px;bottom:5px;max-width:calc(100% - 10px);gap:4px;padding:2px 5px;font-size:.66rem}
+  .fpg .obi em,#fres .obi em{font-size:.62rem;padding:0 4px}
   .fsg .obi em,.few .obi em{flex:none;width:7px;height:7px;padding:0;margin-right:2px;border-radius:50%;font-size:0}
   .few,.series.few{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   .few>.sc{--cw:90px;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--cw)*1.43 + 22px);padding:10px 12px 10px calc(var(--cw) + 24px);border-radius:12px;border:1px solid var(--bd);background:var(--bg)}
@@ -1182,3 +1182,30 @@ body.rft-on .reader-floating-time{opacity:1}
   .fpmore{display:none}.fpf.open .fpmore{display:block;margin-top:10px;padding:4px 14px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--s1)}
 }
 @media(max-width:390px){.fsk .fskl{display:none}}
+
+/* Tinh chỉnh điện thoại (20261222): gập tập, bộ lọc trang Tìm, thẻ Đọc tiếp đơn, tên truyện dài, thông báo hai dòng */
+.vtg,.frm{display:none}.fmore{display:contents}
+@media(max-width:700px){
+  .vblk{margin-bottom:8px;border-radius:10px}.vhd{position:relative;min-height:56px;padding:9px 36px 9px 12px}.vhd b{font-size:1rem;line-height:1.35}.vhd span{flex:none}
+  .vhd::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;border:solid var(--mu);border-width:0 2px 2px 0;transform:translateY(-25%) rotate(225deg);transition:transform .2s;pointer-events:none}
+  .vblk.fold>.vhd{border-bottom:0}.vblk.fold>.vhd::after{transform:translateY(-70%) rotate(45deg)}.vblk.fold>.vbd{display:none}
+  .vtg{display:block;position:absolute;inset:0;z-index:1;width:100%;border:0;background:none;border-radius:inherit}.vtg:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+}
+@media(max-width:640px){
+  .ftim{padding:0;background:none;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}
+  .ftim>#fq{grid-column:1/-1;height:44px;padding:0 14px;border-radius:10px;background:var(--s1);border:1px solid var(--bd)}
+  .ftim>.fsrt{grid-column:1;grid-row:2;display:block}.fsrt>span,.fsrt #frs{display:none}.ftim #fsort{width:100%;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--s1);color:var(--tx)}
+  .ftim>.fpo{grid-column:2;grid-row:2}.ftim>.fpo em{background:var(--ac);color:var(--aci)}.ftim.open>.fpo::after{transform:translateY(2px) rotate(225deg)}
+  .fmore{display:none}.ftim.open>.fmore{grid-column:1/-1;display:flex;flex-direction:column;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--s1)}
+  .ftim .fc{min-height:34px}
+  #fres .lead{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.frm{display:inline-block}
+  .ssi h3,.sfi h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .rcs .obi>span{display:none}.rcs .obi{padding:3px 5px}.rcs .obi em::after{content:" mới"}
+  .shelf:not([hidden]):has(>.rcs:only-child){display:block;padding:0;overflow:visible}
+  .shelf>.rcs:only-child>.sc{--cw:84px;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--cw)*1.43 + 22px);padding:10px 14px 10px calc(var(--cw) + 24px);border-radius:12px;border:1px solid var(--bd);background:var(--s1)}
+  .shelf>.rcs:only-child .cover{position:absolute;left:10px;top:50%;width:var(--cw);margin:0;transform:translateY(-50%)}
+  .shelf>.rcs:only-child .ct{margin:0;padding-right:26px;font-size:1rem}.shelf>.rcs:only-child small{margin-top:4px}.shelf>.rcs:only-child .pb{margin-top:10px}
+  .shelf>.rcs:only-child .fg{top:10px;right:10px}
+}
+@media(max-width:480px){#fres .series:not(.few),.fpg .series:not(.few){grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}}
+@media(max-width:760px){#ann:not(.open){white-space:normal;line-height:1.4}}
