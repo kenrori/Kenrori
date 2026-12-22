@@ -681,7 +681,7 @@ ${T.engine() === "sys" ? row("Cao độ giọng", "", `<div class="cdrg"><input 
 ${cdSw("cd_next", tc.next, "Tự sang chương sau", "Đọc hết chương thì tự mở và đọc tiếp chương kế tiếp.")}${cdSw("cd_follow", tc.follow, "Tự cuộn theo đoạn đang đọc", "Nếu bạn tự cuộn đi chỗ khác, trang sẽ để yên vài giây rồi mới cuộn theo lại.")}
 ${cdSw("cd_title", tc.title, "Đọc tên chương", "Đọc tên chương trước khi vào nội dung.")}${cdSw("cd_fn", tc.fn, "Đọc cả chú thích", "Đọc nội dung chú thích ngay sau chữ có chú thích.")}</div>`}</section>
 ${kk ? `<section class="cdc" id="cd-seirin"><h2>Trợ lý Seirin</h2>${cdSw("cd_kk", ls.get("kk_hide") !== "1", "Hiện Seirin trên trang", "Tắt nếu Seirin che nội dung. Bật lại lúc nào cũng được.")}</section>` : ""}
-<section class="cdc" id="cd-du-lieu"><h2>Dữ liệu trên máy</h2>${row("Lịch sử đọc", "Chỗ đọc dở, chương đã đọc, đánh dấu vị trí. Truyện đang theo dõi vẫn giữ.", '<button type="button" class="btn sm dngb" id="cd_clr">Xóa lịch sử đọc</button>')}${row("Đặt lại cài đặt", "Đưa giao diện, cách đọc và nghe truyện về như ban đầu.", '<button type="button" class="btn sm" id="cd_rst">Đặt lại</button>')}</section>`;
+<section class="cdc" id="cd-du-lieu"><h2>Dữ liệu trên máy</h2>${row("Lịch sử đọc", "Chỗ đọc dở, chương đã đọc, đánh dấu vị trí. Truyện đang theo dõi vẫn giữ.", '<button type="button" class="btn sm dngb" id="cd_clr">Xóa lịch sử đọc</button>')}${location.origin === "https://kenrori.pages.dev" ? row("Dữ liệu ở địa chỉ cũ", "Từng đọc ở kenrori.github.io thì mở trang cũ, bấm Chuyển để mang lịch sử đọc và bản dịch sang đây.", '<a class="btn sm" href="https://kenrori.github.io/Kenrori/?chuyen=1" target="_blank" rel="noopener">Mở trang cũ</a>') : ""}${row("Đặt lại cài đặt", "Đưa giao diện, cách đọc và nghe truyện về như ban đầu.", '<button type="button" class="btn sm" id="cd_rst">Đặt lại</button>')}</section>`;
 }
 function cdInit(sub) {
   cdDraw(); const m = $("#cdm");
@@ -1300,6 +1300,9 @@ mobilePerfApply(); applyRS(); renderSide(); sideMode();
    Lần sau ghé lại thì tải song song với data.json cho nhanh. */
 const EXTRAS = ["js/sangtac.js", "js/game.js", "js/tuluyen.js", "js/gacha.js"], sbOn = () => /^https:\/\//.test((DATA.site.sb || {}).url || "") && !!(DATA.site.sb || {}).key;
 const loadJs = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + (VER ? "?v=" + VER : ""); s.async = false; s.onload = ok; s.onerror = () => no(new Error("Không tải được " + src)); document.body.appendChild(s) });
+// Đổi tên miền: địa chỉ cũ hiện thông báo, địa chỉ mới nhận dữ liệu (js/chuyen-nha.js). Dọn thanh địa chỉ ngay để dữ liệu không nằm lại trong lịch sử duyệt web
+const MOVE = /^#chuyen-nha(?=[/=]|$)/.test(location.hash) ? location.hash : ""; if (MOVE) history.replaceState(null, "", location.pathname + location.search + "#home");
+if (MOVE || location.origin === "https://kenrori.github.io") loadJs("js/chuyen-nha.js").then(() => CHUYEN.start(MOVE)).catch(() => {});
 let extrasP = null;
 const loadExtras = () => extrasP ??= Promise.all(EXTRAS.map(f => loadJs(f).catch(e => console.warn(e.message))));
 if (ls.get("kx")) loadExtras();
