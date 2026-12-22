@@ -64,3 +64,15 @@ test('Dịch truyện: xóa nhầm lấy lại được, chuyển chương bằn
   await page.locator('#kd_bk [data-v="2"]').click();await expect(page.locator('.ktr-title')).toHaveText('Chapter 3');await expect(page.getByLabel('Chương sau')).toBeDisabled();
   await expect(page.locator('.ktr-title')).toBeInViewport();
 });
+test('Dịch truyện: Kiku ở bảng điều khiển đổi nét mặt theo tình trạng, nút nào cũng có biểu tượng',async({page})=>{
+  await open(page,390);const face=page.locator('.ktr-face'),say=page.locator('.ktr-say');let mode='ok';
+  await page.route('https://generativelanguage.googleapis.com/**',async r=>{await new Promise(x=>setTimeout(x,500));return mode==='ok'?r.fulfill({contentType:'text/event-stream',body:'data: '+JSON.stringify({candidates:[{content:{parts:[{text:'Xin chào.'}]},finishReason:'STOP'}]})+'\n\n'}):r.fulfill({status:400,json:{error:{message:'hỏng',status:'INVALID_ARGUMENT'}}})});
+  await expect(face).toHaveAttribute('data-m','idle');await expect(say).toHaveText('Gemini sẵn sàng');
+  await page.fill('#kd_in','Hello.');await page.click('#kd_go');await expect(face).toHaveAttribute('data-m','working');await expect(page.locator('[data-kd-tab="result"]')).toHaveAttribute('aria-selected','true');
+  await expect(face).toHaveAttribute('data-m','happy',{timeout:15000});await expect(page.locator('#kd_go')).toHaveText('Dịch');
+  await page.click('[data-kd-tab="source"]');await page.fill('#kd_in','Goodbye.');await expect(face).toHaveAttribute('data-m','idle');
+  mode='hỏng';await page.click('#kd_go');await expect(face).toHaveAttribute('data-m','error',{timeout:15000});await expect(page.locator('#kd_failure')).toBeVisible();
+  await expect.poll(()=>face.locator('img').evaluate(e=>e.complete&&e.naturalWidth>0)).toBe(true);
+  const bare=await page.evaluate(()=>[...document.querySelectorAll('.ktr-top button,.ktr-nav button,.tdx-tabs button,.ktr-ft .btn,.tdxchr .btn,.ktr-drn button')].filter(b=>!b.querySelector('svg,img')).map(b=>b.id||b.textContent));
+  expect(bare).toEqual([]);
+});

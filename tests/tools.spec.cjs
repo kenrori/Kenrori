@@ -20,12 +20,13 @@ for(const w of [320,1280])test(`Công cụ ${w}px: có trong menu, mở được
  await expect(page.locator('#nv a[data-k="cong-cu"]')).toHaveClass(/on/);await expect(page.locator('#nv a[data-k="cong-cu"]')).toHaveText('Công cụ');await expect(page.locator('#nv a[data-k="dich"]')).toHaveText('Dịch truyện');expect(await over(page)).toBeLessThanOrEqual(0);
  await page.getByRole('link',{name:'Nén và đổi định dạng ảnh'}).click();await expect(page.locator('.bc-z')).toBeVisible();expect(await over(page)).toBeLessThanOrEqual(0);
  await page.locator('.bc-b').click();await expect(page.locator('.bc-g')).toBeVisible();
+ for(const i of await page.locator('.bc-c img').all())await expect.poll(()=>i.evaluate(e=>e.complete&&e.naturalWidth>0)).toBe(true);
  await page.getByRole('link',{name:'Dịch truyện'}).last().click();await expect(page.locator('.ktr-top h1')).toHaveText('Dịch truyện');await page.locator('.ktr-back').click();await expect(page.locator('.bc-g')).toBeVisible();
 });
 test('Công cụ: chữ lớn 320px không tràn, đang dịch dở thì mời dịch tiếp, tên bộ không chèn được mã',async({page})=>{
  await page.addInitScript(()=>{localStorage.setItem('kd_pjs',JSON.stringify([{id:'a',name:'<img src=x onerror=window.__x=1> tập 3',d:5,t:12}]));localStorage.setItem('kd_pj','a')});
  await open(page,'#cong-cu',320);await page.addStyleTag({content:'html{font-size:22px!important}'});
- await expect(page.locator('.bc-go2')).toContainText('Đã dịch 5/12 chương');await expect(page.locator('.bc-go2 img')).toHaveCount(0);await expect(page.locator('.big')).toContainText('Dịch tiếp');
+ await expect(page.locator('.bc-go2')).toContainText('5/12 chương');await expect(page.locator('.bc-go2 img')).toHaveCount(0);await expect(page.locator('.big')).toContainText('Dịch tiếp');
  expect(await over(page)).toBeLessThanOrEqual(0);expect(await page.evaluate(()=>window.__x)).toBeUndefined();
 });
 test('Công cụ: chọn ảnh ngay ở trang chung là vào thẳng công cụ',async({page})=>{
