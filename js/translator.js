@@ -156,7 +156,7 @@ window.KTranslator = function(root, api) {
   const progress = node("small","");
   chapter.firstChild.append(" ",progress);
   // Danh sách chương nằm trên ô chữ khi dùng điện thoại: chọn xong thì đưa tới chương đó
-  book.addEventListener("click",e=>{ if (e.isTrusted && phone.matches && !locked && e.target.closest("[data-v]")) chap.scrollIntoView({block:"start"}) }); // nút chương trước, chương sau thì đang ở đúng chỗ rồi
+  book.addEventListener("click",e=>{ if (e.isTrusted && phone.matches && !locked && e.target.closest("[data-v]")) chap.scrollIntoView({block:"start",behavior:"instant"}) }); // nút chương trước, chương sau thì đang ở đúng chỗ rồi
   const chap = node("div","ktr-chap"), title = node("strong","ktr-title");
   const jump = step => { if (!locked) book.querySelector('[data-v="'+(api.context().index+step)+'"]')?.click() };
   const before = button("",()=>jump(-1)), after = button("",()=>jump(1));
@@ -371,7 +371,7 @@ window.KTranslator = function(root, api) {
       word($("#kd_go"),on ? "Đang dịch..." : "Dịch"); status();
       if (on && mode === "translate") {
         api.selectMobileTab("result");
-        if (phone.matches && tabs.getBoundingClientRect().top < 60) tabs.scrollIntoView({block:"start"}); // bấm Dịch từ cuối ô gốc vẫn thấy bản dịch từ đầu
+        if (phone.matches && tabs.getBoundingClientRect().top < 60) tabs.scrollIntoView({block:"start",behavior:"instant"}); // bấm Dịch từ cuối ô gốc vẫn thấy bản dịch từ đầu
       }
       stop.hidden=!on || mode!=="translate";
       $("#kd_rvb").disabled=on;
