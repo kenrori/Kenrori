@@ -1,5 +1,7 @@
 const {test,expect}=require('@playwright/test'),fs=require('node:fs'),path=require('node:path');
 /* Hai tên miền thật (kenrori.github.io và kenrori.pages.dev) nhưng tệp lấy từ kho đang thử, không ra mạng */
+// Service worker tải thẳng từ mạng, vượt qua phần thay tệp ở trên, nên ở lần tải thứ hai sẽ thành bản đang chạy thật
+test.use({serviceWorkers:'block'});
 const OLD='https://kenrori.github.io',NEW='https://kenrori.pages.dev',root=path.resolve(__dirname,'..');
 const D=JSON.parse(fs.readFileSync(path.join(root,'data.json'),'utf8'));D.site.sb=null;D.site.announce=null;D.site.seirin={on:false};
 const type={'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png'};
