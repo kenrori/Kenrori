@@ -64,7 +64,7 @@ test('Dịch truyện: xóa nhầm lấy lại được, chuyển chương bằn
   await page.locator('#kd_bk [data-v="2"]').click();await expect(page.locator('.ktr-title')).toHaveText('Chapter 3');await expect(page.getByLabel('Chương sau')).toBeDisabled();
   await expect(page.locator('.ktr-title')).toBeInViewport();
   // Nhảy thẳng tới nơi: trang không còn trôi thì bấm tiếp mới trúng nút
-  await page.locator('#kd_bk [data-v="0"]').click();const y=await page.evaluate(async()=>{const a=scrollY;await new Promise(r=>setTimeout(r,500));return [a,scrollY]});expect(y[0]).toBe(y[1]);
+  await page.locator('#kd_bk [data-v="0"]').click();const y=await page.evaluate(async()=>{const a=scrollY;await new Promise(r=>setTimeout(r,500));return [a,scrollY]});expect(Math.abs(y[0]-y[1])).toBeLessThanOrEqual(2); // trình duyệt làm tròn có thể lệch 1px, cuộn mượt thì lệch cả trăm
 });
 test('Dịch truyện: Seirin ở bảng điều khiển đổi dáng theo tình trạng, nút nào cũng có biểu tượng',async({page})=>{
   await open(page,390,{mascot:true});const face=page.locator('.ktr-face .kk'),say=page.locator('.ktr-say');let mode='ok';
