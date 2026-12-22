@@ -15,6 +15,7 @@
 | Biên dịch | [dich.js](js/dich.js), [translator.js](js/translator.js), [translator.css](css/translator.css) | Chuyển chế độ, lưu chương, giới hạn phạm vi giao diện công khai |
 | Bộ nhớ và chất lượng | [story.js](js/story.js), [translation-quality.js](js/translation-quality.js) | Dự án hiện tại, khôi phục, xung đột khi đổi thiết bị |
 | Sáng tác | [sangtac.js](js/sangtac.js), [dich.js](js/dich.js) | Rà soát chung và bảo toàn nội dung sửa tay |
+| Bộ công cụ | [cong-cu.js](js/cong-cu.js), [cong-cu.css](css/cong-cu.css) | Trang `#cong-cu` nạp động. Phóng ảnh lấy `engine.js`, `ui.js` từ kho Kenrori-Upscaler trên GitHub Pages, sửa cách gọi phải khớp README bên đó |
 | Ứng dụng cài đặt | [sw.js](sw.js) | Tải lại và bộ nhớ đệm khi đổi phiên bản |
 
 ## Luồng Translator
