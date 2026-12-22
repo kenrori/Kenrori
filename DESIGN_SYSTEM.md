@@ -11,3 +11,7 @@ Dùng [CSS chung](css/site.css) và quy ước của màn hình đang sửa. Đ�
 ## Trước khi giao
 
 Thử 320, 390, 768 và 1360 px với tên chương dài, nội dung rỗng, đang xử lý và báo lỗi. Kiểm tra tràn ngang, mục lục, đổi chương, nút nhận sửa và hoàn tác nếu liên quan. Ghi rõ đâu là giả lập và đâu là thiết bị thật.
+
+## Mascot
+
+Mascot của Kenrori là Seirin (星鈴). Đọc [SEIRIN_CANON.md](docs/SEIRIN_CANON.md) trước khi dùng hoặc tạo hình mới. Dùng thẳng ảnh trong `img/seirin`, không vẽ lại, không lật ngang, không đổi màu mắt, nơ, trang phục hoặc tên.

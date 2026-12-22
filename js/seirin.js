@@ -1,9 +1,12 @@
-/* Kiku: trợ lý nhỏ ở góc web. Trò chuyện, tìm truyện, hướng dẫn dùng web và thay đồ.
-   Không cần cài gì thêm. Chế độ AI là tùy chọn (xem file kiku-ai.md). */
+/* Seirin (星鈴), thủ thư tinh tú của Kenrori: mascot và trợ lý trò chuyện, dùng chung một bản trên mỗi trang.
+   Thiết kế nhân vật ở docs/SEIRIN_CANON.md. Ảnh trong img/seirin là bản gốc của Seirin Mascot Kit v1.0: không vẽ lại, không lật ngang, không đổi trang phục.
+   Các phần khác của web báo việc đang làm thật qua window.SEI (khai báo trong js/app.js):
+     SEI.task(tên việc, trạng thái)   giữ trạng thái tới khi gọi lại với trạng thái rỗng
+     SEI.flash(trạng thái, mili giây) hiện một lúc rồi về trạng thái nền
+   Phần tử có thuộc tính data-seirin trên trang là chỗ đứng riêng (ví dụ bảng điều khiển Dịch truyện), không có thì Seirin đứng ở góc màn hình. */
 (() => {
-  if (window.KIKU) return;
-  const CFG = () => Object.assign({ on: true, name: "Kiku", ai: false, outfits: [] }, (DATA.site && DATA.site.kiku) || {});
-  const NAME = () => String(CFG().name || "Kiku").slice(0, 20);
+  if (window.SEIRIN) return;
+  const NAME = () => "Seirin", CFG = () => ({ on: true, ai: false, ...((DATA.site && DATA.site.seirin) || {}) });
   const ss = { get: k => { try { return sessionStorage.getItem(k) } catch (e) {} }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} } };
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const N = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -12,60 +15,49 @@
   const motionOk = () => matchMedia("(prefers-reduced-motion: no-preference)").matches && !/simple|off/.test(document.documentElement.dataset.ktfx || "");
   const mobile = () => matchMedia("(max-width: 700px)").matches;
 
-  /* ---------- Tủ đồ ---------- */
-  const MOODS = ["idle", "thinking", "working", "happy", "error", "rest"];
-  const BASE = [
-    { id: "goc", n: "Thủ thư mùa thu", d: "Bộ váy kem nơ đen, mặc lúc đi tìm sách" },
-    { id: "anhdao", n: "Anh đào", d: "Hồng phấn, hợp đọc romcom" },
-    { id: "lam", n: "Trăng lam", d: "Xanh trăng, hợp đọc khuya" },
-    { id: "bacha", n: "Bạc hà", d: "Xanh mát, hợp đọc slice of life" },
-    { id: "oaihuong", n: "Oải hương", d: "Tím nhạt, hợp truyện kỳ ảo" },
-    { id: "kenrori", n: "Đồng phục Kenrori", d: "Màu hồng tím của nhóm dịch" }
-  ].map(o => ({ ...o, src: `img/kiku/${o.id}.webp`, acc: true }));
-  BASE.unshift({ id: "cu", n: "Thủ thư cú đêm", d: "Có đủ 6 biểu cảm theo lúc trò chuyện", src: "img/kiku/cu-idle.webp", acc: false, moods: true });
-  const OUT = () => [...BASE, ...(CFG().outfits || []).filter(o => o && o.src && o.n).map(o => ({ id: "c-" + o.id, n: o.n, d: o.d || "Bộ đồ nhóm dịch tặng Kiku", src: o.src, acc: !!o.acc }))];
-  const ACCS = [["", "Không đội"], ["meo", "Tai mèo"], ["phuthuy", "Mũ phù thủy"], ["noel", "Mũ Noel"], ["hoa", "Vòng hoa"], ["haoquang", "Hào quang"]];
-  const ACC = {
-  meo: `<g transform="translate(4 18)" stroke="#6b2a12" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M168 92 L150 -6 Q156 -18 168 -12 L250 34 Z" fill="#e5743a" stroke="none"/><path d="M168 92 L150 -6 Q156 -18 168 -12 L250 34" fill="none"/>
-  <path d="M176 64 L166 6 L222 38 Z" fill="#ffb8a6" stroke="none"/>
-  <path d="M330 30 L414 -16 Q426 -22 430 -8 L418 86 Z" fill="#e5743a" stroke="none"/><path d="M330 30 L414 -16 Q426 -22 430 -8 L418 86" fill="none"/>
-  <path d="M360 34 L414 4 L408 62 Z" fill="#ffb8a6" stroke="none"/></g>`,
-  phuthuy: `<g transform="translate(0 52) rotate(-4 290 60)" stroke="#1c1030" stroke-width="6" stroke-linejoin="round">
-  <path d="M196 52 C214 -6 236 -70 286 -128 Q318 -164 356 -140 Q330 -136 322 -108 C320 -50 352 6 384 50 Z" fill="#4a2c72"/>
-  <path d="M206 30 C268 18 330 18 378 34 L388 58 C320 44 262 44 198 58 Z" fill="#ff8a3d"/>
-  <rect x="276" y="22" width="34" height="30" rx="5" fill="#ffd36b"/><rect x="285" y="30" width="16" height="14" rx="2" fill="#4a2c72" stroke="none"/>
-  <ellipse cx="290" cy="62" rx="214" ry="40" transform="rotate(-6 290 62)" fill="#3a2160"/>
-  <path d="M250 -40 l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" fill="#ffd36b" stroke="none"/></g>`,
-  noel: `<g transform="translate(0 46) rotate(-3 300 60)" stroke-linejoin="round">
-  <path d="M152 56 C150 -40 276 -96 380 -76 C452 -62 498 -14 500 52 L470 60 C462 10 440 -16 404 -22 C430 6 432 30 422 50 Z" fill="#d6303c" stroke="#7a1019" stroke-width="6"/>
-  <path d="M200 -30 C240 -60 300 -72 340 -66" fill="none" stroke="#ff6b74" stroke-width="10" stroke-linecap="round" opacity=".6"/>
-  <path d="M132 62 C190 18 382 10 446 48 Q462 70 444 88 C380 58 200 62 150 96 Q120 86 132 62 Z" fill="#fff" stroke="#c7c3d6" stroke-width="5"/>
-  <circle cx="490" cy="70" r="30" fill="#fff" stroke="#c7c3d6" stroke-width="5"/></g>`,
-  hoa: (() => { const P = [[132,118,"#fff"],[168,66,"#ffb3c7"],[222,34,"#ffe27a"],[286,24,"#fff"],[348,36,"#ffb3c7"],[456,128,"#ffe27a"]], L = [[150,92,-50],[196,48,-30],[254,26,-8],[318,26,12]];
-    return `<g transform="translate(0 16)" stroke="#5b3a2a" stroke-width="3">${L.map(([x,y,r]) => `<ellipse cx="${x}" cy="${y}" rx="20" ry="9" transform="rotate(${r} ${x} ${y})" fill="#7cc576"/>`).join("")}${P.map(([x,y,c]) => `<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a => `<ellipse cx="0" cy="-14" rx="10" ry="15" transform="rotate(${a})" fill="${c}"/>`).join("")}<circle r="8" fill="#ffb347"/></g>`).join("")}</g>` })(),
-  haoquang: `<g class="kk-halo"><ellipse cx="292" cy="-34" rx="128" ry="30" fill="none" stroke="#ffe28a" stroke-width="22" opacity=".35"/><ellipse cx="292" cy="-34" rx="128" ry="30" fill="none" stroke="#ffd04d" stroke-width="10"/><ellipse cx="292" cy="-36" rx="128" ry="30" fill="none" stroke="#fff6cf" stroke-width="3"/></g>`
-  };
-  const curO = () => { const L = OUT(); return L.find(o => o.id === ls.get("kk_o")) || L[0] };
-  const curA = () => (ACCS.find(a => a[0] === ls.get("kk_a")) || ACCS[0])[0];
-  let mood = "idle", moodT = 0, lastAct = Date.now();
-  const srcOf = (o, m = mood) => o.moods ? `img/kiku/cu-${MOODS.includes(m) ? m : "idle"}.webp` : o.src;
-  const figHtml = (o = curO(), a = curA(), m) => `<span class="kk-in"><img src="${esc(srcOf(o, m))}" alt="" draggable="false" onerror="KIKU.miss(this)">${a && o.acc ? `<svg class="kk-acc" viewBox="0 0 576 640" aria-hidden="true">${ACC[a]}</svg>` : ""}</span>`;
+  /* ---------- Trạng thái và ảnh ---------- */
+  let root;
+  const STATES = ["idle", "welcome", "happy", "thinking", "reading", "typing", "sleeping", "error", "confused", "loading", "celebrate", "listening"];
+  const file = (s, ext = "webp") => `img/seirin/seirin-${s}.${ext}`;
+  // Việc nào đứng trước thì được ưu tiên hiện ra
+  const ORDER = ["chat", "dich", "anh", "tai", "nghe", "viet"], SLEEP = 180000;
+  const tasks = (window.SEI ||= {}).now ||= {}, ready = new Set(), bad = new Set();
+  let shown = "", want = "idle", flash = "", flashT = 0, lastAct = Date.now(), asleep = false;
+  const base = () => { for (const k of ORDER) if (tasks[k]) return tasks[k]; return document.body.classList.contains("rdg") ? "reading" : asleep ? "sleeping" : "idle" };
+  // Lời chào nhường cho việc đang chạy thật
+  const update = () => { const b = base(); paint(flash && (flash !== "welcome" || b === "idle") ? flash : b) };
+  function put(s) {
+    if (!root || s === shown) return; const first = !shown; shown = s; root.dataset.s = s; root.querySelector(".kk-in img").src = file(s);
+    if (!first && motionOk() && ["happy", "celebrate", "error", "welcome"].includes(s)) hop();
+  }
+  // Ảnh mới tải xong mới đổi, nên không chớp trống. Thiếu ảnh nào thì dùng dáng mặc định
+  function paint(s) {
+    if (!STATES.includes(s) || bad.has(s)) s = "idle"; want = s; if (!root || s === shown) return;
+    if (s === "idle" || ready.has(s)) return put(s);
+    const i = new Image(); i.onload = () => { ready.add(s); if (want === s) put(s) }; i.onerror = () => { bad.add(s); if (want === s) paint("idle") }; i.src = file(s);
+  }
+  // Ảnh mặc định lỗi: thử bản PNG, vẫn lỗi thì chỉ còn nút trò chuyện tròn
+  function miss(img) {
+    if (/\.webp/.test(img.src) && shown !== "idle") { bad.add(shown); shown = ""; return paint("idle") }
+    if (/\.webp/.test(img.src)) { img.src = file("idle", "png"); return }
+    root.classList.add("noimg"); syncMode();
+  }
+  Object.assign(window.SEI, {
+    task(k, s) { s ? tasks[k] = s : delete tasks[k]; if (s) { asleep = false; lastAct = Date.now() } update() },
+    flash(s, ms = 4000) { clearTimeout(flashT); flash = s; asleep = false; lastAct = Date.now(); update(); flashT = setTimeout(() => { flash = ""; update() }, ms) }
+  });
+  const figHtml = `<span class="kk-in"><img src="${file("idle")}" alt="" width="362" height="362" draggable="false"></span>`;
 
   /* ---------- Giao diện ---------- */
   const css = `
-.kk{position:fixed;right:12px;bottom:4px;z-index:60;-webkit-tap-highlight-color:transparent}
+.kk{position:fixed;right:6px;bottom:0;z-index:55;-webkit-tap-highlight-color:transparent}
 .kk-btn{display:block;position:relative;padding:0;border:0;background:none;cursor:pointer;color:inherit;border-radius:20px}
 .kk-btn:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-.kk-fig{display:block;position:relative;width:104px;aspect-ratio:576/640;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.kk-fig{display:block;position:relative;width:152px;aspect-ratio:1;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .3s}
 .kk-in{position:absolute;inset:0;display:block}
 .kk-in img{width:100%;height:100%;display:block;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 8px #0006);user-select:none;-webkit-user-drag:none}
-.kk-acc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px #0004)}
-.kk-btn::after{content:"";position:absolute;left:24%;right:24%;bottom:3px;height:9px;border-radius:50%;background:#000;opacity:.28;filter:blur(4px);z-index:-1}
-.kk-btn:hover .kk-fig{transform:rotate(-4deg) scale(1.04)}
-.kk-sp{position:absolute;left:24%;top:27%;width:16px;height:16px;pointer-events:none;opacity:0}
-.kk-sp::before,.kk-sp::after{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #ffd27a)}
-.kk-sp::after{transform:scale(.45) rotate(45deg)}
+.kk-btn::after{content:"";position:absolute;left:30%;right:30%;bottom:1px;height:9px;border-radius:50%;background:#000;opacity:.28;filter:blur(4px);z-index:-1}
+.kk-btn:hover .kk-fig{transform:rotate(-3deg) scale(1.04)}
 .kk-name{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,4px);font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--ac);color:#fff;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
 .kk-btn:hover .kk-name,.kk-btn:focus-visible .kk-name{opacity:1;transform:translate(-50%,0)}
 .kk-dot{position:absolute;right:6px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--ac);border:2px solid var(--bg);display:none}
@@ -74,17 +66,24 @@
 .kk.sm{right:18px;bottom:18px}
 .kk-fb{display:none}
 .kk.noimg .kk-in{display:none}.kk.noimg .kk-fig{background:var(--ac)!important}
-.kk.noimg .kk-fb{display:block;position:absolute;left:11px;top:11px;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-body.rdg .kk.sm{right:130px}
-.kk.sm .kk-fig{width:46px;height:46px;aspect-ratio:auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#ffe9d9,#f6b98f);box-shadow:0 6px 18px #0004,0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--ac) 70%,transparent)}
-.kk.sm .kk-in{inset:auto;left:-21px;top:-11px;width:88px;aspect-ratio:576/640}
+.kk.noimg .kk-fb{display:block;position:absolute;left:15px;top:15px;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+/* trang đọc: lề rộng thì đứng cạnh cụm nút, lề hẹp thì thu nhỏ và nép nửa người vào mép để không che chữ */
+body.rdg .kk:not(.sm){right:122px}body.rdg .kk.sm{right:-22px;bottom:200px}
+/* có nút bấm ở dưới thì né: thu thành hình tròn, nhích lên chỗ trống, hết chỗ thì nép vào mép phải */
+.kk:not(.dock){transform:translateY(calc(var(--up,0px)*-1));transition:transform .3s cubic-bezier(.2,.8,.2,1),bottom .25s,opacity .2s}.kk.aside:not(.dock){transform:translateX(58%)}body.rdg .kk.aside:not(.dock){transform:none}
+.kk.sm .kk-fig{width:54px;height:54px;aspect-ratio:auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#f3effa,#b18cff);box-shadow:0 6px 18px #0004,0 0 0 2px var(--bg),0 0 0 4px #b18cffb3}
+.kk.sm .kk-in{inset:auto;left:-26px;top:-10px;width:104px;height:104px}
 .kk.sm .kk-in img{filter:none}
-.kk.sm .kk-btn::after,.kk.sm .kk-sp,.kk.sm .kk-name{display:none}
+.kk.sm .kk-btn::after,.kk.sm .kk-name{display:none}
 .kk.sm .kk-dot{right:-1px;top:-1px}
 .kk.sm .kk-btn:hover .kk-fig{transform:scale(1.08)}
-body.kk-on:not(.rdg):not(.kk-min) #up{right:128px}
-body.kk-on.kk-min:not(.rdg) #up{right:74px}
-body.kk-on:not(.rdg):not(.kk-min) #kpop{bottom:140px}
+/* đứng trong bảng điều khiển của một công cụ */
+[data-seirin]{position:relative}.kk.dock{position:absolute;inset:0}.kk.dock .kk-btn{width:100%;height:100%;border-radius:inherit}.kk.dock .kk-btn::after,.kk.dock .kk-name,.kk.dock .kk-dot{display:none}
+.kk.dock .kk-fig{position:static;width:auto;aspect-ratio:auto;transform:none!important}.kk.dock .kk-in{inset:auto 0 0;height:128%;overflow:hidden;border-radius:0 0 20px 20px}.kk.dock .kk-in img{position:absolute;left:50%;top:0;width:172%;height:auto;max-width:none;margin-left:-86%;filter:none}
+.kk.dock.noimg .kk-fb{left:50%;top:50%;margin:-12px 0 0 -12px}
+body.kk-on:not(.rdg):not(.kk-min) #up{right:166px}
+body.kk-on.kk-min:not(.rdg) #up{right:86px}
+body.kk-on:not(.rdg):not(.kk-min) #kpop{bottom:164px}
 /* lời nhắn */
 .kk-say{position:absolute;right:86%;bottom:64%;width:max-content;max-width:min(250px,calc(100vw - 120px));padding:10px 30px 10px 13px;border-radius:16px 16px 4px 16px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);box-shadow:0 14px 34px -12px #0007;font-size:.88rem;line-height:1.45;cursor:pointer;text-align:left}
 .kk-say b{display:block;font-size:.74rem;color:var(--ac);margin-bottom:2px}
@@ -92,13 +91,12 @@ body.kk-on:not(.rdg):not(.kk-min) #kpop{bottom:140px}
 .kk-sayx{position:absolute;right:4px;top:4px;width:24px;height:24px;border:0;background:none;color:var(--mu);font-size:1.05rem;line-height:1;cursor:pointer;border-radius:50%}
 .kk-sayx:hover{background:var(--s2);color:var(--tx)}
 /* khung trò chuyện */
-.kk-p{position:fixed;right:128px;bottom:14px;z-index:96;width:368px;height:min(570px,calc(100vh - 86px));display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:20px;box-shadow:0 30px 70px -24px #000b;overflow:hidden;font-size:.92rem}
-body.rdg .kk-p,body.kk-min .kk-p{right:18px;bottom:74px}
+.kk-p{position:fixed;right:166px;bottom:14px;z-index:96;width:368px;height:min(570px,calc(100vh - 86px));display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:20px;box-shadow:0 30px 70px -24px #000b;overflow:hidden;font-size:.92rem}
+body.rdg .kk-p,body.kk-min .kk-p,body.kk-docked .kk-p{right:18px;bottom:84px}
 .kk-p[hidden]{display:none}
 .kk-h{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 16%,var(--s1)),var(--s1) 70%);border-bottom:1px solid var(--bd)}
-.kk-av{position:relative;flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#ffe9d9,#f6b98f);box-shadow:0 0 0 2px var(--bg)}
-.kk-av .kk-in{inset:auto;left:-19px;top:-10px;width:80px;aspect-ratio:576/640}
-.kk-av .kk-in img{filter:none}
+.kk-av{position:relative;flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#f3effa,#b18cff);box-shadow:0 0 0 2px var(--bg)}
+.kk-av img{position:absolute;left:-7px;top:-8px;width:56px;height:56px;max-width:none}
 .kk-ht{flex:1;min-width:0;line-height:1.25}.kk-ht b{display:block;font-size:1rem}.kk-ht small{color:var(--mu);font-size:.76rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kk-hb{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--tx);display:grid;place-items:center;cursor:pointer}
 .kk-hb:hover,.kk-hb[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
@@ -127,88 +125,67 @@ a.kk-s:hover{border-color:var(--ac)}
 .kk-f input:focus{outline:none;border-color:var(--ac)}
 .kk-f button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--ac);color:#fff;display:grid;place-items:center;cursor:pointer}
 .kk-f button svg{width:19px;height:19px;fill:currentColor}
-/* tủ đồ */
-.kk-w{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 14px}
-.kk-w[hidden],.kk-log[hidden],.kk-ch[hidden],.kk-f[hidden]{display:none}
-.kk-st{position:sticky;top:0;z-index:3;height:172px;margin:0 -14px 4px;border-bottom:1px solid var(--bd);display:grid;place-items:end end;padding-right:34px;overflow:hidden;background:radial-gradient(ellipse 45% 60% at 72% 62%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),linear-gradient(var(--s1),var(--bg))}
-.kk-st .kk-fig{width:132px;margin-bottom:6px}
-.kk-st::after{content:"";position:absolute;bottom:8px;right:40px;width:110px;height:14px;border-radius:50%;background:#000;opacity:.22;filter:blur(5px)}
-.kk-st .kk-fig{z-index:1}
-.kk-wn{position:absolute;left:14px;top:14px;z-index:2;max-width:48%;line-height:1.3}.kk-wn b{display:block}.kk-wn small{color:var(--mu);font-size:.78rem}
-.kk-w h4{margin:14px 0 8px;font-size:.84rem;color:var(--mu);font-weight:600}
-.kk-og{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.kk-o{position:relative;border:1px solid var(--bd);background:var(--s1);border-radius:12px;padding:6px 4px 6px;cursor:pointer;color:var(--tx);font:inherit;font-size:.74rem;line-height:1.25;text-align:center}
-.kk-o span{display:block;height:84px;overflow:hidden;margin-bottom:4px}
-.kk-o img{height:100%;width:auto;max-width:none;margin:0 auto;display:block}
-.kk-o[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,var(--s1))}
-.kk-o[aria-pressed=true]::after{content:"";position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat}
-.kk-ag{display:flex;flex-wrap:wrap;gap:6px}
-.kk-ag .kk-c[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
-.kk-ag .kk-c:disabled{opacity:.45;cursor:not-allowed}
-.kk-wb{display:flex;justify-content:flex-end;margin-top:14px}
-.kk-wb button{border:0;border-radius:999px;background:var(--ac);color:#fff;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.kk-log[hidden],.kk-ch[hidden],.kk-f[hidden]{display:none}
 @media(max-width:700px){
-.kk{right:6px;bottom:2px}.kk-fig{width:76px}
-body.kk-on:not(.rdg):not(.kk-min) #up{right:92px}
-body.kk-on:not(.rdg):not(.kk-min) #kpop{bottom:112px}
+.kk{right:0}.kk-fig{width:112px}.kk.sm{right:14px;bottom:calc(16px + env(safe-area-inset-bottom));}
+body.bnv:not(.bnh):not(.rdg) .kk.sm{bottom:calc(74px + env(safe-area-inset-bottom))}body.bnv:not(.bnh):not(.rdg) .kk:not(.sm):not(.dock){bottom:calc(58px + env(safe-area-inset-bottom))}
+body.kk-on:not(.rdg):not(.kk-min) #up{right:104px}
+body.kk-on:not(.rdg):not(.kk-min) #kpop{bottom:150px}
+/* đang gõ chữ thì nhường chỗ cho bàn phím */
+body.kk-key .kk:not(.dock){visibility:hidden;opacity:0}
 .kk-say{right:78%;bottom:60%}
 .kk.peek:not(.sm) .kk-fig{transform:translateX(52%) rotate(-8deg);opacity:.75}
-.kk-p,body.rdg .kk-p,body.kk-min .kk-p{left:0;right:0;bottom:0;width:auto;height:min(84vh,640px);height:min(84dvh,640px);border-radius:20px 20px 0 0;border-bottom:0}
-body.kk-open .kk{visibility:hidden}
+.kk-p,body.rdg .kk-p,body.kk-min .kk-p,body.kk-docked .kk-p{left:0;right:0;bottom:0;width:auto;height:min(84vh,640px);height:min(84dvh,640px);border-radius:20px 20px 0 0;border-bottom:0}
+body.kk-open .kk:not(.dock){visibility:hidden}
+/* đọc trên điện thoại: đứng trên thanh Trước, Sau */
+body.rdg .kk.sm{bottom:calc(98px + env(safe-area-inset-bottom))}.kk.sm.peek:not(.dock){transform:translateX(64%);opacity:.7}body.rdg .kk.sm.peek{transform:translateX(30%)}
 .kk-f input{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){
-html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk:not(.sm) .kk-in{animation:kkbob 4.2s ease-in-out infinite}
-html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk:not(.sm) .kk-sp{animation:kktw 6.5s ease-in-out 2s infinite}
-html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s ease-in-out infinite}
+html:not([data-ktfx=simple]):not([data-ktfx=off]) body:not(.rdg) .kk:not(.sm):not(.dock) .kk-in{animation:kkbob 4.2s ease-in-out infinite}
 .kk-say{animation:kkpop .35s cubic-bezier(.3,1.4,.5,1) both;transform-origin:100% 100%}
 .kk-fig.hop{animation:kkhop .55s cubic-bezier(.3,1.5,.5,1)}
 .kk-p:not([hidden]){animation:kkup .28s cubic-bezier(.2,.9,.3,1) both}
 .kk-m{animation:kkm .25s ease-out both}
 .kk-ty i{animation:kkty 1s ease-in-out infinite}.kk-ty i:nth-child(2){animation-delay:.15s}.kk-ty i:nth-child(3){animation-delay:.3s}
-.kk-st .kk-fig.poof{animation:kkpoof .5s cubic-bezier(.3,1.5,.5,1)}
-.kk-st .kk-fig.poof~.kk-burst i{animation:kkburst .7s ease-out both}
+html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk.dock:is([data-s=typing],[data-s=thinking]) .kk-in img{animation:kkbob 1.2s ease-in-out infinite}
 }
-.kk-burst{position:absolute;right:100px;top:52%;width:0;height:0;z-index:2;pointer-events:none}
-.kk-burst i{position:absolute;width:12px;height:12px;margin:-6px;background:#fff;opacity:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px var(--ac))}
 @keyframes kkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes kktw{0%,84%,100%{opacity:0;transform:scale(.2) rotate(0)}90%{opacity:1;transform:scale(1) rotate(45deg)}95%{opacity:.8;transform:scale(.6) rotate(90deg)}}
-@keyframes kkhalo{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes kkpop{from{opacity:0;transform:translateY(6px) scale(.9)}}
 @keyframes kkhop{0%{transform:none}35%{transform:translateY(-10px) scale(1.03,.97)}70%{transform:translateY(0) scale(1.04,.95)}100%{transform:none}}
 @keyframes kkup{from{opacity:0;transform:translateY(16px) scale(.98)}}
 @keyframes kkm{from{opacity:0;transform:translateY(4px)}}
 @keyframes kkty{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-3px);opacity:1}}
-@keyframes kkpoof{0%{transform:scale(1)}30%{transform:scale(.86,1.08)}65%{transform:scale(1.06,.95)}100%{transform:scale(1)}}
-@keyframes kkburst{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1) rotate(90deg)}}
 `;
   const IC = {
     send: '<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>',
-    ward: '<svg viewBox="0 0 24 24"><path d="M12 6.5a2 2 0 1 1 2-2M12 6.5V8l9 6.2a1.6 1.6 0 0 1-.9 2.8H3.9a1.6 1.6 0 0 1-.9-2.8L12 8"/></svg>',
+    hide: '<svg viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 5.2A9.6 9.6 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-2.9 3.7M6.4 6.6A15.6 15.6 0 0 0 2.5 12s3.5 7 9.5 7a9.4 9.4 0 0 0 4.4-1.1M10 10.1a2.8 2.8 0 0 0 3.9 3.9"/></svg>',
     min: '<svg viewBox="0 0 24 24"><path d="M6 13h12"/></svg>',
     big: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>'
   };
 
-  let root, panel, log, ward, chips, form, inp, open = false, wardOn = false, game = null, busy = false, aiLeft = null, aiHint = false;
+  let panel, log, chips, form, inp, open = false, game = null, busy = false, aiLeft = null, aiHint = false;
   const HIST = []; // lịch sử ngắn gửi cho AI
 
+  const st = document.createElement("style"); st.id = "kk-css"; st.textContent = css;
   function mount() {
-    const st = document.createElement("style"); st.id = "kk-css"; st.textContent = css; document.head.appendChild(st);
+    document.head.appendChild(st);
     root = document.createElement("div"); root.className = "kk"; root.id = "kk";
-    root.innerHTML = `<button class="kk-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Trò chuyện với ${esc(NAME())}"><span class="kk-fig">${figHtml()}</span><i class="kk-sp" aria-hidden="true"></i><b class="kk-name">${esc(NAME())}</b><i class="kk-dot" aria-hidden="true"></i><svg class="kk-fb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>`;
+    root.innerHTML = `<button class="kk-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Trò chuyện với ${esc(NAME())}"><span class="kk-fig">${figHtml}</span><b class="kk-name" aria-hidden="true">${esc(NAME())}</b><i class="kk-dot" aria-hidden="true"></i><svg class="kk-fb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>`;
+    root.querySelector("img").addEventListener("error", e => miss(e.target));
     document.body.appendChild(root);
     panel = document.createElement("section"); panel.className = "kk-p"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Trò chuyện với " + NAME());
-    panel.innerHTML = `<header class="kk-h"><span class="kk-av">${figHtml()}</span><div class="kk-ht"><b>${esc(NAME())}</b><small class="kk-sub">Trợ lý nhỏ của ${esc((DATA.site.about || {}).name || "Kenrori")}</small></div><button class="kk-hb" type="button" data-k="ward" aria-pressed="false" title="Thay đồ cho ${esc(NAME())}" aria-label="Thay đồ">${IC.ward}</button><button class="kk-hb" type="button" data-k="min" title="Thu nhỏ ${esc(NAME())} vào góc" aria-label="Thu nhỏ">${IC.min}</button><button class="kk-hb" type="button" data-k="x" title="Đóng" aria-label="Đóng">${IC.x}</button></header>
-<div class="kk-log" aria-live="polite"></div><div class="kk-w" hidden></div><div class="kk-ch"></div>
+    panel.innerHTML = `<header class="kk-h"><span class="kk-av"><img src="${file("avatar")}" alt="" width="256" height="256" loading="lazy"></span><div class="kk-ht"><b>${esc(NAME())}</b><small class="kk-sub">Thủ thư tinh tú của ${esc((DATA.site.about || {}).name || "Kenrori")}</small></div><button class="kk-hb" type="button" data-k="hide" title="Ẩn ${esc(NAME())}" aria-label="Ẩn ${esc(NAME())}">${IC.hide}</button><button class="kk-hb" type="button" data-k="min" title="Thu nhỏ ${esc(NAME())} vào góc" aria-label="Thu nhỏ">${IC.min}</button><button class="kk-hb" type="button" data-k="x" title="Đóng" aria-label="Đóng">${IC.x}</button></header>
+<div class="kk-log" aria-live="polite"></div><div class="kk-ch"></div>
 <form class="kk-f"><input maxlength="300" autocomplete="off" placeholder="Nhắn cho ${esc(NAME())}..." aria-label="Tin nhắn cho ${esc(NAME())}"><button type="submit" aria-label="Gửi">${IC.send}</button></form>`;
     document.body.appendChild(panel);
-    log = panel.querySelector(".kk-log"); ward = panel.querySelector(".kk-w"); chips = panel.querySelector(".kk-ch"); form = panel.querySelector(".kk-f"); inp = form.querySelector("input");
+    log = panel.querySelector(".kk-log"); chips = panel.querySelector(".kk-ch"); form = panel.querySelector(".kk-f"); inp = form.querySelector("input");
     root.querySelector(".kk-btn").onclick = () => toggle();
     panel.querySelector("[data-k=x]").onclick = () => toggle(false);
-    panel.querySelector("[data-k=min]").onclick = () => { setMin(!ls.get("kk_min")); toggle(false) };
-    panel.querySelector("[data-k=ward]").onclick = () => showWard(!wardOn);
+    panel.querySelector("[data-k=min]").onclick = () => { setMin(!isMin()); toggle(false) };
+    panel.querySelector("[data-k=hide]").onclick = () => { toggle(false); ls.set("kk_hide", "1"); document.body.classList.add("kkoff"); toast("Đã ẩn Seirin. Muốn gọi lại thì vào Cài đặt, mục Trợ lý Seirin.") };
     form.onsubmit = e => { e.preventDefault(); const t = inp.value.trim(); if (!t || busy) return; inp.value = ""; ask(t) };
     panel.addEventListener("click", e => {
       const c = e.target.closest("[data-q],[data-do]"); if (c) { e.preventDefault(); if (c.dataset.q) ask(c.dataset.q, c.textContent); else act(c.dataset.do); return }
@@ -216,8 +193,8 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     });
     addEventListener("keydown", e => { if (e.key === "Escape" && open) { toggle(false); root.querySelector(".kk-btn").focus() } });
     addEventListener("click", e => { if (!open || mobile()) return; const p = e.composedPath(); if (!p.includes(panel) && !p.includes(root)) toggle(false) });
-    let pt; addEventListener("scroll", () => { if (!mobile() || open) return; root.classList.add("peek"); clearTimeout(pt); pt = setTimeout(() => root.classList.remove("peek"), 900) }, { passive: true });
-    document.body.classList.add("kk-on"); setMin(!!ls.get("kk_min"), true);
+    let pt; addEventListener("resize", () => { syncMode(); dodgeSoon() }, { passive: true }); addEventListener("scroll", () => { dodgeSoon(); if (!mobile() || open) return; root.classList.add("peek"); clearTimeout(pt); pt = setTimeout(() => root.classList.remove("peek"), 900) }, { passive: true });
+    document.body.classList.add("kk-on"); setMin(isMin(), true);
     // Restore only structured text, never executable markup from session storage.
     try {
       const rows = JSON.parse(ss.get("kk_log_v2") || "[]");
@@ -234,42 +211,60 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     } catch (e) {}
     setChips(); greetLater();
   }
+  // Điện thoại mặc định thu gọn thành hình tròn nhỏ, máy tính mặc định đứng cả người. Người dùng đổi thì nhớ lại
+  const isMin = () => { const v = ls.get("kk_min"); return v === "1" || (v !== "0" && mobile()) };
   function setMin(v, quiet) {
-    v ? ls.set("kk_min", "1") : ls.del("kk_min");
-    root.classList.toggle("sm", v || document.body.classList.contains("rdg")); document.body.classList.toggle("kk-min", v);
-    const b = panel && panel.querySelector("[data-k=min]"); if (b) { b.title = v ? `Hiện ${NAME()} cỡ lớn` : `Thu nhỏ ${NAME()} vào góc`; b.setAttribute("aria-label", b.title); b.innerHTML = v ? IC.big : IC.min }
+    if (!quiet) ls.set("kk_min", v ? "1" : "0"); document.body.classList.toggle("kk-min", v); syncMode();
+    const b = panel.querySelector("[data-k=min]"); b.title = v ? `Hiện ${NAME()} cỡ lớn` : `Thu nhỏ ${NAME()} vào góc`; b.setAttribute("aria-label", b.title); b.innerHTML = v ? IC.big : IC.min;
     if (!quiet && v) toast(`${NAME()} đã thu nhỏ vào góc. Bấm vào để gọi lại nha.`);
-    if (!quiet) setMood(baseMood());
   }
-  const syncMode = () => root && root.classList.toggle("sm", !!ls.get("kk_min") || document.body.classList.contains("rdg") || root.classList.contains("noimg"));
-  function miss(img) { // ảnh lỗi: thử bộ gốc, vẫn lỗi thì hiện nút tròn
-    if (!/goc\.webp$/.test(img.src)) { img.src = "img/kiku/goc.webp"; return }
-    img.onerror = null; const k = img.closest(".kk"); if (k) { k.classList.add("noimg", "sm") }
+  // Trang đọc: chỉ đứng cả người khi lề phải thật sự rộng, không thì thu thành hình tròn
+  const roomy = () => { const t = $("#rd"); return !mobile() && !!t && innerWidth - t.getBoundingClientRect().right > 300 };
+  let cramped = false; // chỗ đứng cả người đang có nút bấm
+  const syncMode = () => { if (root) root.classList.toggle("sm", !root.classList.contains("dock") && (isMin() || cramped || root.classList.contains("noimg") || document.body.classList.contains("rdg") && !roomy())) };
+  // Có nút, liên kết hay ô nhập nào bị che quá một phần sáu không. Thẻ truyện, dòng dài chỉ bị chạm góc thì không tính
+  const HIT = "button,input,select,textarea,label,summary,.btn,[role=button],[role=tab],a";
+  function blocked(x, y, w, h) {
+    const seen = new Set();
+    for (const fx of [.08, .5, .92]) for (const fy of [.08, .36, .64, .92]) {
+      const px = x + w * fx, py = y + h * fy; if (px >= innerWidth || py >= innerHeight || py < 0) continue;
+      for (const e of document.elementsFromPoint(px, py)) {
+        if (root.contains(e)) continue; const k = e.closest(HIT);
+        if (k && !seen.has(k)) { seen.add(k); const q = k.getBoundingClientRect(), cw = Math.min(q.right, x + w) - Math.max(q.left, x), ch = Math.min(q.bottom, y + h) - Math.max(q.top, y); if (cw > 0 && ch > 0 && cw * ch > q.width * q.height / 6) return true }
+        if (k || getComputedStyle(e).position === "fixed") break;
+      }
+    }
+    return false;
   }
-  function refreshFig() {
-    document.querySelectorAll(".kk-fig:not(.kk-st .kk-fig), .kk-av").forEach(f => { const w = f.querySelector(".kk-in"); if (w) w.outerHTML = figHtml() });
+  function dodge() {
+    if (!root || open || root.classList.contains("dock") || !root.offsetWidth) return;
+    // Khung cả người khi đứng ở góc: rộng 152, phần nhìn thấy hẹp hơn mỗi bên khoảng 20
+    if (!mobile() && !isMin() && !document.body.classList.contains("rdg")) { cramped = blocked(innerWidth - 138, innerHeight - 146, 114, 146); syncMode() } else if (cramped) { cramped = false; syncMode() }
+    let up = 0, ok = true;
+    if (root.classList.contains("sm")) {
+      const cs = getComputedStyle(root), w = root.offsetWidth, h = root.offsetHeight, x = innerWidth - parseFloat(cs.right) - w, y = innerHeight - parseFloat(cs.bottom) - h;
+      for (ok = false; up <= 248; up += 62) if (!blocked(x, y - up, w, h)) { ok = true; break }
+    }
+    root.style.setProperty("--up", (ok ? up : 0) + "px"); root.classList.toggle("aside", !ok);
   }
-  // Biểu cảm: chỉ bộ có ảnh biểu cảm mới đổi; tự về trạng thái nền sau vài giây
-  const baseMood = () => (ls.get("kk_min") && !open) ? "rest" : "idle";
-  function setMood(m, hold = 4000) {
-    clearTimeout(moodT); if (!curO().moods) { mood = "idle"; return }
-    if (m !== mood) { mood = m; document.querySelectorAll(".kk .kk-in img, .kk-av .kk-in img").forEach(i => { i.src = srcOf(curO()) }); if ((m === "happy" || m === "error") && root && motionOk()) hop() }
-    if (m !== baseMood()) moodT = setTimeout(() => setMood(baseMood()), hold);
+  let dt = 0; const dodgeSoon = (ms = 260) => { clearTimeout(dt); dt = setTimeout(dodge, ms) };
+  // Đứng đúng chỗ sau mỗi lần đổi trang. Luôn chỉ có một Seirin
+  function place() {
+    if (!st.isConnected) document.head.appendChild(st); // mất phần trình bày thì ảnh gốc 362px che cả trang
+    const d = document.querySelector("[data-seirin]"), to = d || document.body; if (root.parentNode !== to) { hideSay(); to.appendChild(root) }
+    root.classList.toggle("dock", !!d); document.body.classList.toggle("kk-docked", !!d);
+    if (tasks.dich && !document.querySelector("#kdw")) delete tasks.dich; if (tasks.anh && !document.querySelector("#ktools")) delete tasks.anh;
+    syncMode(); update(); dodgeSoon(700);
   }
-  const preload = () => { if (curO().moods && !preload.d) { preload.d = 1; MOODS.forEach(m => { new Image().src = `img/kiku/cu-${m}.webp` }) } };
-  function feel(r) { setMood(r.mood || (/kk-sl/.test(r.h || "") ? "happy" : "idle")) }
   function hop() { const f = root.querySelector(".kk-fig"); f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop") }
   function toggle(v = !open) {
     open = v; panel.hidden = !v; root.querySelector(".kk-btn").setAttribute("aria-expanded", v); document.body.classList.toggle("kk-open", v); hideSay();
-    root.classList.remove("new");
-    lastAct = Date.now();
+    root.classList.remove("new"); wake();
     if (v) {
-      preload(); setMood(mood === "rest" ? "happy" : "idle", 2500);
-      hop();
       if (!log.children.length) hello();
       if (!mobile()) setTimeout(() => inp.focus({ preventScroll: true }), 50);
       scrollLog();
-    } else { if (wardOn) showWard(false, true); setMood(baseMood()) }
+    }
   }
 
   /* ---------- Lời nhắn nhỏ (không làm phiền) ---------- */
@@ -278,13 +273,13 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     hideSay(); const b = document.createElement("div"); b.className = "kk-say"; b.setAttribute("role", "status");
     b.innerHTML = `<b>${esc(NAME())}</b>${text}<button class="kk-sayx" type="button" aria-label="Ẩn lời nhắn">×</button>`;
     b.onclick = e => { if (e.target.closest(".kk-sayx")) { hideSay(); return } hideSay(); toggle(true); if (q) ask(q) };
-    root.appendChild(b); sayT = setTimeout(hideSay, 9000); setMood("happy", 3500);
+    root.appendChild(b); sayT = setTimeout(hideSay, 9000);
   }
   function hideSay() { clearTimeout(sayT); const b = root && root.querySelector(".kk-say"); if (b) b.remove() }
   function greetLater() {
     if (ls.get("kk_day") === today()) return;
     setTimeout(() => {
-      if (open || document.body.classList.contains("rdg") || ls.get("kk_day") === today()) return;
+      if (open || document.body.matches(".rdg,.kkoff,.kk-docked,.kk-key") || ls.get("kk_day") === today()) return;
       ls.set("kk_day", today()); const C = cont(), first = !ls.get("kk_seen"); ls.set("kk_seen", "1");
       if (first) say(`Chào bạn, mình là ${esc(NAME())}! Cần tìm truyện hay muốn tán gẫu thì bấm vào mình nha.`);
       else if (C.length) say(`${hiWord()}! Đọc tiếp <i>${esc(C[0].s.title)}</i> không?`, "đọc tiếp");
@@ -311,18 +306,16 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     add("b", r.h); HIST.push({ r: "b", t: r.t || r.h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400) });
     setChips(r.c); save();
   }
-  async function typing(ms) {
-    const m = add("b kk-tyw", '<span class="kk-ty" aria-label="Đang trả lời"><i></i><i></i><i></i></span>');
-    if (ms) await new Promise(z => setTimeout(z, ms)); return m;
-  }
+  // Ba chấm chỉ hiện khi đang chờ máy chủ AI trả lời thật
+  const typing = () => add("b kk-tyw", '<span class="kk-ty" aria-label="Đang trả lời"><i></i><i></i><i></i></span>');
+  const feel = r => { if (r.mood) SEI.flash(r.mood) };
   function hello() {
     const C = cont();
-    bot({ h: P(`${hiWord()}! Mình là <b>${esc(NAME())}</b>, thủ thư nhỏ của web này.`) + P(C.length ? `Lần trước bạn đang đọc dở <a href="#${C[0].k}/${C[0].s.slug}/${C[0].l}">${esc(C[0].s.title)}</a> đó. Hôm nay mình giúp gì được nè?` : "Mình tìm truyện, gợi ý truyện, chỉ cách dùng web, kể chuyện cười hay chơi trò chơi nhỏ với bạn được. Cứ nhắn tự nhiên nha."), c: DEF_CHIPS() });
+    bot({ h: P(`${hiWord()}! Mình là <b>${esc(NAME())}</b>, thủ thư tinh tú của Kenrori.`) + P(C.length ? `Lần trước bạn đang đọc dở <a href="#${C[0].k}/${C[0].s.slug}/${C[0].l}">${esc(C[0].s.title)}</a> đó. Hôm nay mình giúp gì được nè?` : "Mình tìm truyện, gợi ý truyện, chỉ cách dùng web, kể chuyện cười hay chơi trò chơi nhỏ với bạn được. Cứ nhắn tự nhiên nha."), c: DEF_CHIPS() });
   }
-  const DEF_CHIPS = () => [cont().length && ["Đọc tiếp", "đọc tiếp"], ["Truyện mới", "truyện mới"], ["Gợi ý cho mình", "gợi ý truyện"], ["Hướng dẫn", "hướng dẫn"], ["Bói hôm nay", "bói hôm nay"], ["Kể chuyện cười", "kể chuyện cười"], ["Chơi trò chơi", "chơi trò chơi"], ["Thay đồ", null, "ward"]].filter(Boolean);
+  const DEF_CHIPS = () => [cont().length && ["Đọc tiếp", "đọc tiếp"], ["Truyện mới", "truyện mới"], ["Gợi ý cho mình", "gợi ý truyện"], ["Hướng dẫn", "hướng dẫn"], ["Bói hôm nay", "bói hôm nay"], ["Kể chuyện cười", "kể chuyện cười"], ["Chơi trò chơi", "chơi trò chơi"]].filter(Boolean);
   function setChips(c) { c = c || DEF_CHIPS(); chips.classList.toggle("empty", !c.length); chips.innerHTML = c.map(([l, q, d]) => `<button class="kk-c" type="button" ${q ? `data-q="${esc(q)}"` : `data-do="${esc(d)}"`}>${esc(l)}</button>`).join(""); chips.scrollLeft = 0 }
   function act(d) {
-    if (d === "ward") return showWard(true);
     if (d === "theme") { $("#th").click(); bot(P(pick(["Xong! Mắt bạn thấy dễ chịu hơn chưa?", "Đổi rồi đó. Muốn đổi lại thì bấm lần nữa nha."]))); return }
     if (d === "min") { setMin(true); toggle(false) }
   }
@@ -343,7 +336,7 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
   const genresOf = () => { const S = new Set(); seriesAll().forEach(({ s }) => (s.genres || []).forEach(g => S.add(g))); GREG().forEach(g => g.name && S.add(g.name)); return [...S] };
   function findGenre(t) { const G = genresOf().map(g => [g, N(g)]).filter(([, n]) => n.length > 2).sort((a, b) => b[1].length - a[1].length); const m = G.find(([, n]) => (" " + t + " ").includes(" " + n + " ")); return m && m[0] }
   function searchS(q) {
-    const t = N(q).replace(/\b(truyen|bo|tim|kiem|giup|minh|voi|cho|co|khong|ko|nao|ten|la|doc|di|nhe|nha|ban|oi|kiku|cuon|light novel|manga|web novel)\b/g, " ").replace(/\s+/g, " ").trim();
+    const t = N(q).replace(/\b(truyen|bo|tim|kiem|giup|minh|voi|cho|co|khong|ko|nao|ten|la|doc|di|nhe|nha|ban|oi|seirin|cuon|light novel|manga|web novel)\b/g, " ").replace(/\s+/g, " ").trim();
     if (t.length < 2) return [];
     const T = t.split(" ");
     return seriesAll().map(x => { const tt = N(x.s.title + " " + (x.s.orig || "") + " " + (x.s.alt || "")), au = N((x.s.author || "") + " " + (x.s.artist || "")); let sc = tt.includes(t) ? 10 : 0; sc += T.filter(w => w.length > 1 && (" " + tt + " ").includes(" " + w + " ")).length * 2; if (au.includes(t)) sc += 6; return { ...x, sc: sc / Math.max(1, T.length) } }).filter(x => x.sc >= 1.4).sort((a, b) => b.sc - a.sc).slice(0, 4);
@@ -353,15 +346,15 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
   const JOKES = [
     "“Chỉ đọc một chương nữa thôi” là câu nói dối phổ biến nhất của độc giả, đứng trên cả “mình đã đọc điều khoản sử dụng”.",
     "Vì sao nhân vật phản diện hay thất bại? Vì cứ đứng giải thích kế hoạch suốt ba trang cho nhân vật chính kịp nghĩ cách.",
-    "Kiku hỏi cuốn từ điển: “Cậu có biết mình là ai không?” Nó đáp: “Đợi tớ tra đã.”",
+    "Seirin hỏi cuốn từ điển: “Cậu có biết mình là ai không?” Nó đáp: “Đợi tớ tra đã.”",
     "Người ta đếm cừu để ngủ. Độc giả đếm “chương sau” để thức tới ba giờ sáng.",
     "Tác giả: “Chương sau sẽ có bất ngờ lớn!” Chương sau: hồi tưởng về tuổi thơ của bác bán bánh mì.",
     "Sao main isekai hay bị xe tải tông vậy? Vì xe buýt còn bận chở nhân vật phụ đi học.",
-    "Kiku cầm kính lúp cả ngày để làm gì á? Để soi lỗi chính tả trong bản dịch đó. Đùa thôi, nhóm dịch làm kỹ lắm.",
+    "Seirin đeo chuông cả ngày để làm gì á? Để có ai đọc lố giờ ngủ thì rung cho biết. Mà bản thân cũng đọc lố luôn.",
     "Thư viện là nơi duy nhất mà muốn nói “im lặng” cũng phải nói thật nhỏ.",
     "Cuốn sách toán lúc nào cũng buồn, vì nó có quá nhiều vấn đề.",
     "Tên light novel dài tới mức đọc xong tên là biết luôn cái kết.",
-    "Main harem có mười cô theo đuổi mà vẫn hỏi “Hả? Cậu vừa nói gì cơ?”. Kiku nghĩ bạn ấy cần đi khám tai."
+    "Main harem có mười cô theo đuổi mà vẫn hỏi “Hả? Cậu vừa nói gì cơ?”. Seirin nghĩ bạn ấy cần đi khám tai."
   ];
   const ADV = ["Hôm nay hợp để mở một bộ chưa đọc bao giờ.", "Đọc chậm lại một chút, chi tiết hay hay nằm ở đoạn đầu.", "Nhớ uống nước rồi hẵng đọc tiếp nha.", "Để lại một bình luận cảm ơn nhóm dịch, vận may tăng gấp đôi.", "Đừng thức khuya quá, truyện không chạy mất đâu.", "Đọc xong nhớ kể cho một người bạn nghe, vui gấp đôi."];
   function fortune() {
@@ -377,7 +370,7 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     if (!L.length) return g ? { h: P(`Hiện chưa có truyện thể loại <b>${esc(g)}</b>. Bạn thử thể loại khác nha.`), c: genreChips() } : { h: P("Web chưa có truyện nào để gợi ý. Bạn quay lại sau nha.") };
     const unread = L.filter(x => ls.get(x.k + ":" + x.s.slug) == null); if (unread.length) L = unread;
     L = L.sort(() => Math.random() - .5).slice(0, 3);
-    return { h: P(g ? `Truyện <b>${esc(g)}</b> mình thấy đáng đọc nè:` : pick(["Thử mấy bộ này xem, mình chọn kỹ rồi đó:", "Kiku bốc thăm được mấy bộ này cho bạn:", "Mấy bộ này đang chờ bạn mở ra nè:"])) + sList(L.map(({ k, s }) => sCard(k, s, `${fmtOfK(k, s)}${(s.genres || []).length ? ", " + esc(s.genres.slice(0, 2).join(", ")) : ""}`))), c: [["Gợi ý bộ khác", g ? "gợi ý " + g : "gợi ý truyện"], ["Theo thể loại", "thể loại"], ["Truyện mới", "truyện mới"]] };
+    return { h: P(g ? `Truyện <b>${esc(g)}</b> mình thấy đáng đọc nè:` : pick(["Thử mấy bộ này xem, mình chọn kỹ rồi đó:", "Seirin bốc thăm được mấy bộ này cho bạn:", "Mấy bộ này đang chờ bạn mở ra nè:"])) + sList(L.map(({ k, s }) => sCard(k, s, `${fmtOfK(k, s)}${(s.genres || []).length ? ", " + esc(s.genres.slice(0, 2).join(", ")) : ""}`))), c: [["Gợi ý bộ khác", g ? "gợi ý " + g : "gợi ý truyện"], ["Theo thể loại", "thể loại"], ["Truyện mới", "truyện mới"]] };
   }
   const genreChips = () => genresOf().sort(() => Math.random() - .5).slice(0, 7).map(g => [g, "gợi ý truyện " + g]);
   function latestR() {
@@ -406,7 +399,7 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     [["tim kiem", "loc truyen", "tim truyen", "tim theo"], () => ({ h: P(`Gõ tên truyện vào ô tìm kiếm trên cùng, hoặc vào <a href="#tim-kiem">Tìm truyện</a> để lọc theo thể loại và trạng thái. Bạn cũng có thể nhắn cho mình, ví dụ: <i>tìm ${esc((seriesAll()[0] || { s: { title: "tên truyện" } }).s.title)}</i>.`), c: [["Theo thể loại", "thể loại"], ["Gợi ý cho mình", "gợi ý truyện"]] })]
   ];
   function helpR() {
-    return { h: P(`Mình làm được mấy việc này nè:`) + `<ul><li>Tìm truyện: nhắn <i>tìm</i> kèm tên truyện</li><li>Gợi ý truyện, có thể theo thể loại</li><li>Chỉ các chương mới và truyện bạn đang đọc dở</li><li>Hướng dẫn: đánh dấu chỗ đọc, Thư viện, bình luận, cỡ chữ${acct() ? ", tài khoản" : ""}${gameOn() ? ", Tu luyện" : ""}</li><li>Bói vui, kể chuyện cười, oẳn tù tì, đoán số</li><li>Thay đồ cho mình (bấm biểu tượng móc áo)</li></ul>`, c: [["Cách đánh dấu chỗ đọc", "đánh dấu"], ["Thư viện", "thư viện"], ["Đổi cỡ chữ", "cỡ chữ"], ["Bình luận", "bình luận"], acct() && ["Tài khoản", "tài khoản"], gameOn() && ["Tu luyện", "tu luyện"], ["Báo lỗi", "báo lỗi"]].filter(Boolean) };
+    return { h: P(`Mình làm được mấy việc này nè:`) + `<ul><li>Tìm truyện: nhắn <i>tìm</i> kèm tên truyện</li><li>Gợi ý truyện, có thể theo thể loại</li><li>Chỉ các chương mới và truyện bạn đang đọc dở</li><li>Hướng dẫn: đánh dấu chỗ đọc, Thư viện, bình luận, cỡ chữ${acct() ? ", tài khoản" : ""}${gameOn() ? ", Tu luyện" : ""}</li><li>Bói vui, kể chuyện cười, oẳn tù tì, đoán số</li></ul>`, c: [["Cách đánh dấu chỗ đọc", "đánh dấu"], ["Thư viện", "thư viện"], ["Đổi cỡ chữ", "cỡ chữ"], ["Bình luận", "bình luận"], acct() && ["Tài khoản", "tài khoản"], gameOn() && ["Tu luyện", "tu luyện"], ["Báo lỗi", "báo lỗi"]].filter(Boolean) };
   }
   const RPS = [["keo", "Kéo"], ["bua", "Búa"], ["bao", "Bao"]];
   function playGame(t) {
@@ -415,36 +408,36 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
       const u = RPS.findIndex(([k]) => has(t, [k])); if (u < 0) return { h: P("Bạn chọn Kéo, Búa hay Bao nè?"), c: rpsChips() };
       const k = Math.floor(Math.random() * 3), d = (u - k + 3) % 3;
       game.s = game.s || [0, 0]; if (d === 1) game.s[0]++; if (d === 2) game.s[1]++;
-      return { mood: d === 0 ? "thinking" : d === 1 ? "error" : "happy", h: P(`Bạn ra <b>${RPS[u][1]}</b>, mình ra <b>${RPS[k][1]}</b>. ` + (d === 0 ? pick(["Hòa rồi! Tâm đầu ý hợp ghê.", "Hòa! Làm ván nữa không?"]) : d === 1 ? pick(["Bạn thắng rồi, mình phục!", "Á, thua mất tiêu.", "Bạn giỏi ghê!"]) : pick(["Mình thắng nha! Hihi.", "Kiku thắng! Ván sau nhường bạn... chắc vậy."]))) + P(`Tỷ số: bạn ${game.s[0]}, ${esc(NAME())} ${game.s[1]}.`), c: [...rpsChips(), ["Thôi không chơi", "thôi"]] };
+      return { mood: d === 2 ? "happy" : "", h: P(`Bạn ra <b>${RPS[u][1]}</b>, mình ra <b>${RPS[k][1]}</b>. ` + (d === 0 ? pick(["Hòa rồi! Tâm đầu ý hợp ghê.", "Hòa! Làm ván nữa không?"]) : d === 1 ? pick(["Bạn thắng rồi, mình phục!", "Á, thua mất tiêu.", "Bạn giỏi ghê!"]) : pick(["Mình thắng nha! Hihi.", "Seirin thắng! Ván sau nhường bạn... chắc vậy."]))) + P(`Tỷ số: bạn ${game.s[0]}, ${esc(NAME())} ${game.s[1]}.`), c: [...rpsChips(), ["Thôi không chơi", "thôi"]] };
     }
     if (game.g === "num") {
       const m = /\d+/.exec(t); if (!m) return { h: P("Nhắn một số từ 1 đến 100 nha. Muốn dừng thì nhắn <i>thôi</i>."), c: [["Thôi không chơi", "thôi"]] };
       const x = +m[0]; game.n++;
       if (x === game.v) { const n = game.n; game = null; return { mood: "happy", h: P(`Đúng rồi, là <b>${x}</b>! Bạn đoán ${n} lần. ${n <= 5 ? "Đỉnh thật đó!" : n <= 8 ? "Giỏi lắm!" : "Kiên trì ghê!"}`), c: [["Chơi lại", "đoán số"], ["Oẳn tù tì", "oẳn tù tì"]] } }
-      return { mood: "thinking", h: P(`${x} hả? Số của mình <b>${x < game.v ? "lớn hơn" : "nhỏ hơn"}</b> nha. ` + (game.n >= 7 ? `Gợi ý: số đó ${game.v % 2 ? "lẻ" : "chẵn"}.` : "")), c: [["Thôi không chơi", "thôi"]] };
+      return { h: P(`${x} hả? Số của mình <b>${x < game.v ? "lớn hơn" : "nhỏ hơn"}</b> nha. ` + (game.n >= 7 ? `Gợi ý: số đó ${game.v % 2 ? "lẻ" : "chẵn"}.` : "")), c: [["Thôi không chơi", "thôi"]] };
     }
   }
   const rpsChips = () => RPS.map(([k, l]) => [l, l.toLowerCase()]);
   const SMALL = [
     [["muon chet", "tu tu", "khong muon song", "tu sat", "ket lieu", "chan song", "tu hai"], () => ({ strong: 1, h: P("Nghe bạn nói vậy mình lo lắm. Mình chỉ là trợ lý nhỏ của một web truyện nên không giúp được nhiều, nhưng bạn không phải chịu một mình đâu.") + P("Hãy nói chuyện ngay với một người bạn tin tưởng: người nhà, bạn bè hoặc thầy cô. Nếu bạn đang gặp nguy hiểm, hãy gọi cấp cứu <b>115</b> ngay nhé."), c: [] })],
-    [["ban la ai", "ten gi", "ten ban", "la ai vay", "gioi thieu ban than", "ban ten"], () => P(`Mình là <b>${esc(NAME())}</b>, thủ thư nhỏ của web này. Mình thích sách, hoa cúc và kính lúp, nhiệm vụ là giúp bạn tìm truyện hay và đọc vui hơn.`) + P("Mình không phải người thật đâu, nên chuyện quan trọng bạn nhớ hỏi người thật nha.")],
+    [["ban la ai", "ten gi", "ten ban", "la ai vay", "gioi thieu ban than", "ban ten"], () => P(`Mình là <b>${esc(NAME())}</b>, thủ thư tinh tú của Kenrori. Tên mình viết là 星鈴, nghĩa là tiếng chuông tinh tú. Mình thích sách và bầu trời đêm, nhiệm vụ là giúp bạn tìm truyện hay và đọc vui hơn.`) + P("Mình không phải người thật đâu, nên chuyện quan trọng bạn nhớ hỏi người thật nha.")],
     [["bao nhieu tuoi", "may tuoi"], () => P("Tuổi của thủ thư là bí mật! Chỉ biết là mình đã đọc nhiều hơn số trang mà bạn tưởng.")],
-    [["so thich", "thich gi", "thich doc gi", "thich mau gi", "thich an gi"], () => P(pick(["Mình thích đọc light novel buổi tối, uống trà gừng và sắp sách theo màu bìa.", "Mình thích hoa cúc, mùi giấy mới, và mấy chương có plot twist."]))],
+    [["so thich", "thich gi", "thich doc gi", "thich mau gi", "thich an gi"], () => P(pick(["Mình thích đọc light novel buổi tối, uống trà gừng và sắp sách theo màu bìa.", "Mình thích ngắm sao, mùi giấy mới, và mấy chương có plot twist."]))],
     [["cam on", "thank", "thanks", "tks", "camon", "cam on nha", "cam on ban"], () => P(pick(["Không có chi! Đọc vui nha.", "Hihi, giúp được bạn là mình vui rồi.", "Có gì cứ gọi mình nha."]))],
     [["de thuong", "cute", "xinh", "dang yeu", "gioi qua", "thong minh", "dep qua", "kute"], () => P(pick(["Ơ... được khen ngại quá đi. Cảm ơn bạn nha!", "Hihi, bạn cũng dễ thương lắm đó.", "Khen nữa là mình đỏ mặt luôn đó."]))],
-    [["yeu ban", "yeu kiku", "nguoi yeu", "crush", "lay kiku", "cuoi kiku", "thich ban", "yeu em"], () => P(pick(["Mình quý bạn lắm, nhưng tình yêu đích thực của mình là... sách! Để mình tìm cho bạn một bộ romcom thay nha.", "Ơ kìa, mình chỉ là thủ thư thôi mà. Nhưng mình luôn ở đây khi bạn cần tìm truyện đó."])), [["Gợi ý romcom", "gợi ý truyện tình cảm"]]],
+    [["yeu ban", "yeu seirin", "nguoi yeu", "crush", "lay seirin", "cuoi seirin", "thich ban", "yeu em"], () => P(pick(["Mình quý bạn lắm, nhưng tình yêu đích thực của mình là... sách! Để mình tìm cho bạn một bộ romcom thay nha.", "Ơ kìa, mình chỉ là thủ thư thôi mà. Nhưng mình luôn ở đây khi bạn cần tìm truyện đó."])), [["Gợi ý romcom", "gợi ý truyện tình cảm"]]],
     [["ngu ngoc", "do ngu", "ngu the", "dot qua", "do ngoc", "im di", "vo dung", "phien qua"], () => P(pick(["Hu, mình sẽ cố gắng hơn. Bạn nói rõ hơn một chút được không?", "Mình còn đang học mà. Bạn thử hỏi cách khác xem nha."]))],
     [["buon", "chan", "met", "stress", "co don", "khoc", "that tinh", "ap luc", "so qua"], () => ({ h: P(pick(["Ôm bạn một cái nè. Hôm nay vất vả rồi.", "Mệt thì nghỉ một chút nha, không sao đâu.", "Có mình ở đây nghe bạn nè."])) + P("Muốn mình kể chuyện cười, hay tìm một bộ truyện nhẹ nhàng để đọc cho thư giãn?"), c: [["Kể chuyện cười", "kể chuyện cười"], ["Truyện nhẹ nhàng", "gợi ý truyện slice of life"], ["Chơi trò chơi", "chơi trò chơi"]] })],
     [["tam biet", "bye", "di ngu", "ngu ngon", "bai bai", "gap lai sau", "pp", "di ngu day"], () => P(pick(["Tạm biệt nha! Đọc vui và ngủ ngon.", "Bye bye, mai gặp lại nha!", "Đi ngủ sớm nha, truyện vẫn ở đây chờ bạn."]))],
     [["may gio", "bay gio la", "hom nay ngay", "ngay may", "thu may", "hom nay la"], () => { const d = new Date(); return P(`Bây giờ là ${d.getHours()} giờ ${String(d.getMinutes()).padStart(2, "0")}, ${["Chủ nhật", "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy"][d.getDay()]} ngày ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}.` + (d.getHours() >= 23 || d.getHours() < 5 ? " Khuya rồi, đọc thêm một chương rồi ngủ nha." : "")) }],
-    [["chao", "hello", "hi", "xin chao", "alo", "helo", "hey", "yo", "chao ban", "chao kiku", "hii"], () => P(pick([`${hiWord()}! Hôm nay đọc gì nè?`, "Chào bạn! Mình giúp gì được nè?", "Hế lô! Mình đang chờ bạn đó."]))]
+    [["chao", "hello", "hi", "xin chao", "alo", "helo", "hey", "yo", "chao ban", "chao seirin", "hii"], () => P(pick([`${hiWord()}! Hôm nay đọc gì nè?`, "Chào bạn! Mình giúp gì được nè?", "Hế lô! Mình đang chờ bạn đó."]))]
   ];
-  const SMM = { "ban la ai": "happy", "bao nhieu tuoi": "happy", "so thich": "happy", "cam on": "happy", "de thuong": "happy", "yeu ban": "happy", "ngu ngoc": "error", "buon": "thinking", "tam biet": "rest", "chao": "happy" };
+  const SMM = { "ban la ai": "welcome", "so thich": "happy", "cam on": "happy", "de thuong": "happy", "ngu ngoc": "error", "tam biet": "welcome", "chao": "welcome" };
   function local(raw) {
     const t = N(raw), nm = N(NAME());
     if (game) { const r = playGame(t); if (r) return { ...r, strong: 1 } }
     const R = (h, c, strong = 1) => typeof h === "object" ? { strong, ...h } : { h, c, strong };
-    if (has(t, ["thay do", "doi do", "trang phuc", "quan ao", "dong phuc", "mac do", "mac gi", "tu do", "phu kien", "doi vay"])) return { h: P("Mở tủ đồ nè! Chọn giúp mình bộ nào đẹp nha."), strong: 1, ward: 1, mood: "happy" };
+    if (has(t, ["thay do", "doi do", "trang phuc", "quan ao", "dong phuc", "mac do", "mac gi", "tu do", "phu kien", "doi vay"])) return R(P("Bộ váy này là đồng phục thủ thư của mình, nên mình mặc hoài luôn. Cảm ơn bạn đã để ý nha."));
     for (const [k, f] of SMALL.slice(0, 1)) if (has(t, k)) return { ...R(f(t)), mood: "idle" };
     // Gõ đúng tên một bộ truyện thì đưa bộ đó ra trước
     const ex = seriesAll().filter(x => { const n = N(x.s.title); return n.length >= 4 && (" " + t + " ").includes(" " + n + " ") });
@@ -465,9 +458,9 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
     if (!/^(tim|kiem|tra)\b/.test(t)) for (const [k, f, c] of SMALL) if (has(t, k)) return { mood: SMM[k[0]], ...R(f(t), c, 0) };
     const m = /^(tim|kiem|tra|co bo|co truyen|truyen)\b/.test(t) || t.split(" ").length <= 6 ? searchS(raw) : [];
     if (m.length) return R({ work: 1, h: P(m.length > 1 ? "Mình tìm được mấy bộ này:" : "Có phải bộ này không?") + sList(m.map(({ k, s }) => sCard(k, s, `${fmtOfK(k, s)}, ${s.chapters.length} chương${s.status ? ", " + esc(s.status.toLowerCase()) : ""}`))) });
-    if (/^(tim|kiem)\b/.test(t)) return R({ h: P(`Mình chưa thấy bộ nào tên như vậy. Bạn thử gõ ít chữ hơn, hoặc vào <a href="#tim-kiem">Tìm truyện</a> để lọc nha.`), c: [["Gợi ý cho mình", "gợi ý truyện"]], work: 1, mood: "error" });
+    if (/^(tim|kiem)\b/.test(t)) return R({ h: P(`Mình chưa thấy bộ nào tên như vậy. Bạn thử gõ ít chữ hơn, hoặc vào <a href="#tim-kiem">Tìm truyện</a> để lọc nha.`), c: [["Gợi ý cho mình", "gợi ý truyện"]], mood: "confused" });
     for (const [k, f, c] of SMALL) if (has(t, k)) return { mood: SMM[k[0]], ...R(f(t), c, 0) };
-    if (t === nm || t === "kiku") return R(P(pick(["Dạ, mình đây!", "Gọi mình hả? Có mình nè!"])), null, 0);
+    if (t === nm || t === "sei" || t === "rin") return R(P(pick(["Dạ, mình đây!", "Gọi mình hả? Có mình nè!"])), null, 0);
     return null;
   }
   function fallback(raw) {
@@ -494,58 +487,40 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk-halo{animation:kkhalo 3.2s
 
   async function ask(text, shown) {
     if (busy) return; busy = true; hideSay();
-    if (wardOn) showWard(false, true);
-    add("u", esc(shown || text)); HIST.push({ r: "u", t: text.slice(0, 300) }); lastAct = Date.now(); setMood("thinking", 15000);
+    add("u", esc(shown || text)); HIST.push({ r: "u", t: text.slice(0, 300) }); wake();
     try {
       let r = local(text);
       const can = aiCan();
       if (r && r.strong) {
-        let tm = await typing(350 + Math.random() * 300);
-        if (r.work) { setMood("working", 15000); await new Promise(z => setTimeout(z, 550 + Math.random() * 350)) }
-        tm.remove(); bot(r); feel(r); if (r.ward) setTimeout(() => showWard(true), 350); return
+        bot(r); feel(r); return
       }
       if (can === "ok") {
-        const tm = await typing(); setMood("working", 30000); let x;
+        const tm = typing(); SEI.task("chat", "thinking"); let x;
         try { x = await aiAsk(text) } catch (e) { x = { error: "net" } }
-        tm.remove();
-        if (x && x.reply) { aiLeft = x.left; sub(); const h = md(x.reply); bot({ h, t: x.reply.slice(0, 400) }); setMood(/<a /.test(h) ? "happy" : "idle"); return }
+        tm.remove(); SEI.task("chat");
+        if (x && x.reply) { aiLeft = x.left; sub(); const h = md(x.reply); bot({ h, t: x.reply.slice(0, 400) }); return }
         const why = { limit: `Hôm nay bạn trò chuyện với mình nhiều quá rồi, mình hơi mệt. Mai nói tiếp nha!`, busy: "Hôm nay nhiều người hỏi mình quá, mình tạm trả lời kiểu đơn giản thôi nha.", banned: "Tài khoản của bạn đang bị khóa nên mình không trả lời bằng AI được.", login: "" }[x && x.error];
-        const fb = r || fallback(text); if (why) fb.h = P(why) + fb.h; bot(fb); setMood(r ? (r.mood || "idle") : "error"); return;
+        const fb = r || fallback(text); if (why) fb.h = P(why) + fb.h; bot(fb); SEI.flash(r ? r.mood || "idle" : "error"); return;
       }
-      const tm = await typing(350 + Math.random() * 400); tm.remove(); bot(r || fallback(text)); r ? feel(r) : setMood("error");
+      bot(r || fallback(text)); feel(r || { mood: "confused" });
     } finally { busy = false }
   }
   function sub() { const s = panel.querySelector(".kk-sub"); if (s && aiLeft != null) s.textContent = `Còn ${aiLeft} lượt trò chuyện AI hôm nay` }
 
-  /* ---------- Tủ đồ ---------- */
-  function showWard(v, quiet) {
-    wardOn = v; panel.querySelector("[data-k=ward]").setAttribute("aria-pressed", v);
-    log.hidden = v; chips.hidden = v; form.hidden = v; ward.hidden = !v;
-    if (v) { preload(); const o0 = curO().id, a0 = curA(); ward.dataset.o0 = o0; ward.dataset.a0 = a0; drawWard(); ward.scrollTop = 0 }
-    else if (!quiet && (ward.dataset.o0 !== curO().id || ward.dataset.a0 !== curA())) bot(P(pick([`Bộ <b>${esc(curO().n)}</b> này đẹp ghê! Cảm ơn bạn đã chọn cho mình.`, `Mặc <b>${esc(curO().n)}</b> nè, hợp không bạn?`, "Thay đồ xong rồi! Giờ đi đọc truyện tiếp thôi."]))), setTimeout(() => setMood("happy"), 30);
-    else scrollLog();
-  }
-  function drawWard() {
-    const o = curO(), a = curA(), L = OUT();
-    ward.innerHTML = `<div class="kk-st"><div class="kk-wn"><b>${esc(o.n)}</b><small>${esc(o.d || "")}</small></div><span class="kk-fig">${figHtml(o, a)}</span><span class="kk-burst">${Array.from({ length: 8 }, (_, i) => { const g = i / 8 * 6.283; return `<i style="--x:${Math.round(Math.cos(g) * 80)}px;--y:${Math.round(Math.sin(g) * 70)}px"></i>` }).join("")}</span></div>
-<h4>Bộ đồ</h4><div class="kk-og">${L.map(x => `<button type="button" class="kk-o" data-o="${esc(x.id)}" aria-pressed="${x.id === o.id}"><span><img src="${esc(x.src)}" alt="" loading="lazy"></span>${esc(x.n)}</button>`).join("")}</div>
-<h4>Phụ kiện</h4><div class="kk-ag">${ACCS.map(([k, n]) => `<button type="button" class="kk-c" data-a="${k}" aria-pressed="${k === a}"${o.acc || !k ? "" : " disabled title=\"Bộ đồ này không đội phụ kiện được\""}>${n}</button>`).join("")}</div>
-<div class="kk-wb"><button type="button" data-done>Xong</button></div>`;
-    ward.onclick = e => {
-      const b = e.target.closest("[data-o],[data-a],[data-done]"); if (!b || b.disabled) return;
-      if (b.dataset.done != null) return showWard(false);
-      if (b.dataset.o) ls.set("kk_o", b.dataset.o); else b.dataset.a ? ls.set("kk_a", b.dataset.a) : ls.del("kk_a");
-      const y = ward.scrollTop; drawWard(); ward.scrollTop = y; mood = "idle"; preload(); refreshFig();
-      const f = ward.querySelector(".kk-st .kk-fig"); if (motionOk()) { f.classList.add("poof") }
-    };
-  }
-
   /* ---------- Khởi động ---------- */
-  window.KIKU = { miss: i => miss(i), open: () => toggle(true), ask: t => { toggle(true); ask(t) }, sync: syncMode, refresh: () => { refreshFig() } };
+  const wake = () => { lastAct = Date.now(); if (asleep) { asleep = false; update() } };
+  window.SEIRIN = { states: STATES, open: () => toggle(true), ask: t => { toggle(true); ask(t) }, place, state: () => shown };
   if (!CFG().on) return;
-  mount(); setMood(baseMood());
-  // Đêm khuya (23 giờ tới 5 giờ), để yên hơn 2 phút thì Kiku ngủ gật
-  ["pointerdown", "keydown", "scroll"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); if (mood === "rest" && !ls.get("kk_min")) setMood("idle") }, { passive: true }));
-  setInterval(() => { const h = new Date().getHours(); if ((h >= 23 || h < 5) && !open && mood === "idle" && Date.now() - lastAct > 120000) setMood("rest", 2e9) }, 30000);
-  new MutationObserver(syncMode).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  mount(); place();
+  // Mở trang thì chào một lần mỗi phiên. Vào thẳng chương truyện hoặc đang có việc thì thôi
+  if (base() === "idle" && !ss.get("kk_hi")) { ss.set("kk_hi", "1"); SEI.flash("welcome", 3500) }
+  ["pointerdown", "keydown", "scroll", "pointermove"].forEach(ev => addEventListener(ev, wake, { passive: true }));
+  setInterval(() => { if (!asleep && !open && !document.hidden && Date.now() - lastAct > SLEEP) { asleep = true; update() } }, 15000);
+  // Viết truyện, viết bài: chỉ khi người dùng đang gõ trong khung soạn thảo
+  let wt = 0; addEventListener("input", e => { if (!e.target.closest?.(".stce,.ble")) return; if (!tasks.viet) SEI.task("viet", "typing"); clearTimeout(wt); wt = setTimeout(() => SEI.task("viet"), 2500) }, true);
+  const field = e => !!e && e.matches?.("textarea,[contenteditable=true],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button])");
+  addEventListener("focusin", e => document.body.classList.toggle("kk-key", field(e.target))); addEventListener("focusout", () => setTimeout(() => document.body.classList.toggle("kk-key", field(document.activeElement)), 60));
+  let was = ""; new MutationObserver(() => { const n = document.body.classList.contains("rdg") + "|" + document.body.classList.contains("kk-min"); if (n !== was) { was = n; syncMode(); update(); dodgeSoon(400) } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(place).observe($("#app"), { childList: true });
+  matchMedia("(max-width: 700px)").addEventListener("change", () => setMin(isMin(), true));
 })();

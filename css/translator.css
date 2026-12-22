@@ -5,13 +5,11 @@
 .ktr summary{cursor:pointer;font-weight:600}
 .ktr :is(button,a,summary):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
-/* Bảng điều khiển: Kiku báo tình trạng, bộ đang dịch, ba bước */
+/* Bảng điều khiển: Seirin và tình trạng, bộ đang dịch, ba bước */
 .ktr-top{--hud:color-mix(in srgb,var(--ac) 26%,var(--s1));position:relative;display:grid;grid-template:"face head chips" auto "face proj steps" auto "form form form" auto "more more more" auto/auto minmax(0,1fr) auto;gap:0 20px;margin-top:4px;padding:14px 18px 16px;border:1px solid color-mix(in srgb,var(--ac) 38%,var(--bd));border-radius:24px;background:linear-gradient(100deg,var(--hud),var(--s1) 58%)}
 .ktr-top::before{content:"";position:absolute;inset:0;border-radius:23px;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 60%,transparent) 1.4px,transparent 1.8px) 0 0/11px 11px;-webkit-mask:linear-gradient(105deg,#000,transparent 34%);mask:linear-gradient(105deg,#000,transparent 34%);opacity:.5;pointer-events:none}
 .ktr-top>*{position:relative}
-.ktr-face{grid-area:face;align-self:end;width:104px;height:92px;margin:0 0 2px;padding:0;border:0;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 80%,#fff),color-mix(in srgb,var(--ac) 45%,#2a1a55));box-shadow:0 0 0 3px var(--s1),0 0 0 5px color-mix(in srgb,var(--ac) 70%,transparent)}button.ktr-face{cursor:pointer}
-.ktr-face img{position:absolute;left:0;bottom:0;width:104px;height:118px;object-fit:cover;object-position:50% 100%;border-radius:0 0 20px 20px;transition:transform .25s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}button.ktr-face:hover img{transform:scale(1.05)}
-.ktr-face[data-m=working] img{animation:ktrbob 1.1s ease-in-out infinite alternate}@keyframes ktrbob{to{transform:translateY(-3px) rotate(-1.5deg)}}.ktr-face[data-m=happy] img{animation:ktrhop .5s cubic-bezier(.3,1.5,.5,1)}@keyframes ktrhop{40%{transform:translateY(-10px)}}
+.ktr-face{grid-area:face;align-self:end;width:104px;height:92px;margin:0 0 2px;border-radius:20px;background:linear-gradient(160deg,#d9c6ff,#7b5fd0);box-shadow:0 0 0 3px var(--s1),0 0 0 5px color-mix(in srgb,var(--ac) 70%,transparent)}
 .ktr-h{grid-area:head;display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;min-height:46px;min-width:0}.ktr-h h1{margin:0;font-size:1.5rem;font-weight:800;line-height:1.25}
 .ktr-back{display:grid;place-items:center;width:34px;height:40px;margin:0 -8px 0 -10px;border-radius:10px;color:var(--mu)}.ktr-back .ktr-i{width:22px;height:22px}.ktr-back:hover{color:var(--ac)}
 .ktr-say{display:inline-flex;align-items:center;gap:8px;margin:0;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--bg) 62%,transparent);font-size:.88rem;font-weight:600;line-height:1.5}.ktr-say i,.ktr-ai::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--pause)}.ktr-say[data-s=ok] i{background:var(--on)}.ktr-ai::before{display:none}
@@ -58,8 +56,7 @@
 .ktr .tdxest{margin:0;padding:0;border:0;background:none;font-size:inherit}.ktr .tdxest b{font-weight:600}.ktr #kd_p{display:block;text-align:left;font-size:inherit}.ktr #kd_p:empty,.ktr-nt:not(:has(>:not([hidden]):not(:empty))){display:none}.ktr .tdxfm{display:block;margin:0}.ktr .tdxfm:empty{display:none}
 #kd_failure{scroll-margin:calc(var(--top) + 12px) 0 150px;border-color:var(--pause)!important;border-radius:14px!important}
 
-/* Kiku đứng ở bảng điều khiển rồi nên không hiện thêm ở góc màn hình */
-body:has(.ktr) .kk{display:none!important}@media(max-width:760px){body:has(.ktr) #up{display:none!important}}
+@media(max-width:760px){body:has(.ktr) #up{display:none!important}}
 /* Chuyển chương */
 .ktr-chap{scroll-margin-top:calc(var(--top) + 10px);display:flex;align-items:center;gap:6px}.ktr-chap strong{flex:1;min-width:0;font-size:1.12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .ktr .ktr-chap .btn{display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border-radius:12px;background:var(--s1);color:var(--tx)}.ktr-chap .btn:disabled{opacity:.35}
@@ -139,7 +136,7 @@ body:has(.ktr) .kk{display:none!important}@media(max-width:760px){body:has(.ktr)
 }
 @media(max-width:760px){
  .tdx.ktr{gap:14px}.ktr-top{grid-template:"face head chips" auto "proj proj proj" auto "steps steps steps" auto "form form form" auto "more more more" auto/auto minmax(0,1fr) auto;gap:0 12px;margin-top:-10px;padding:14px 12px 12px;border-radius:20px}.ktr-top::before{border-radius:19px}
- .ktr-face{width:66px;height:58px;border-radius:15px;box-shadow:0 0 0 2px var(--s1),0 0 0 3.5px color-mix(in srgb,var(--ac) 70%,transparent)}.ktr-face img{width:66px;height:76px;border-radius:0 0 15px 15px}
+ .ktr-face{width:66px;height:58px;border-radius:15px;box-shadow:0 0 0 2px var(--s1),0 0 0 3.5px color-mix(in srgb,var(--ac) 70%,transparent)}
  .ktr-h{gap:2px 0;min-height:0}.ktr-h h1{font-size:min(1.24rem,6vw);white-space:nowrap}.ktr-back{width:28px;height:32px;margin:0 0 0 -8px}.ktr-say{max-width:100%;padding:1px 10px 1px 8px;font-size:.8rem}.ktr-say span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .ktr-ai,.ktr-chip span,.ktr-bar .tdxpjr .btn span,.ktr .tdxch #kd_n{display:none}.ktr-chip{position:relative;width:46px;min-height:46px;justify-content:center;padding:0}.ktr-chip .ktr-nc{position:absolute;top:-6px;right:-6px;min-width:20px;padding:0 5px;font-size:.72rem;line-height:20px}
  .ktr-bar .tdxpjr{margin-top:14px}.ktr-bar .tdxpjs{flex:1 1 0}.ktr-bar .tdxpjr .btn{width:46px;padding:0;justify-content:center}
@@ -161,5 +158,5 @@ body:has(.ktr) .kk{display:none!important}@media(max-width:760px){body:has(.ktr)
  .ktr-check,.ktr #kd_rvw,.ktr-book{padding:14px;border-radius:14px}.ktr-book .tdxbl{max-height:38dvh}.ktr :is(.ktr-row textarea,#kd_rvw :is(textarea,select,input)),.ktr-p :is(select,textarea,input:not([type=checkbox]):not(.tdxdec)){font-size:16px!important}
  .ktr-p{padding:16px 16px 28px}.ktr-drh{padding:10px 8px 2px 16px}.ktr-drn{top:56px;padding:4px 12px 10px}
 }
-@media(prefers-reduced-motion:reduce){.ktr-dr[open],.ktr-face img{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.ktr-dr[open]{animation:none}}
 @media(max-width:350px){.ktr-h h1{font-size:16.5px}.ktr-nm{display:none}.ktr-nav button{gap:4px;padding-right:4px}.ktr-nav i{width:24px;background:none!important}}

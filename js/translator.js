@@ -33,20 +33,19 @@ window.KTranslator = function(root, api) {
   const unwrap = (box, into) => { for (const child of [...box.childNodes]) if (child.nodeName !== "SUMMARY") into.append(child); box.remove() };
   root.classList.add("ktr");
 
-  /* ----- Bảng điều khiển đầu trang: Kiku báo tình trạng, bộ đang dịch, ba bước ----- */
+  /* ----- Bảng điều khiển đầu trang: Seirin và tình trạng, bộ đang dịch, ba bước ----- */
   $(".tdxh").remove();
   const chip = (cls, id, icon, text) => '<button type="button" class="ktr-chip '+cls+'" data-kd-open="'+id+'" aria-label="'+text+'">'+svg(ICON[icon])+'<span>'+text+'</span>'+(id === "names" ? '<b class="ktr-nc"></b>' : "")+'</button>';
-  // Web bật trợ lý Kiku thì bấm vào hình để trò chuyện, tắt thì chỉ là hình báo tình trạng
-  const kiku = typeof DATA !== "undefined" && DATA.site?.kiku?.on !== false, pic = '<img alt="" width="200" height="200">';
+  // Chỗ đứng của Seirin: js/seirin.js dời nhân vật ở góc màn hình vào đây, bấm vào là trò chuyện. Tắt hoặc ẩn Seirin thì không chừa chỗ
+  const mascot = typeof DATA === "undefined" || DATA.site?.seirin?.on !== false;
   const top = html("header","ktr-top",
-    (kiku ? '<button type="button" class="ktr-face" aria-label="Hỏi Kiku" title="Hỏi Kiku">'+pic+'</button>' : '<div class="ktr-face">'+pic+'</div>')+
+    (mascot ? '<div class="ktr-face" data-seirin></div>' : "")+
     '<div class="ktr-h"><a class="ktr-back" href="#cong-cu" aria-label="Về Công cụ">'+svg(ICON.back)+'</a><h1>Dịch truyện</h1><p class="ktr-say"><i></i><span></span></p></div>'+
     '<div class="ktr-chips">'+chip("ktr-ai","key","ai","")+chip("ktr-nm","names","name","Tên riêng")+chip("ktr-st","style","set","Cài đặt")+'</div>');
   const bar = $("#kd_pjw"); bar.className = "ktr-bar"; root.append(top); top.append(bar);
   $("#kd_pjx").prepend($("#kd_pjm"));
   for (const [id,icon,text] of [["#kd_pjn","plus","Dự án mới"],["#kd_pjq","more","Quản lý"]]) { bar.querySelector(id).innerHTML = svg(ICON[icon])+"<span>"+text+"</span>"; bar.querySelector(id).setAttribute("aria-label",text) }
   { const label = top.querySelector(".tdxpjs"); label.firstChild.replaceWith(html("span","ktr-bk",svg(ICON.book))); label.lastChild.setAttribute("aria-label","Bộ đang dịch") }
-  if (kiku) top.querySelector(".ktr-face").onclick = e => { e.stopPropagation(); window.KIKU?.open?.() }; // Kiku tự đóng khi có cú bấm bên ngoài khung
 
   /* ----- Bảng Cài đặt: mở cạnh màn hình trên máy tính, kéo từ dưới lên trên điện thoại ----- */
   const drawer = html("dialog","ktr-dr",'<div class="ktr-drh"><h2 id="ktr-drt">Cài đặt dịch</h2><button type="button" class="ktr-x" aria-label="Đóng cài đặt">'+svg(ICON.close)+'</button></div><div class="ktr-drn" role="tablist" aria-label="Nhóm cài đặt"></div>');
@@ -118,25 +117,23 @@ window.KTranslator = function(root, api) {
     '<div class="ktr-kb"><button type="button" class="btn pri" data-kd-open="key">'+svg(ICON.key)+'Cài khóa AI</button></div>');
   if (api.fast) keyCard.lastChild.append(deco(button("Dịch nhanh trên máy",()=>{ engine.value = "fast"; engine.dispatchEvent(new Event("change",{bubbles:true})); input.focus() }),"bolt"));
   const chipAI = top.querySelector(".ktr-ai"), namesTotal = root.getElementsByClassName("ktr-nc");
-  const portrait = top.querySelector(".ktr-face"), say = top.querySelector(".ktr-say");
+  const say = top.querySelector(".ktr-say");
   let done = false; // vừa dịch xong và chưa sửa gì thêm
-  function mood(face, text) {
-    if (portrait.dataset.m !== face) { portrait.dataset.m = face; portrait.firstChild.src = "img/cong-cu/kiku-"+face+".webp" }
-    say.lastChild.textContent = text;
-  }
+  // Chữ báo tình trạng, kèm dáng của Seirin. Dáng chỉ đi theo việc thật: đang chạy, xong, lỗi
+  function mood(pose, text) { say.lastChild.textContent = text; if (root.isConnected) window.SEI?.task("dich",pose) }
   function status() {
     const fast = engine.value === "fast", name = api.provider(), ready = fast || !!name;
     chipAI.dataset.s = say.dataset.s = ready ? "ok" : "no";
     chipAI.children[1].textContent = fast ? "Dịch trên máy" : name || "Chưa có khóa AI";
     chipAI.setAttribute("aria-label",(fast ? "Đang dịch nhanh trên máy" : name ? "Đang dùng "+name : "Chưa có khóa AI")+", mở cài đặt AI");
-    keyCard.hidden = ready;
+    keyCard.hidden = ready; if (!$("#kd_failure").hidden && !locked) say.dataset.s = "no";
     for (const b of namesTotal) b.textContent = parseInt($("#kd_glc").textContent) || "";
-    if (locked) mood("working",mode === "edit" ? "Đang rà soát" : "Đang dịch");
+    if (locked) mood(mode === "edit" ? "thinking" : "typing",mode === "edit" ? "Đang rà soát" : "Đang dịch");
     else if (!$("#kd_failure").hidden) mood("error","Dịch bị gián đoạn");
-    else if (!ready) mood("thinking","Cần khóa AI");
+    else if (!ready) mood("","Cần khóa AI");
     else if (done) mood("happy","Dịch xong rồi");
-    else if (mode !== "translate") mood("thinking",mode === "edit" ? "Đang biên tập" : "Đang duyệt");
-    else mood("idle",(fast ? "Máy của bạn" : name)+" sẵn sàng");
+    else if (mode !== "translate") mood("",mode === "edit" ? "Đang biên tập" : "Đang duyệt");
+    else mood("",(fast ? "Máy của bạn" : name)+" sẵn sàng");
   }
   engine.addEventListener("change",status);
   const watch = new MutationObserver(status);
@@ -207,6 +204,7 @@ window.KTranslator = function(root, api) {
   if (report) grid.after(report);
   workspace.append(chapter,area);
   root.replaceChildren(top,keyCard,workspace,spare,drawer);
+  window.SEIRIN?.place?.();
   let filter = 0, previous, page = 0;
   const buttons = new Map();
   [["translate","Dịch","trans"],["edit","Biên tập","pen"],["check","Duyệt","check"]].forEach(([id,label,icon])=>{

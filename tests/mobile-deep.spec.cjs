@@ -18,7 +18,7 @@ const secondText = 'NỘI DUNG CHƯƠNG HAI\n\n' + firstText;
 const lastText = 'NỘI DUNG CHƯƠNG CUỐI\n\n' + firstText;
 const fixture = {
   tips: [], links: [], guides: [], videos: [], projects: [],
-  site: { tcap: false, kiku: { on: false }, game: false, cmt: 'off', noEpub: true },
+  site: { tcap: false, seirin: { on: false }, game: false, cmt: 'off', noEpub: true },
   novels: [{
     slug: NOVEL, title: NOVEL_TITLE, orig: '風の物語', author: 'Tác giả kiểm thử',
     format: 'Light Novel', status: 'Đang dịch', genres: ['Fantasy'], country: 'jp',

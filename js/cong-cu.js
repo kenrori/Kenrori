@@ -9,22 +9,24 @@
   const S = {
     up: '<path d="M4 14v6h6M20 10V4h-6M20 4l-7 7M4 20l7-7"/>', zip: '<path d="M4 9h6V3M20 15h-6v6M10 9 3 2M14 15l7 7"/>', trans: I.trans, img: I.img, x: '<path d="M6 6l12 12M18 6 6 18"/>', dl: I.dl, plus: I.plus, eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
   };
-  // Nhân vật là Kiku, linh vật của web. Tranh "phong-truoc" cỡ 168 × 90, "phong-sau" là chính nó qua công cụ phóng 4 lần
-  const IMG = "img/cong-cu/";
+  // Nhân vật trong tranh là Seirin, dùng thẳng ảnh gốc của bộ kit (docs/SEIRIN_CANON.md). "phong-truoc" là ảnh đó thu nhỏ còn 72 điểm ảnh
+  const IMG = "img/cong-cu/", SE = "img/seirin/seirin-";
   const T = [
-    { id: "phong-anh", t: "Phóng to ảnh", icon: S.up, pick: "Chọn ảnh", art: `<span class="bc-a up" aria-hidden="true"><img src="${IMG}phong-sau.webp" alt="" width="672" height="360"><img src="${IMG}phong-truoc.webp" alt="" width="168" height="90"><i></i></span>`, mount: mUp },
-    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", icon: S.zip, pick: "Chọn ảnh", many: true, art: `<span class="bc-a zip" aria-hidden="true">${["PNG", "JPG", "WebP"].map(n => `<span><img src="img/kiku/cu-happy.webp" alt="" width="375" height="415"><b>${n}</b></span>`).join("")}</span>`, mount: mZip }
+    { id: "phong-anh", t: "Phóng to ảnh", icon: S.up, pick: "Chọn ảnh", art: `<span class="bc-a up" aria-hidden="true"><img src="${SE}idle.webp" alt="" width="362" height="362"><img src="${IMG}phong-truoc.webp" alt="" width="72" height="72"><i></i></span>`, mount: mUp },
+    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", icon: S.zip, pick: "Chọn ảnh", many: true, art: `<span class="bc-a zip" aria-hidden="true">${["PNG", "JPG", "WebP"].map(n => `<span><img src="${SE}happy.webp" alt="" width="362" height="362"><b>${n}</b></span>`).join("")}</span>`, mount: mZip }
   ];
-  // Hai trang mở đôi, dòng gốc và dòng dịch đi thành cặp (câu mẫu tự viết)
-  const PAIR = [["雨が降っていた。", "Trời đang mưa."], ["アリスは傘を閉じて、静かにドアを開けた。", "Alice gập ô lại, khẽ khàng mở cửa."], ["「ただいま」", "“Em về rồi đây.”"]];
+  // Cuốn sách mở: trang gốc viết dọc như sách Nhật, trang dịch hiện dần từng câu (câu mẫu tự viết)
+  const PAIR = [["雨が降っていた。", "Trời đang mưa."], ["アリスは傘を閉じて、<br>静かにドアを開けた。", "Alice gập ô lại, khẽ khàng mở cửa."], ["「ただいま」", "“Em về rồi đây.”"]];
+  // Bướm phát sáng, cùng họa tiết với nắp máy của Seirin
+  const FLY = [1, 2, 3].map(n => `<svg class="bc-fly f${n}" viewBox="-20 -16 40 32" aria-hidden="true">${["", ' transform="scale(-1 1)"'].map(t => `<g${t}><g class="w"><path d="M1-1C4-14 16-17 18-10 19-4 10 1 1 1Z"/><path d="M1 1C9 1 14 5 11 10 8 14 2 9 1 2Z"/></g></g>`).join("")}<path class="b" d="M0-5V6"/></svg>`).join("");
   // Bộ đang dịch dở trên máy này, để quay lại làm tiếp bằng một lần bấm
   function doing() { try { const S = window.K26?.store || localStorage, a = JSON.parse(S.getItem("kd_pjs") || "[]"), p = a.find(x => x.id === S.getItem("kd_pj")); return p && p.t ? p : null } catch (e) { return null } }
-  let cur = null, pass = null, seq = 0;
+  let cur = null, pass = null, seq = 0, watch = 0;
   const css = () => { if (document.getElementById("ktcss")) return; const l = document.createElement("link"); l.id = "ktcss"; l.rel = "stylesheet"; l.href = "css/cong-cu.css" + (VER ? "?v=" + VER : ""); document.head.appendChild(l) };
   const size = b => b < 1000 ? b + " B" : b < 1e6 ? Math.round(b / 1e3).toLocaleString("vi-VN") + " KB" : (b / 1e6).toFixed(b < 1e7 ? 2 : 1).replace(".", ",") + " MB";
   const saveBlob = (b, n) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) };
 
-  function leave() { seq++; const c = cur; cur = null; try { c?.dispose() } catch (e) { } }
+  function leave() { seq++; clearInterval(watch); window.SEI?.task("anh"); const c = cur; cur = null; try { c?.dispose() } catch (e) { } }
   function send(id, files) { pass = { id, files }; location.hash = "#cong-cu/" + id }
   function mount(el, id) {
     css(); leave(); const t = T.find(x => x.id === id);
@@ -33,8 +35,8 @@
       el.innerHTML = `<header class="bc-h"><h1>Công cụ</h1></header>
 <div class="bc-g"><article class="bc-c big"><div class="bc-t"><h2><a href="#dich"><i class="bc-k">${ic(S.trans)}</i>Dịch truyện</a></h2>
 ${p ? `<p class="bc-go2"><b>${esc(p.name)}</b><span>${+p.d || 0}/${+p.t} chương</span><progress max="${+p.t}" value="${+p.d || 0}" aria-label="Tiến độ dịch"></progress></p>` : ""}<span class="btn pri" aria-hidden="true">${ic(I.play)}${p ? "Dịch tiếp" : "Bắt đầu dịch"}</span></div>
-<img class="bc-ki" src="img/kiku/cu-working.webp" alt="" width="418" height="414">
-<div class="bc-a tr" aria-hidden="true"><div><b>Bản gốc</b>${PAIR.map(x => `<span lang="ja">${x[0]}</span>`).join("")}</div><div><b>Bản dịch</b>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div></article>
+<img class="bc-ki" src="${SE}typing.webp" alt="" width="362" height="362">
+<div class="bc-a tr" aria-hidden="true"><div lang="ja">${PAIR.map(x => `<span>${x[0]}</span>`).join("")}</div><div>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div>${FLY}</article>
 ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}"><i class="bc-k">${ic(x.icon)}</i>${x.t}</a></h2><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
 <a class="bc-m" href="#tien-ich"><i class="bc-k">${ic(I.spark)}</i><b>Tiện ích</b>${ic('<path d="m9 6 6 6-6 6"/>')}</a>`;
       // Chọn hoặc thả ảnh ngay tại đây là vào thẳng công cụ, khỏi mở trang rồi mới chọn
@@ -59,7 +61,7 @@ ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t">
   }).catch(e => { upP = null; throw e });
   async function mUp(el, files, my) {
     el.innerHTML = '<p class="empty">Đang mở công cụ phóng ảnh...</p>';
-    try { await loadUp(); if (my !== seq) return; el.replaceChildren(); cur = KUpscaler.mount(el, { base: KUP, sendLabel: "Nén ảnh này cho nhẹ", onSend: (b, n) => send("nen-anh", [new File([b], n, { type: b.type })]) }); if (files?.[0]) cur.open(files[0]) }
+    try { await loadUp(); if (my !== seq) return; el.replaceChildren(); cur = KUpscaler.mount(el, { base: KUP, sendLabel: "Nén ảnh này cho nhẹ", onSend: (b, n) => send("nen-anh", [new File([b], n, { type: b.type })]) }); if (files?.[0]) cur.open(files[0]); const tool = cur; let was = false; watch = setInterval(() => { const on = !!tool.busy?.(); if (on !== was) { was = on; window.SEI?.task("anh", on ? "thinking" : "") } }, 400) }
     catch (e) { if (my !== seq) return; el.innerHTML = '<div class="bc-e"><b>Chưa mở được công cụ phóng ảnh</b><p>Có thể mạng đang chập chờn hoặc công cụ đang được cập nhật.</p><button type="button" class="btn">Thử lại</button></div>'; el.querySelector("button").onclick = () => mUp(el, files, my) }
   }
 
@@ -103,8 +105,9 @@ ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t">
       } finally { bm.close() }
     }
     async function go() {
-      const my = ++run; L.forEach(x => { x.out = x.err = null; if (x.ou) { URL.revokeObjectURL(x.ou); x.ou = "" } row(x) }); paint();
+      const my = ++run; if (L.length) window.SEI?.task("anh", "thinking"); L.forEach(x => { x.out = x.err = null; if (x.ou) { URL.revokeObjectURL(x.ou); x.ou = "" } row(x) }); paint();
       for (const x of L.slice()) { if (!L.includes(x)) continue; let r; try { r = await one(x) } catch (e) { r = { err: /decod|source|image/i.test(e.message) ? "Không mở được ảnh này" : e.message } } if (my !== run || dead) return; if (!L.includes(x)) continue; Object.assign(x, r); if (x.out) x.ou = URL.createObjectURL(x.out); row(x); paint() }
+      window.SEI?.task("anh"); if (L.length) window.SEI?.flash(L.some(x => x.out) ? "happy" : "error");
     }
     const soon = () => { clearTimeout(tm); run++; tm = setTimeout(go, 220) };
     function add(F) {
