@@ -19,7 +19,8 @@ for(const [width,big] of [[320,true],[390,false],[820,false],[1100,true],[1440,f
   await page.locator('.ktr-top [data-kd-open="style"]').click();
   for(const id of ['key','style','names','memory','log']){
     await page.locator('#ktr-t-'+id).click();await expect(page.locator('#ktr-p-'+id)).toBeVisible();
-    expect(await page.locator('.ktr-dr').evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(0);
+    // Nêu tên phần tử lấn ra ngoài để sửa được cả khi chỉ một trình duyệt bị
+    expect(await page.locator('.ktr-dr').evaluate(e=>{const R=e.getBoundingClientRect().right;return e.scrollWidth<=e.clientWidth?[]:[...e.querySelectorAll('*')].filter(x=>x.checkVisibility?.()!==false&&!x.closest('.ktr-drn')&&x.getBoundingClientRect().right>R+1).map(x=>x.tagName+'#'+x.id+'.'+x.className).concat('thừa '+(e.scrollWidth-e.clientWidth))}),id).toEqual([]);
   }
   expect(await over(page)).toBeLessThanOrEqual(0);
 });
