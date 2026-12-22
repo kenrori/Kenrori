@@ -64,11 +64,11 @@ test('Công cụ phóng ảnh không tải được thì báo và cho thử lạ
  await page.unroute('**/*');await page.route('**/Kenrori-Upscaler/**',r=>r.fulfill({contentType:'text/javascript',body:r.request().url().endsWith('ui.js')?STUB:''}));
  await page.locator('.bc-e button').click();await expect(page.locator('#upok')).toBeVisible();
 });
-for(const [w,big] of [[320],[320,1],[390],[768],[1101],[1241],[1280],[1440],[1920]]) test('Công cụ: tranh cuốn sách '+w+'px'+(big?' chữ lớn':'')+' không đè tên công cụ, câu mẫu nằm trọn trong trang',async({page})=>{
+for(const [w,big] of [[320],[320,1],[341],[360],[390],[430],[768],[1101],[1241],[1280],[1440],[1920]]) test('Công cụ: tranh cuốn sách '+w+'px'+(big?' chữ lớn':'')+' không đè tên công cụ, câu mẫu nằm trọn trong trang',async({page})=>{
  await open(page,'#cong-cu',w);await expect(page.locator('.bc-ki')).toBeVisible();if(big)await page.addStyleTag({content:'html{font-size:22px!important}'});await page.waitForTimeout(1900);
  const bad=await page.evaluate(()=>{const R=e=>e.getBoundingClientRect(),hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1,card=R(document.querySelector('.big')),t=[...document.querySelectorAll('.big h2 a,.big .btn')].map(R),book=document.querySelector('.bc-a.tr'),out=[];
   if(book.checkVisibility()){if(t.some(x=>hit(x,R(book))))out.push('sách đè chữ');const B=R(book);for(const s of book.querySelectorAll('span')){if(!s.checkVisibility())continue;const g=document.createRange();g.selectNodeContents(s);const q=g.getBoundingClientRect();if(q.left<B.left+8||q.right>B.right-8||q.bottom>card.bottom-4||q.top<B.top+20)out.push('chữ tràn trang: '+s.textContent)}
    const [a,b]=[...book.children].map(d=>{const g=document.createRange();g.selectNodeContents(d);return g.getBoundingClientRect()});if(hit(a,b))out.push('hai trang chồng nhau')}
-  for(const f of document.querySelectorAll('.bc-fly'))if(t.some(x=>hit(x,R(f))))out.push('bướm đè chữ '+f.getAttribute('class'));return out});
+  for(const f of document.querySelectorAll('.bc-fly'))for(const a of f.getAnimations()){a.pause();for(let k=0;k<5500;k+=550){a.currentTime=k;if(t.some(x=>hit(x,R(f)))){out.push('bướm đè chữ '+f.getAttribute('class')+' '+k);break}}}return out});
  expect(bad).toEqual([]);expect(await over(page)).toBeLessThanOrEqual(0);
 });
