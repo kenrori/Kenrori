@@ -19419,10 +19419,10 @@
   },
   "seirin": {
    "on": true,
-   "ai": false
+   "ai": true
   }
  },
- "rev": 1797935984580,
+ "rev": 1797936000806,
  "projectGroups": [
   {
    "name": "Torrent Site",
