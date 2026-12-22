@@ -57,6 +57,7 @@
     setTimeout(() => el.classList.add("out"), cls.includes("big") ? 6500 : 4200); setTimeout(() => el.remove(), cls.includes("big") ? 7200 : 4900);
   }
   function events(ev) {
+    if ((ev || []).some(e => ["level", "ach", "encounter"].includes(e.t))) window.SEI?.flash("celebrate", 6000);
     for (const e of ev || []) {
       if (e.t === "level") pop(`<span class="kpi kpl">${n0(e.to)}</span><div><b>Thăng cấp!</b><span>Bạn đã đạt cấp ${n0(e.to)}</span></div>`, "lv big");
       else if (e.t === "drop") pop(`<span class="kpi kpc">${STONE}</span><div><b>+${n0(e.n)} ${esc(cur())}</b><span>${e.tier && e.tier !== "Thường" ? esc(e.tier) + ", " : ""}nhặt được khi đang đọc</span></div>`, "drop" + (e.n >= 50 ? " rare" : ""));

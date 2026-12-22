@@ -129,8 +129,8 @@
     if (/Failed to fetch|NetworkError/i.test(m)) return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.";
     return m || "Đã có lỗi xảy ra.";
   };
-  const errBox = e => `<p class="empty">${esc(viMsg(e))}</p>`;
-  const notice = m => `<section class="sec"><p class="empty">${m}</p></section>`;
+  const errBox = e => { window.SEI?.flash("error", 6000); return `<p class="empty">${esc(viMsg(e))}</p>` };
+  const notice = m => { if (/^Không tìm thấy/.test(m)) window.SEI?.flash("confused", 6000); return `<section class="sec"><p class="empty">${m}</p></section>` };
 
   /* ---------- Kết nối Supabase ---------- */
   function init() {
