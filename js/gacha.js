@@ -370,7 +370,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
         const lb = ub.querySelector("span");
         if (!ub.classList.contains("ask")) { ub.classList.add("ask"); lb.textContent = `Bấm lần nữa để dùng ${n0(upCost)} mảnh`; clearTimeout(ub.t); ub.t = setTimeout(() => { ub.classList.remove("ask"); lb.textContent = `Đột phá lên Bậc ${ROM[tier + 1]}` }, 4000); return }
         clearTimeout(ub.t); ub.disabled = true;
-        try { const R = await rpc("gc_tier_up", { cid: c.id }); ME = { ...ME, ...R }; delete ME.got; K.toast(`${c.name} đã đột phá lên Bậc ${ROM[R.tier]}! Còn ${n0(R.shards)} mảnh.`);
+        try { const R = await rpc("gc_tier_up", { cid: c.id }); ME = { ...ME, ...R }; delete ME.got; window.SEI?.flash("celebrate", 6000); K.toast(`${c.name} đã đột phá lên Bậc ${ROM[R.tier]}! Còn ${n0(R.shards)} mảnh.`);
           const nc = { ...c, ...(R.got || {}), tier: R.tier, lock: false, view: false }, i = L.indexOf(c); if (i >= 0) L[i] = nc; JUSTUP = c.id; off(); detail(nc, L, "1") } catch (x) { K.toast(err(x)); ub.disabled = false; ub.classList.remove("ask") }
         return }
       const bb = e.target.closest("[data-buy]");
@@ -378,6 +378,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
         if (!bb.classList.contains("ask")) { bb.classList.add("ask"); bb.querySelector("span").textContent = `Bấm lần nữa để đổi ${n0(cost)} mảnh`; clearTimeout(bb.t); bb.t = setTimeout(() => { bb.classList.remove("ask"); bb.querySelector("span").textContent = mine ? "Đổi mảnh lấy thêm 1 sao" : "Đổi mảnh lấy nhân vật này" }, 4000); return }
         clearTimeout(bb.t); bb.disabled = true;
         try { const R = await rpc("gc_shard_buy", { cid: c.id }); ME = { ...ME, ...R }; delete ME.got; const g = R.got || {};
+          if (g.new) window.SEI?.flash("celebrate", 6000);
           K.toast(g.new ? `Đã nhận ${c.name}! Còn ${n0(R.shards)} mảnh.` : `${c.name} lên ${g.stars} sao. Còn ${n0(R.shards)} mảnh.`);
           const nc = { ...c, ...g, lock: false, view: false }, i = L.indexOf(c); if (i >= 0) L[i] = nc; afterBuy(nc); off(); detail(nc, L, "1") } catch (x) { K.toast(err(x)); bb.disabled = false; bb.classList.remove("ask") }
         return }

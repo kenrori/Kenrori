@@ -4,7 +4,7 @@ const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const STUB=`window.KUpscaler={mount(el,o){window.__up=[];el.innerHTML='<p id="upok">'+o.base+'</p><button id="upsend">'+o.sendLabel+'</button>';el.querySelector('button').onclick=()=>o.onSend(window.__up[0],'gui-2x.png');return{open(f){window.__up.push(f);el.querySelector('p').dataset.f=f.name},dispose(){window.__gone=(window.__gone||0)+1}}}}`;
 const open=async(page,hash,width,up=true)=>{
  const d=structuredClone(D);d.site.sb=null;d.site.game=false;const out=[];
- await page.addInitScript(()=>localStorage.setItem('kiku_off','1'));
+ await page.addInitScript(()=>localStorage.setItem('kk_hide','1'));
  await page.route('**/*',r=>{const q=r.request(),u=new URL(q.url());
   if(u.pathname.includes('/Kenrori-Upscaler/')){out.push(u.pathname);if(!up)return r.abort();return r.fulfill({contentType:u.pathname.endsWith('.css')?'text/css':'text/javascript',body:u.pathname.endsWith('ui.js')?STUB:''})}
   if(u.pathname.endsWith('/data.json'))return r.fulfill({contentType:'application/json',body:JSON.stringify(d)});
