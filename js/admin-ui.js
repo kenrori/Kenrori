@@ -200,7 +200,7 @@
       ["Hiển thị trên web", "Chung", [/^Mục trên menu/, /^Cách hiện tên/, /^Phông chữ cho danh hiệu/]],
       ["Bình luận", "Cộng đồng", [/^Bình luận/, /^Kiểm duyệt bình luận/, /^Emote cho bình luận/]],
       ["Khu Sáng tác", "Cộng đồng", [/^Khu Sáng tác/]],
-      ["Trợ lý Kiku", "Cộng đồng", [/^Trợ lý ở góc web/, /trợ lý/i]],
+      ["Mascot Seirin", "Cộng đồng", [/^Trợ lý ở góc web/, /trợ lý/i]],
       ["Cảnh báo độ tuổi theo thể loại", "Cộng đồng", [/^Cảnh báo độ tuổi/]],
       ["Dịch vụ kết nối", "Hệ thống", [/^Supabase/, /^Báo chương mới lên Discord/, /^Thống kê lượt xem/]],
       ["Cập nhật web bằng gói .zip", "Hệ thống", [/gói \.zip|Cập nhật web/]]];

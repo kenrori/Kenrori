@@ -45,9 +45,15 @@ DATA.site ??= {};
 const KEY = { novel: "novels", manga: "manga" }, app = $("#app"), EMPTY = '<p class="empty">Chưa có nội dung.</p>';
 const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"],
   ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
-  ["—", "", "Cộng đồng"], ["tu-luyen", "crown", "Tu luyện"], ["gacha", "cards", "Gacha"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"], ["dich", "trans", "Công cụ dịch"], ["tien-ich", "spark", "Tiện ích"], ["videos", "video", "Video Vietsub"],
+  ["—", "", "Cộng đồng"], ["tu-luyen", "crown", "Tu luyện"], ["gacha", "cards", "Gacha"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"], ["videos", "video", "Video Vietsub"],
+  ["~", "", ""], ["cong-cu", "tool", "Công cụ"], ["dich", "trans", "Dịch truyện"], ["tien-ich", "spark", "Tiện ích"],
   ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"], ["kiem-duyet/tu-luyen", "gem", "Cửa hàng và Tu luyện"],
   ["~", "", ""], ["cai-dat", "gear", "Cài đặt"]]; // Cửa hàng, Kho đồ, Bảng xếp hạng nằm ở thẻ trong trang Tu luyện
+/* Nơi các phần của web báo việc đang làm thật cho Seirin. js/seirin.js nạp sau sẽ thay hai hàm đầu, việc báo trước đó vẫn được giữ trong now */
+window.SEI = { now: {}, task(k, s) { s ? this.now[k] = s : delete this.now[k] }, flash() {},
+  // Chờ máy chủ quá nửa giây mới hiện dáng chờ, đổi trang nhanh thì không nháy
+  wait(p) { const my = this.w = (this.w || 0) + 1, t = setTimeout(() => { if (my === this.w) this.task("tai", "loading") }, 500), off = () => { clearTimeout(t); if (my === this.w) this.task("tai") }; p.then(off, off); return p } };
+const seiOn = () => (DATA.site.seirin || {}).on !== false;
 function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t) } t.textContent = m; t.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500) }
 /* ---------- Chia sẻ: hộp có link, nút Sao chép, Facebook, X và chia sẻ qua ứng dụng (điện thoại) ---------- */
 const SHOK = {}; // trang chia sẻ truyen/*.html có tồn tại không (có thì dán lên Facebook, Discord hiện ảnh bìa)
@@ -501,6 +507,7 @@ function searchRes() {
   const srt = { upd: (x, y) => latest(y.s).localeCompare(latest(x.s)), new: (x, y) => first(y.s).localeCompare(first(x.s)), az: (x, y) => x.s.title.localeCompare(y.s.title, "vi"), ch: (x, y) => y.s.chapters.length - x.s.chapters.length }[FS.sort] || (() => 0);
   L.sort(srt); ls.set("fs", JSON.stringify(FS));
   const nf = ["k", "st", "c", "g"].reduce((a, f) => a + (FS[f] || []).length, 0); $("#fson").textContent = nf; $("#fson").hidden = !nf;
+  if (!L.length) SEI.flash("confused", 6000);
   $("#fres").innerHTML = `<p class="lead">${L.length} bộ phù hợp${nf ? '<button type="button" class="lnk frm" onclick="$(\'#frs\').click()">Xóa bộ lọc</button>' : ""}</p>` + (L.length ? `<div class="series${L.length < 3 ? " few" : ""}">${L.map(({ k, s }) => card(k, s, cardX(s))).join("")}</div>` : '<p class="empty">Không có bộ nào khớp. Bỏ bớt bộ lọc hoặc thử từ khóa khác.</p>');
   document.querySelectorAll(".fc").forEach(b => b.classList.toggle("on", (FS[b.dataset.f] || []).includes(b.dataset.v)));
 }
@@ -596,9 +603,10 @@ const P = {
   links: () => sec("Liên kết hữu ích", null, DATA.links.length ? `<div class="grid">${DATA.links.map(R.links).join("")}</div>` : EMPTY),
   videos: () => sec("Video nhạc Vietsub", null, DATA.videos.length ? `<div class="vgrid">${DATA.videos.map(R.videos).join("")}</div>` : EMPTY),
   "tien-ich": tiPage,
-  dich: () => `<section class="sec" id="kdw"><p class="empty">Đang tải công cụ dịch...</p></section>`,
+  "cong-cu": () => '<section class="sec" id="ktools"><p class="empty">Đang mở công cụ...</p></section>',
+  dich: () => `<section class="sec" id="kdw"><p class="empty">Đang mở Dịch truyện...</p></section>`,
   "cai-dat": () => `<section class="sec cdw" id="cdw"><header class="cdh"><h1>Cài đặt</h1><p>Chỉnh cách đọc, nghe và giao diện theo ý bạn. Cài đặt lưu trên máy và trình duyệt này.</p></header>
-<div class="cdg"><nav class="cdn" aria-label="Mục cài đặt">${[["giao-dien", "Giao diện"], ["doc", "Đọc truyện"], ["nghe", "Nghe truyện"], ...(DATA.site.kiku || {}).on !== false ? [["kiku", "Trợ lý Kiku"]] : [], ["du-lieu", "Dữ liệu trên máy"]].map(([k, l]) => `<a href="#cai-dat/${k}" data-cd="${k}">${l}</a>`).join("")}</nav><div class="cdm" id="cdm"></div></div></section>`,
+<div class="cdg"><nav class="cdn" aria-label="Mục cài đặt">${[["giao-dien", "Giao diện"], ["doc", "Đọc truyện"], ["nghe", "Nghe truyện"], ...seiOn() ? [["seirin", "Trợ lý Seirin"]] : [], ["du-lieu", "Dữ liệu trên máy"]].map(([k, l]) => `<a href="#cai-dat/${k}" data-cd="${k}">${l}</a>`).join("")}</nav><div class="cdm" id="cdm"></div></div></section>`,
   about: () => {
     const A = DATA.site.about || {}, isU = u => /^https?:\/\//.test(u || "");
     const ct = (A.contacts || []).map(c => { const u = c.url || "", href = isU(u) ? u : (/@/.test(u) && !/\s/.test(u) ? "mailto:" + u : ""); return href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${esc(c.label)}</a>` : `<span class="pill">${esc(c.label)}${u ? ": " + esc(u) : ""}</span>` }).join("");
@@ -651,7 +659,7 @@ function cdVoice(T, tc, V) {
 }
 function mobilePerfApply() { document.documentElement.dataset.mobilePerf = ls.get("mobilePerf") || "balanced"; }
 function cdDraw() {
-  const m = $("#cdm"); if (!m) return; const T = window.TTS, tc = T ? T.cfg() : {}, V = T ? T.voices() : [], cur = T && T.pick(), kk = (DATA.site.kiku || {}).on !== false;
+  const m = $("#cdm"); if (!m) return; const T = window.TTS, tc = T ? T.cfg() : {}, V = T ? T.voices() : [], cur = T && T.pick(), kk = seiOn();
   const row = (t, d, ctl) => `<div class="cdr"><span class="cdl"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span><div class="cdx">${ctl}</div></div>`;
   const stp = (k, v, u) => `<div class="stp"><button type="button" data-st="${k}" data-d="-1" aria-label="Giảm">−</button><b>${v}${u}</b><button type="button" data-st="${k}" data-d="1" aria-label="Tăng">+</button></div>`;
   m.innerHTML = `<section class="cdc" id="cd-giao-dien"><h2>Giao diện</h2>
@@ -672,7 +680,7 @@ ${row("Tốc độ đọc", "", `<div class="cdrg"><input type="range" id="cd_ra
 ${T.engine() === "sys" ? row("Cao độ giọng", "", `<div class="cdrg"><input type="range" id="cd_pitch" min="0.5" max="1.5" step="0.05" value="${tc.pitch}" aria-label="Cao độ giọng"><output id="cd_pitch_v">${(+tc.pitch).toFixed(2).replace(/0$/, "").replace(".", ",")}</output></div>`) : ""}
 ${cdSw("cd_next", tc.next, "Tự sang chương sau", "Đọc hết chương thì tự mở và đọc tiếp chương kế tiếp.")}${cdSw("cd_follow", tc.follow, "Tự cuộn theo đoạn đang đọc", "Nếu bạn tự cuộn đi chỗ khác, trang sẽ để yên vài giây rồi mới cuộn theo lại.")}
 ${cdSw("cd_title", tc.title, "Đọc tên chương", "Đọc tên chương trước khi vào nội dung.")}${cdSw("cd_fn", tc.fn, "Đọc cả chú thích", "Đọc nội dung chú thích ngay sau chữ có chú thích.")}</div>`}</section>
-${kk ? `<section class="cdc" id="cd-kiku"><h2>Trợ lý Kiku</h2>${cdSw("cd_kk", ls.get("kk_hide") !== "1", "Hiện Kiku ở góc màn hình", "Tắt nếu Kiku che nội dung. Bật lại lúc nào cũng được.")}</section>` : ""}
+${kk ? `<section class="cdc" id="cd-seirin"><h2>Trợ lý Seirin</h2>${cdSw("cd_kk", ls.get("kk_hide") !== "1", "Hiện Seirin trên trang", "Tắt nếu Seirin che nội dung. Bật lại lúc nào cũng được.")}</section>` : ""}
 <section class="cdc" id="cd-du-lieu"><h2>Dữ liệu trên máy</h2>${row("Lịch sử đọc", "Chỗ đọc dở, chương đã đọc, đánh dấu vị trí. Truyện đang theo dõi vẫn giữ.", '<button type="button" class="btn sm dngb" id="cd_clr">Xóa lịch sử đọc</button>')}${row("Đặt lại cài đặt", "Đưa giao diện, cách đọc và nghe truyện về như ban đầu.", '<button type="button" class="btn sm" id="cd_rst">Đặt lại</button>')}</section>`;
 }
 function cdInit(sub) {
@@ -691,7 +699,7 @@ function cdInit(sub) {
     else if (t.id === "cd_pdl") { t.disabled = true; TTS.piper.get().then(() => { if (TTS.piper.ready()) { cdKeep(); toast("Đã tải xong giọng đọc, nghe được cả khi mất mạng") } else t.disabled = false }); return }
     else if (t.id === "cd_prm") { if (!confirm("Xóa giọng của web đã tải trong máy này? Lần sau dùng sẽ phải tải lại.")) return; TTS.piper.remove().then(() => { cdKeep(); toast("Đã xóa giọng đã tải") }); return }
     else if (t.id === "cd_clr") { if (!confirm("Xóa chỗ đọc dở và danh sách chương đã đọc trên máy này?")) return; Object.keys(localStorage).filter(k => /^(novel|manga|webnovel|st):|^(t|r|bm):/.test(k)).forEach(k => localStorage.removeItem(k)); toast("Đã xóa lịch sử đọc trên máy này"); return }
-    else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "mm", "mobilePerf"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
+    else if (t.id === "cd_rst") { if (!confirm("Đặt lại mọi cài đặt về như ban đầu?")) return; ["rs", "tts", "skin", "theme", "rm", "kk_hide", "kk_min", "mm", "mobilePerf"].forEach(k => localStorage.removeItem(k)); location.reload(); return }
     cdKeep();
   });
   m.addEventListener("change", e => { const t = e.target, T = window.TTS;
@@ -700,7 +708,7 @@ function cdInit(sub) {
     else if (t.id === "cd_vo" && T) { T.set("voice", t.value); cdKeep() }
     else if (t.id === "cd_perf") { ls.set("mobilePerf", t.value); mobilePerfApply() }
     else if (t.id === "cd_rm") { ls.set("rm", t.checked ? "1" : ""); root.classList.toggle("rm", t.checked) }
-    else if (t.id === "cd_kk") { ls.set("kk_hide", t.checked ? "" : "1"); document.body.classList.toggle("kkoff", !t.checked) } });
+    else if (t.id === "cd_kk") { ls.set("kk_hide", t.checked ? "" : "1"); document.body.classList.toggle("kkoff", !t.checked); if (t.checked && !window.SEIRIN) loadJs("js/seirin.js").catch(() => {}) } });
   m.addEventListener("input", e => { const t = e.target, T = window.TTS; if (!T || !/^cd_(rate|pitch)$/.test(t.id)) return; const k = t.id.slice(3); T.set(k, +t.value); $("#" + t.id + "_v").textContent = (+t.value).toFixed(2).replace(/0$/, "").replace(".", ",") + (k === "rate" ? "x" : "") });
   $(".cdn").onclick = e => { const a = e.target.closest("[data-cd]"); if (!a) return; e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); go(a.dataset.cd) };
 }
@@ -1163,7 +1171,7 @@ addEventListener("scroll", () => {
 addEventListener("hashchange", () => document.body.classList.remove("rdh", "rft-on"));
 function route() {
   const renderVersion = ++readerRouteVersion, renderHash = location.hash;
-  BM.off(); stopReaderTools(); stopManga(); if (window.TTS) TTS.route();
+  BM.off(); stopReaderTools(); stopManga(); if (window.TTS) TTS.route(); if (window.KTOOLS) KTOOLS.leave();
   try { if (location.hash && !/^#(viet\/(dang-nhap|dang-ky|quen-mat-khau)|viet$|access_token|error)/.test(location.hash)) sessionStorage.setItem("klast", location.hash) } catch (e) {}
   RDKEY = null; clearInterval(HT); HI = 0; document.body.classList.remove("so", "mrx", "mobile-reader-tools", "reader-focus"); if (window.KGP) KGP.stop();
   const [a, b, c] = routeHash().split("/");
@@ -1172,14 +1180,14 @@ function route() {
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === "gacha"));
     scrollTo(0, 0); setClear(); setTitle(a);
     if (!window.KGC) { app.innerHTML = `<section class="sec"><p class="empty">${sbOn() ? "Chưa tải được file js/gacha.js. Hãy tải thư mục js lên GitHub rồi tải lại trang." : "Gacha cần bật tài khoản người đọc (Supabase) trước."}</p></section>`; return }
-    KGC.route(a, b).then(() => setClear());
+    SEI.wait(KGC.route(a, b)).then(() => setClear());
     return;
   }
   if (window.KGP && KGP.handles(a)) {
     reading_ = false; sideMode(); document.body.classList.remove("rdg");
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === "tu-luyen"));
     scrollTo(0, 0); setClear(); setTitle(a);
-    KGP.route(a, b).then(() => { setClear(); gcCount() });
+    SEI.wait(KGP.route(a, b)).then(() => { setClear(); gcCount() });
     return;
   }
   if (!window.ST && ["sang-tac", "viet", "st", "tg", "noi-quy", "kiem-duyet", "blog"].includes(a)) { app.innerHTML = `<section class="sec"><p class="empty">${sbOn() ? "Chưa tải được file js/sangtac.js. Hãy tải thư mục js lên GitHub rồi tải lại trang." : "Khu Sáng tác và tài khoản chưa được bật. Quản trị viên cần kết nối Supabase trong trang quản trị."}</p></section>`; return }
@@ -1187,7 +1195,7 @@ function route() {
     reading_ = a === "st" && !!c; sideMode(); document.body.classList.toggle("rdg", reading_);
     document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", (x.dataset.k === "sang-tac" && (a === "sang-tac" || a === "st")) || (x.dataset.k === "blog" && a === "blog") || (a === "kiem-duyet" && x.dataset.k === (b === "tai-khoan" || b === "tu-luyen" ? "kiem-duyet/" + b : "kiem-duyet"))));
     scrollTo(0, 0); setClear();
-    ST.route().then(() => { if (renderVersion !== readerRouteVersion || renderHash !== location.hash) return; scrollTo(0, 0); setClear(); shArrows(); gcCount() });
+    SEI.wait(ST.route()).then(() => { if (renderVersion !== readerRouteVersion || renderHash !== location.hash) return; scrollTo(0, 0); setClear(); shArrows(); gcCount() });
     return;
   }
   const s = b && ({ novel: DATA.novels, manga: DATA.manga }[a] || []).find(x => x.slug === b);
@@ -1200,6 +1208,7 @@ function route() {
   else if (s) { if (!ageOk(ageOf(s).a)) { app.innerHTML = ageGate(a, s); document.title = s.title + " | Kenrori" } else c !== undefined ? read(a, s, +c) : detail(a, s) }
   else app.innerHTML = (P[k] || P.home)();
   scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) tiInit(); if ($("#cdw")) cdInit(b); if ($("#kdw")) (window.KDICH ? Promise.resolve() : loadJs("js/dich.js")).then(() => { const w = $("#kdw"); if (w && window.KDICH) KDICH.mount(w) }).catch(() => { const w = $("#kdw"); if (w) w.innerHTML = '<p class="empty">Chưa tải được công cụ dịch. Kiểm tra mạng rồi tải lại trang.</p>' });
+  if ($("#ktools")) (window.KTOOLS ? Promise.resolve() : loadJs("js/cong-cu.js")).then(() => { const w = $("#ktools"); if (w && renderHash === location.hash) KTOOLS.mount(w, b || "") }).catch(() => { const w = $("#ktools"); if (w) w.innerHTML = '<p class="empty">Chưa mở được bộ công cụ. Kiểm tra mạng rồi tải lại trang.</p>' });
   if ($("#st_home") && window.ST) ST.homeShelf();
   if ($("#bl_home") && window.ST && ST.homeBlog) ST.homeBlog();
   if (k === "library" && window.ST && ST.libRefresh && stFavs().length) ST.libRefresh();
@@ -1219,7 +1228,7 @@ $("#q").addEventListener("input", e => {
   const ss = allS().filter(x => m(x.s)).map(({ k, s }) => card(k, s)), pj = DATA.projects.filter(m).map(tiCard), oth = [...DATA.links.filter(m).map(R.links), ...(DATA.site.vid ? DATA.videos.filter(m).map(R.videos) : [])];
   const tl = DATA.site.tips === true ? DATA.tips.filter(m).map(R.tips).join("") : "";
   const body = (ss.length ? sec("Truyện", null, `<div class="series">${ss.join("")}</div>`) : "") + (pj.length ? sec("Tiện ích", null, `<div class="tig">${pj.join("")}</div>`) : "") + (tl ? sec("Mẹo game", null, tl) : "") + (oth.length ? sec("Liên kết và video", null, `<div class="grid">${oth.join("")}</div>`) : "");
-  app.innerHTML = `<section class="sec"><div class="sh"><h2>Kết quả cho “${esc(e.target.value)}”</h2><a class="lnk" href="#tim-kiem" onclick="FS = { ...FS0, k: [], st: [], g: [], q: $('#q').value }; ls.set('fs', JSON.stringify(FS))">Lọc nâng cao</a></div></section>` + (body || '<p class="empty">Không tìm thấy kết quả. Thử từ khóa ngắn hơn hoặc tên khác của bộ truyện.</p>'); tiMore();
+  app.innerHTML = `<section class="sec"><div class="sh"><h2>Kết quả cho “${esc(e.target.value)}”</h2><a class="lnk" href="#tim-kiem" onclick="FS = { ...FS0, k: [], st: [], g: [], q: $('#q').value }; ls.set('fs', JSON.stringify(FS))">Lọc nâng cao</a></div></section>` + (body || '<p class="empty">Không tìm thấy kết quả. Thử từ khóa ngắn hơn hoặc tên khác của bộ truyện.</p>'); if (!body) SEI.flash("confused", 6000); tiMore();
   setClear();
 });
 let LBL = [], LBI = 0;
@@ -1300,6 +1309,6 @@ if (ls.get("kx")) loadExtras();
   if (sbOn()) { ls.set("kx", "1"); await loadExtras() } else ls.del("kx");
   gcInit(); renderSide(); renderAnn(); if (window.ST) ST.initBtn();
   route();
-  if ((DATA.site.kiku || {}).on !== false) setTimeout(() => loadJs("js/kiku.js").catch(() => {}), 500); // trợ lý Kiku ở góc web
+  if (seiOn() && ls.get("kk_hide") !== "1") setTimeout(() => loadJs("js/seirin.js").catch(() => {}), 500); // Seirin, đã ẩn thì không tải gì
 })();
 

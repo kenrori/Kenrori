@@ -3,7 +3,7 @@ async function start(page,width) {
   await page.setViewportSize({width,height:844});
   await page.goto("/");
   await page.setContent('<div id="kdw"></div>');
-  for(const path of ["css/site.css","css/translator-layout.css","css/translator.css"]) await page.addStyleTag({path});
+  for(const path of ["css/site.css","css/translator.css"]) await page.addStyleTag({path});
   for(const path of ["js/story.js","js/translation-quality.js","js/translator.js","js/dich.js"]) await page.addScriptTag({path});
   await page.evaluate(()=>{
     localStorage.setItem("kd_prov",JSON.stringify({type:"gemini",key:"mock",model:"gemini-3.5-flash-lite"}));

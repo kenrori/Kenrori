@@ -20,7 +20,7 @@ const fixture = {
       'images/__reader_tools__/illustration.png', 'images/__reader_tools__/illustration.png'
     ] }]
   }],
-  site: { tcap: false, kiku: { on: false }, game: false, cmt: 'off', noEpub: true },
+  site: { tcap: false, seirin: { on: false }, game: false, cmt: 'off', noEpub: true },
   novels: [{
     slug: SLUG, title: 'Kiểm thử công cụ đọc', author: 'Fixture', format: 'Light Novel',
     status: 'Hoàn thành', genres: [], country: 'vn', desc: 'Nội dung kiểm thử cục bộ.',

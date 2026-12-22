@@ -4,7 +4,7 @@ const vols=s=>[...new Set(s.chapters.map(c=>(c.vol||'').trim()).filter(Boolean))
 const S=D.novels.find(s=>vols(s).length>4&&s.chapters.every(c=>(c.vol||'').trim()));
 const setup=async(page,seed={})=>{
  const d=structuredClone(D);d.site.sb=null;d.site.game=false;d.novels.find(s=>s.slug===S.slug).age='0';
- await page.addInitScript(o=>{localStorage.setItem('kiku_off','1');for(const k in o)localStorage.setItem(k,o[k])},seed);
+ await page.addInitScript(o=>{localStorage.setItem('kk_hide','1');for(const k in o)localStorage.setItem(k,o[k])},seed);
  await page.route('**/*',r=>{const u=new URL(r.request().url());
   if(u.pathname.endsWith('/data.json'))return r.fulfill({contentType:'application/json',body:JSON.stringify(d)});
   return u.hostname==='127.0.0.1'||u.hostname==='localhost'?r.continue():r.abort()});

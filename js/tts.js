@@ -154,7 +154,7 @@
     need = false; playing = true; userScroll = 0; tok++; if (SOK) SY.cancel(); bar(true); setTimeout(speak, 80);
   }
   function pause() { playing = false; tok++; if (SOK) SY.cancel(); AU.pause(); draw() }
-  function stop(keepBar) { playing = false; need = false; cutAll(); clearTimeout(sleepT); sleepAt = 0; document.querySelectorAll(".tts-cur").forEach(x => x.classList.remove("tts-cur")); if (!keepBar) bar(false) }
+  function stop(keepBar) { playing = false; need = false; cutAll(); clearTimeout(sleepT); sleepAt = 0; document.querySelectorAll(".tts-cur").forEach(x => x.classList.remove("tts-cur")); if (!keepBar) bar(false); tell() }
   const jump = d => { if (!A) return; A.i = Math.max(0, Math.min(A.Q.length - 1, A.i + d)); A.j = 0; if (playing) { cutAll(); setTimeout(speak, 60) } else { AU.dataset.k = ""; mark(); draw() } };
 
   /* ----- Hẹn giờ tắt ----- */
@@ -221,7 +221,9 @@
         else if (k === "st" || k === "voice") { location.hash = "#cai-dat/nghe" } }); watchDock() }
     draw();
   }
+  const tell = () => window.SEI?.task("nghe", playing ? "listening" : ""); // Seirin đeo tai nghe khi đang đọc thành tiếng
   function draw(m) {
+    tell();
     if (m !== undefined) msg = m; if (!B || !A) return; const n = A.Q.length, i = Math.min(A.i, n - 1), c = cfg(), pc = parts(A.Q[i]).length || 1, pct = n ? Math.round(((A.i + (A.Q[i] ? A.j / pc : 0)) / n) * 100) : 0;
     const left = sleepAt ? Math.max(1, Math.round((sleepAt - Date.now()) / 6e4)) + " phút" : sleepLbl(SL);
     const noVi = A.eng === "sys" && !sysVoice();
@@ -260,7 +262,7 @@ ${need ? `<div class="ttsc"><button type="button" class="btn ttsdl" data-t="dl">
     A.Q.forEach(q => q.el.classList.add("tts-ok"));
     if (SS.get("tts_auto")) { SS.del("tts_auto"); setTimeout(() => { if (A && A.root === o.root) play(0) }, 700) }
   }
-  function route() { if (SS.get("tts_auto")) { playing = false; tok++; if (SOK) SY.cancel(); AU.pause(); return } stop() }
+  function route() { if (SS.get("tts_auto")) { playing = false; tok++; if (SOK) SY.cancel(); AU.pause(); tell(); return } stop() }
   addEventListener("pagehide", () => { if (SOK) SY.cancel(); AU.pause() });
 
   /* ----- Nghe thử (trang Cài đặt) ----- */
