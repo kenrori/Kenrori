@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs'), path = require('node:path');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'), 'utf8'));
-catalog.site = { ...catalog.site, sb: {}, gc: '', kiku: { on: false } };
+catalog.site = { ...catalog.site, sb: {}, gc: '', seirin: { on: false } };
 for (const width of [320, 390]) {
   test('mobile translation tabs and advanced settings at '+width+'px', async ({browser}) => {
     const page = await browser.newPage({viewport:{width,height:740},hasTouch:true});

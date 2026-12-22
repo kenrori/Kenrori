@@ -3,7 +3,7 @@ const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const S=D.novels.find(s=>/light/i.test(s.format||'')&&s.chapters.length>20&&s.team?.length)||D.novels[0];
 const setup=async(page,edit)=>{
  const d=structuredClone(D);d.site.sb=null;d.site.game=false;edit?.(d.novels.find(s=>s.slug===S.slug));
- await page.addInitScript(()=>{localStorage.setItem('kiku_off','1')});
+ await page.addInitScript(()=>{localStorage.setItem('kk_hide','1')});
  await page.route('**/*',r=>{const u=new URL(r.request().url());
   if(u.pathname.endsWith('/data.json'))return r.fulfill({contentType:'application/json',body:JSON.stringify(d)});
   return u.hostname==='127.0.0.1'||u.hostname==='localhost'?r.continue():r.abort()});
