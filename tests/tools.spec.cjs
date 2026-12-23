@@ -16,7 +16,7 @@ const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-document.docum
 const make=(page,L)=>page.evaluate(async L=>{const o=[];for(const [name,type,w,h,clear] of L){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(!clear)for(let i=0;i<400;i++){x.fillStyle='hsl('+i*37%360+' 70% '+(20+i%60)+'%)';x.fillRect(i*53%w,i*29%h,w/6,h/6)}else{x.fillStyle='red';x.fillRect(0,0,w/2,h)}
  const b=await new Promise(r=>c.toBlob(r,type,1));o.push({name,mimeType:type,b64:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)})})}return o},L).then(L=>L.map(f=>({name:f.name,mimeType:f.mimeType,buffer:Buffer.from(f.b64,'base64')})));
 for(const w of [320,1280])test(`Công cụ ${w}px: có trong menu, mở được từng công cụ`,async({page})=>{
- await open(page,'#cong-cu',w);await expect(page.locator('.bc-c')).toHaveCount(3);await expect(page).toHaveTitle(/^Công cụ/);
+ await open(page,'#cong-cu',w);await expect(page.locator('.bc-c')).toHaveCount(4);await expect(page).toHaveTitle(/^Công cụ/);
  await expect(page.locator('#nv a[data-k="cong-cu"]')).toHaveClass(/on/);await expect(page.locator('#nv a[data-k="cong-cu"]')).toHaveText('Công cụ');await expect(page.locator('#nv a[data-k="dich"]')).toHaveText('Dịch truyện');expect(await over(page)).toBeLessThanOrEqual(0);
  await page.getByRole('link',{name:'Nén và đổi định dạng ảnh'}).click();await expect(page.locator('.bc-z')).toBeVisible();expect(await over(page)).toBeLessThanOrEqual(0);
  await page.locator('.bc-b').click();await expect(page.locator('.bc-g')).toBeVisible();
