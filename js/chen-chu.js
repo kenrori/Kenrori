@@ -24,6 +24,9 @@
   const db = (name, store, op, key, v) => new Promise(ok => { try { if (window.K26?.cafe) return ok(null); const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(store); r.onerror = () => ok(null); r.onsuccess = () => { const D = r.result, tx = D.transaction(store, op === "get" ? "readonly" : "readwrite"), o = tx.objectStore(store), q = op === "get" ? o.get(key) : op === "del" ? o.delete(key) : o.put(v, key); tx.oncomplete = () => { D.close(); ok(op === "get" ? q.result ?? null : true) }; tx.onabort = tx.onerror = () => { D.close(); ok(null) } } } catch (e) { ok(null) } });
   const kho = (op, key, v) => db("kenrori-chu", "kv", op, key, v), sach = (op, key, v) => db("kenrori-dich", "w", op, key, v);
 
+  // Safari ở chế độ riêng tư không cất được Blob vào IndexedDB, nên ảnh cất ở dạng mảng byte
+  const bytes = async b => ({ type: b.type, data: await b.arrayBuffer() }), unbytes = v => v instanceof Blob ? v : v?.data ? new Blob([v.data], { type: v.type || "image/png" }) : null;
+
   /* ---------- Phông ---------- */
   const got = new Map(); let mine = null;
   const fam = n => `KC ${n}`;
@@ -74,8 +77,8 @@
     const start = async () => {
       doc = null; el.innerHTML = `<div class="kc0"><label class="bc-d" tabindex="0">${IC.img}<b>Chọn ảnh cần chèn chữ</b><span>Bìa truyện, trang màu, ảnh minh họa, ảnh chụp game. Thả vào đây hoặc dán bằng Ctrl+V.</span><input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp"></label><p class="bc-x" role="alert" hidden></p><div class="kc-re" hidden></div></div>`;
       const i = el.querySelector("input"); i.onchange = () => { if (i.files[0]) open(i.files[0]) }; el.querySelector(".bc-d").onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); i.click() } };
-      const d = await kho("get", "draft"), re = el.querySelector(".kc-re"); if (!d?.base || !re || doc || dead) return; const u = URL.createObjectURL(d.base); re.hidden = false; re.innerHTML = `<img src="${u}" alt=""><span><b>${esc(d.name)}</b><small>Đang làm dở, đã tự lưu trên máy này</small></span><button type="button" class="btn pri">Làm tiếp</button><button type="button" class="lnk">Bỏ</button>`;
-      const [a, b] = re.querySelectorAll("button"); a.onclick = () => { URL.revokeObjectURL(u); revive(d) }; b.onclick = () => { URL.revokeObjectURL(u); kho("del", "draft"); re.hidden = true };
+      const d = await kho("get", "draft"), re = el.querySelector(".kc-re"); const base = unbytes(d?.base); if (!base || !re || doc || dead) return; const u = URL.createObjectURL(base); re.hidden = false; re.innerHTML = `<img src="${u}" alt=""><span><b>${esc(d.name)}</b><small>Đang làm dở, đã tự lưu trên máy này</small></span><button type="button" class="btn pri">Làm tiếp</button><button type="button" class="lnk">Bỏ</button>`;
+      const [a, b] = re.querySelectorAll("button"); a.onclick = () => { URL.revokeObjectURL(u); revive(d, base) }; b.onclick = () => { URL.revokeObjectURL(u); kho("del", "draft"); re.hidden = true };
     };
     const oops = m => { const x = el.querySelector(".bc-x"); if (x) { x.textContent = m; x.hidden = !m } else toast(m) };
     async function pixels(b) { // ảnh SVG hoặc trình duyệt cũ: đi qua thẻ img
@@ -86,13 +89,13 @@
       let r; try { r = await pixels(file) } catch (e) { if (dead) return; if (!el.querySelector(".kc0")) await start(); return oops("Không mở được ảnh này. Hãy chọn ảnh PNG, JPG hoặc WebP.") } if (dead) return;
       const { c, small } = r; doc = { name: file.name || extra.name || "anh", file, type: file.type, w: c.width, h: c.height, base: c, patch: mk(c.width, c.height), L: [], book: extra.book || null };
       two = twoMap = null; hist = []; at = 0; sel = -1; mask = mk(doc.w, doc.h); hasMask = false; B.size = Math.round(Math.max(doc.w, doc.h) / 45); T2.size = Math.round(Math.max(doc.w, doc.h) / 16); B.from = B.off = null;
-      if (extra.patch) try { const p = await createImageBitmap(extra.patch); doc.patch.getContext("2d").drawImage(p, 0, 0); p.close() } catch (e) { }
+      if (extra.patch) try { const p = await createImageBitmap(unbytes(extra.patch)); doc.patch.getContext("2d").drawImage(p, 0, 0); p.close() } catch (e) { }
       doc.L = (Array.isArray(extra.L) ? extra.L : []).map(clean); last = JSON.stringify(doc.L); await mines(); if (dead) return; await Promise.all(doc.L.map(l => load(l.f, l.b).catch(() => { }))); if (dead) return; dirty = !!extra.dirty; build(); if (small) say("Ảnh quá lớn cho máy này nên đã được thu nhỏ lại.");
     }
-    const revive = d => open(new File([d.base], d.name, { type: d.base.type }), { L: d.L, patch: d.patch, book: d.book, name: d.name, dirty: true });
+    const revive = (d, base) => open(new File([base], d.name, { type: base.type }), { L: d.L, patch: d.patch, book: d.book, name: d.name, dirty: true });
     async function openBook(b) { const A = await sach("get", b.key), x = Array.isArray(A) && A[b.i]; if (dead) return; if (!x) { await start(); return oops("Không tìm thấy ảnh này trong bộ đang dịch. Nhập lại EPUB rồi thử lại.") } const g = x.orig || x; await open(new File([g.data], x.name || `anh-${b.i + 1}`, { type: g.type }), { book: b, L: x.work?.L, patch: x.work?.patch }) }
     const keep = () => { dirty = true; clearTimeout(saveT); saveT = setTimeout(save, 1200) };
-    async function save() { clearTimeout(saveT); if (!doc || !dirty) return; dirty = false; const d = doc, L = JSON.parse(JSON.stringify(d.L)), patch = await blobOf(d.patch, "image/png"); if (doc !== d && doc) return; await kho("put", "draft", { name: d.name, base: new Blob([d.file], { type: d.file.type }), patch, L, book: d.book, at: Date.now() }) }
+    async function save() { clearTimeout(saveT); if (!doc || !dirty) return; dirty = false; const d = doc, L = JSON.parse(JSON.stringify(d.L)), patch = await bytes(await blobOf(d.patch, "image/png")), base = await bytes(d.file); if (doc !== d && doc) return; await kho("put", "draft", { name: d.name, base, patch, L, book: d.book, at: Date.now() }) }
 
     /* ----- Khung làm việc ----- */
     const SL = (id, n, min, max, step = 1, unit = "") => `<div class="kc-r"><label for="kc_${id}">${n}</label><input type="range" id="kc_${id}" min="${min}" max="${max}" step="${step}"><output for="kc_${id}" data-u="${unit}"></output></div>`;
@@ -156,14 +159,18 @@ ${SG("m", [["n", "Ngang"], ["w", "Mỗi từ một dòng"], ["c", "Mỗi chữ m
     const say = m => { const p = $(".kc-say"); if (!p) return; p.textContent = m || ""; p.hidden = !m; clearTimeout(say.t); if (m && !busy) say.t = setTimeout(() => { p.hidden = true }, 4500) };
 
     /* ----- Cọ: đóng dấu, lấy nền từ bản khác, trả lại gốc ----- */
-    const tip = mk(1, 1);
-    const dab = (x, y, r, src, ox, oy) => { // một chấm cọ mép mềm. src rỗng: tẩy lớp vá để lộ ảnh gốc
-      const p = doc.patch.getContext("2d"), n = Math.ceil(r * 2) + 2, X = Math.round(x - n / 2), Y = Math.round(y - n / 2), grad = c => { const g = c.createRadialGradient(x - X, y - Y, r * .55, x - X, y - Y, r); g.addColorStop(0, "#000"); g.addColorStop(1, "#0000"); return g };
-      if (!src) { p.save(); p.globalCompositeOperation = "destination-out"; p.translate(X, Y); p.fillStyle = grad(p); p.fillRect(0, 0, n, n); p.restore(); return }
-      if (tip.width < n) tip.width = tip.height = n; const t = tip.getContext("2d"); t.globalCompositeOperation = "source-over"; t.clearRect(0, 0, tip.width, tip.height); t.drawImage(src, -(X + ox), -(Y + oy)); t.globalCompositeOperation = "destination-in"; t.fillStyle = grad(t); t.fillRect(0, 0, tip.width, tip.height); p.drawImage(tip, 0, 0, n, n, X, Y, n, n);
+    // Safari vẽ gộp về sau và lúc đó mới đọc canvas nguồn, nên canvas nguồn bị sửa sớm quá là nét cọ sai hình. chot(): bắt vẽ xong ngay.
+    // Vì vậy mỗi đoạn cọ dùng một canvas trong vòng 8 cái, không ghi đè cái vừa dùng
+    const chot = c => c.getContext("2d").getImageData(0, 0, 1, 1), tips = Array.from({ length: 8 }, () => mk(1, 1)); let ti = 0;
+    // Một đoạn cọ mép mềm đi qua các điểm P. src rỗng: tẩy lớp vá để lộ ảnh gốc
+    const dabs = (P, r, src, ox, oy) => {
+      const p = doc.patch.getContext("2d"), X = Math.floor(Math.min(...P.map(q => q[0])) - r) - 1, Y = Math.floor(Math.min(...P.map(q => q[1])) - r) - 1, w = Math.ceil(Math.max(...P.map(q => q[0])) + r) + 2 - X, h = Math.ceil(Math.max(...P.map(q => q[1])) + r) + 2 - Y;
+      const spots = (c, dx, dy) => { for (const [x, y] of P) { const g = c.createRadialGradient(x - dx, y - dy, r * .55, x - dx, y - dy, r); g.addColorStop(0, "#000"); g.addColorStop(1, "#0000"); c.fillStyle = g; c.fillRect(x - dx - r - 1, y - dy - r - 1, r * 2 + 2, r * 2 + 2) } };
+      if (!src) { p.save(); p.globalCompositeOperation = "destination-out"; spots(p, 0, 0); p.restore(); return }
+      const tip = tips[ti = (ti + 1) % tips.length]; if (tip.width < w) tip.width = w; if (tip.height < h) tip.height = h; const t = tip.getContext("2d"); t.globalCompositeOperation = "source-over"; t.clearRect(0, 0, tip.width, tip.height); spots(t, X, Y); t.globalCompositeOperation = "source-in"; t.drawImage(src, -(X + ox), -(Y + oy)); p.drawImage(tip, 0, 0, w, h, X, Y, w, h);
     };
-    const line = (a, b, r, f) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.max(1, r / 4))); for (let i = 1; i <= n; i++) f(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) };
-    const begin = () => { spare ??= mk(doc.w, doc.h); if (spare.width !== doc.w || spare.height !== doc.h) spare = mk(doc.w, doc.h); const s = spare.getContext("2d"); s.clearRect(0, 0, doc.w, doc.h); s.drawImage(doc.patch, 0, 0) };
+    const line = (a, b, r) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.max(1, r / 4))); return Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n]) };
+    const begin = () => { spare ??= mk(doc.w, doc.h); if (spare.width !== doc.w || spare.height !== doc.h) spare = mk(doc.w, doc.h); const s = spare.getContext("2d"); s.clearRect(0, 0, doc.w, doc.h); s.drawImage(doc.patch, 0, 0); chot(spare) };
     const done = (x0, y0, x1, y1) => { x0 = clamp(Math.floor(x0), 0, doc.w); y0 = clamp(Math.floor(y0), 0, doc.h); x1 = clamp(Math.ceil(x1), 0, doc.w); y1 = clamp(Math.ceil(y1), 0, doc.h); if (x1 <= x0 || y1 <= y0) return; push({ k: "P", x: x0, y: y0, a: spare.getContext("2d").getImageData(x0, y0, x1 - x0, y1 - y0), b: doc.patch.getContext("2d").getImageData(x0, y0, x1 - x0, y1 - y0) }) };
 
     /* ----- Luồng tính toán ----- */
@@ -214,11 +221,11 @@ ${SG("m", [["n", "Ngang"], ["w", "Mỗi từ một dòng"], ["c", "Mỗi chữ m
       }
       if (tab === "xoa") {
         if (B.tool === "co") { drag = { k: "mask", q }; mdot(q, q); redraw(); return } if (B.tool === "o") { drag = { k: "rect", a: q, b: q }; return }
-        if (B.tool === "dau") { if (!B.from || e.altKey) { B.from = q; B.off = null; say("Đã lấy mẫu. Giờ quét lên chỗ cần che."); note(); redraw(); return } B.off ??= [B.from[0] - q[0], B.from[1] - q[1]]; comp = flat() }
-        begin(); drag = { k: "dab", q, x0: q[0], y0: q[1], x1: q[0], y1: q[1], r: B.size / 2, src: B.tool === "dau" ? comp : null, o: B.tool === "dau" ? B.off : [0, 0] }; dab(q[0], q[1], drag.r, drag.src, drag.o[0], drag.o[1]); redraw(); return;
+        if (B.tool === "dau") { if (!B.from || e.altKey) { B.from = q; B.off = null; say("Đã lấy mẫu. Giờ quét lên chỗ cần che."); note(); redraw(); return } B.off ??= [B.from[0] - q[0], B.from[1] - q[1]]; comp = flat(); chot(comp) }
+        begin(); drag = { k: "dab", q, x0: q[0], y0: q[1], x1: q[0], y1: q[1], r: B.size / 2, src: B.tool === "dau" ? comp : null, o: B.tool === "dau" ? B.off : [0, 0] }; dabs([q], drag.r, drag.src, drag.o[0], drag.o[1]); redraw(); return;
       }
       if (!two) return pan(); if (T2.tool === "doi") { drag = { k: "two", q, x: two.tx, y: two.ty }; return }
-      begin(); drag = { k: "dab", q, x0: q[0], y0: q[1], x1: q[0], y1: q[1], r: T2.size / 2, src: map2(), o: [0, 0] }; dab(q[0], q[1], drag.r, drag.src, 0, 0); redraw();
+      begin(); drag = { k: "dab", q, x0: q[0], y0: q[1], x1: q[0], y1: q[1], r: T2.size / 2, src: map2(), o: [0, 0] }; dabs([q], drag.r, drag.src, 0, 0); redraw();
     }
     function move(e) {
       const p = xy(e); cur = p; if (PT.has(e.pointerId)) PT.set(e.pointerId, p);
@@ -230,12 +237,12 @@ ${SG("m", [["n", "Ngang"], ["w", "Mỗi từ một dòng"], ["c", "Mỗi chữ m
       else if (D.k === "rot") { let r = Math.atan2(q[1] - l.y, q[0] - l.x) * 180 / Math.PI + 90; if (r > 180) r -= 360; const n = Math.round(r / 45) * 45; l.r = Math.round(Math.abs(r - n) < 4 ? n : r) }
       else if (D.k === "wide") { const r = -l.r * Math.PI / 180; l.w = Math.max(l.s, Math.abs((q[0] - l.x) * Math.cos(r) - (q[1] - l.y) * Math.sin(r)) * 2) }
       else if (D.k === "mask") { mdot(D.q, q); D.q = q } else if (D.k === "rect") D.b = q
-      else if (D.k === "dab") { line(D.q, q, D.r, (x, y) => dab(x, y, D.r, D.src, D.o[0], D.o[1])); D.q = q; D.x0 = Math.min(D.x0, q[0]); D.y0 = Math.min(D.y0, q[1]); D.x1 = Math.max(D.x1, q[0]); D.y1 = Math.max(D.y1, q[1]) }
+      else if (D.k === "dab") { dabs(line(D.q, q, D.r), D.r, D.src, D.o[0], D.o[1]); D.q = q; D.x0 = Math.min(D.x0, q[0]); D.y0 = Math.min(D.y0, q[1]); D.x1 = Math.max(D.x1, q[0]); D.y1 = Math.max(D.y1, q[1]) }
       else if (D.k === "two") { two.tx = D.x + q[0] - D.q[0]; two.ty = D.y + q[1] - D.q[1]; twoMap = null }
       if (l) vals(); redraw();
     }
     // Đặt ngón thứ hai xuống là muốn phóng to: bỏ nét vừa chạm
-    function cancel() { const D = drag; drag = null; guide = null; if (!D) return; if (D.k === "dab") { const p = doc.patch.getContext("2d"); p.clearRect(0, 0, doc.w, doc.h); p.drawImage(spare, 0, 0); if (B.off && !D.mv) B.off = null } else if (D.k === "mask" && !D.mv) { const c = mask.getContext("2d"); c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); c.arc(D.q[0], D.q[1], B.size / 2 + 1, 0, 7); c.fill(); c.restore() } else if (D.k === "move") { D.l.x = D.x; D.l.y = D.y } redraw() }
+    function cancel() { const D = drag; drag = null; guide = null; if (!D) return; if (D.k === "dab") { const p = doc.patch.getContext("2d"); p.clearRect(0, 0, doc.w, doc.h); p.drawImage(spare, 0, 0); chot(doc.patch); if (B.off && !D.mv) B.off = null } else if (D.k === "mask" && !D.mv) { const c = mask.getContext("2d"); c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); c.arc(D.q[0], D.q[1], B.size / 2 + 1, 0, 7); c.fill(); c.restore() } else if (D.k === "move") { D.l.x = D.x; D.l.y = D.y } redraw() }
     function up(e) {
       PT.delete(e.pointerId); if (e.pointerType === "touch") cur = null; if (pinch) { if (PT.size < 2) pinch = null; return } const D = drag; drag = null; guide = null; if (!D) return;
       if (e.type === "pointercancel") { drag = D; cancel(); return }
@@ -284,7 +291,7 @@ ${SG("m", [["n", "Ngang"], ["w", "Mỗi từ một dòng"], ["c", "Mỗi chữ m
       mau: () => { const l = doc.L[sel]; if (!l) return; const M = own(), n = `Kiểu của tôi ${M.length + 1}`; if (M.length >= 24) return say("Đã đủ 24 kiểu. Xóa bớt một kiểu rồi lưu lại."); M.unshift({ n, k: Object.fromEntries(KEYS.map(k => [k, l[k]])) }); ls.set("kc_mau", JSON.stringify(M)); chips(); refresh(); say("Đã lưu vào đầu hàng Kiểu chữ.") },
       dl: () => out(async () => { const b = await final("image/" + $("#kc_fm").value), a = document.createElement("a"); if (dead) return; a.href = URL.createObjectURL(b); a.download = `${stem()}-viet.${EXT[b.type] || "png"}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); window.SEI?.flash("happy") }),
       nen: () => out(async () => { const b = await final("image/png"); await save(); opt.send?.("nen-anh", [new File([b], `${stem()}-viet.png`, { type: "image/png" })]) }),
-      book: () => out(async () => { const t = EXT[doc.type] ? doc.type : "image/png", b = await final(t), k = doc.book, A = await sach("get", k.key); if (!Array.isArray(A) || !A[k.i]) throw new Error("bộ truyện này không còn trên máy. Hãy bấm Tải ảnh"); const o = A[k.i], patch = await blobOf(doc.patch, "image/png"); A[k.i] = { data: new Uint8Array(await b.arrayBuffer()), type: b.type, name: o.name, orig: o.orig || { data: o.data, type: o.type }, work: { L: JSON.parse(JSON.stringify(doc.L)), patch } }; if (!await sach("put", k.key, A)) throw new Error("máy không đủ chỗ cất. Hãy bấm Tải ảnh"); dirty = false; clearTimeout(saveT); await kho("del", "draft"); toast("Đã thay ảnh vào sách. Tải .epub sẽ có ảnh mới."); location.hash = "#dich" }),
+      book: () => out(async () => { const t = EXT[doc.type] ? doc.type : "image/png", b = await final(t), k = doc.book, A = await sach("get", k.key); if (!Array.isArray(A) || !A[k.i]) throw new Error("bộ truyện này không còn trên máy. Hãy bấm Tải ảnh"); const o = A[k.i], patch = await bytes(await blobOf(doc.patch, "image/png")); A[k.i] = { data: new Uint8Array(await b.arrayBuffer()), type: b.type, name: o.name, orig: o.orig || { data: o.data, type: o.type }, work: { L: JSON.parse(JSON.stringify(doc.L)), patch } }; if (!await sach("put", k.key, A)) throw new Error("máy không đủ chỗ cất. Hãy bấm Tải ảnh"); dirty = false; clearTimeout(saveT); await kho("del", "draft"); toast("Đã thay ảnh vào sách. Tải .epub sẽ có ảnh mới."); location.hash = "#dich" }),
       back: async () => { const k = doc.book, A = await sach("get", k.key), o = Array.isArray(A) && A[k.i]; if (!o) return say("Bộ truyện này không còn trên máy."); if (o.orig) { A[k.i] = { ...o.orig, name: o.name }; if (!await sach("put", k.key, A)) return say("Chưa trả lại được ảnh gốc.") } dirty = false; clearTimeout(saveT); await kho("del", "draft"); toast("Sách đang dùng ảnh gốc."); location.hash = "#dich" },
       new: async () => { commit(); await save(); if (!dead) start() }
     };
