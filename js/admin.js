@@ -670,16 +670,29 @@ function chKey(c) {
   return null;
 }
 const volNum = v => { const m = new RegExp(`(?:tập|volume|vol\\.?|quyển|book|arc|phần)\\s*${NUM}`, "iu").exec(v || "") || new RegExp(`^${NUM}(?![\\p{L}\\d])`, "u").exec((v || "").trim()); return m ? numOf(m[1]) : null };
+// Một bộ có thể có nhiều loạt tập cùng đánh số từ 1 (Tập 1, Shin Tập 1, Năm 2 Tập 1). volLine trả về phần chữ đứng trước số tập, đã bỏ tên bộ; "" là loạt chính.
+const vfold = t => String(t || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+function volLine(v, s) {
+  const t = String(v || "").normalize("NFC"), m = new RegExp(`(?:tập|volume|vol\\.?|quyển|book|arc|phần)\\s*${NUM}`, "iu").exec(t); if (!m) return "";
+  let p = vfold(t.slice(0, m.index)); for (const n of [s?.title, s?.orig, ...(s?.alts || [])].map(vfold).filter(n => n.length > 2).sort((a, b) => b.length - a.length)) p = p.split(n).join("");
+  return /^(lightnovel|webnovel|novel|ln|wn|truyện|sách)?$/.test(p) ? "" : p;
+}
+// Tên tập đã có trong bộ ứng với tập này: cùng số và cùng loạt ("Tập 1" khớp "Tập 1: Lớp D", nhưng "Shin Tập 1" thì không)
+function volFit(v, s) {
+  v = (v || "").trim(); const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], k = volNum(v); if (!v || k == null || ex.includes(v)) return v;
+  return ex.find(x => volNum(x) === k && volLine(x, s) === volLine(v, s)) || v;
+}
 // side: cách xếp ngoại truyện có số ở đầu ("467 - Ngoại truyện..."), chọn riêng cho từng bộ
 //   num: số đó chung dãy với số chương chính (320 đứng sau Chương 319)
 //   pos: số đó là thứ tự đăng gốc, đặt ngoại truyện ở đúng vị trí thứ N trong tập
 //   keep: giữ nguyên chỗ đang đứng
-function chSort(list, sideMode = "num") {
+function chSort(list, sideMode = "num", s = null) {
   // Giữ các tập theo số tập (tập không có số đứng sau tập trước nó), trong mỗi tập xếp theo loại rồi theo số chương.
   const groups = []; const by = new Map();
   list.forEach((c, i) => { const v = (c.vol || "").trim(); if (!by.has(v)) { const g = { v, first: i, items: [] }; by.set(v, g); groups.push(g) } by.get(v).items.push({ c, i }) });
-  let prev = -Infinity; groups.forEach(g => { const n = volNum(g.v); g.n = n != null ? n : (g.v ? prev + 0.001 : -1); if (n != null) prev = n; else if (g.v) prev = g.n });
-  groups.sort((a, b) => a.n - b.n || a.first - b.first);
+  // Các loạt (Tập, Shin Tập...) xếp theo loạt nào xuất hiện trước; tập không có số thuộc loạt của tập đứng trước nó
+  let prev = -Infinity, line = 0; const lines = []; groups.forEach(g => { const n = volNum(g.v); g.n = n != null ? n : (g.v ? prev + 0.001 : -1); if (n != null) { prev = n; const l = volLine(g.v, s); if (!lines.includes(l)) lines.push(l); line = lines.indexOf(l) } else if (g.v) prev = g.n; g.l = g.v ? line : -1 });
+  groups.sort((a, b) => a.l - b.l || a.n - b.n || a.first - b.first);
   const isImgCh = c => c.type === "img" || (!!c.pages && !c.file && !c.text);
   return groups.flatMap(g => { let last = [0.5, 0];
     let K = g.items.map(({ c, i }) => { let k = chKey(c); if (!k && isImgCh(c) && !/\d/.test(c.t || "")) k = [0, 0]; if (k) last = k; return { c, i, k: k || last } });
@@ -723,7 +736,7 @@ let ed = null;
 $("#manage").addEventListener("click", e => {
   const bs = e.target.closest("button[data-s]"), bm = e.target.closest("button[data-m]"), be = e.target.closest("button[data-e]"), bo = e.target.closest("button[data-o]");
   if (bo) {
-    e.preventDefault(); const [k, i] = bo.dataset.o.split("|"), s = data[k][+i], L = chSort(s.chapters, s.side);
+    e.preventDefault(); const [k, i] = bo.dataset.o.split("|"), s = data[k][+i], L = chSort(s.chapters, s.side, s);
     if (L.every((c, j) => c === s.chapters[j])) return log("✅ Các chương của " + s.title + " đã đúng thứ tự, không cần sắp xếp.");
     const moved = L.filter((c, j) => c !== s.chapters[j]).length, show = L.slice(0, 25).map((c, j) => `${j + 1}. ${c.vol ? c.vol + ", " : ""}${c.t}`).join("\n");
     if (!confirm(`Sắp xếp lại ${s.chapters.length} chương của "${s.title}" (${moved} chương đổi vị trí)?\n\nThứ tự mới:\n${show}${L.length > 25 ? "\n..." : ""}`)) return;
@@ -881,11 +894,11 @@ $("#ws_rm").onclick = () => { const L = wsPick(); if (!L.length || !confirm(`G�
 $("#ws_exp").onclick = () => { const all = $("#ws_exp").textContent === "Thu gọn hết"; WS.open = new Set(all ? [] : WS.W.map(wsVol)); wsDraw() };
 $("#ws_sort").onclick = () => { let W = WS.W; const vs = new Set(W.map(wsVol)), seg = vs.size <= 1 ? vAutoPlan(W) : [];
   if (seg.length >= 2 && confirm(`Bộ này ${[...vs][0] ? "mới chỉ có 1 tập" : "chưa chia tập"}, nếu sắp xếp ngay thì Chương 1 của các tập sẽ bị trộn vào nhau. Chia tập trước rồi mới sắp xếp?\n\n${seg.map(g => `${g.name}: chương ${g.js[0] + 1}–${g.js[g.js.length - 1] + 1}, bắt đầu bằng "${W[g.js[0]].t.slice(0, 40)}"`).join("\n")}\n\nBấm Hủy để chỉ sắp xếp, không chia tập.`)) { seg.forEach(g => g.js.forEach(j => W[j].vol = g.name)); WS.open = null }
-  const L = chSort(W, wsS().side); if (L.every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự."); WS.W = L; WS.last = null; wsDirty(); log("Đã sắp xếp. Kiểm tra lại rồi bấm Lưu thay đổi.") };
+  const L = chSort(W, wsS().side, wsS()); if (L.every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự."); WS.W = L; WS.last = null; wsDirty(); log("Đã sắp xếp. Kiểm tra lại rồi bấm Lưu thay đổi.") };
 $("#ws_auto").onclick = () => { const W = WS.W, seg = vAutoPlan(W); if (seg.length < 2) return log("Không tìm thấy chỗ chuyển tập (Minh họa hoặc Mở đầu nằm giữa các chương). Hãy chọn chương rồi gán tập bằng tay.");
   if (seg.every(g => g.js.every(j => wsVol(W[j]) === g.name))) return log("✅ Các chương đã được chia tập đúng.");
   if (!confirm(`Chia thành ${seg.length} tập?\n\n${seg.map(g => `${g.name}: chương ${g.js[0] + 1}–${g.js[g.js.length - 1] + 1}, bắt đầu bằng "${W[g.js[0]].t.slice(0, 40)}"`).join("\n")}`)) return;
-  seg.forEach(g => g.js.forEach(j => W[j].vol = g.name)); WS.W = chSort(W, wsS().side); WS.open = null; WS.last = null; wsDirty(); log("Đã chia tập và xếp lại chương trong từng tập. Kiểm tra rồi bấm Lưu thay đổi.") };
+  seg.forEach(g => g.js.forEach(j => W[j].vol = g.name)); WS.W = chSort(W, wsS().side, wsS()); WS.open = null; WS.last = null; wsDirty(); log("Đã chia tập và xếp lại chương trong từng tập. Kiểm tra rồi bấm Lưu thay đổi.") };
 $("#ws_save").onclick = () => run(async () => { const s = wsS(); if (!s || !WS.dirty) return; s.chapters = WS.W.map(({ _o, ...c }) => { if (!wsVol(c)) delete c.vol; return c }); await save("Sắp xếp chương: " + s.title); WS.dirty = false; WS.W = null; WS.last = null; done("✅ Đã lưu thay đổi của " + s.title + ". Web cập nhật sau 1–2 phút."); wsDraw() });
 $("#ws_undo").onclick = () => { WS.dirty = false; WS.W = null; WS.last = null; wsDraw(); log("Đã hoàn tác.") };
 $("#ws_addb").onclick = () => { const f = $("#p-chap"); if (f.classList.contains("inws")) return wsPark(); if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước khi thêm chương");
@@ -2052,6 +2065,20 @@ async function epubBlocks(f) {
   const nav = Object.values(man).find(i => /\bnav\b/.test(i.props));
   if (nav) { const d = xml(txt(nav.href), "application/xhtml+xml"), ns = [...d.getElementsByTagName("nav")], n = ns.find(x => /toc/.test(x.getAttribute("epub:type") || x.getAttribute("type") || "")) || ns[0]; if (n) [...n.getElementsByTagName("a")].forEach(a => a.getAttribute("href") && addToc(dir(nav.href), a.getAttribute("href"), a.textContent)) }
   if (!Object.keys(toc).length) { const sp = opf.querySelector("spine"), nx = sp && man[sp.getAttribute("toc")]; if (nx) { const d = xml(txt(nx.href)); [...d.getElementsByTagName("navPoint")].forEach(p => { const c = p.getElementsByTagName("content")[0], l = p.getElementsByTagName("text")[0]; if (c && l) addToc(dir(nx.href), c.getAttribute("src") || "", l.textContent) }) } }
+  // Mục lục nhiều tầng: mục có các chương nằm bên trong là tập, kể cả khi tên không bắt đầu bằng "Tập" (Shin Tập 1, EX, Zero...)
+  const VT = new Set(), VF = new Map(); {
+    const kid = (el, n) => [...el.children].find(c => c.localName === n), tidy = t => String(t || "").replace(/\s+/g, " ").trim();
+    const navL = (ol, b) => ol ? [...ol.children].filter(c => c.localName === "li").map(li => { const a = kid(li, "a") || kid(li, "span"); return { t: tidy(a?.textContent), f: a?.getAttribute("href") ? res(b, a.getAttribute("href")).split("#")[0] : "", kids: navL(kid(li, "ol"), b) } }) : [];
+    const ncxL = (el, b) => [...el.children].filter(c => c.localName === "navPoint").map(p => ({ t: tidy(kid(p, "navLabel")?.textContent), f: res(b, kid(p, "content")?.getAttribute("src") || "").split("#")[0], kids: ncxL(p, b) }));
+    const nx = Object.values(man).find(i => /ncx/.test(i.type)), top = []; let T = [];
+    if (nav) { const d = xml(txt(nav.href), "application/xhtml+xml"), ns = [...d.getElementsByTagName("nav")], n = ns.find(x => /toc/.test(x.getAttribute("epub:type") || x.getAttribute("type") || "")) || ns[0]; if (n) T = navL(kid(n, "ol"), dir(nav.href)) }
+    if (!T.some(x => x.kids.length) && nx) { const m = xml(txt(nx.href)).getElementsByTagName("navMap")[0]; if (m) T = ncxL(m, dir(nx.href)) }
+    while (T.length === 1 && T[0].kids.some(x => x.kids.length)) T = T[0].kids; // mục lục bọc trong tên bộ
+    for (const x of T) if (x.t && x.kids.some(k => k.f && k.f !== x.f)) top.push(x); // mục con nằm cùng file là đoạn nhỏ trong chương, không phải chương
+    const vl = top.filter(x => volIn(x.t)), chap = x => !volIn(x.t) && chKey(x);
+    if (vl.length) for (const x of top) if (!chap(x)) { VT.add(nTxt(x.t)); const k = x.kids.find(k => k.f && k.f !== x.f); if (!VF.has(k.f)) VF.set(k.f, x.t.normalize("NFC")) }
+  }
+  let lastV = "";
   const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && (/html/.test(i.type) || /\.(x?html?|xml)$/i.test(i.href)) && !/ncx|opf/i.test(i.type) && !/\bnav\b/.test(i.props)); // có file ghi sai loại nội dung, nên xét cả đuôi file
   // Ảnh trang trí lặp lại ở nhiều chương (hoa văn, logo nhóm dịch): cùng một file ảnh có mặt trong từ 3 chương và quá nửa số chương thì bỏ
   const seen = new Map(), srcRx = /<(?:img|image)\b[^>]*?(?:src|xlink:href|href)\s*=\s*["']([^"']+)["']/gi;
@@ -2111,7 +2138,12 @@ async function epubBlocks(f) {
     };
     walk(body);
     const tt = toc[it.href]; let head = null;
-    if (tt) { const i0 = B.findIndex(b => !b.img); if (i0 >= 0 && i0 < 4 && (B[i0].h || nTxt(B[i0].t) === nTxt(tt))) B.splice(i0, 1); head = { h: 1, t: tt.normalize("NFC"), toc: 1 } }
+    const iv = B.findIndex(b => !b.img), h0 = iv >= 0 && iv < 4 ? B[iv].t : "", bare = !B.some((b, i) => !b.img && i !== iv) && B.filter(b => b.img).length <= 1;
+    // Trang tên tập: có trong nhóm của mục lục, tiêu đề mang lớp "vol", hoặc chỉ có tên tập (và ảnh bìa) mà không có chữ nào khác
+    const vt = VT.has(nTxt(tt)) ? tt : VT.has(nTxt(h0)) && (!tt || nTxt(tt) === nTxt(h0)) ? h0 : h0 && body.querySelector("h1.vol, h2.vol, h3.vol") && nTxt(body.querySelector("h1.vol, h2.vol, h3.vol").textContent) === nTxt(h0) ? h0 : tt && bare && volIn(tt) && !chKey({ t: tt }) && (!h0 || nTxt(h0) === nTxt(tt)) ? tt : "";
+    if (vt) { if (h0 && (B[iv].h || nTxt(h0) === nTxt(vt))) B.splice(iv, 1); head = { h: 1, t: vt.normalize("NFC"), vol: 1 }; lastV = nTxt(vt) }
+    else if (VF.has(it.href) && nTxt(VF.get(it.href)) !== lastV) { out.push({ h: 1, t: VF.get(it.href), vol: 1 }); lastV = nTxt(VF.get(it.href)) } // tập không có trang tên riêng
+    if (vt); else if (tt) { const i0 = B.findIndex(b => !b.img); if (i0 >= 0 && i0 < 4 && (B[i0].h || nTxt(B[i0].t) === nTxt(tt))) B.splice(i0, 1); head = { h: 1, t: tt.normalize("NFC"), toc: 1 } }
     else { const i0 = B.findIndex(b => !b.img); if (i0 >= 0 && B[i0].h) { head = { h: 1, t: B[i0].t }; B.splice(i0, 1) } }
     B.forEach(b => { if (b.h) b.h = 0 });
     if (head) out.push(head); out.push(...B, ...FD);
@@ -2278,14 +2310,20 @@ function impSplit(B) {
   const isChap = t => t.length <= 120 && kws.some(k => { const m = new RegExp(`^${rxq(k)}(?=$|[\\s\\d:.\\-–—)])(.*)$`, "i").exec(t); if (!m) return false; if (!NUMKW.test(k)) return t.length <= 80; return /^\s*([0-9]+|[IVXLCivxlc]+\b|[:.\-–—])/.test(m[1]) || m[1].trim() === "" });
   const isVol = t => volRe && t.length <= 100 && volRe.test(t);
   const volName = t => { const m = volRe.exec(t); if (t.length <= 60 && t !== t.toUpperCase()) return t; return /^(tập|quyển)$/i.test(m[1]) ? `${m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()} ${m[2]}` : `${m[1]} ${m[2]}` };
-  const H = B.filter(b => b.h && !isVol(b.t)), cnt = {}; H.forEach(b => cnt[b.h] = (cnt[b.h] || 0) + 1);
+  // Tiêu đề có chữ đứng trước số tập: "Shin Tập 1", "DxD Shin Vol. 2". Chỉ nhận ở dòng tiêu đề và khi các chữ đó viết hoa, để không nhầm câu văn hay "Lời bạt Tập 1"
+  const preRe = vkws.length ? new RegExp(`\\s(${vkws.map(rxq).join("|")})\\.?\\s*([0-9]+|[IVXLC]+)(?![\\p{L}\\d])`, "iu") : null;
+  const isPre = b => { if (!preRe || !b.h || b.toc || b.t.length > 100 || isChap(b.t) || chKey(b)) return false; const m = preRe.exec(b.t), w = m ? b.t.slice(0, m.index).trim().split(/\s+/) : []; return w.length > 0 && w.length <= 6 && w.every(x => /^[\p{Lu}\p{N}×&:–-]/u.test(x)) && !/^(hết|kết|hoàn|end|bìa|cover|giới|tóm)/i.test(w[0]) };
+  const volFull = t => { if (t.length <= 100 && (t !== t.toUpperCase() || !/\d/.test(t))) return t; const m = volIn(t); return m ? `${t.slice(0, m.index).trim()} Tập ${numOf(m[1])}`.trim().slice(0, 100) : t.slice(0, 100) };
+  // Mục lục EPUB ghi tên chương dạng "Tập 5: Nụ hôn..." (truyện gọi chương là "tập"): có tên phụ phía sau thì là chương, không phải tập
+  const tocChap = b => b.toc && /\S/.test(b.t.replace(volRe, "").replace(/^[\s:：.\-–—]+/, ""));
+  const H = B.filter(b => b.h && !b.vol && !isPre(b) && (!isVol(b.t) || tocChap(b))), cnt = {}; H.forEach(b => cnt[b.h] = (cnt[b.h] || 0) + 1);
   const lv = Object.entries(cnt).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
   const mode = $("#i_mode").value, useH = mode === "h" || (mode === "auto" && !!lv), chapLv = lv ? +lv[0] : 0;
   const segs = []; let vol = "", cur = { t: "Mở đầu", vol: "", body: [], imgs: [], pre: true };
   for (const b of B) {
     if (b.img) { cur.imgs.push(b.img); cur.body.push("\u0000IMG" + (cur.imgs.length - 1)); continue }
-    // Mục lục EPUB ghi tên chương dạng "Tập 5: Nụ hôn..." (truyện gọi chương là "tập"): có tên phụ phía sau thì là chương, không phải tập
-    if (isVol(b.t) && (b.h || b.t.length <= 60) && !(b.toc && /\S/.test(b.t.replace(volRe, "").replace(/^[\s:：.\-–—]+/, "")))) { if (cur.body.length || cur.imgs.length) segs.push(cur); vol = volName(b.t); cur = { t: "Mở đầu", vol, body: [], imgs: [], pre: true }; continue }
+    if (b.vol || isPre(b)) { if (cur.body.length || cur.imgs.length || !cur.pre) segs.push(cur); vol = volFull(b.t); cur = { t: "Mở đầu", vol, body: [], imgs: [], pre: true }; continue }
+    if (isVol(b.t) && (b.h || b.t.length <= 60) && !tocChap(b)) { if (cur.body.length || cur.imgs.length) segs.push(cur); vol = volName(b.t); cur = { t: "Mở đầu", vol, body: [], imgs: [], pre: true }; continue }
     const head = useH ? (b.h && b.h <= chapLv) : isChap(b.t);
     if (head) { if (cur.body.length || cur.imgs.length || !cur.pre) segs.push(cur); cur = { t: b.t.slice(0, 200), vol, body: [], imgs: [] } }
     else cur.body.push(b.t);
@@ -2300,7 +2338,8 @@ function impVols(segs, name, s, carry) {
   const own = $("#i_vol").value.trim(), multi = $("#i_file").files.length > 1; let n = null, src = "";
   const fm = volIn(name.replace(/\.[^.]+$/, "").replace(/[_.]+/g, " "));
   if (fm) { n = numOf(fm[1]); src = "tên file" }
-  if (n == null) { const pre = segs.find(g => g.pre), L = [...(pre ? pre.body.slice(0, 30) : []), ...segs.slice(0, 3).map(g => g.t)]; for (const t of L) { if (t.length > 150) continue; const m = volIn(t); if (m) { n = numOf(m[1]); src = "trang đầu file"; break } } }
+  // Từ hai chương trở lên cùng mang chữ "Tập N" trong tên thì đó là số chương, không lấy làm số tập
+  if (n == null) { const pre = segs.find(g => g.pre), L = [...(pre ? pre.body.slice(0, 30) : []), ...(segs.filter(g => volIn(g.t)).length < 2 ? segs.slice(0, 3).map(g => g.t) : [])]; for (const t of L) { if (t.length > 150) continue; const m = volIn(t); if (m) { n = numOf(m[1]); src = "trang đầu file"; break } } }
   const has = segs.some(g => g.vol);
   if (has) { let i = 0; const fv = segs.find(g => g.vol).vol; while (i < segs.length && !segs[i].vol) segs[i++].vol = fv; src = "các dòng Tập trong file" }
   else if (own && !multi) { segs.forEach(g => g.vol = own); src = "ô Tập" }
@@ -2310,36 +2349,43 @@ function impVols(segs, name, s, carry) {
     if (plan.length >= 2) { const b = n ?? 1; plan.forEach((p, k) => p.js.forEach(j => segs[j].vol = "Tập " + (b + k))); n = b + plan.length - 1; src = (src ? src + ", " : "") + "tự chia theo Minh họa và Mở đầu" }
     else if (n != null) segs.forEach(g => g.vol = "Tập " + n);
   }
-  // Dùng đúng tên tập đã có trong bộ (ví dụ "Tập 1: Lớp D") nếu cùng số tập
-  const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))];
-  segs.forEach(g => { if (!g.vol || ex.includes(g.vol)) return; const k = volNum(g.vol), m = k != null && ex.find(v => volNum(v) === k); if (m) g.vol = m });
+  // Dùng đúng tên tập đã có trong bộ (ví dụ "Tập 1: Lớp D") nếu cùng số tập và cùng loạt
+  segs.forEach(g => { if (g.vol) g.vol = volFit(g.vol, s) });
   const last = segs.length ? volNum(segs[segs.length - 1].vol || "") : null;
   return { n: last ?? n, src, vols: [...new Set(segs.map(g => g.vol).filter(Boolean))] };
+}
+/* ----- Ảnh bìa tập: ảnh dọc đứng một mình ngay sau tên tập là bìa, đặt làm bìa của tập thay vì thành chương "Minh họa" ----- */
+const covOk = u => new Promise(ok => { const im = new Image(); im.onload = () => ok(im.naturalHeight > im.naturalWidth * 1.15); im.onerror = () => ok(false); im.src = u });
+const covOn = (x, s) => { x.cov = 1; x.t = "Bìa tập"; x.titleDone = true; x.covHas = !!s?.vc?.[(x.vol || "").trim()]; x.on = !x.covHas };
+async function impCovers(s) {
+  const seen = new Set(); let n = 0;
+  for (const x of IMP) { const v = (x.vol || "").trim(), first = v && !seen.has(v); seen.add(v); if (first && x.pre && x.type === "img" && x.imgs.length === 1 && await covOk(x.imgs[0])) { covOn(x, s); n++ } }
+  return n;
 }
 function impRender() {
   window.parts261?.refresh();
   const sel = IMP.filter(x => x.on), lost = IMP.filter(x => x.type === "text" && x.imgs.length).reduce((a, x) => a + x.imgs.length, 0);
-  $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
+  const cvs = IMP.filter(x => x.cov).length;
+  $("#i_sum").textContent = cvs ? `Tìm thấy ${IMP.length - cvs} chương và ${cvs} ảnh bìa tập, đã chọn ${sel.length} mục để đăng` : `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
   $("#i_note").textContent = [IMPINFO, lost ? `Có ${lost} ảnh nằm giữa các chương chữ, sẽ được đăng kèm ngay tại vị trí đó trong chương. Ảnh nằm riêng trong phần "Minh họa" được đăng thành chương minh họa.` : ""].filter(Boolean).join(" ");
-  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.titleIssue ? `<em class="itg scw">Tên: ${esc(x.titleIssue)}</em>` : ""}${x.manual ? `<em class="itg scw">Cần dịch thủ công · ${esc(x.manual)}</em>` : x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${Number(x.vc)} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button><button type="button" class="sec sm" data-ied="${i}">Sửa</button>${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}</span><span class="sn">${esc(x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
+  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"${x.cov ? " readonly" : ""}><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.titleIssue ? `<em class="itg scw">Tên: ${esc(x.titleIssue)}</em>` : ""}${x.manual ? `<em class="itg scw">Cần dịch thủ công · ${esc(x.manual)}</em>` : x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${Number(x.vc)} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button>${x.cov ? "" : `<button type="button" class="sec sm" data-ied="${i}">Sửa</button>`}${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}${x.type === "img" && x.imgs.length === 1 && (x.cov || (x.vol || "").trim()) ? `<button type="button" class="sec sm" data-icv="${i}">${x.cov ? "Để thành chương" : "Dùng làm bìa"}</button>` : ""}</span><span class="sn">${esc(x.cov ? (x.covHas ? "Tập này đã có bìa. Tích vào nếu muốn thay bằng ảnh này." : "Sẽ đặt làm ảnh bìa của tập, không tạo chương.") : x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
 }
 $("#i_go").onclick = () => run(async () => {
   if (!data.novels[+$("#i_ser").value]) throw new Error("Hãy tạo bộ truyện (novel) trước ở mục Bộ truyện");
   const s = data.novels[+$("#i_ser").value], S = await impSources(), info = []; let carry = null, useH = false; IMP = [];
   for (const src of S) {
     if (src.segs) { // từ Hako: đã chia sẵn, chỉ đổi tên tập cho khớp tập đã có trong bộ (ví dụ "Tập 1: Lớp D")
-      const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))];
-      src.segs.forEach(g => { if (!g.vol || ex.includes(g.vol)) return; const k = volNum(g.vol), m = k != null && ex.find(v => volNum(v) === k); if (m) g.vol = m });
+      src.segs.forEach(g => { if (g.vol) g.vol = volFit(g.vol, s) });
       IMP.push(...src.segs); info.push(`${src.name}: ${src.segs.length} chương${src.miss && src === S.find(x => x.segs) ? `. Có ${src.miss} ảnh không lấy được từ Hako, chỗ đó ghi "Thiếu ảnh minh họa" để bạn bổ sung sau` : ""}`); continue;
     }
-    if (src.img) { if (src.img.vol) { const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], k = volNum(src.img.vol), m = !ex.includes(src.img.vol) && k != null && ex.find(v => volNum(v) === k); if (m) src.img.vol = m } IMP.push(src.img); info.push(`${src.name}: ${src.img.imgs.length} ảnh minh họa`); continue }
+    if (src.img) { if (src.img.vol) src.img.vol = volFit(src.img.vol, s); IMP.push(src.img); info.push(`${src.name}: ${src.img.imgs.length} ảnh minh họa`); continue }
     if (!src.B.length) { info.push((src.name || "Nội dung") + ": trống"); continue }
     if (src.img) { IMP.push(src.img); info.push(`${src.name}: ${src.img.imgs.length} ảnh minh họa`); continue }
     const many = S.filter(x => x.B && !/\.epub$/i.test(x.fn || "")).length > 1, per = many && !/\.epub$/i.test(src.fn || "") && bigCount(src.B) <= 1; // nhiều file, mỗi file chỉ có một chương
     const r = per ? { useH: false, segs: [oneChap(src.B, src.fn)] } : impSplit(src.B); useH ||= r.useH;
-    if (per && src.dirVol == null) { const own = $("#i_vol").value.trim(), fm = volIn((src.fn || "").replace(/\.[^.]+$/, "").replace(/[_.]+/g, " ")), pv = IMP.length ? IMP[IMP.length - 1].vol : ""; r.segs[0].vol = fm ? "Tập " + numOf(fm[1]) : own || pv || ""; const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], g = r.segs[0], k = volNum(g.vol), m = g.vol && !ex.includes(g.vol) && k != null && ex.find(v => volNum(v) === k); if (m) g.vol = m; IMP.push(g); continue }
+    if (per && src.dirVol == null) { const own = $("#i_vol").value.trim(), fm = volIn((src.fn || "").replace(/\.[^.]+$/, "").replace(/[_.]+/g, " ")), pv = IMP.length ? IMP[IMP.length - 1].vol : ""; r.segs[0].vol = fm ? "Tập " + numOf(fm[1]) : own || pv || ""; const g = r.segs[0]; g.vol = volFit(g.vol, s); IMP.push(g); continue }
     if (src.dirVol != null) { const base = src.name.split("/").pop().replace(/\.[^.]+$/, "").trim(); if (!per && r.segs.length === 1 && base && !/^\d+$/.test(base) && (r.segs[0].pre || !r.segs[0].t || /^Phần \d+$/i.test(r.segs[0].t))) r.segs[0].t = base; // một file một chương: lấy tên file làm tên chương
-      if (src.dirVol) { const ex = [...new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean))], k = volNum(src.dirVol), m = !ex.includes(src.dirVol) && k != null && ex.find(v => volNum(v) === k); if (m) src.dirVol = m } // khớp tập đã có, ví dụ Vol1 thành "Tập 1: Lớp D"
+      if (src.dirVol) src.dirVol = volFit(src.dirVol, s); // khớp tập đã có, ví dụ Vol1 thành "Tập 1: Lớp D"
       r.segs.forEach(g => { if (src.dirVol) g.vol = src.dirVol }); IMP.push(...r.segs); if (!per) info.push(`${src.name}: ${per ? "1 chương" : r.segs.length + " phần"}${src.dirVol ? ", " + src.dirVol + " (theo tên thư mục)" : ""}`); continue }
     const v = impVols(r.segs, src.name, s, carry); carry = v.n; IMP.push(...r.segs);
     info.push(`${src.name ? src.name + ": " : ""}${r.segs.length} phần, ${v.vols.length ? v.vols.join(", ") + (v.src ? " (nhận từ " + v.src + ")" : "") : "chưa nhận ra tập"}`);
@@ -2347,17 +2393,18 @@ $("#i_go").onclick = () => run(async () => {
   if (!IMP.length) throw new Error("Không tìm thấy nội dung để chia");
   { // nhiều file, mỗi file một chương: xếp lại trong từng tập (Minh họa, Mở đầu, Chương 1, 2... 10, Vĩ thanh, Lời bạt)
     const by = new Map(); IMP.forEach(x => { const v = x.vol || ""; if (!by.has(v)) by.set(v, []); by.get(v).push(x) });
-    const sm = (s.side || "num"); IMP = [...by.values()].flatMap(L => L.some(x => x.fc) && L.every(x => x.fc || x.type === "img") ? chSort(L.map(x => ({ ...x, c0: x })), sm).map(x => x.c0) : L);
+    const sm = (s.side || "num"); IMP = [...by.values()].flatMap(L => L.some(x => x.fc) && L.every(x => x.fc || x.type === "img") ? chSort(L.map(x => ({ ...x, c0: x })), sm, s).map(x => x.c0) : L);
     const nfc = IMP.filter(x => x.fc).length; if (nfc) info.push(`${nfc} file Word/chữ được nhận là mỗi file một chương (trong file chỉ có một tiêu đề chương, các mục "Phần 1, Phần 2..." giữ nguyên bên trong chương)`);
   }
   if ($("#i_tidy").checked) { const r = tidyTitles(IMP, [...new Set([s.title, ...IMP.map(x => (x.vol || "").trim())].filter(Boolean))]); if (r.n) info.push(`Đã dọn tên ${r.n} chương${r.strip.length ? ` (bỏ phần đầu lặp lại "${r.strip.join('", "')}")` : ""}, số ở đầu tên đổi thành "Chương N: tên"`) }
+  { const n = await impCovers(s); if (n) info.push(`Đã nhận ra ${n} ảnh bìa tập`) }
   import26?.soon(); $("#i_res").hidden = false; $("#i_tprog").textContent = ""; setTimeout(impTrSync, 0); $("#i_vols").innerHTML = [...new Set([...s.chapters.map(c => (c.vol || "").trim()), ...IMP.map(x => x.vol)].filter(Boolean))].map(v => `<option value="${esc(v)}">`).join(""); IMPINFO = info.join(". ") + "."; impRender();
   log(`✅ Đã chia thành ${IMP.length} phần (${useH ? "theo tiêu đề trong file" : "theo từ khóa"}). ${IMP.some(x => !x.vol) ? "Có phần chưa có tập, hãy điền ở cột Tập. " : ""}Hãy xem lại trước khi đăng.`);
   if (IMP.length === 1) log("Chỉ tìm thấy 1 phần. Thử đổi cách chia hoặc thêm từ khóa trong mục Cách chia chương.");
 });
 $("#i_list").addEventListener("input", e => { const t = e.target; if (t.dataset.it != null) { const x = IMP[+t.dataset.it]; x.t = t.value; x.titleDone = true; delete x.titleIssue } if (t.dataset.ivol != null) IMP[+t.dataset.ivol].vol = t.value });
 $("#i_list").addEventListener("change", e => { const t = e.target; if (t.dataset.ion != null) { IMP[+t.dataset.ion].on = t.checked; t.closest(".irow").classList.toggle("off", !t.checked); $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${IMP.filter(x => x.on).length} để đăng` } });
-$("#i_list").addEventListener("click", e => { const bm = e.target.closest("button[data-imu]"); if (bm) { const i = +bm.dataset.imu; impMerge(i - 1, i); impRender(); return log(`✅ Đã gộp vào "${IMP[i - 1].t}"`) } const be = e.target.closest("button[data-ied]"); if (be) return ieOpen(+be.dataset.ied); const b = e.target.closest("button[data-ipv]"); if (!b) return; const x = IMP[+b.dataset.ipv]; x.type === "img" ? preview({ title: x.t, vol: x.vol, imgs: x.imgs }) : preview({ title: x.t, vol: x.vol, text: x.body.map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) });
+$("#i_list").addEventListener("click", e => { const bm = e.target.closest("button[data-imu]"); if (bm) { const i = +bm.dataset.imu; impMerge(i - 1, i); impRender(); return log(`✅ Đã gộp vào "${IMP[i - 1].t}"`) } const bc = e.target.closest("button[data-icv]"); if (bc) { const x = IMP[+bc.dataset.icv]; if (x.cov) { delete x.cov; delete x.covHas; x.t = "Minh họa"; x.on = true } else covOn(x, data.novels[+$("#i_ser").value]); import26?.soon(); return impRender() } const be = e.target.closest("button[data-ied]"); if (be) return ieOpen(+be.dataset.ied); const b = e.target.closest("button[data-ipv]"); if (!b) return; const x = IMP[+b.dataset.ipv]; x.type === "img" ? preview({ title: x.t, vol: x.vol, imgs: x.imgs }) : preview({ title: x.t, vol: x.vol, text: x.body.map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) });
 // Gộp phần b vào cuối phần a (khi web chia nhầm một chương thành nhiều phần). Dòng bị lấy làm tên phần b được trả lại vào nội dung.
 function impMerge(a, b) { if([IMP[a],IMP[b]].some(x=>x.manual||x.resume26))return log("Xử lý các phần còn thiếu trước khi gộp."); const A = IMP[a], B = IMP[b], off = A.imgs.length, wc = L => L.filter(l => l[0] !== "\u0000").join(" ").split(/\s+/).filter(Boolean).length;
   const join = (ab, bb, bt) => [...ab, ...(bt ? [bt] : []), ...bb.map(l => l[0] === "\u0000" ? "\u0000IMG" + (off + +l.slice(4)) : l)];
@@ -2369,20 +2416,23 @@ $("#i_mrg").onclick = () => { const T = IMP.filter(x => x.on && x.type !== "img"
   if (!confirm(`Gộp ${T.length} phần đã chọn thành một chương, lấy tên "${T[0].t}"?`)) return;
   for (const x of T.slice(1)) { IMP.splice(IMP.indexOf(x), 1); const a = IMP.indexOf(T[0]); IMP.splice(a + 1, 0, x); impMerge(a, a + 1) } // nối theo đúng thứ tự
   impRender(); log(`✅ Đã gộp thành 1 chương: ${T[0].w.toLocaleString("vi-VN")} chữ`) };
-$("#i_sort").onclick = () => { const ts = (() => { try { const [k, i] = $("#i_ser").value.split("|"); return data[KEYS[k] || k][+i].side } catch (e) { return "num" } })(), L = chSort(IMP.map(x => ({ ...x, c0: x })), ts).map(x => x.c0); const same = L.every((x, j) => x === IMP[j]); IMP = L; impRender(); log(same ? "✅ Danh sách đã đúng thứ tự." : "✅ Đã sắp xếp lại danh sách. Kiểm tra rồi bấm Đăng.") };
+$("#i_sort").onclick = () => { const s = data.novels[+$("#i_ser").value], L = chSort(IMP.map(x => ({ ...x, c0: x })), s?.side, s).map(x => x.c0); const same = L.every((x, j) => x === IMP[j]); IMP = L; impRender(); log(same ? "✅ Danh sách đã đúng thứ tự." : "✅ Đã sắp xếp lại danh sách. Kiểm tra rồi bấm Đăng.") };
 $("#i_bulkgo").onclick = () => { const v = $("#i_bulk").value.trim(), L = IMP.filter(x => x.on); if (!L.length) return log("❌ Chưa chọn mục nào"); L.forEach(x => x.vol = v); impRender(); log(v ? `✅ Đã gán ${v} cho ${L.length} mục.` : `✅ Đã bỏ tập của ${L.length} mục.`) };
 $("#i_all").onclick = () => { IMP.forEach(x => x.on = true); impRender() }; $("#i_none").onclick = () => { IMP.forEach(x => x.on = false); impRender() };
 $("#i_pub").onclick = () => {
   const s = data.novels[+$("#i_ser").value]; if (!s) return log("❌ Hãy chọn bộ truyện");
   if (IMP.some(x => x.on && x.manual)) log("Đã loại các chương cần dịch thủ công khỏi danh sách đăng.");
-  let L = IMP.filter(x => x.on && !x.manual && x.t.trim()); const dup = $("#i_dup").checked, have = new Set(s.chapters.map(c => (c.vol || "") + "|" + c.t)), skip = dup ? L.filter(x => have.has(x.vol.trim() + "|" + x.t.trim())).length : 0;
-  if (dup) L = L.filter(x => !have.has(x.vol.trim() + "|" + x.t.trim()));
+  let L = IMP.filter(x => x.on && !x.manual && x.t.trim()); const dup = $("#i_dup").checked, have = new Set(s.chapters.map(c => (c.vol || "") + "|" + c.t)), skip = dup ? L.filter(x => !x.cov && have.has(x.vol.trim() + "|" + x.t.trim())).length : 0;
+  if (dup) L = L.filter(x => x.cov || !have.has(x.vol.trim() + "|" + x.t.trim()));
+  { const vs = new Set([...s.chapters, ...L.filter(x => !x.cov)].map(x => (x.vol || "").trim()).filter(Boolean)), lone = L.filter(x => x.cov && !vs.has(x.vol.trim())); if (lone.length) { L = L.filter(x => !lone.includes(x)); log(`Chưa đặt bìa cho ${lone.map(x => x.vol.trim() || "mục chưa có tập").join(", ")}: tập này chưa có chương nào trong bộ.`) } }
+  const CV = L.filter(x => x.cov), nc = L.length - CV.length, what = [nc ? `${nc} chương` : "", CV.length ? `${CV.length} ảnh bìa tập` : ""].filter(Boolean).join(" và ");
   if (!L.length) return log(skip ? "❌ Tất cả chương đã chọn đều đã có trong bộ" : "❌ Chưa chọn chương nào");
-  if (!confirm(`Đăng ${L.length} chương vào "${s.title}"?${skip ? `\n(Bỏ qua ${skip} chương trùng tên đã có.)` : ""}`)) return;
+  if (!confirm(`Đăng ${what} vào "${s.title}"?${skip ? `\n(Bỏ qua ${skip} chương trùng tên đã có.)` : ""}`)) return;
   run(async () => {
-    const date = $("#i_date").value, cz = $("#i_cz").checked; let n = 0, added = 0;
+    const date = $("#i_date").value, cz = $("#i_cz").checked, nv = {}; let n = 0, added = 0;
     try {
       for (const x of L) {
+        if (x.cov) { n++; const v = x.vol.trim(), p = `images/${s.slug}-${slugify(v).slice(0, 60) || "tap"}-${rid()}.jpg`; log(`Đang đăng ${n}/${L.length}: bìa ${v}...`); await put(p, await resize(await (await fetch(x.imgs[0])).blob()), "Bìa " + v + ": " + s.title); nv[v] = p; x.on = false; continue }
         n++; const id = `c${s.chapters.length + 1}_${rid()}`, ch = { t: x.t.trim(), date }; if (x.vol.trim()) ch.vol = x.vol.trim();
         if (x.type === "img") {
           ch.type = "img"; ch.pages = [];
@@ -2404,12 +2454,14 @@ $("#i_pub").onclick = () => {
           const text = fnTidy(lines.join("\n")); log(`Đang đăng ${n}/${L.length}: ${ch.t}...`);
           const p = `novels/${s.slug}/${id}.txt`; await put(p, b64t(text), "Chương: " + ch.t); ch.file = p; ch.words = trWords(text);
         }
-        { const vs = s.chapters.map(c => (c.vol || "").trim()), at = ch.vol ? vs.lastIndexOf(ch.vol) : -1, k = ch.vol ? volNum(ch.vol) : null, nx = at < 0 && k != null ? vs.findIndex(v => v && volNum(v) != null && volNum(v) > k) : -1;
+        { const vs = s.chapters.map(c => (c.vol || "").trim()), at = ch.vol ? vs.lastIndexOf(ch.vol) : -1, k = ch.vol ? volNum(ch.vol) : null, ln = volLine(ch.vol, s), same = v => volNum(v) != null && volLine(v, s) === ln;
+          let nx = at < 0 && k != null ? vs.findIndex(v => same(v) && volNum(v) > k) : -1;
+          if (at < 0 && k != null && nx < 0) { const e = vs.findLastIndex(same); if (e >= 0) nx = vs.findIndex((v, j) => j > e && volNum(v) != null) } // tập mới nhất của loạt này đứng trước loạt kế tiếp
           if (at >= 0) s.chapters.splice(at + 1, 0, ch); else if (nx >= 0) s.chapters.splice(nx, 0, ch); else s.chapters.push(ch) }
         added++; x.on = false;
       }
-    } finally { if (added) { if ($("#i_resort").checked) s.chapters = chSort(s.chapters, s.side); log("Đang lưu danh sách chương..."); await save(`Nhập ${added} chương: ${s.title}`); impFill() } }
-    impRender(); done(`✅ Đã đăng ${L.length} chương vào "${s.title}". Web cập nhật sau 1–2 phút.`);
+    } finally { const nb = Object.keys(nv).length; if (nb) s.vc = { ...(s.vc || {}), ...nv }; if (added || nb) { if (added && $("#i_resort").checked) s.chapters = chSort(s.chapters, s.side, s); log("Đang lưu danh sách chương..."); await save(added ? `Nhập ${added} chương: ${s.title}` : `Bìa tập: ${s.title}`); impFill() } }
+    impRender(); done(`✅ Đã đăng ${what} vào "${s.title}". Web cập nhật sau 1–2 phút.`);
   });
 };
 
@@ -3119,8 +3171,8 @@ $("#ws_hkf").onchange = async () => {
   const idx = W.map((c, j) => j), matched = idx.filter(j => pos[j] != null).sort((a, b) => pos[a] - pos[b]), after = new Map(), head = []; let prev = null;
   idx.forEach(j => { if (pos[j] != null) { prev = j; return } if (prev == null) head.push(j); else { if (!after.has(prev)) after.set(prev, []); after.get(prev).push(j) } });
   const next = [...head, ...matched.flatMap(j => [j, ...(after.get(j) || [])])].map(j => W[j]);
-  if (chSort(next, "keep").every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự trên Hako.");
-  WS.W = chSort(next, "keep"); WS.last = null; wsDirty(); // rồi xếp chương chính theo số, ngoại truyện giữ đúng chỗ như trên Hako
+  if (chSort(next, "keep", wsS()).every((c, j) => c === W[j])) return log("✅ Các chương đã đúng thứ tự trên Hako.");
+  WS.W = chSort(next, "keep", wsS()); WS.last = null; wsDirty(); // rồi xếp chương chính theo số, ngoại truyện giữ đúng chỗ như trên Hako
   log(`Đã xếp ${hit} chương theo thứ tự trên Hako${W.length - hit ? `, ${W.length - hit} chương không có trên Hako được xếp theo số chương` : ""}. Kiểm tra rồi bấm Lưu thay đổi.`);
 };
 
@@ -3205,7 +3257,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("#iew").hidden &
 $("#ie_ok").onclick = () => {
   if (!IE) return; const x = IMP[IE.i], t = $("#ie_t").value.trim();
   if (!t) return $("#ie_t").focus();
-  if (x.type === "img") { const ch0 = ieDirty(); x.imgs = IE.imgs.map(k => x.imgs[k]); x.body = x.imgs.map((_, k) => "\u0000IMG" + k); IE.dirty = ch0; if (!x.imgs.length) x.on = false; x.w = 0 }
+  if (x.type === "img") { const ch0 = ieDirty(); x.imgs = IE.imgs.map(k => x.imgs[k]); x.body = x.imgs.map((_, k) => "\u0000IMG" + k); IE.dirty = ch0; if (!x.imgs.length) { x.on = false; delete x.cov } x.w = 0 }
   else { const B = ieParse(x, $("#ie_text").value);
     if (x.manual && !B.length) return log("Hãy giữ nội dung gốc hoặc nhập bản dịch.");
     if (x.manual && B.some(l => l.trim() && l[0] !== "\u0000") &&
