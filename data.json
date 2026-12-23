@@ -16952,7 +16952,902 @@
   },
   {
    "slug": "phan-dien-mau-than-ta-la-dai-de",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Chương 01 - Nữ Đế Mẫu Thân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c1_my0349w5.txt",
+     "words": 6289
+    },
+    {
+     "t": "Chương 02",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c2_my0349w6.txt",
+     "words": 8019
+    },
+    {
+     "t": "Chương 03",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c3_my0349w8.txt",
+     "words": 17871
+    },
+    {
+     "t": "Chương 05 - Đêm Khuya Trêu Ghẹo",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c4_my0349wb.txt",
+     "words": 8039
+    },
+    {
+     "t": "Chương 06 - Mưu Kế Của Tần Thiên",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c5_my0349wd.txt",
+     "words": 10849
+    },
+    {
+     "t": "Chương 07 - Chạm Trán Lâm Phàm, Đêm Ngắm Mỹ Nhân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c6_my0349we.txt",
+     "words": 10980
+    },
+    {
+     "t": "Chương 08",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c7_my0349wg.txt",
+     "words": 9999
+    },
+    {
+     "t": "Chương 09 - Phá Vỡ Phòng Tuyến",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c8_my0349wi.txt",
+     "words": 10271
+    },
+    {
+     "t": "Chương 10",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c9_my0349wj.txt",
+     "words": 11943
+    },
+    {
+     "t": "Chương 11 - Thang Trời Phá Giới, Mẫu Tử Tương Phùng",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c10_my0349wl.txt",
+     "words": 9455
+    },
+    {
+     "t": "Chương 12 - Mẫu Tử Loạn Tình, Thiên Kiêu Trọng Sinh",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c11_my0349wn.txt",
+     "words": 11742
+    },
+    {
+     "t": "Chương 13",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c12_my0349wp.txt",
+     "words": 7437
+    },
+    {
+     "t": "Chương 14 - Kế Hoạch Phá Sản",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c13_my0349wq.txt",
+     "words": 10539
+    },
+    {
+     "t": "Chương 15 - Gieo Mầm Ly Gián",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c14_my0349wr.txt",
+     "words": 10891
+    },
+    {
+     "t": "Chương 16 - Đêm Khuya Sát Cơ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c15_my0349wt.txt",
+     "words": 8485
+    },
+    {
+     "t": "Chương 17 - Chuột Tìm Kho Báu Đã Vào Vị Trí, Phản Phái Ngư Ông Đắc Lợi",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c16_my0349wu.txt",
+     "words": 10085
+    },
+    {
+     "t": "Chương 18 - Nhớ Lại",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c17_my0349ww.txt",
+     "words": 16776
+    },
+    {
+     "t": "Chương 19",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c18_my0349wy.txt",
+     "words": 9426
+    },
+    {
+     "t": "Chương 20",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c19_my0349x0.txt",
+     "words": 12473
+    },
+    {
+     "t": "Chương 21 - Rau Hẹ Tươi Non Tới Cửa",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c20_my0349x2.txt",
+     "words": 12226
+    },
+    {
+     "t": "Chương 22 - Chí Bảo Đặc Thù Và Nỗi Nhục Của Kẻ Ở Rể",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c21_my0349x3.txt",
+     "words": 8125
+    },
+    {
+     "t": "Chương 23",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c22_my0349x5.txt",
+     "words": 13743
+    },
+    {
+     "t": "Chương 24",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c23_my0349x7.txt",
+     "words": 20675
+    },
+    {
+     "t": "Chương 25 - Lời Gọi Phu Quân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c24_my0349xa.txt",
+     "words": 11239
+    },
+    {
+     "t": "Chương 26 - Say Giấc Trên Gối Mỹ Nhân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c25_my0349xc.txt",
+     "words": 18478
+    },
+    {
+     "t": "Chương 27 - Mưu Đoạt Bà Ngoại",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c26_my0349xf.txt",
+     "words": 12871
+    },
+    {
+     "t": "Chương 28 - Thiên Kiêu Hội Tụ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c27_my0349xh.txt",
+     "words": 13368
+    },
+    {
+     "t": "Chương 29:",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c28_my0349xj.txt",
+     "words": 17959
+    },
+    {
+     "t": "Chương 30 - Chưa Phải Lúc Gặp Mặt",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c29_my0349xm.txt",
+     "words": 11865
+    },
+    {
+     "t": "Chương 31 - Âm Mưu Và Dục Vọng",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c30_my0349xo.txt",
+     "words": 11706
+    },
+    {
+     "t": "Chương 32 - Ngộ Thiên Bi Mở Ra",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c31_my0349xp.txt",
+     "words": 8134
+    },
+    {
+     "t": "Chương 33 - Thu Phục Giao Yêu Tộc",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c32_my0349xr.txt",
+     "words": 20951
+    },
+    {
+     "t": "Chương 34 - Đại Đế Cũng Phải Ngã Gục",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c33_my0349xv.txt",
+     "words": 18573
+    },
+    {
+     "t": "Chương 35:",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c34_my0349xy.txt",
+     "words": 7208
+    },
+    {
+     "t": "Chương 36 - Manh Mối Về Kẻ Thù Cũ, Hệ Thống Bày Trò",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c35_my0349xz.txt",
+     "words": 15825
+    },
+    {
+     "t": "Chương 37 - Trường Sinh Điện",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c36_my0349y2.txt",
+     "words": 9861
+    },
+    {
+     "t": "Chương 38: Pháo Hoa Tặng Nguyệt Nhi",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c37_my0349y3.txt",
+     "words": 9807
+    },
+    {
+     "t": "Chương 39 - Một Cước Đạp Bay",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c38_my0349y5.txt",
+     "words": 15691
+    },
+    {
+     "t": "Chương 40 - Mười Năm Sau",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c39_my0349y7.txt",
+     "words": 14086
+    },
+    {
+     "t": "Chương 41 - Phu Nhân, Ngươi Cũng Không Muốn Con Trai Ngươi Gặp Chuyện Không May Chứ?",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c40_my0349ya.txt",
+     "words": 19720
+    },
+    {
+     "t": "Chương 42 - Nhiệm Vụ Mới, Thưởng Tru Tiên Kiếm",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c41_my0349yd.txt",
+     "words": 15827
+    },
+    {
+     "t": "Chương 43",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c42_my0349yf.txt",
+     "words": 15051
+    },
+    {
+     "t": "Chương 44 - Chúng Đế Phi Hội Tụ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c43_my0349yi.txt",
+     "words": 10538
+    },
+    {
+     "t": "Chương 45 - Dương Thiên Nhất Khiêu Chiến, Viêm Long Xuất Thế",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c44_my0349yj.txt",
+     "words": 22709
+    },
+    {
+     "t": "Chương 46 - Cái Giá Của Sự Trong Trắng",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c45_my0349yn.txt",
+     "words": 24840
+    },
+    {
+     "t": "Chương 47 - Nữ Đế Ghen Tuông, Lão Già Tìm Chết",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c46_my0349yr.txt",
+     "words": 20677
+    },
+    {
+     "t": "Chương 48 - Con Đường Lên Trời",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c47_my0349yu.txt",
+     "words": 18788
+    },
+    {
+     "t": "Chương 49 - Đại Đạo Cốt",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c48_my0349yx.txt",
+     "words": 16213
+    },
+    {
+     "t": "Chương 50",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c49_my0349z0.txt",
+     "words": 16041
+    },
+    {
+     "t": "Chương 51 - Cha Và Con Gái",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c50_my0349z3.txt",
+     "words": 17903
+    },
+    {
+     "t": "Chương 52 - Trở Về Tiên Triều",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c51_my0349z5.txt",
+     "words": 21148
+    },
+    {
+     "t": "Chương 53 - Đại Hội Khoe Tình Cảm",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c52_my0349z9.txt",
+     "words": 18871
+    },
+    {
+     "t": "Chương 54",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c53_my0349zc.txt",
+     "words": 14359
+    },
+    {
+     "t": "Chương 55 - Hậu Duệ Đại Dực, Thần Tử Ra Tay",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c54_my0349ze.txt",
+     "words": 12075
+    },
+    {
+     "t": "Chương 56",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c55_my0349zg.txt",
+     "words": 7853
+    },
+    {
+     "t": "Chương 57 - Gặp Gỡ Vũ Hồng Điệp",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c56_my0349zh.txt",
+     "words": 15932
+    },
+    {
+     "t": "Chương 58 - Tử Vân Đạo Vực",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c57_my0349zk.txt",
+     "words": 20220
+    },
+    {
+     "t": "Chương 59 - Thiên La Địa Võng Tại Tử Vân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c58_my0349zn.txt",
+     "words": 9056
+    },
+    {
+     "t": "Chương 60: Tiểu Kiếm Tiên Và Chính Sự Của Thần Tử",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c59_my0349zp.txt",
+     "words": 13116
+    },
+    {
+     "t": "Chương 61 - Nữ Nhân Của Ta, Ngươi Cũng Dám Đánh?",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c60_my0349zr.txt",
+     "words": 11918
+    },
+    {
+     "t": "Chương 62:",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c61_my0349zt.txt",
+     "words": 9333
+    },
+    {
+     "t": "Chương 63 - Đàm Phán Với Nhân Vật Chính, Kiếm Tu Không Cúi Đầu",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c62_my0349zu.txt",
+     "words": 11395
+    },
+    {
+     "t": "Chương 64 - Bà Ngoại Động Lòng, Màn Trướng Phù Dung Ba Đời Cùng Giường",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c63_my0349zw.txt",
+     "words": 20349
+    },
+    {
+     "t": "Chương 65 - Tần Đóa Đóa Ra Đời, Dị Tượng Kinh Thiên",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c64_my0349zz.txt",
+     "words": 11630
+    },
+    {
+     "t": "Chương 66 - Trấn Vũ Xuất Chinh, Thái Tử Viện Trợ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c65_my034a01.txt",
+     "words": 9610
+    },
+    {
+     "t": "Chương 67 - Hầu Hạ Công Tử Tắm Rửa",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c66_my034a03.txt",
+     "words": 9557
+    },
+    {
+     "t": "Chương 68 - Thiên Thanh Thành Cùng Thiên Hỏa Thành Giao Chiến",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c67_my034a04.txt",
+     "words": 13751
+    },
+    {
+     "t": "Chương 69:",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c68_my034a06.txt",
+     "words": 8814
+    },
+    {
+     "t": "Chương 70 - Bữa Tối Hoang Đường",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c69_my034a07.txt",
+     "words": 9953
+    },
+    {
+     "t": "Chương 71 - Hỗn Độn Pháp",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c70_my034a0g.txt",
+     "words": 18607
+    },
+    {
+     "t": "Chương 72 - Lời Mời Của Phó Hồng Trần",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c71_my034a0j.txt",
+     "words": 7383
+    },
+    {
+     "t": "Chương 73 - Vong Tình Đạo Tử Biết Cười",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c72_my034a0l.txt",
+     "words": 14563
+    },
+    {
+     "t": "Chương 74 - Lời Đề Nghị Của Đạo Tổ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c73_my034a0n.txt",
+     "words": 27128
+    },
+    {
+     "t": "Chương 75 - Đan Vực Chi Chủ, Lời Mời Tìm Kiếm Bí Mật Ma Quan",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c74_my034a0s.txt",
+     "words": 13926
+    },
+    {
+     "t": "Chương 76",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c75_my034a0u.txt",
+     "words": 9428
+    },
+    {
+     "t": "Chương 77: Thần Nữ Chào Đời, Tứ Phương Hội Tụ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c76_my034a0w.txt",
+     "words": 13059
+    },
+    {
+     "t": "Chương 78 - Cơn Thịnh Nộ Của Thanh Tuyền",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c77_my034a0y.txt",
+     "words": 26436
+    },
+    {
+     "t": "Chương 79 - Chư Đế Hội Tụ, Thượng Đế Đăng Trường",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c78_my034a12.txt",
+     "words": 10605
+    },
+    {
+     "t": "Chương 80 - Ma Hóa Đại Đế, Thượng Đế Ra Tay",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c79_my034a14.txt",
+     "words": 14576
+    },
+    {
+     "t": "Chương 81: Hồng Phấn Chứng Đạo, Chuẩn Đế Nghịch Phạt Đại Đế!",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c80_my034a17.txt",
+     "words": 9630
+    },
+    {
+     "t": "Chương 82 - Ấm Áp Chốn Nhân Gian",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c81_my034a19.txt",
+     "words": 15339
+    },
+    {
+     "t": "Chương 83 - Gặp Gỡ Thiên Mệnh Chi Tử Lữ Tốt",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c82_my034a1c.txt",
+     "words": 11080
+    },
+    {
+     "t": "Chương 84 - Một Tay Che Trời, Phong Quốc Sư",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c83_my034a1e.txt",
+     "words": 7284
+    },
+    {
+     "t": "Chương 85 - Âm Mưu Luyện Thi, Trêu Đùa Vợ Chồng",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c84_my034a1f.txt",
+     "words": 19067
+    },
+    {
+     "t": "Chương 86",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c85_my034a1j.txt",
+     "words": 17839
+    },
+    {
+     "t": "Chương 87 - Ta Chính Là Tần Thiên!",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c86_my034a1m.txt",
+     "words": 17697
+    },
+    {
+     "t": "Chương 88 - Mượn Thân Hoàng Hậu, Tu Luyện Tiên Quyết",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c87_my034a1p.txt",
+     "words": 8601
+    },
+    {
+     "t": "Chương 89 - Hoàng Hậu Bú Liếm Trước Triều, Lữ Tốt Bái Sư Đoạn Bối Sơn",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c88_my034a1r.txt",
+     "words": 5081
+    },
+    {
+     "t": "Chương 89:",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c89_my034a1r.txt",
+     "words": 18197
+    },
+    {
+     "t": "Chương 90 - Nón Xanh Tiên Quyết",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c90_my034a1u.txt",
+     "words": 11043
+    },
+    {
+     "t": "Chương 91 - Tửu Quán Gặp Gỡ, Kiếm Khách Mù",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c91_my034a1w.txt",
+     "words": 8106
+    },
+    {
+     "t": "Chương 92 - Cung Gãy Dây Đứt",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c92_my034a1y.txt",
+     "words": 17686
+    },
+    {
+     "t": "Chương 93 - Đêm Trước Đại Chiến, Kỳ Lân Xuất Hiện",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c93_my034a21.txt",
+     "words": 10578
+    },
+    {
+     "t": "Chương 94 - Trận Chiến Đầu Tiên, Phù Đồ Đối Đầu Vô Ác, Quyết Đấu Của Những Kẻ Điên",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c94_my034a22.txt",
+     "words": 13887
+    },
+    {
+     "t": "Chương 95 - Khống Khôi Đối Đầu Ngự Thú",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c95_my034a24.txt",
+     "words": 12768
+    },
+    {
+     "t": "Chương 96",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c96_my034a27.txt",
+     "words": 14761
+    },
+    {
+     "t": "Chương 97 - Hữu Tình Nhân Trở Thành Huynh Muội",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c97_my034a29.txt",
+     "words": 12063
+    },
+    {
+     "t": "Chương 98: Tới Tiêu Gia, Mẹ Vợ Xinh Đẹp",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c98_my034a2b.txt",
+     "words": 10302
+    },
+    {
+     "t": "Chương 99:",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c99_my034a2d.txt",
+     "words": 19694
+    },
+    {
+     "t": "Chương 100 - Nón Xanh Tiên Quyết",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c100_my034a2g.txt",
+     "words": 12513
+    },
+    {
+     "t": "Chương 101 - Hệ Thống Hóa Hình, Tranh Đoạt Bí Cảnh",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c101_my034a2i.txt",
+     "words": 7998
+    },
+    {
+     "t": "Chương 102 - Tương Lai Thân, Trò Chơi Gia Đình Đã Kết Thúc",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c102_my034a2j.txt",
+     "words": 21118
+    },
+    {
+     "t": "Chương 103 - Lần Đầu Tần Thiên Gặp Phải Nữ Lưu Manh, Hoàn Toàn Không Có Kinh Nghiệm",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c103_my034a2m.txt",
+     "words": 22257
+    },
+    {
+     "t": "Chương 104: Lấy Gì Giải Sầu? Duy Chỉ Có Mỹ Nhân.",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c104_my034a2q.txt",
+     "words": 20784
+    },
+    {
+     "t": "Chương 105 - Siết Chặt Nắm Đấm, Nhìn Lên Bầu Trời",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c105_my034a2t.txt",
+     "words": 17021
+    },
+    {
+     "t": "Chương 107 - Đại Chiến Kỳ Lân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c106_my034a2w.txt",
+     "words": 8704
+    },
+    {
+     "t": "Chương 107 - Phi Tiên Cổ Thuyền, Gặp Lại Cố Nhân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c107_my034a2x.txt",
+     "words": 14065
+    },
+    {
+     "t": "Chương 108 - Giấc Mộng Hồi Quy",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c108_my034a30.txt",
+     "words": 6983
+    },
+    {
+     "t": "Chương 109 - Phá Mộng Đoạt Dược, Vạn Táng Hiện Thế",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c109_my034a31.txt",
+     "words": 15859
+    },
+    {
+     "t": "Chương 110 - Tái Ngộ Thánh Nữ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c110_my034a33.txt",
+     "words": 15711
+    },
+    {
+     "t": "Chương 111 - Hỏi Chuyện Sư Tôn, Thánh Tử Ghen Tuông",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c111_my034a36.txt",
+     "words": 10377
+    },
+    {
+     "t": "Chương 112 - Sư Tôn Khuất Phục, Đại Bỉ Ra Oai",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c112_my034a37.txt",
+     "words": 10424
+    },
+    {
+     "t": "Chương 113 - Diệt Cả Tộc, Không Chừa Gốc Rễ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c113_my034a39.txt",
+     "words": 15781
+    },
+    {
+     "t": "Chương 114 - Phản Diện: Mẫu Thân Của Ta Là Đại Đế",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c114_my034a3b.txt",
+     "words": 5263
+    },
+    {
+     "t": "Chương 115 - Cha Dẫn Ngươi Đi Sát Nhân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c115_my034a3c.txt",
+     "words": 24254
+    },
+    {
+     "t": "Chương 116 - Hồ Thiên Trai, Chúng Nữ Hiến Thân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c116_my034a3g.txt",
+     "words": 17186
+    },
+    {
+     "t": "Chương 117: Quét Ngang Vân Thượng Thiên Khuyết",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c117_my034a3j.txt",
+     "words": 11484
+    },
+    {
+     "t": "Chương 118 - Cha Con Nhận Nhau",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c118_my034a3k.txt",
+     "words": 16043
+    },
+    {
+     "t": "Chương 119 - Tiên Tử, Mông Của Ngươi Rất Lớn",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c119_my034a3n.txt",
+     "words": 14773
+    },
+    {
+     "t": "Chương 120: Sự Sỉ Nhục Của Thánh Nữ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c120_my034a3p.txt",
+     "words": 22429
+    },
+    {
+     "t": "Chương 121 - Tiểu Di?",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c121_my034a3t.txt",
+     "words": 18286
+    },
+    {
+     "t": "Chương 122 - Tiếng Gọi Của Phu Quân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c122_my034a3w.txt",
+     "words": 15204
+    },
+    {
+     "t": "Chương 123 - Nhất Thể Song Hồn",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c123_my034a3y.txt",
+     "words": 8695
+    },
+    {
+     "t": "Chương 124 - Tìm Được Ngươi",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c124_my034a40.txt",
+     "words": 38652
+    },
+    {
+     "t": "Chương 125 - Chứng Đạo Thành Đế",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c125_my034a46.txt",
+     "words": 3818
+    },
+    {
+     "t": "Chương 125 - Giấc Mộng Cùng Tiên",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c126_my034a46.txt",
+     "words": 3259
+    },
+    {
+     "t": "Chương 126 - Giấc Mộng Cùng Tiên",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c127_my034a47.txt",
+     "words": 11460
+    },
+    {
+     "t": "Chương 127 - Dục Vọng Sáng Sớm",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c128_my034a49.txt",
+     "words": 16991
+    },
+    {
+     "t": "Chương 128 - Tần Thiên Đã Hiểu, Cũng Đã Nhớ Lại Tất Cả.",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c129_my034a4c.txt",
+     "words": 15950
+    },
+    {
+     "t": "Chương 129 - Vụ Cá Cược",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c130_my034a4e.txt",
+     "words": 27574
+    },
+    {
+     "t": "Chương 130 - Trong Tiên Thiên Bí Cảnh",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c131_my034a4j.txt",
+     "words": 18898
+    },
+    {
+     "t": "Chương 131: Thống Khổ Và Sung Sướng",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c132_my034a4l.txt",
+     "words": 16861
+    },
+    {
+     "t": "Chương 132 - Tỉnh Mộng Giả Và Đạo Mẫu",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c133_my034a4o.txt",
+     "words": 9922
+    },
+    {
+     "t": "Chương 133 - Tình Nô Của Chủ Nhân",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c134_my034a4q.txt",
+     "words": 15595
+    },
+    {
+     "t": "Chương 134 - Đại Sư Huynh Trở Về",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c135_my034a4s.txt",
+     "words": 10644
+    },
+    {
+     "t": "Chương 135 - Phật Mẫu Hoan Hỉ, Hiền Thê Trước Mộ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c136_my034a4u.txt",
+     "words": 23875
+    },
+    {
+     "t": "Chương 136 - Tiểu Tổ Hồi Tộc",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c137_my034a4y.txt",
+     "words": 29462
+    },
+    {
+     "t": "Chương 137 - Thần Ma Tháp Tầng Ba Mươi",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c138_my034a52.txt",
+     "words": 18554
+    },
+    {
+     "t": "Chương 138 - Oa Hoàng Cấm Thuật, Nữ Kiếm Tiên Thất Thủ",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c139_my034a55.txt",
+     "words": 29360
+    },
+    {
+     "t": "Chương 139 - Chưa Vội Về Tần Tộc",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c140_my034a5a.txt",
+     "words": 12567
+    },
+    {
+     "t": "Chương 140: Lấy Dục Chứng Đạo",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c141_my034a5c.txt",
+     "words": 23311
+    },
+    {
+     "t": "Chương 141 - Giấc Mộng Đêm Tân Hôn",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c142_my034a5f.txt",
+     "words": 12975
+    },
+    {
+     "t": "Chương 142 - Trách Nhiệm Nặng Nề",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c143_my034a5i.txt",
+     "words": 40786
+    },
+    {
+     "t": "Chương 143: Triều Đình Dâm Loạn",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c144_my034a5o.txt",
+     "words": 37732
+    },
+    {
+     "t": "Chương 144 - Mưu Kế Của Lửa Tu Hồng",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c145_my034a5u.txt",
+     "words": 26735
+    },
+    {
+     "t": "Chương 145 - Tỉnh Mộng",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c146_my034a5y.txt",
+     "words": 12426
+    },
+    {
+     "t": "Chương 146 - Lạc Ngân Tiên Triều",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c147_my034a60.txt",
+     "words": 22383
+    },
+    {
+     "t": "Chương 147 - Đại Kết Cục",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c148_my034a64.txt",
+     "words": 24806
+    },
+    {
+     "t": "Chương 148: Lời Bạt",
+     "date": "2026-12-23",
+     "file": "novels/phan-dien-mau-than-ta-la-dai-de/c149_my034a68.txt",
+     "words": 1045
+    }
+   ],
    "title": "Phản Diện: Mẫu Thân Ta Là Đại Đế",
    "orig": "反派：我的母亲是大帝",
    "alts": [],
@@ -17671,7 +18566,7 @@
    "ai": true
   }
  },
- "rev": 1798025184037,
+ "rev": 1798027448712,
  "projectGroups": [
   {
    "name": "Torrent Site",
