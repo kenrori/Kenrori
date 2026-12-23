@@ -55,3 +55,10 @@ test('Dịch EPUB: đóng tệp thì xóa ảnh đã cất, EPUB không ảnh v�
  await page.setInputFiles('#kd_file',{name:'a.txt',mimeType:'text/plain',buffer:Buffer.from('Chapter 1\nHello\nChapter 2\nBye')});await expect(page.locator('#kd_fm')).toHaveText(/^Đã chia 2 chương\. Bấm/);await expect(page.locator('.tdxpic')).toHaveCount(0);await dich(page,0,'Chào');
  expect(order(await tai(page)).slice(1)).toEqual([['Chapter 1','Chào']]);
 });
+test('Sửa ảnh ngay trong bộ đang dịch: chèn chữ, thay vào sách, sửa tiếp, trả ảnh gốc',async({page})=>{
+ await open(page);await nap(page,sach());await expect(page.locator('#kd_fm')).toContainText('Giữ 5 ảnh');await dich(page,0,'Một.\n\nHai.\n\nBa.\n\nBốn.');
+ const vao=async()=>{await page.evaluate(()=>{for(let e=document.querySelector('.tdxpic');e;e=e.parentElement)if(e.matches('details'))e.open=true});await page.locator('.tdxpic [data-p="3"]').click();await expect(page.locator('.kc')).toBeVisible();await expect(page.locator('.bc-b')).toHaveText('Dịch truyện')};
+ await vao();await page.locator('[data-a="add"]').click();await page.locator('#kc_t').fill('Chữ Việt');await page.locator('[data-a="book"]').click();await expect(page).toHaveURL(/#dich$/);await expect(page.locator('#kd_fm')).toContainText('Đã mở lại');await expect(page.locator('#kd_out')).toHaveValue('Một.\n\nHai.\n\nBa.\n\nBốn.');
+ let z=await tai(page);const ten=n=>z['OEBPS/images/'+n];expect(ten('i3.png').equals(IMG['giua.png'])).toBe(false);expect(ten('i3.png').readUInt32BE(16)).toBe(50);expect(ten('i3.png').readUInt32BE(20)).toBe(75);expect(ten('i1.png').equals(IMG['mau 1.png'])).toBe(true);
+ await vao();await expect(page.locator('[data-l="0"]')).toHaveText('Chữ Việt');await page.locator('[data-a="back"]').click();await expect(page).toHaveURL(/#dich$/);await expect(page.locator('#kd_fm')).toContainText('Đã mở lại');z=await tai(page);expect(ten('i3.png').equals(IMG['giua.png'])).toBe(true);
+});
