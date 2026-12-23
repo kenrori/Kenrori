@@ -1,0 +1,34 @@
+Lưu ý 1: Giá trị của các quân cờ là tiêu chuẩn của giải đấu do đó nhìn chung sẽ khác với tiêu chuẩn của “Quân Cờ Qủy”
+Lưu ý 2: Chỉ có quân [Tốt] sẽ được nhận số lượng lớn quân cờ với khung 『』.
+○ Đội “Diệc Thành Xích Long Đế” với các thành viên đăng kí giải đấu.
+・Vua ——— Hyoudou Issei
+・Hậu ——— Bina Lessthan
+・Xe ——— Rossweisse
+・Xe ——— Trống
+・Mã ——— Xenovia Quarta
+・Mã ——— Shidou Irina
+・Tượng ——— Asia Argento
+・Tượng ———Ravel Phoenix
+・Tốt 『3』——— Bova Tannin
+・Tốt 『5』——— Trống
+○ Đội “Rias Gremory” với các thành viên đăng kí giải đấu.
+・Vua ——— Rias Gremory
+・Hậu ——— Himejima Akeno
+・Xe ——— Toujou Koneko
+・Xe ——— Trống
+・Mã ——— Kiba Yuuto
+・Mã ——— Lint Selzan
+・Tượng ——— Gasper Vladi
+・Tượng ——— Valerie Tepes
+・Tốt 『8』——— Mr.Black
+○ Đội“Minh Tinh Bạch Long Hoàng” với các thành viên đăng kí giải đấu
+・Vua ——— Vali Lucifer
+・Hậu ——— Fenrir
+・Xe ——— Gogmagog
+・Xe ——— Trư Bác Giới (Đương Nhiệm)
+・Mã ——— Arthur Pendragon
+・Mã ——— Sa Ngộ Tĩnh (Đương Nhiệm)
+・Tượng ——— Kuroka
+・Tượng ——— Le Fay
+・Tốt 『5』——— Bikou
+・Tốt 『3』——— Trống
