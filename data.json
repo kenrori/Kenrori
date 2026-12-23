@@ -17596,6 +17596,46 @@
     "parent": "",
     "hidden": false,
     "order": 19
+   },
+   {
+    "name": "Lãng mạn",
+    "slug": "lang-man",
+    "desc": "",
+    "color": "",
+    "icon": "",
+    "parent": "",
+    "hidden": false,
+    "order": 20
+   },
+   {
+    "name": "Hành động",
+    "slug": "hanh-dong",
+    "desc": "",
+    "color": "",
+    "icon": "",
+    "parent": "",
+    "hidden": false,
+    "order": 21
+   },
+   {
+    "name": "Hài hước",
+    "slug": "hai-huoc",
+    "desc": "",
+    "color": "",
+    "icon": "",
+    "parent": "",
+    "hidden": false,
+    "order": 22
+   },
+   {
+    "name": "Trùng sinh",
+    "slug": "trung-sinh",
+    "desc": "",
+    "color": "",
+    "icon": "",
+    "parent": "",
+    "hidden": false,
+    "order": 23
    }
   ],
   "tcap": true,
@@ -17627,7 +17667,7 @@
    "ai": true
   }
  },
- "rev": 1798025117466,
+ "rev": 1798025131093,
  "projectGroups": [
   {
    "name": "Torrent Site",
