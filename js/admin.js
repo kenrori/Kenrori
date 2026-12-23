@@ -123,7 +123,7 @@ const dcParse = raw => { const m = /https:\/\/(?:ptb\.|canary\.)?discord(?:app)?
 let DCW = null, DCK = null, DCHOLD = false; // DCW: {url, on, all}; DCK: các chương đã biết, để chỉ báo chương mới
 const dcId = (s, c) => s.slug + "|" + (c.ck || c.file || (c.pages && c.pages[0]) || ((c.vol || "") + "/" + c.t));
 function dcKnown() { DCK = new Set(); for (const k of Object.values(KEYS)) for (const s of data[k] || []) for (const c of s.chapters || []) DCK.add(dcId(s, c)) }
-let dcOwner="",dcMode="loading",dcReady=Promise.resolve();
+let dcOwner="",dcMode="loading",dcReady=Promise.resolve(),dcUser=false; // dcUser: trình duyệt đang đăng nhập web bằng tài khoản thường
 async function dcRemote(action,options={}){
   const sb=await client26();
   const user=(await sb?.auth.getSession())?.data?.session?.user;
@@ -131,7 +131,7 @@ async function dcRemote(action,options={}){
   const {data:res,error}=await sb.functions.invoke("discord-notify",{body:{...options,action,revision:DCW?.revision||null}});
   if(error){
     const status=error.context?.status;
-    throw Error(status===409?"Cấu hình Discord đã đổi trên máy khác. Bấm Tải lại.":status===403?"Cần tài khoản quản trị Kenrori.":"Chưa kết nối được kho Discord. Bấm Tải lại.");
+    throw Object.assign(Error(status===409?"Cấu hình Discord đã đổi trên máy khác. Bấm Tải lại.":status===403?"Cần tài khoản quản trị Kenrori.":"Chưa kết nối được kho Discord. Bấm Tải lại."),{st:status});
   }
   if(!res||res.error)throw Error("Chưa nhận được xác nhận từ kho Discord.");
   return res;
@@ -140,7 +140,7 @@ function dcFromServer(res){
   return res.configured?{remote:true,revision:res.revision,on:res.on,all:res.all}:null;
 }
 async function dcLoad(){
-  dcMode="loading";DCW=null;dcOwner="";dcUI();dcErr("");
+  dcMode="loading";DCW=null;dcOwner="";dcUser=false;dcUI();dcErr("");
   let old=null;
   try{
     const encrypted=JSON.parse(ls.get("dcwh")||"null");
@@ -159,7 +159,11 @@ async function dcLoad(){
       dcMode="account";DCW=dcFromServer(res)||old;
 
     }
-  }catch(e){dcMode="error";dcErr(e.message)}
+  }catch(e){
+    // Chủ web vào bằng mã GitHub nhưng trình duyệt đang đăng nhập một tài khoản thường: máy chủ từ chối tài khoản đó, vẫn dùng được bản lưu trên máy
+    if(e.st===403&&!cfg.acct&&sessionPin){dcMode="local";dcUser=true;DCW=old}
+    else{dcMode="error";dcErr(e.message)}
+  }
   dcUI();
 }
 function dcUI(){
@@ -170,7 +174,7 @@ function dcUI(){
   $("#dc_on").checked=DCW?.on!==false;$("#dc_all").checked=!!DCW?.all;
   $("#dc_st").textContent=dcMode==="loading"?"Đang tải…":dcMode==="error"?"Chưa tải được cấu hình":
     (on?(DCW.on?"Đang bật":"Đang tắt"):"Chưa cài")+" · "+
-    (DCW?.remote?"Đã lưu theo tài khoản":cloud?(on?"Có bản trên máy. Bấm Lưu theo tài khoản để chuyển.":"Sẵn sàng lưu theo tài khoản"):"Chỉ trên máy này. Đăng nhập tài khoản quản trị Kenrori để đồng bộ.");
+    (DCW?.remote?"Đã lưu theo tài khoản":cloud?(on?"Có bản trên máy. Bấm Lưu theo tài khoản để chuyển.":"Sẵn sàng lưu theo tài khoản"):dcUser?"Chỉ trên máy này. Tài khoản web đang đăng nhập không phải quản trị nên không đồng bộ được.":"Chỉ trên máy này. Đăng nhập tài khoản quản trị Kenrori để đồng bộ.");
   $("#dc_st").className="dcst"+(DCW?.on?" on":"");
   $("#dc_save").textContent=cloud?"Lưu theo tài khoản":"Lưu trên máy này";
   $("#dc_save").disabled=dcMode==="loading"||dcMode==="error";
