@@ -13970,7 +13970,2915 @@
   },
   {
    "slug": "high-school-dxd",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c1_mxzwn6kl.txt",
+     "words": 2274
+    },
+    {
+     "t": "Life 1 : Tôi Không Còn Là Người",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c2_mxzwn6o5.txt",
+     "words": 10228
+    },
+    {
+     "t": "Life 2 : Cuộc Sống Của Ác Quỷ",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c3_mxzwn6ts.txt",
+     "words": 13066
+    },
+    {
+     "t": "Life 3 : Người Bạn Mới",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c4_mxzwn76b.txt",
+     "words": 10182
+    },
+    {
+     "t": "Life 4 : Tôi Sẽ Cứu Bạn Của Tôi",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c5_mxzwn76d.txt",
+     "words": 13367
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c6_mxzwn7cy.txt",
+     "words": 1038
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c7_mxzwn7cy/001.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/002.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/003.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/004.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/005.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/006.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/007.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/008.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/009.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/010.webp",
+      "novels/high-school-dxd/c7_mxzwn7cy/011.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c8_mxzwn87b.txt",
+     "words": 1485
+    },
+    {
+     "t": "Life 1 : Công Việc Của Một Ác Quỷ",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c9_mxzwn87c.txt",
+     "words": 8853
+    },
+    {
+     "t": "Life 2 : Tôi Dính Vào Một Cuộc Chiến",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c10_mxzwn897.txt",
+     "words": 13246
+    },
+    {
+     "t": "Life 3 : Bắt Đầu Khóa Huấn Luyện",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c11_mxzwn8c2.txt",
+     "words": 9446
+    },
+    {
+     "t": "Life 4 : Trận Quyết Chiến Bắt Đầu",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c12_mxzwn8c3.txt",
+     "words": 8822
+    },
+    {
+     "t": "Life 5 : Đỉnh Điểm Trận Quyết Chiến",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c13_mxzwn8do.txt",
+     "words": 11422
+    },
+    {
+     "t": "- Checkmate",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c14_mxzwn8dq.txt",
+     "words": 1169
+    },
+    {
+     "t": "- End Game",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c15_mxzwn8dq.txt",
+     "words": 426
+    },
+    {
+     "t": "Life Vs Power: Tôi Đến Để Thực Hiện Lời Hứa",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c16_mxzwn8dq.txt",
+     "words": 7834
+    },
+    {
+     "t": "- Father X Father",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c17_mxzwn8ds.txt",
+     "words": 271
+    },
+    {
+     "t": "- Last Kiss",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c18_mxzwn8ds.txt",
+     "words": 825
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "file": "novels/high-school-dxd/c19_mxzwn8it.txt",
+     "words": 893
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 2 – Trận chiến với Phoenix ở trường",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c20_mxzwn8it/001.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/002.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/003.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/004.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/005.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/006.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/007.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/008.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/009.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/010.webp",
+      "novels/high-school-dxd/c20_mxzwn8it/011.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c21_mxzwn97w.txt",
+     "words": 2891
+    },
+    {
+     "t": "Life 1 : Cháy Lên Nào! Câu Lạc Bộ Nghiên Cứu Những Điều Huyền Bí",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c22_mxzwn97x.txt",
+     "words": 8207
+    },
+    {
+     "t": "- Revenge Knight",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c23_mxzwn97y.txt",
+     "words": 635
+    },
+    {
+     "t": "Life 2 : Thánh Kiếm Xuất Hiện",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c24_mxzwn97z.txt",
+     "words": 19133
+    },
+    {
+     "t": "Life 3 : Kế Hoạch Phá Hủy Thánh Kiếm!",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c25_mxzwn99u.txt",
+     "words": 14535
+    },
+    {
+     "t": "Life 4 : Tiến Lên Nào! Câu Lạc Bộ Nghiên Cứu Những Điều Huyền Bí!",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c26_mxzwn99w.txt",
+     "words": 6671
+    },
+    {
+     "t": "- New Knight & New Rival",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c27_mxzwn99y.txt",
+     "words": 8876
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c28_mxzwn9cb.txt",
+     "words": 2378
+    },
+    {
+     "t": "- Bạn Bè",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "file": "novels/high-school-dxd/c29_mxzwn9cb.txt",
+     "words": 972
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 3- Excaliburs dưới ánh trăng sân trường",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c30_mxzwn9cb/001.webp",
+      "novels/high-school-dxd/c30_mxzwn9cb/002.webp",
+      "novels/high-school-dxd/c30_mxzwn9cb/003.webp",
+      "novels/high-school-dxd/c30_mxzwn9cb/004.webp",
+      "novels/high-school-dxd/c30_mxzwn9cb/005.webp",
+      "novels/high-school-dxd/c30_mxzwn9cb/006.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c31_mxzwn9p1.txt",
+     "words": 3512
+    },
+    {
+     "t": "Life 1 : Đó Là Mùa Hè! Đồ Bơi ! Và Những Rắc Rối?!",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c32_mxzwn9p2.txt",
+     "words": 17658
+    },
+    {
+     "t": "Life 2 : Buổi Quan Sát Lớp Bắt Đầu",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c33_mxzwn9r3.txt",
+     "words": 11053
+    },
+    {
+     "t": "Life 3 : Tôi Có Một Hậu Bối",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c34_mxzwn9si.txt",
+     "words": 13995
+    },
+    {
+     "t": "- Grigori.1",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c35_mxzwn9v1.txt",
+     "words": 134
+    },
+    {
+     "t": "Life 4 : Hội Nghị Thượng Đỉnh Bắt Đầu",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c36_mxzwn9v1.txt",
+     "words": 11464
+    },
+    {
+     "t": "- Khaos Brigade",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c37_mxzwn9v3.txt",
+     "words": 2410
+    },
+    {
+     "t": "Life 5 : Rồng Welsh Và Rồng Vanishing",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c38_mxzwn9v3.txt",
+     "words": 11377
+    },
+    {
+     "t": "- The Festival Ends",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c39_mxzwn9wr.txt",
+     "words": 1610
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c40_mxzwn9ws.txt",
+     "words": 3653
+    },
+    {
+     "t": "- Grigori.2",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c41_mxzwn9ws.txt",
+     "words": 179
+    },
+    {
+     "t": "- Valhalla",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c42_mxzwn9ws.txt",
+     "words": 164
+    },
+    {
+     "t": "Special Life",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "file": "novels/high-school-dxd/c43_mxzwn9ws.txt",
+     "words": 582
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 4 – Ma cà rồng trong lớp học khóa kín",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c44_mxzwn9ws/001.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/002.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/003.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/004.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/005.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/006.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/007.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/008.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/009.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/010.webp",
+      "novels/high-school-dxd/c44_mxzwn9ws/011.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c45_mxzwnaka.txt",
+     "words": 2080
+    },
+    {
+     "t": "Life 1 : Đây Là Kì Nghỉ Hè, Hãy Tới Minh Giới",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c46_mxzwnakb.txt",
+     "words": 11068
+    },
+    {
+     "t": "Life 2 : Cuộc Họp Của Quỷ Trẻ",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c47_mxzwnamx.txt",
+     "words": 24142
+    },
+    {
+     "t": "Life 3 : Mèo Và Rồng",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c48_mxzwnats.txt",
+     "words": 17430
+    },
+    {
+     "t": "– Odin",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c49_mxzwnaz2.txt",
+     "words": 2133
+    },
+    {
+     "t": "Life 4 : Hội Trưởng Vs. Chủ Tịch: Hiệp 1",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c50_mxzwnaz3.txt",
+     "words": 16156
+    },
+    {
+     "t": "– Waltz",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c51_mxzwnb22.txt",
+     "words": 3180
+    },
+    {
+     "t": "Life 5 : Hội Trưởng Vs. Chủ Tịch: Hiệp 2",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c52_mxzwnb23.txt",
+     "words": 7245
+    },
+    {
+     "t": "– VIP",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c53_mxzwnb4g.txt",
+     "words": 1172
+    },
+    {
+     "t": "– Trò Chơi Kết Thúc",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c54_mxzwnb4g.txt",
+     "words": 3616
+    },
+    {
+     "t": "– Người Chiến Thắng",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c55_mxzwnb7j.txt",
+     "words": 1944
+    },
+    {
+     "t": "– Đoàn Tụ",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "file": "novels/high-school-dxd/c56_mxzwnb7k.txt",
+     "words": 1509
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c57_mxzwnbak/001.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/002.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/003.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/004.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/005.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/006.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/007.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/008.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/009.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/010.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/011.webp",
+      "novels/high-school-dxd/c57_mxzwnbak/012.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c58_mxzwnc9e.txt",
+     "words": 1493
+    },
+    {
+     "t": "Life 1 : Học Kỳ 2 Bắt Đầu",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c59_mxzwnc9f.txt",
+     "words": 7094
+    },
+    {
+     "t": "Life 2 : Những Lo Lắng Của Asia",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c60_mxzwnc9h.txt",
+     "words": 10398
+    },
+    {
+     "t": "- Asia",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c61_mxzwnc9n.txt",
+     "words": 321
+    },
+    {
+     "t": "– Boss X Boss",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c62_mxzwnc9o.txt",
+     "words": 274
+    },
+    {
+     "t": "Life 3 : Trận Chiến Lớn!",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c63_mxzwnc9o.txt",
+     "words": 13484
+    },
+    {
+     "t": "– Ouroboros",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c64_mxzwnc9v.txt",
+     "words": 2593
+    },
+    {
+     "t": "Life 4 : Tớ Yêu Cậu",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c65_mxzwnc9x.txt",
+     "words": 4360
+    },
+    {
+     "t": "– Juggernaut Drive",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c66_mxzwnc9z.txt",
+     "words": 4308
+    },
+    {
+     "t": "Life 5 : Great Red",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c67_mxzwnca2.txt",
+     "words": 2045
+    },
+    {
+     "t": "– Vali Lucifer",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c68_mxzwnca3.txt",
+     "words": 237
+    },
+    {
+     "t": "– Heroes",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c69_mxzwnca3.txt",
+     "words": 164
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "file": "novels/high-school-dxd/c70_mxzwnca3.txt",
+     "words": 3077
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 6 – Thánh Linh sau phòng thể chất",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c71_mxzwnca5/001.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/002.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/003.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/004.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/005.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/006.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/007.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/008.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/009.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/010.webp",
+      "novels/high-school-dxd/c71_mxzwnca5/011.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c72_mxzwnd7h.txt",
+     "words": 2234
+    },
+    {
+     "t": "Life 1: Hòa Bình Là Tuyệt Nhất",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c73_mxzwnd7i.txt",
+     "words": 14762
+    },
+    {
+     "t": "Life 2: Lão Già Thối Tha Quái Đản Từ Phương Bắc Đã Tới",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c74_mxzwnd7o.txt",
+     "words": 15079
+    },
+    {
+     "t": "Life 3: Lực Lượng Liên Minh!",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c75_mxzwnd7t.txt",
+     "words": 14263
+    },
+    {
+     "t": "– Odin",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c76_mxzwnd7y.txt",
+     "words": 246
+    },
+    {
+     "t": "Life 4: Nhị Thiên Long Vs Ác Thần Loki!",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c77_mxzwnd7y.txt",
+     "words": 13019
+    },
+    {
+     "t": "- Surveilliant",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c78_mxzwndd3.txt",
+     "words": 262
+    },
+    {
+     "t": "– Vali Lucifer",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c79_mxzwndd3.txt",
+     "words": 276
+    },
+    {
+     "t": "– Boss X Boss",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c80_mxzwndd3.txt",
+     "words": 981
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c81_mxzwndd3.txt",
+     "words": 2696
+    },
+    {
+     "t": "– Dad",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c82_mxzwndd4.txt",
+     "words": 535
+    },
+    {
+     "t": "– Heroes",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "file": "novels/high-school-dxd/c83_mxzwndd5.txt",
+     "words": 133
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 7 – Trận chiến Ragnarok sau giờ học",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c84_mxzwndd5/001.webp",
+      "novels/high-school-dxd/c84_mxzwndd5/002.webp",
+      "novels/high-school-dxd/c84_mxzwndd5/003.webp",
+      "novels/high-school-dxd/c84_mxzwndd5/004.webp",
+      "novels/high-school-dxd/c84_mxzwndd5/005.webp",
+      "novels/high-school-dxd/c84_mxzwndd5/006.webp",
+      "novels/high-school-dxd/c84_mxzwndd5/007.webp",
+      "novels/high-school-dxd/c84_mxzwndd5/008.webp"
+     ]
+    },
+    {
+     "t": "Life 1: Công Việc Của Một Con Quỷ",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "file": "novels/high-school-dxd/c85_mxzwne59.txt",
+     "words": 6955
+    },
+    {
+     "t": "Life 2: Yêu Cầu Của Sử Ma",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "file": "novels/high-school-dxd/c86_mxzwne5d.txt",
+     "words": 7579
+    },
+    {
+     "t": "Life 3: Ký Ức Về Vếu",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "file": "novels/high-school-dxd/c87_mxzwne5g.txt",
+     "words": 2564
+    },
+    {
+     "t": "Life 4: Cuộc Thi Tennis Vếu",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "file": "novels/high-school-dxd/c88_mxzwne5h.txt",
+     "words": 9004
+    },
+    {
+     "t": "Life 5: Azazel, Giáo Viên Của Địa Ngục",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "file": "novels/high-school-dxd/c89_mxzwne5k.txt",
+     "words": 7476
+    },
+    {
+     "t": "Life 6: 300 Ise",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "file": "novels/high-school-dxd/c90_mxzwne5m.txt",
+     "words": 6598
+    },
+    {
+     "t": "Extra Life: Một Gia Tộc Gremory Vui Nhộn",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "file": "novels/high-school-dxd/c91_mxzwne5o.txt",
+     "words": 17997
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 8 – Công việc của một con Quỷ",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c92_mxzwneci/001.webp",
+      "novels/high-school-dxd/c92_mxzwneci/002.webp",
+      "novels/high-school-dxd/c92_mxzwneci/003.webp",
+      "novels/high-school-dxd/c92_mxzwneci/004.webp",
+      "novels/high-school-dxd/c92_mxzwneci/005.webp",
+      "novels/high-school-dxd/c92_mxzwneci/006.webp",
+      "novels/high-school-dxd/c92_mxzwneci/007.webp",
+      "novels/high-school-dxd/c92_mxzwneci/008.webp",
+      "novels/high-school-dxd/c92_mxzwneci/009.webp",
+      "novels/high-school-dxd/c92_mxzwneci/010.webp",
+      "novels/high-school-dxd/c92_mxzwneci/011.webp",
+      "novels/high-school-dxd/c92_mxzwneci/012.webp",
+      "novels/high-school-dxd/c92_mxzwneci/013.webp",
+      "novels/high-school-dxd/c92_mxzwneci/014.webp",
+      "novels/high-school-dxd/c92_mxzwneci/015.webp",
+      "novels/high-school-dxd/c92_mxzwneci/016.webp",
+      "novels/high-school-dxd/c92_mxzwneci/017.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c93_mxzwnfet.txt",
+     "words": 1755
+    },
+    {
+     "t": "Life 1: Tuyệt, Đến Kyoto Nào!",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c94_mxzwnfeu.txt",
+     "words": 7106
+    },
+    {
+     "t": "Life 2: Đến Kyoto",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c95_mxzwnfex.txt",
+     "words": 13143
+    },
+    {
+     "t": "Life 3: Nhóm Các Anh Hùng Đã Có Mặt",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c96_mxzwnff1.txt",
+     "words": 28089
+    },
+    {
+     "t": "Life 4: Màn Quyết Chiến, Nhóm Gremory VS Tập Đoàn Anh Hùng Tại Kyoto!",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c97_mxzwnff9.txt",
+     "words": 31913
+    },
+    {
+     "t": "– Maven",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c98_mxzwnfmv.txt",
+     "words": 1032
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c99_mxzwnfmw.txt",
+     "words": 2360
+    },
+    {
+     "t": "– Boss X Boss",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c100_mxzwnfmw.txt",
+     "words": 865
+    },
+    {
+     "t": "– Vali Lucifer",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c101_mxzwnfmx.txt",
+     "words": 191
+    },
+    {
+     "t": "– Bael",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c102_mxzwnfmx.txt",
+     "words": 160
+    },
+    {
+     "t": "– Heroes",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c103_mxzwnfmx.txt",
+     "words": 167
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 9 – Hỗn loạn trong chuyến tham quan của trường",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c104_mxzwnfmx/001.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/002.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/003.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/004.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/005.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/006.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/007.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/008.webp",
+      "novels/high-school-dxd/c104_mxzwnfmx/009.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c105_mxzwngkh.txt",
+     "words": 439
+    },
+    {
+     "t": "Life 1 : Sự Chuẩn Bị Cho Lễ Hội Trường",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c106_mxzwngkh.txt",
+     "words": 15534
+    },
+    {
+     "t": "Life 2 : Tâm Tư Thiếu Nữ Thật Rắc Rối!",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c107_mxzwngkn.txt",
+     "words": 19658
+    },
+    {
+     "t": "Life 3 : Trận Đấu Quyết Định Ai Là Ác Quỷ Trẻ Tuổi Mạnh Nhất BẮT ĐẦU",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c108_mxzwngkt.txt",
+     "words": 28876
+    },
+    {
+     "t": "– King",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c109_mxzwngou.txt",
+     "words": 108
+    },
+    {
+     "t": "Life 4 : Dưới Danh Nghĩa Là Người Hầu Của Rias Gremory",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c110_mxzwngou.txt",
+     "words": 6667
+    },
+    {
+     "t": "– Pawn",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c111_mxzwngow.txt",
+     "words": 1915
+    },
+    {
+     "t": "Life : MAX VS Power MAX . MAN VS MAN ( Sekiryuutei VS Shishiou )",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c112_mxzwngow.txt",
+     "words": 7560
+    },
+    {
+     "t": "Life : MAXIMUM VS Power MAXIMUM: Crimson And Red.",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c113_mxzwngoz.txt",
+     "words": 4250
+    },
+    {
+     "t": "– Emperor",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c114_mxzwngp0.txt",
+     "words": 174
+    },
+    {
+     "t": "– LION HEART",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c115_mxzwngp0.txt",
+     "words": 1119
+    },
+    {
+     "t": "– Indra",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c116_mxzwngp0.txt",
+     "words": 1098
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c117_mxzwngp1.txt",
+     "words": 3222
+    },
+    {
+     "t": "Extra Life : Khát Vọng Còn Dang Dở Và Ước Mơ Đã Vẹn Toàn",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "file": "novels/high-school-dxd/c118_mxzwngp2.txt",
+     "words": 998
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 10 – Trái tim sư tử của lễ hội trường",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c119_mxzwngp2/001.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/002.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/003.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/004.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/005.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/006.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/007.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/008.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/009.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/010.webp",
+      "novels/high-school-dxd/c119_mxzwngp2/011.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "file": "novels/high-school-dxd/c120_mxzwnhoy.txt",
+     "words": 529
+    },
+    {
+     "t": "Life 1 : Chuyện Học Hành Và Mùa Giao Phối ?",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "file": "novels/high-school-dxd/c121_mxzwnhoz.txt",
+     "words": 15854
+    },
+    {
+     "t": "Life 2 : Sự Vô Hạn Và Bài Kiểm Tra Thăng Cấp Ác Quỷ Trung Cấp!",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "file": "novels/high-school-dxd/c122_mxzwnhp5.txt",
+     "words": 20194
+    },
+    {
+     "t": "Life 3 : Những Anh Hùng Bạo Loạn",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "file": "novels/high-school-dxd/c123_mxzwnhpa.txt",
+     "words": 22891
+    },
+    {
+     "t": "Life 4 : Với Tư Cách Là Một Thiên Long",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "file": "novels/high-school-dxd/c124_mxzwnhpg.txt",
+     "words": 19149
+    },
+    {
+     "t": "Life…",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "file": "novels/high-school-dxd/c125_mxzwnhpl.txt",
+     "words": 644
+    },
+    {
+     "t": "Lost Life",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "file": "novels/high-school-dxd/c126_mxzwnhpm.txt",
+     "words": 1103
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 11 – Ouroboros và bài kiểm tra thăng cấp",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c127_mxzwnhpm/001.webp",
+      "novels/high-school-dxd/c127_mxzwnhpm/002.webp",
+      "novels/high-school-dxd/c127_mxzwnhpm/003.webp",
+      "novels/high-school-dxd/c127_mxzwnhpm/004.webp",
+      "novels/high-school-dxd/c127_mxzwnhpm/005.webp",
+      "novels/high-school-dxd/c127_mxzwnhpm/006.webp",
+      "novels/high-school-dxd/c127_mxzwnhpm/007.webp",
+      "novels/high-school-dxd/c127_mxzwnhpm/008.webp"
+     ]
+    },
+    {
+     "t": "Life -3 : Nhà Gremory Khi Thiếu Vắng Xích Long Đế",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c128_mxzwniap.txt",
+     "words": 10716
+    },
+    {
+     "t": "Life -2 : Anh Bạn",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c129_mxzwniau.txt",
+     "words": 13489
+    },
+    {
+     "t": "– Dimensional Gap",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c130_mxzwniay.txt",
+     "words": 2826
+    },
+    {
+     "t": "– Satan",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c131_mxzwniaz.txt",
+     "words": 3810
+    },
+    {
+     "t": "Life -1 : Liên Minh Của Các Quỷ Trẻ !",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c132_mxzwnib0.txt",
+     "words": 13557
+    },
+    {
+     "t": "Life 0 : Vếu Long Đế",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c133_mxzwnidt.txt",
+     "words": 1507
+    },
+    {
+     "t": "Life 1 : Lời Hứa Màu Đỏ Thẩm",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c134_mxzwnidu.txt",
+     "words": 17593
+    },
+    {
+     "t": "– Azazel",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c135_mxzwnijt.txt",
+     "words": 2666
+    },
+    {
+     "t": "– Anh Hùng …?",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c136_mxzwnijv.txt",
+     "words": 729
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "file": "novels/high-school-dxd/c137_mxzwnijv.txt",
+     "words": 4389
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 12 – Những anh hùng của bài học bổ túc",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c138_mxzwnijx/001.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/002.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/003.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/004.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/005.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/006.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/007.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/008.webp",
+      "novels/high-school-dxd/c138_mxzwnijx/009.webp"
+     ]
+    },
+    {
+     "t": "Life 1 : Người Anh Hùng Của Quỷ Tộc",
+     "date": "2026-12-23",
+     "vol": "Tập 13 – Ise SOS",
+     "file": "novels/high-school-dxd/c139_mxzwnj9c.txt",
+     "words": 9690
+    },
+    {
+     "t": "Life 2 : Ise SOS",
+     "date": "2026-12-23",
+     "vol": "Tập 13 – Ise SOS",
+     "file": "novels/high-school-dxd/c140_mxzwnj9h.txt",
+     "words": 7831
+    },
+    {
+     "t": "Life 3 : Nỗi Băn Khoăn Của Một Con Quỷ.",
+     "date": "2026-12-23",
+     "vol": "Tập 13 – Ise SOS",
+     "file": "novels/high-school-dxd/c141_mxzwnjhc.txt",
+     "words": 10868
+    },
+    {
+     "t": "Life 4 : Tên Phượng Hoàng Lửa Chưa Được Phục Sinh",
+     "date": "2026-12-23",
+     "vol": "Tập 13 – Ise SOS",
+     "file": "novels/high-school-dxd/c142_mxzwnjhg.txt",
+     "words": 8263
+    },
+    {
+     "t": "Life 5 : Trận Armageddon Tại Hội Thao !",
+     "date": "2026-12-23",
+     "vol": "Tập 13 – Ise SOS",
+     "file": "novels/high-school-dxd/c143_mxzwnjhi.txt",
+     "words": 10477
+    },
+    {
+     "t": "Extra Life : Những Lo Lắng Của Người Thừa Kế Thứ 2",
+     "date": "2026-12-23",
+     "vol": "Tập 13 – Ise SOS",
+     "file": "novels/high-school-dxd/c144_mxzwnjhl.txt",
+     "words": 14689
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c145_mxzwnji3.txt",
+     "words": 4032
+    },
+    {
+     "t": "Life 1 : Hôm Nay Tôi Lại Sống Như Một Ác Quỷ Bình Thường",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c146_mxzwnji6.txt",
+     "words": 12198
+    },
+    {
+     "t": "– Ma Thuật Sư Lạc Lối",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c147_mxzwnji9.txt",
+     "words": 335
+    },
+    {
+     "t": "Life 2 : Những Kẻ Thống Trị Màn Đêm.",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c148_mxzwnji9.txt",
+     "words": 23597
+    },
+    {
+     "t": "– Ma Thuật Sư Đại Diện Cho Khaos Brigade",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c149_mxzwnjig.txt",
+     "words": 284
+    },
+    {
+     "t": "Life 3 : Các Ma Thuật Sư Lạc Lối",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c150_mxzwnjig.txt",
+     "words": 9829
+    },
+    {
+     "t": "Life 4 : Tiến Lên, Hội Học Sinh Và Câu Lạc Bộ Nghiên Cứu Những Điều Huyền Bí",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c151_mxzwnjik.txt",
+     "words": 24235
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c152_mxzwnjmu.txt",
+     "words": 1691
+    },
+    {
+     "t": "– Romania",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "file": "novels/high-school-dxd/c153_mxzwnjmv.txt",
+     "words": 2429
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 14 – Những phù thủy tư vấn nghề nghiệp",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c154_mxzwnjmw/001.webp",
+      "novels/high-school-dxd/c154_mxzwnjmw/002.webp",
+      "novels/high-school-dxd/c154_mxzwnjmw/003.webp",
+      "novels/high-school-dxd/c154_mxzwnjmw/004.webp",
+      "novels/high-school-dxd/c154_mxzwnjmw/005.webp",
+      "novels/high-school-dxd/c154_mxzwnjmw/006.webp"
+     ]
+    },
+    {
+     "t": "– Issei.1",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c155_mxzwnk67.txt",
+     "words": 3722
+    },
+    {
+     "t": "Life 1 : Ma Pháp Thiếu Nữ Ria☆Thật Đấy Ư!?",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c156_mxzwnk69.txt",
+     "words": 10622
+    },
+    {
+     "t": "– Issei 2",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c157_mxzwnk6d.txt",
+     "words": 3429
+    },
+    {
+     "t": "Life 2 : Scarlet Và Crimson",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c158_mxzwnk6e.txt",
+     "words": 6403
+    },
+    {
+     "t": "– Issei 3",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c159_mxzwnk6g.txt",
+     "words": 736
+    },
+    {
+     "t": "Life 3 : Thánh Nữ Tới Vùng Đất Thánh",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c160_mxzwnk6g.txt",
+     "words": 8619
+    },
+    {
+     "t": "– Issei 4",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c161_mxzwnk6j.txt",
+     "words": 973
+    },
+    {
+     "t": "Life 4 : Hãy Cùng Luyện Tập!~Chương Địa Ngục~",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c162_mxzwnk6j.txt",
+     "words": 10803
+    },
+    {
+     "t": "– Issei 5",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c163_mxzwnk6m.txt",
+     "words": 4661
+    },
+    {
+     "t": "– Azazel 1",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c164_mxzwnk6o.txt",
+     "words": 3228
+    },
+    {
+     "t": "Life 5 : Chứng Nhận Của Sói",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c165_mxzwnk6p.txt",
+     "words": 8954
+    },
+    {
+     "t": "– Azazel 2",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c166_mxzwnk6r.txt",
+     "words": 524
+    },
+    {
+     "t": "– Yuuto 1",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c167_mxzwnk6s.txt",
+     "words": 895
+    },
+    {
+     "t": "Life 6 : Điều Thắp Sáng Trong Bạn",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c168_mxzwnk6s.txt",
+     "words": 7622
+    },
+    {
+     "t": "– Yuuto 2",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "file": "novels/high-school-dxd/c169_mxzwnk6u.txt",
+     "words": 593
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c170_mxzwnk6u/001.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/002.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/003.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/004.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/005.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/006.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/007.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/008.webp",
+      "novels/high-school-dxd/c170_mxzwnk6u/009.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c171_mxzwnkq0.txt",
+     "words": 3620
+    },
+    {
+     "t": "Life 1 : Câu Lạc Bộ Nghiên Cứu Những Điều Huyền Bí, Tới Romania Nào!",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c172_mxzwnkq2.txt",
+     "words": 16064
+    },
+    {
+     "t": "Life 2 : Nguồn Gốc Của Bóng Tối",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c173_mxzwnkq7.txt",
+     "words": 11922
+    },
+    {
+     "t": "Life 3 : Hãy Cùng Mình Ngắm Ánh Nắng Nào",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c174_mxzwnksi.txt",
+     "words": 24543
+    },
+    {
+     "t": "Life 4 : Rizevim Livan Lucifer (Đứa Con Của Sao Mai)",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c175_mxzwnl09.txt",
+     "words": 12341
+    },
+    {
+     "t": "– Gasper Balor",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c176_mxzwnl0d.txt",
+     "words": 1927
+    },
+    {
+     "t": "Life DxD",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c177_mxzwnl0e.txt",
+     "words": 5504
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c178_mxzwnl0f.txt",
+     "words": 339
+    },
+    {
+     "t": "– True Longinus.",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "file": "novels/high-school-dxd/c179_mxzwnl0f.txt",
+     "words": 192
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 16 – Buổi học ngoại khóa của Daywalker",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c180_mxzwnl0g/001.webp",
+      "novels/high-school-dxd/c180_mxzwnl0g/002.webp",
+      "novels/high-school-dxd/c180_mxzwnl0g/003.webp",
+      "novels/high-school-dxd/c180_mxzwnl0g/004.webp",
+      "novels/high-school-dxd/c180_mxzwnl0g/005.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c181_mxzwnlgv.txt",
+     "words": 3394
+    },
+    {
+     "t": "Life 1 : Những Lời Ca Ngợi Trong Buổi Tập!",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c182_mxzwnlgx.txt",
+     "words": 13244
+    },
+    {
+     "t": "Life 2 : Trường Học Của Thế Giới Ngầm!",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c183_mxzwnlh2.txt",
+     "words": 20770
+    },
+    {
+     "t": "Life 3 : Hướng Đi Của Những Âm Mưu Thâm Độc",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c184_mxzwnlh9.txt",
+     "words": 20457
+    },
+    {
+     "t": "Life 4 : Các Quỷ Trẻ",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c185_mxzwnlhe.txt",
+     "words": 17134
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c186_mxzwnlhk.txt",
+     "words": 3965
+    },
+    {
+     "t": "– Brother",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c187_mxzwnlhl.txt",
+     "words": 226
+    },
+    {
+     "t": "– Emperor",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "file": "novels/high-school-dxd/c188_mxzwnlhl.txt",
+     "words": 198
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 17 – Giáo viên huấn luyện Valkyrie",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c189_mxzwnlhl/001.webp",
+      "novels/high-school-dxd/c189_mxzwnlhl/002.webp",
+      "novels/high-school-dxd/c189_mxzwnlhl/003.webp",
+      "novels/high-school-dxd/c189_mxzwnlhl/004.webp",
+      "novels/high-school-dxd/c189_mxzwnlhl/005.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c190_mxzwnlv8.txt",
+     "words": 1591
+    },
+    {
+     "t": "Life 1: Kể Cả Ác Quỷ Cũng Tổ Chức Giáng Sinh Mà!",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c191_mxzwnlv9.txt",
+     "words": 23612
+    },
+    {
+     "t": "Life 2: Sự Cấm Ky",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c192_mxzwnlvg.txt",
+     "words": 12651
+    },
+    {
+     "t": "Life 3: DxD Cũng Xuất Chiến Tới Thiên Đường",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c193_mxzwnlvj.txt",
+     "words": 4156
+    },
+    {
+     "t": "– Fake Hero",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c194_mxzwnlvk.txt",
+     "words": 4968
+    },
+    {
+     "t": "– Joker",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c195_mxzwnlvm.txt",
+     "words": 3285
+    },
+    {
+     "t": "Life 4: Cháy Lên Nào, Hỡi Thánh Kiếm!",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c196_mxzwnlvn.txt",
+     "words": 8971
+    },
+    {
+     "t": "Next Life",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c197_mxzwnlvp.txt",
+     "words": 3036
+    },
+    {
+     "t": "– Giáng Sinh",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c198_mxzwnlvq.txt",
+     "words": 2937
+    },
+    {
+     "t": "– Boss X Boss",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c199_mxzwnlvr.txt",
+     "words": 832
+    },
+    {
+     "t": "– Tro Về Với Tro, Bụi Về Với Bụi",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "file": "novels/high-school-dxd/c200_mxzwnlvr.txt",
+     "words": 415
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c201_mxzwnlvr/001.webp",
+      "novels/high-school-dxd/c201_mxzwnlvr/002.webp",
+      "novels/high-school-dxd/c201_mxzwnlvr/003.webp",
+      "novels/high-school-dxd/c201_mxzwnlvr/004.webp"
+     ]
+    },
+    {
+     "t": "Rudra",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c202_mxzwnm9k.txt",
+     "words": 1754
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c203_mxzwnm9m.txt",
+     "words": 4313
+    },
+    {
+     "t": "Life 1: Học Kì 3 Bắt Đầu!",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c204_mxzwnm9o.txt",
+     "words": 17411
+    },
+    {
+     "t": "Life 2: Những Trận Chiến Quyết Định",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c205_mxzwnm9t.txt",
+     "words": 8919
+    },
+    {
+     "t": "Life 3: Lễ Hội Của Nắm Đấm Và Kiếm",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c206_mxzwnm9w.txt",
+     "words": 27572
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c207_mxzwnma3.txt",
+     "words": 4654
+    },
+    {
+     "t": "– To Be Continued….",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c208_mxzwnma5.txt",
+     "words": 2557
+    },
+    {
+     "t": "– Top Secret",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "file": "novels/high-school-dxd/c209_mxzwnma5.txt",
+     "words": 1905
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 19 – Cuộc tổng tuyển cử của Durandal",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c210_mxzwnma6/001.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/002.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/003.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/004.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/005.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/006.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/007.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/008.webp",
+      "novels/high-school-dxd/c210_mxzwnma6/009.webp"
+     ]
+    },
+    {
+     "t": "– Faker",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c211_mxzwnmuo.txt",
+     "words": 2119
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c212_mxzwnmup.txt",
+     "words": 1709
+    },
+    {
+     "t": "Life 1: Cuộc Tư Vấn Hướng Nghiệp Không Có Hồi Kết",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c213_mxzwnmuq.txt",
+     "words": 8567
+    },
+    {
+     "t": "– Cha Mẹ",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c214_mxzwnmut.txt",
+     "words": 1902
+    },
+    {
+     "t": "Life 2: Sự Thật Đằng Sau Bữa Tiệc",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c215_mxzwnmuu.txt",
+     "words": 9924
+    },
+    {
+     "t": "– Bị Kích Động",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c216_mxzwnmux.txt",
+     "words": 3021
+    },
+    {
+     "t": "Life 3: Hyoudou Issei",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c217_mxzwnmuy.txt",
+     "words": 23710
+    },
+    {
+     "t": "Last Life…Sự Trừng Phạt Xứng Đáng",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c218_mxzwnmv4.txt",
+     "words": 6218
+    },
+    {
+     "t": "– Quái Thú 666",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c219_mxzwnmx6.txt",
+     "words": 3591
+    },
+    {
+     "t": "– Ngăn Cản",
+     "date": "2026-12-23",
+     "vol": "Tập 20 – Buổi tư vấn hướng nghiệp của Belial",
+     "file": "novels/high-school-dxd/c220_mxzwnmx7.txt",
+     "words": 1603
+    },
+    {
+     "t": "Encounter: Bạch Long Và Hắc Thiên Sử",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c221_mxzwnmxn.txt",
+     "words": 1759
+    },
+    {
+     "t": "– Khaos Disaster",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c222_mxzwnmxo.txt",
+     "words": 6699
+    },
+    {
+     "t": "Life 1: Giữa Bàn Tiệc Của Thú Vương",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c223_mxzwnmxq.txt",
+     "words": 9317
+    },
+    {
+     "t": "Life. Ba’al Sư Tử Của Great King —Great King—",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c224_mxzwnmxt.txt",
+     "words": 13171
+    },
+    {
+     "t": "Life 2: Đội [DxD] Xuất Chiến!",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c225_mxzwnmxw.txt",
+     "words": 16422
+    },
+    {
+     "t": "– Sự Quyết Tâm",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c226_mxzwnmy1.txt",
+     "words": 1236
+    },
+    {
+     "t": "Life. Lucifer Bình Minh Của Sao Mai —Tử Chiến—",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c227_mxzwnmy1.txt",
+     "words": 16628
+    },
+    {
+     "t": "Last. DxD Đỏ Thẩm Và Đỏ —Hợp Lực—",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c228_mxzwnmy7.txt",
+     "words": 10880
+    },
+    {
+     "t": "Eternal Life – Giữa Làn Tuyết Trắng",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c229_mxzwnmya.txt",
+     "words": 2242
+    },
+    {
+     "t": "– Tạm Chia Ly",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c230_mxzwnmyc.txt",
+     "words": 490
+    },
+    {
+     "t": "– Ddraig Goch Và Albion Gwiber",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c231_mxzwnmyc.txt",
+     "words": 2616
+    },
+    {
+     "t": "– Báo Cáo",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c232_mxzwnmyd.txt",
+     "words": 482
+    },
+    {
+     "t": "– Hy Vọng Còn Lại",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "file": "novels/high-school-dxd/c233_mxzwnmyd.txt",
+     "words": 3220
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 21 – Buổi báo danh tùy chọn của Lucifer",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c234_mxzwnmye/001.webp",
+      "novels/high-school-dxd/c234_mxzwnmye/002.webp",
+      "novels/high-school-dxd/c234_mxzwnmye/003.webp",
+      "novels/high-school-dxd/c234_mxzwnmye/004.webp",
+      "novels/high-school-dxd/c234_mxzwnmye/005.webp",
+      "novels/high-school-dxd/c234_mxzwnmye/006.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c235_mxzwnnd0.txt",
+     "words": 2304
+    },
+    {
+     "t": "Life 1: Những Người Ở Lại Phía Sau!",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c236_mxzwnnd2.txt",
+     "words": 13452
+    },
+    {
+     "t": "Life 2: Cứ Thế, Trở Thành Ác Ma Thượng Cấp",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c237_mxzwnnd7.txt",
+     "words": 14373
+    },
+    {
+     "t": "Life 3: Lễ Tốt Nghiệp Của Gremory",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c238_mxzwnndb.txt",
+     "words": 7196
+    },
+    {
+     "t": "Bắt Đầu Bữa Tiệc",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c239_mxzwnnde.txt",
+     "words": 262
+    },
+    {
+     "t": "Life 4: Lễ Khai Mạc Của Giải Đấu Rating Game Thế Giới – “Azazel Cup”!",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c240_mxzwnnde.txt",
+     "words": 5828
+    },
+    {
+     "t": "Thành Viên Trong Đội",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c241_mxzwnndg.txt",
+     "words": 198
+    },
+    {
+     "t": "Indra Và Tôn Ngộ Không",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c242_mxzwnndg.txt",
+     "words": 258
+    },
+    {
+     "t": "Life 5: Tiến Lên, Đội Xích Long Đế",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c243_mxzwnndg.txt",
+     "words": 24594
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "file": "novels/high-school-dxd/c244_mxzwnndn.txt",
+     "words": 4116
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 22 – Lễ tốt nghiệp của Gremory",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c245_mxzwnndo/001.webp",
+      "novels/high-school-dxd/c245_mxzwnndo/002.webp",
+      "novels/high-school-dxd/c245_mxzwnndo/003.webp",
+      "novels/high-school-dxd/c245_mxzwnndo/004.webp",
+      "novels/high-school-dxd/c245_mxzwnndo/005.webp",
+      "novels/high-school-dxd/c245_mxzwnndo/006.webp",
+      "novels/high-school-dxd/c245_mxzwnndo/007.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c246_mxzwnnx4.txt",
+     "words": 2208
+    },
+    {
+     "t": "Life 1: Một “Quân Vua” Từ Bây Giờ",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c247_mxzwnnx5.txt",
+     "words": 16094
+    },
+    {
+     "t": "Life 2: Rồng Thu Hút Rồng",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c248_mxzwnnxb.txt",
+     "words": 14576
+    },
+    {
+     "t": "Life 3: Trước Trận Quyết Chiến",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c249_mxzwnnxg.txt",
+     "words": 11591
+    },
+    {
+     "t": "– Ma Thuật Sư Gây Rối. 1",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c250_mxzwnnxj.txt",
+     "words": 2111
+    },
+    {
+     "t": "– Thành Viên Trong Đội. 1",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c251_mxzwnnxk.txt",
+     "words": 187
+    },
+    {
+     "t": "Life 4: Khởi Đầu Trận Chiến VS “Brave Saint”!",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c252_mxzwnnxk.txt",
+     "words": 6820
+    },
+    {
+     "t": "– Ma Thuật Sư Gây Rối. 2",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c253_mxzwnnxm.txt",
+     "words": 7783
+    },
+    {
+     "t": "Life.Youth – Bởi Vì Đây Là Tuổi Trẻ.",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c254_mxzwnnxp.txt",
+     "words": 7564
+    },
+    {
+     "t": "– Mỗi Dấu Ấn",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c255_mxzwnnxr.txt",
+     "words": 637
+    },
+    {
+     "t": "– Sự Chuẩn Bị Của Tân Binh",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c256_mxzwnnxr.txt",
+     "words": 896
+    },
+    {
+     "t": "– Phỏng Vấn",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c257_mxzwnnxs.txt",
+     "words": 555
+    },
+    {
+     "t": "Next Life… Và Rồi, Trận Chiến Tranh Đoạt Bắt Đầu",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c258_mxzwnnxs.txt",
+     "words": 3856
+    },
+    {
+     "t": "– Điểm Kỳ Dị",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c259_mxzwnnxt.txt",
+     "words": 2767
+    },
+    {
+     "t": "– Sự Trở Lại Của Nhà Vua",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c260_mxzwnnxu.txt",
+     "words": 3898
+    },
+    {
+     "t": "– Vidar & Apollon",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c261_mxzwnnxv.txt",
+     "words": 262
+    },
+    {
+     "t": "– Thành Viên Đội. 2",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c262_mxzwnnxw.txt",
+     "words": 162
+    },
+    {
+     "t": "– Âm Giới",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "file": "novels/high-school-dxd/c263_mxzwnnxw.txt",
+     "words": 907
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 23 – Giải đấu bóng của Joker",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c264_mxzwnnxw/001.webp",
+      "novels/high-school-dxd/c264_mxzwnnxw/002.webp",
+      "novels/high-school-dxd/c264_mxzwnnxw/003.webp",
+      "novels/high-school-dxd/c264_mxzwnnxw/004.webp",
+      "novels/high-school-dxd/c264_mxzwnnxw/005.webp",
+      "novels/high-school-dxd/c264_mxzwnnxw/006.webp",
+      "novels/high-school-dxd/c264_mxzwnnxw/007.webp"
+     ]
+    },
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c265_mxzwnof0.txt",
+     "words": 3564
+    },
+    {
+     "t": "Life 1: Bắt Đầu Mùa Hè!",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c266_mxzwnof1.txt",
+     "words": 8049
+    },
+    {
+     "t": "Life 2: Thần Chết Và Khuyển Nhận",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c267_mxzwnof4.txt",
+     "words": 9507
+    },
+    {
+     "t": "Life 3: Chân Tướng Của Hai Con Mèo, Và Cả Sự Khởi Đầu Của Trận Đấu",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c268_mxzwnof7.txt",
+     "words": 11383
+    },
+    {
+     "t": "– Thành Viên Đội",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c269_mxzwnofa.txt",
+     "words": 90
+    },
+    {
+     "t": "– Công Chúa Của Tôi",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c270_mxzwnofa.txt",
+     "words": 465
+    },
+    {
+     "t": "Slash 1: Phía Sau Trận Đấu—Xích Long Đế Và Slash Dog Cùng Chiến Đấu—",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c271_mxzwnofb.txt",
+     "words": 1403
+    },
+    {
+     "t": "Life 4: Nhân Loại Cực Hạn - Vasco Strada Và Tà Long Tối Thượng - Crom Cruach.",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c272_mxzwnofb.txt",
+     "words": 12298
+    },
+    {
+     "t": "- Nắm Đấm Và Nanh Vuốt",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c273_mxzwnofe.txt",
+     "words": 622
+    },
+    {
+     "t": "- Absolute Demise. Băng Cơ",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c274_mxzwnoff.txt",
+     "words": 566
+    },
+    {
+     "t": "Slash 2: Slash Dog/Thần Khuyển Sa Ngã",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c275_mxzwnoff.txt",
+     "words": 1761
+    },
+    {
+     "t": "Life 5: Tử Thần Và Vếu Kỹ Của Gia Tộc Hyoudou.",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c276_mxzwnofg.txt",
+     "words": 14276
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c277_mxzwnofk.txt",
+     "words": 3736
+    },
+    {
+     "t": "- Siêu Việt Nhân Tạo",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c278_mxzwnofm.txt",
+     "words": 2790
+    },
+    {
+     "t": "- Những Cuộc Đàm Phán Bí Mật",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "file": "novels/high-school-dxd/c279_mxzwnofn.txt",
+     "words": 2334
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 24 – Buổi học ngoài trường của Tử Thần",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c280_mxzwnofo/001.webp",
+      "novels/high-school-dxd/c280_mxzwnofo/002.webp",
+      "novels/high-school-dxd/c280_mxzwnofo/003.webp",
+      "novels/high-school-dxd/c280_mxzwnofo/004.webp",
+      "novels/high-school-dxd/c280_mxzwnofo/005.webp",
+      "novels/high-school-dxd/c280_mxzwnofo/006.webp"
+     ]
+    },
+    {
+     "t": "Transcendental Reason",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c281_mxzwnoxt.txt",
+     "words": 641
+    },
+    {
+     "t": "Life.0",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c282_mxzwnoxu.txt",
+     "words": 2977
+    },
+    {
+     "t": "Life.1: Buổi Xem Mắt Của Nữ Giáo Viên",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c283_mxzwnoxw.txt",
+     "words": 7389
+    },
+    {
+     "t": "Life.2: Biển Sữa Và “Trò Chơi” Của Ma Vương",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c284_mxzwnozw.txt",
+     "words": 12075
+    },
+    {
+     "t": "- Balberith Và Verrine",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c285_mxzwnp00.txt",
+     "words": 509
+    },
+    {
+     "t": "- Vidar",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c286_mxzwnp00.txt",
+     "words": 596
+    },
+    {
+     "t": "- Thành Viên Đội 1",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c287_mxzwnp01.txt",
+     "words": 160
+    },
+    {
+     "t": "Life.3: Trận Chiến Trên Yggdrasil",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c288_mxzwnp01.txt",
+     "words": 5670
+    },
+    {
+     "t": "Life.DxD VS Life.God: Thách Thức Các Vị Thần — Xích Long",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c289_mxzwnp3e.txt",
+     "words": 11408
+    },
+    {
+     "t": "- New Dark. Từ Ngoài Quy Luật Của Thế Giới.",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c290_mxzwnp78.txt",
+     "words": 3046
+    },
+    {
+     "t": "- Longinus",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c291_mxzwnp79.txt",
+     "words": 514
+    },
+    {
+     "t": "- Những Đội Đủ Tư Cách Vào Vòng Trong",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c292_mxzwnp79.txt",
+     "words": 3046
+    },
+    {
+     "t": "- Giải Rating Game Thế Giới [Azazel Cup] Lần Thứ Nhất - Danh Sách Đội Tiến Vào Vòng Trong",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c293_mxzwnp7a.txt",
+     "words": 229
+    },
+    {
+     "t": "- Thần Địa Ngục",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c294_mxzwnp7a.txt",
+     "words": 1187
+    },
+    {
+     "t": "- Thành Viên Đội 2",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c295_mxzwnp7b.txt",
+     "words": 145
+    },
+    {
+     "t": "Next Life",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c296_mxzwnp7b.txt",
+     "words": 2107
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "file": "novels/high-school-dxd/c297_mxzwnpbc.txt",
+     "words": 1634
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 25 - Khóa học hè của Yggdrasil",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c298_mxzwnpbc/001.webp",
+      "novels/high-school-dxd/c298_mxzwnpbc/002.webp",
+      "novels/high-school-dxd/c298_mxzwnpbc/003.webp",
+      "novels/high-school-dxd/c298_mxzwnpbc/004.webp",
+      "novels/high-school-dxd/c298_mxzwnpbc/005.webp",
+      "novels/high-school-dxd/c298_mxzwnpbc/006.webp",
+      "novels/high-school-dxd/c298_mxzwnpbc/007.webp",
+      "novels/high-school-dxd/c298_mxzwnpbc/008.webp"
+     ]
+    },
+    {
+     "t": "Life.0",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c299_mxzwnpw7.txt",
+     "words": 2077
+    },
+    {
+     "t": "Life.1: Ác Ma Thượng Cấp Hyoudou Issei",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c300_mxzwnpw9.txt",
+     "words": 9888
+    },
+    {
+     "t": "Life.2: Thật Khó Để Làm Một Ác Ma Thượng Cấp Với Giấc Mơ Vua Harem",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c301_mxzwnq0g.txt",
+     "words": 9954
+    },
+    {
+     "t": "Life 3: Người Bạn Mới Của Chúng Tôi Là Nàng Ca Sĩ Bí Ẩn",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c302_mxzwnq0j.txt",
+     "words": 10977
+    },
+    {
+     "t": "Life 4: Tôi Sẽ Luôn Cứu Bạn Mình!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c303_mxzwnq4c.txt",
+     "words": 4914
+    },
+    {
+     "t": "- Những Chiến Binh Của Giáo Hội",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c304_mxzwnq4d.txt",
+     "words": 1822
+    },
+    {
+     "t": "Life.5: Tôi Sẽ Đánh Bại Cả Thần Linh!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c305_mxzwnq4e.txt",
+     "words": 6302
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c306_mxzwnq6b.txt",
+     "words": 2155
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "file": "novels/high-school-dxd/c307_mxzwnq82.txt",
+     "words": 1712
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 1 - Học kỳ mới của Welsh Dragon",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c308_mxzwnq83/001.webp",
+      "novels/high-school-dxd/c308_mxzwnq83/002.webp",
+      "novels/high-school-dxd/c308_mxzwnq83/003.webp",
+      "novels/high-school-dxd/c308_mxzwnq83/004.webp",
+      "novels/high-school-dxd/c308_mxzwnq83/005.webp",
+      "novels/high-school-dxd/c308_mxzwnq83/006.webp",
+      "novels/high-school-dxd/c308_mxzwnq83/007.webp"
+     ]
+    },
+    {
+     "t": "Life.0",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c309_mxzwnqrt.txt",
+     "words": 2567
+    },
+    {
+     "t": "Life 1: Công Việc Đầu Tiên Của Ingvild!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c310_mxzwnqrv.txt",
+     "words": 8299
+    },
+    {
+     "t": "Life.2: Trận Chiến Thật Sự Của Giải Rating Game Thế Giới, Bắt Đầu!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c311_mxzwnqth.txt",
+     "words": 6826
+    },
+    {
+     "t": "- Người Hâm Mộ",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c312_mxzwnqtk.txt",
+     "words": 1516
+    },
+    {
+     "t": "Life.3: Chuẩn Bị Trước Trận Đấu!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c313_mxzwnqtk.txt",
+     "words": 13861
+    },
+    {
+     "t": "- Thành Viên Đội",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c314_mxzwnqv7.txt",
+     "words": 123
+    },
+    {
+     "t": "Life.D×D & Data.X×X",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c315_mxzwnqv7.txt",
+     "words": 1475
+    },
+    {
+     "t": "- Phụ Huynh 1",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c316_mxzwnqv8.txt",
+     "words": 664
+    },
+    {
+     "t": "Life.4: Trận Đấu Bắt Đầu!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c317_mxzwnqv8.txt",
+     "words": 3991
+    },
+    {
+     "t": "- Middle Game.",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c318_mxzwnqv9.txt",
+     "words": 8814
+    },
+    {
+     "t": "- Sisters.",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c319_mxzwnr3w.txt",
+     "words": 1343
+    },
+    {
+     "t": "Life.Friend VS Knight.Friend - Hyoudou Issei Và Kiba Yuuto",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c320_mxzwnr3x.txt",
+     "words": 3178
+    },
+    {
+     "t": "- Power Within Force. Thiên Giới Bạo Cử Và Trảm Kích Công Chúa",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c321_mxzwnr3z.txt",
+     "words": 2281
+    },
+    {
+     "t": "- Oppai Dragon VS Switch Hime - Như Đã Hứa, Tôi Đến Để Bảo Vệ Em!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c322_mxzwnr95.txt",
+     "words": 2441
+    },
+    {
+     "t": "- Durandal",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c323_mxzwnr96.txt",
+     "words": 339
+    },
+    {
+     "t": "- Phụ Huynh 2",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c324_mxzwnr97.txt",
+     "words": 745
+    },
+    {
+     "t": "Next Life. Dù Thắng Lợi Hay Thua Cuộc",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c325_mxzwnr97.txt",
+     "words": 1968
+    },
+    {
+     "t": "- Thần Địa Ngục",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c326_mxzwnrau.txt",
+     "words": 1689
+    },
+    {
+     "t": "Life.???????????????????",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c327_mxzwnrav.txt",
+     "words": 81
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "file": "novels/high-school-dxd/c328_mxzwnrav.txt",
+     "words": 450
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c329_mxzwnrav/001.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/002.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/003.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/004.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/005.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/006.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/007.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/008.webp",
+      "novels/high-school-dxd/c329_mxzwnrav/009.webp"
+     ]
+    },
+    {
+     "t": "Welsh Dragon Và Crescent Circle Dragon",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c330_mxzwns3t.txt",
+     "words": 4023
+    },
+    {
+     "t": "Life.0",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c331_mxzwns5q.txt",
+     "words": 1841
+    },
+    {
+     "t": "Life.1: Tuyệt, Năm Nay Lại Đến Kyoto Nào",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c332_mxzwns5r.txt",
+     "words": 6927
+    },
+    {
+     "t": "Life.2: Omote-Kyoto (Kyoto Hiển) Và Ura-Kyoto (Kyoto Ẩn)",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c333_mxzwns5t.txt",
+     "words": 14555
+    },
+    {
+     "t": "Life.3: Đội [D×D] VS Nhóm Thần Bóng Tối",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c334_mxzwns86.txt",
+     "words": 13378
+    },
+    {
+     "t": "- Học Sinh Năm Hai",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c335_mxzwnsbc.txt",
+     "words": 3688
+    },
+    {
+     "t": "Life.Heroes - Ngọn Thương Mạnh Nhất Của Gã Đàn Ông Không Thể Trở Thành Nhân Vật Chính",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c336_mxzwnses.txt",
+     "words": 6030
+    },
+    {
+     "t": "SLASH DOG. Trở Thành Lưỡi Kiếm Hỗn Loạn Của Màn Đêm Vĩnh Hằng Nơi Tận Cùng Cõi U Minh.",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c337_mxzwnseu.txt",
+     "words": 3973
+    },
+    {
+     "t": "- Người Hâm Mộ",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c338_mxzwnsev.txt",
+     "words": 2733
+    },
+    {
+     "t": "Life.4: Đối Sách Dành Cho Thế Giới - AxA",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c339_mxzwnshz.txt",
+     "words": 10359
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c340_mxzwnsll.txt",
+     "words": 2819
+    },
+    {
+     "t": "- End Game.",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c341_mxzwnslm.txt",
+     "words": 977
+    },
+    {
+     "t": "- Cuộc Họp VIP",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c342_mxzwnsln.txt",
+     "words": 855
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "file": "novels/high-school-dxd/c343_mxzwnsln.txt",
+     "words": 1568
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c344_mxzwnslo/001.webp",
+      "novels/high-school-dxd/c344_mxzwnslo/002.webp",
+      "novels/high-school-dxd/c344_mxzwnslo/003.webp",
+      "novels/high-school-dxd/c344_mxzwnslo/004.webp",
+      "novels/high-school-dxd/c344_mxzwnslo/005.webp",
+      "novels/high-school-dxd/c344_mxzwnslo/006.webp",
+      "novels/high-school-dxd/c344_mxzwnslo/007.webp",
+      "novels/high-school-dxd/c344_mxzwnslo/008.webp"
+     ]
+    },
+    {
+     "t": "Cô Gái Bí Ẩn",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c345_mxzwnt9l.txt",
+     "words": 1111
+    },
+    {
+     "t": "Thành Viên Đội",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c346_mxzwnt9n.txt",
+     "words": 132
+    },
+    {
+     "t": "Life.0",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c347_mxzwnt9n.txt",
+     "words": 17127
+    },
+    {
+     "t": "Life.1: Tôi Không Thích Vếu",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c348_mxzwntdp.txt",
+     "words": 8192
+    },
+    {
+     "t": "- Cuộc Họp VIP",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c349_mxzwntds.txt",
+     "words": 2709
+    },
+    {
+     "t": "Life 2: Và Rồi, Tiến Đến Vương Quốc",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c350_mxzwntdt.txt",
+     "words": 16550
+    },
+    {
+     "t": "- Thần Địa Ngục",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c351_mxzwnth0.txt",
+     "words": 1702
+    },
+    {
+     "t": "Life.3: Trận Chiến Với Liên Minh Minh Chủ Địa Ngục",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c352_mxzwnth1.txt",
+     "words": 6480
+    },
+    {
+     "t": "- The Strongest Dragons",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c353_mxzwnth3.txt",
+     "words": 2825
+    },
+    {
+     "t": "- Lion Heart",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c354_mxzwnth3.txt",
+     "words": 2768
+    },
+    {
+     "t": "- Women's Decisive Battle",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c355_mxzwntkq.txt",
+     "words": 6306
+    },
+    {
+     "t": "Life.4: Vút Bay! Oppai Dragon!",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c356_mxzwntkt.txt",
+     "words": 7431
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c357_mxzwnts4.txt",
+     "words": 2178
+    },
+    {
+     "t": "- Thăng Cấp",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c358_mxzwnts5.txt",
+     "words": 652
+    },
+    {
+     "t": "- Gia Phả Gremory",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c359_mxzwnts5.txt",
+     "words": 290
+    },
+    {
+     "t": "- Bael",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c360_mxzwnts6.txt",
+     "words": 1231
+    },
+    {
+     "t": "Next Life",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c361_mxzwnts6.txt",
+     "words": 1956
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c362_mxzwnts7.txt",
+     "words": 567
+    },
+    {
+     "t": "- Encounter With The Unknown.",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c363_mxzwnts7.txt",
+     "words": 4801
+    },
+    {
+     "t": "- Unknown Threat.",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c364_mxzwnts8.txt",
+     "words": 1639
+    },
+    {
+     "t": "- Dấu Hiệu Của Sự Kết Thúc",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c365_mxzwnts9.txt",
+     "words": 427
+    },
+    {
+     "t": "Life.END: Những Kẻ Mang Đến Sự Hủy Diệt",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c366_mxzwnts9.txt",
+     "words": 3515
+    },
+    {
+     "t": "- Innovate Clear... X×X (Cross Times Kiss)",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "file": "novels/high-school-dxd/c367_mxzwntsa.txt",
+     "words": 190
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Shin Tập 4 - Vương quốc của trận quyết chiến du học",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c368_mxzwntsa/001.webp",
+      "novels/high-school-dxd/c368_mxzwntsa/002.webp",
+      "novels/high-school-dxd/c368_mxzwntsa/003.webp",
+      "novels/high-school-dxd/c368_mxzwntsa/004.webp",
+      "novels/high-school-dxd/c368_mxzwntsa/005.webp",
+      "novels/high-school-dxd/c368_mxzwntsa/006.webp",
+      "novels/high-school-dxd/c368_mxzwntsa/007.webp"
+     ]
+    },
+    {
+     "t": "Chương 1: Xích Long Đế Tóc Đỏ",
+     "date": "2026-12-23",
+     "vol": "High School DxD EX",
+     "file": "novels/high-school-dxd/c369_mxzwnueo.txt",
+     "words": 6200
+    },
+    {
+     "t": "Chương 2: Kẻ Xâm Lược Đến Từ Dị Giới",
+     "date": "2026-12-23",
+     "vol": "High School DxD EX",
+     "file": "novels/high-school-dxd/c370_mxzwnuer.txt",
+     "words": 9301
+    },
+    {
+     "t": "Chương 3: Tân Bộ Ba Giáo Hội",
+     "date": "2026-12-23",
+     "vol": "High School DxD EX",
+     "file": "novels/high-school-dxd/c371_mxzwnueu.txt",
+     "words": 7006
+    },
+    {
+     "t": "Chương 4: Ý Chí Đỏ Thẫm",
+     "date": "2026-12-23",
+     "vol": "High School DxD EX",
+     "file": "novels/high-school-dxd/c372_mxzwnuew.txt",
+     "words": 5991
+    },
+    {
+     "t": "Chương 5: Liên Minh Cấm Kỵ",
+     "date": "2026-12-23",
+     "vol": "High School DxD EX",
+     "file": "novels/high-school-dxd/c373_mxzwnuey.txt",
+     "words": 4952
+    },
+    {
+     "t": "Chương 6: Và Rồi, Hướng Đến Ngày Mai",
+     "date": "2026-12-23",
+     "vol": "High School DxD EX",
+     "file": "novels/high-school-dxd/c374_mxzwnuez.txt",
+     "words": 5092
+    },
+    {
+     "t": "Tuyệt Mật",
+     "date": "2026-12-23",
+     "vol": "High School DxD EX",
+     "file": "novels/high-school-dxd/c375_mxzwnuf1.txt",
+     "words": 317
+    },
+    {
+     "t": "Chương 1: Ruin Prince Tóc Đỏ",
+     "date": "2026-12-23",
+     "vol": "High School DxD Zero",
+     "file": "novels/high-school-dxd/c376_mxzwnufe.txt",
+     "words": 4596
+    },
+    {
+     "t": "Chương 2: Tương Lai Của Ác Ma",
+     "date": "2026-12-23",
+     "vol": "High School DxD Zero",
+     "file": "novels/high-school-dxd/c377_mxzwnufg.txt",
+     "words": 6734
+    },
+    {
+     "t": "Chương 3: Những Người Vượt Trên Cả Ma Vương",
+     "date": "2026-12-23",
+     "vol": "High School DxD Zero",
+     "file": "novels/high-school-dxd/c378_mxzwnufi.txt",
+     "words": 5962
+    },
+    {
+     "t": "Chương 4: Sự Khai Sinh Của Sirzechs Lucifer Và Rias Gremory",
+     "date": "2026-12-23",
+     "vol": "High School DxD Zero",
+     "file": "novels/high-school-dxd/c379_mxzwnufk.txt",
+     "words": 8427
+    }
+   ],
    "title": "High School DxD",
    "orig": "ハイスクールD×D",
    "alts": [],
@@ -14007,7 +16915,40 @@
    "sched": "",
    "format": "Light Novel",
    "cover": "images/high-school-dxd-bia-mxvwbii3.jpg",
-   "side": "pos"
+   "side": "pos",
+   "vc": {
+    "Tập 1 – Con Quỷ Của Khu Trường Học Cũ": "images/high-school-dxd-tap-1-con-quy-cua-khu-truong-hoc-cu-mxzwn6iw.jpg",
+    "Tập 2 – Trận chiến với Phoenix ở trường": "images/high-school-dxd-tap-2-tran-chien-voi-phoenix-o-truong-mxzwn86n.jpg",
+    "Tập 3- Excaliburs dưới ánh trăng sân trường": "images/high-school-dxd-tap-3-excaliburs-duoi-anh-trang-san-truong-mxzwn97a.jpg",
+    "Tập 4 – Ma cà rồng trong lớp học khóa kín": "images/high-school-dxd-tap-4-ma-ca-rong-trong-lop-hoc-khoa-kin-mxzwn9oe.jpg",
+    "Tập 5 – Người canh cửa khóa huấn luyện dưới Địa ngục": "images/high-school-dxd-tap-5-nguoi-canh-cua-khoa-huan-luyen-duoi-dia-nguc-mxzwnajo.jpg",
+    "Tập 6 – Thánh Linh sau phòng thể chất": "images/high-school-dxd-tap-6-thanh-linh-sau-phong-the-chat-mxzwnc93.jpg",
+    "Tập 7 – Trận chiến Ragnarok sau giờ học": "images/high-school-dxd-tap-7-tran-chien-ragnarok-sau-gio-hoc-mxzwnd71.jpg",
+    "Tập 8 – Công việc của một con Quỷ": "images/high-school-dxd-tap-8-cong-viec-cua-mot-con-quy-mxzwne4u.jpg",
+    "Tập 9 – Hỗn loạn trong chuyến tham quan của trường": "images/high-school-dxd-tap-9-hon-loan-trong-chuyen-tham-quan-cua-truong-mxzwnfeh.jpg",
+    "Tập 10 – Trái tim sư tử của lễ hội trường": "images/high-school-dxd-tap-10-trai-tim-su-tu-cua-le-hoi-truong-mxzwngk3.jpg",
+    "Tập 11 – Ouroboros và bài kiểm tra thăng cấp": "images/high-school-dxd-tap-11-ouroboros-va-bai-kiem-tra-thang-cap-mxzwnhom.jpg",
+    "Tập 12 – Những anh hùng của bài học bổ túc": "images/high-school-dxd-tap-12-nhung-anh-hung-cua-bai-hoc-bo-tuc-mxzwniad.jpg",
+    "Tập 13 – Ise SOS": "images/high-school-dxd-tap-13-ise-sos-mxzwnj8w.jpg",
+    "Tập 14 – Những phù thủy tư vấn nghề nghiệp": "images/high-school-dxd-tap-14-nhung-phu-thuy-tu-van-nghe-nghiep-mxzwnjhq.jpg",
+    "Tập 15 – Hiệp sĩ bóng tối của tia nắng mặt trời": "images/high-school-dxd-tap-15-hiep-si-bong-toi-cua-tia-nang-mat-troi-mxzwnk5u.jpg",
+    "Tập 16 – Buổi học ngoại khóa của Daywalker": "images/high-school-dxd-tap-16-buoi-hoc-ngoai-khoa-cua-daywalker-mxzwnkpk.jpg",
+    "Tập 17 – Giáo viên huấn luyện Valkyrie": "images/high-school-dxd-tap-17-giao-vien-huan-luyen-valkyrie-mxzwnlge.jpg",
+    "Tập 18 – Thiên thần vui nhộn của ngày lễ giáng sinh": "images/high-school-dxd-tap-18-thien-than-vui-nhon-cua-ngay-le-giang-sinh-mxzwnluv.jpg",
+    "Tập 19 – Cuộc tổng tuyển cử của Durandal": "images/high-school-dxd-tap-19-cuoc-tong-tuyen-cu-cua-durandal-mxzwnm95.jpg",
+    "Tập 20 – Buổi tư vấn hướng nghiệp của Belial": "images/high-school-dxd-tap-20-buoi-tu-van-huong-nghiep-cua-belial-mxzwnmu7.jpg",
+    "Tập 21 – Buổi báo danh tùy chọn của Lucifer": "images/high-school-dxd-tap-21-buoi-bao-danh-tuy-chon-cua-lucifer-mxzwnmx7.jpg",
+    "Tập 22 – Lễ tốt nghiệp của Gremory": "images/high-school-dxd-tap-22-le-tot-nghiep-cua-gremory-mxzwnncj.jpg",
+    "Tập 23 – Giải đấu bóng của Joker": "images/high-school-dxd-tap-23-giai-dau-bong-cua-joker-mxzwnnwq.jpg",
+    "Tập 24 – Buổi học ngoài trường của Tử Thần": "images/high-school-dxd-tap-24-buoi-hoc-ngoai-truong-cua-tu-than-mxzwnoem.jpg",
+    "Tập 25 - Khóa học hè của Yggdrasil": "images/high-school-dxd-tap-25-khoa-hoc-he-cua-yggdrasil-mxzwnoxc.jpg",
+    "Shin Tập 1 - Học kỳ mới của Welsh Dragon": "images/high-school-dxd-shin-tap-1-hoc-ky-moi-cua-welsh-dragon-mxzwnpvp.jpg",
+    "Shin Tập 2 - Bài kiểm tra năng lực của Ruin Princess": "images/high-school-dxd-shin-tap-2-bai-kiem-tra-nang-luc-cua-ruin-princess-mxzwnqrg.jpg",
+    "Shin Tập 3 - Mưa bóng mây trong chuyến tham quan của trường": "images/high-school-dxd-shin-tap-3-mua-bong-may-trong-chuyen-tham-quan-cua-truong-mxzwns3c.jpg",
+    "Shin Tập 4 - Vương quốc của trận quyết chiến du học": "images/high-school-dxd-shin-tap-4-vuong-quoc-cua-tran-quyet-chien-du-hoc-mxzwnt95.jpg",
+    "High School DxD EX": "images/high-school-dxd-high-school-dxd-ex-mxzwnue9.jpg",
+    "High School DxD Zero": "images/high-school-dxd-high-school-dxd-zero-mxzwnuf1.jpg"
+   }
   }
  ],
  "manga": [],
@@ -14658,7 +17599,7 @@
    "ai": true
   }
  },
- "rev": 1798006795991,
+ "rev": 1798016604135,
  "projectGroups": [
   {
    "name": "Torrent Site",
