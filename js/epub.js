@@ -1,7 +1,10 @@
 /* Kenrori: đọc và tạo file EPUB ngay trên trình duyệt, không cần thư viện ngoài.
    window.KEPUB = { zip, build, read, save, imgData }
    - build(o): tạo EPUB 3 (kèm toc.ncx cho máy đọc cũ) từ danh sách chương, trả về Blob.
-   - read(file): đọc EPUB thành danh sách chương chữ [{ t, text }], dùng cho Công cụ dịch.
+   - read(file): đọc EPUB cho Công cụ dịch, trả về { title, author, chapters, images, gal, cover }.
+     chapters: [{ t, text, np, im: [{ i, p }] }]: ảnh images[i] nằm sau đoạn thứ p trong np đoạn (np, im chỉ có khi chương có ảnh).
+     gal: [{ at, t, im: [i] }]: trang chỉ có ảnh, đứng trước chương thứ at. cover: số thứ tự ảnh bìa hoặc -1.
+   - weave(L, B): ghép ảnh vào bản dịch để đưa cho build.
    - imgData(url): tải ảnh về để nhét vào EPUB; ảnh WebP/AVIF đổi sang JPEG cho máy đọc cũ mở được. */
 (() => {
   const enc = new TextEncoder();
@@ -42,10 +45,10 @@ p{margin:0 0 .9em;text-indent:1.5em}p.c{text-indent:0;text-align:center}
 figure{margin:1em 0;text-align:center;page-break-inside:avoid}figure img{max-width:100%;max-height:95vh}figcaption{font-size:.85em;opacity:.75}
 sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1em;text-indent:-1em}hr.fnl{margin:2em 30% 1em;border:0;border-top:1px solid #999}
 .cover{text-align:center;margin:0;padding:0}.cover img{max-width:100%;max-height:100vh}.about{font-size:.9em}.about p{text-indent:0}`;
-  const extOf = t => ({ "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/svg+xml": "svg" })[t] || "jpg";
+  const extOf = t => ({ "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/svg+xml": "svg", "image/avif": "avif" })[t] || "jpg";
 
   /* o = { title, author, lang, desc, publisher, source, cover: {data, type} | null,
-          chapters: [{ t, vol, html }]   (html: phần thân chương, dùng <img src="img:N"> trỏ tới o.images[N])
+          chapters: [{ t, vol, html, bare }]   (bare: trang ảnh, không in tên chương; html: phần thân chương, dùng <img src="img:N"> trỏ tới o.images[N])
           images: [{ data, type }] } */
   async function build(o) {
     const lang = o.lang || "vi", id = "urn:uuid:" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2));
@@ -68,7 +71,7 @@ sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1e
       if (c.vol && c.vol !== vol) { vol = c.vol; vi++; const n = `text/v${vi}.xhtml`; F.push({ name: "OEBPS/" + n, data: page(c.vol, `<h2 class="vol">${X(c.vol)}</h2>`, lang) }); man.push(`<item id="v${vi}" href="${n}" media-type="application/xhtml+xml"/>`); spine.push(`<itemref idref="v${vi}"/>`); nav.push({ t: c.vol, href: n, kids: [] }) }
       const n = `text/c${String(i + 1).padStart(4, "0")}.xhtml`;
       const body = String(c.html || "").replace(/src="img:(\d+)"/g, (m, k) => { const im = (o.images || [])[+k]; return im ? `src="../${im.href}"` : 'src=""' });
-      F.push({ name: "OEBPS/" + n, data: page(c.t, `<h1>${X(c.t)}</h1>${body}`, lang) });
+      F.push({ name: "OEBPS/" + n, data: page(c.t, (c.bare ? "" : `<h1>${X(c.t)}</h1>`) + body, lang) });
       man.push(`<item id="c${i + 1}" href="${n}" media-type="application/xhtml+xml"/>`); spine.push(`<itemref idref="c${i + 1}"/>`);
       const it = { t: c.t, href: n }; if (vol && nav.length && nav[nav.length - 1].kids) nav[nav.length - 1].kids.push(it); else nav.push(it);
     });
@@ -112,16 +115,19 @@ sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1e
     const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer); let e = buf.length - 22;
     while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
     if (e < 0) throw new Error("File này không phải EPUB hợp lệ");
-    const n = dv.getUint16(e + 10, true), out = new Map(); let p = dv.getUint32(e + 16, true);
+    const n = dv.getUint16(e + 10, true), out = new Map(); out.bin = new Map(); let p = dv.getUint32(e + 16, true);
     for (let i = 0; i < n; i++) {
       if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("File EPUB bị hỏng");
       const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
       const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nl)).replace(/\\/g, "/").replace(/^\/+/, ""); p += 46 + nl + xl + cl;
-      if (name.endsWith("/") || !/\.(x?html?|xml|opf|ncx)$/i.test(name)) continue; // chỉ cần các file chữ
-      const st = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = buf.subarray(st, st + csz);
-      let d; if (meth === 0) d = raw; else if (meth === 8 && window.DecompressionStream) d = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
-      else throw new Error("Trình duyệt này không giải nén được EPUB. Hãy dùng Chrome hoặc Edge bản mới.");
-      out.set(name, new TextDecoder().decode(d));
+      if (name.endsWith("/")) continue;
+      const load = async () => {
+        const st = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = buf.slice(st, st + csz);
+        if (meth === 0) return raw;
+        if (meth === 8 && window.DecompressionStream) return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+        throw new Error("Trình duyệt này không giải nén được EPUB. Hãy dùng Chrome hoặc Edge bản mới.");
+      };
+      if (/\.(x?html?|xml|opf|ncx)$/i.test(name)) out.set(name, new TextDecoder().decode(await load())); else out.bin.set(name, load); // chữ đọc luôn, ảnh chỉ đọc khi có trang dùng tới
     }
     return out;
   }
@@ -139,18 +145,63 @@ sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1e
     if (!Object.keys(toc).length) { const sp = opf.querySelector("spine"), nx = sp && man[sp.getAttribute("toc")]; if (nx && M.has(nx.href)) { const d = xml(M.get(nx.href)); [...d.getElementsByTagName("navPoint")].forEach(p => { const c = p.getElementsByTagName("content")[0], l = p.getElementsByTagName("text")[0]; if (c && l) add(dir(nx.href), c.getAttribute("src"), l.textContent) }) } }
     const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && M.has(i.href) && !/\bnav\b/.test(i.props));
     const title = (opf.querySelector("metadata > title, metadata title") || {}).textContent || "";
+    const author = [...opf.querySelectorAll("metadata creator")].map(x => x.textContent.trim()).filter(Boolean).join(", ");
+    // Ảnh: mỗi tệp chỉ đọc một lần dù được dùng ở nhiều trang
+    const TY = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", avif: "image/avif" }, typeOf = {}, images = [], seen = new Map();
+    Object.values(man).forEach(i => { if (/^image\//.test(i.type)) typeOf[i.href] = i.type });
+    const pic = async h => {
+      if (!h || !M.bin.has(h)) return -1; if (seen.has(h)) return seen.get(h);
+      let i = -1; const type = typeOf[h] || TY[(/\.(\w+)$/.exec(h) || [])[1]?.toLowerCase()];
+      if (type) try { const data = await M.bin.get(h)(); if (data.length) i = images.push({ data, type: type === "image/jpg" ? "image/jpeg" : type, name: h.split("/").pop() }) - 1 } catch (e) { /* một ảnh hỏng không làm hỏng cả bộ */ }
+      seen.set(h, i); return i;
+    };
+    const cvId = opf.querySelector('metadata > meta[name="cover"]')?.getAttribute("content"), cvI = Object.values(man).find(i => /\bcover-image\b/.test(i.props)) || man[cvId];
+    let cover = cvI ? await pic(cvI.href) : -1;
     const out = []; let cur = null;
     for (const it of spine) {
       const d = xml(M.get(it.href), "text/html"), b = d.body; if (!b) continue;
       b.querySelectorAll("rt, rp, script, style").forEach(x => x.remove());
       b.querySelectorAll("br").forEach(x => x.replaceWith("\n"));
-      const L = []; b.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, div:not(:has(p, div, h1, h2, h3, h4, li))").forEach(x => { const t = x.textContent.replace(/[ \t ]+/g, " ").trim(); if (t) L.push(...t.split(/\n+/).map(s => s.trim()).filter(Boolean)) });
+      const L = [], IM = [];
+      for (const x of b.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, div:not(:has(p, div, h1, h2, h3, h4, li)), img, image")) {
+        if (/^(img|image)$/i.test(x.tagName)) {
+          const h = x.getAttribute("src") || x.getAttribute("xlink:href") || x.getAttribute("href") || "";
+          if (/gaiji/i.test(h + " " + x.getAttribute("class"))) continue; // gaiji: ảnh thay cho một chữ hiếm, không phải minh họa
+          const i = await pic(res(dir(it.href), h.split("#")[0])); if (i >= 0) IM.push({ i, p: L.length }); continue;
+        }
+        const t = x.textContent.replace(/[ \t ]+/g, " ").trim(); if (t) L.push(...t.split(/\n+/).map(s => s.trim()).filter(Boolean));
+      }
       if (!L.length) { const t = b.textContent.trim(); if (t) L.push(...t.split(/\n+/).map(s => s.trim()).filter(Boolean)) }
       const tt = toc[it.href];
-      if (tt || !cur) { cur = { t: tt || L[0] || "Phần " + (out.length + 1), lines: [] }; out.push(cur); if (L[0] && tt && L[0].replace(/\s/g, "") === tt.replace(/\s/g, "")) L.shift() }
-      cur.lines.push(...L);
+      if (tt || !cur) { cur = { t: tt || L[0] || "Phần " + (out.length + 1), lines: [], im: [] }; out.push(cur); if (L[0] && tt && L[0].replace(/\s/g, "") === tt.replace(/\s/g, "")) { L.shift(); IM.forEach(m => m.p && m.p--) } }
+      IM.forEach(m => cur.im.push({ i: m.i, p: cur.lines.length + m.p })); cur.lines.push(...L);
     }
-    return { title: title.trim(), chapters: out.map(c => ({ t: c.t.slice(0, 200), text: c.lines.join("\n\n") })).filter(c => c.text.trim()) };
+    if (cover < 0 && out[0]?.im[0]?.p === 0 && !out[0].lines.length) cover = out[0].im[0].i; // sách không khai báo bìa: ảnh mở đầu là bìa
+    if (cover >= 0 && out[0]?.im[0]?.p === 0 && out[0].im[0].i === cover) out[0].im.shift(); // bìa có trang riêng, không lặp lại
+    const chapters = [], gal = [];
+    for (const c of out) {
+      const text = c.lines.join("\n\n"), t = c.t.slice(0, 200);
+      if (text.trim()) chapters.push(c.im.length ? { t, text, np: c.lines.length, im: c.im } : { t, text });
+      else if (c.im.length) gal.push({ at: chapters.length, t, im: c.im.map(m => m.i) });
+    }
+    return { title: title.trim(), author, chapters, images, gal, cover };
+  }
+
+  // Tên trang ảnh hay gặp trong sách Nhật, Trung, Anh. Tên lạ còn chữ Hán, kana thì gọi chung là "Minh họa"
+  const galName = t => /^(表紙|書影|封面|cover|bìa)/i.test(t) ? "Bìa" : /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|^(Phần \d+$|illustration|insert|color|colour|image|gallery)/i.test(t) ? "Minh họa" : t;
+  /* Ghép ảnh trở lại bản dịch. L: các chương đem xuất [{ t, text, k, np, im }] (k: số thứ tự trong sách). gal: các trang ảnh.
+     Bản dịch có cùng số đoạn thì ảnh về đúng chỗ. Số đoạn lệch thì đặt theo tỉ lệ, không bao giờ bỏ ảnh. */
+  function weave(L, gal = []) {
+    const fig = i => `<figure><img src="img:${i}" alt="Minh họa"/></figure>`, out = [], has = new Set(L.map(c => c.k)), done = new Set();
+    const pages = at => { if (done.has(at)) return; done.add(at); gal.filter(g => g.at === at).forEach(g => out.push({ t: galName(g.t), html: g.im.map(fig).join(""), bare: true })) };
+    L.forEach(c => {
+      if (c.k != null) pages(c.k);
+      const T = String(c.text || "").split(/\n+/).map(x => x.trim()).filter(Boolean), n = T.length, at = Array.from({ length: n + 1 }, () => []);
+      (c.im || []).forEach(m => at[m.p >= c.np ? n : c.np === n ? m.p : Math.round(m.p * n / c.np)].push(m.i));
+      out.push({ t: c.t, html: at.map((a, j) => a.map(fig).join("") + (j < n ? `<p>${X(T[j])}</p>` : "")).join("") });
+      if (c.k != null && !has.has(c.k + 1)) pages(c.k + 1); // trang ảnh sau chương cuối, hoặc trước một chương chưa dịch
+    });
+    return out;
   }
 
   // Tạo file Word (.docx) đơn giản: tiêu đề chương là Heading 1, mỗi đoạn một Paragraph
@@ -167,5 +218,5 @@ sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1e
   }
   function saveAs(blob, name) { const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = String(name).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000) }
 
-  window.KEPUB = { zip, build, read, save, saveAs, docx, imgData, esc: X };
+  window.KEPUB = { zip, build, read, weave, save, saveAs, docx, imgData, esc: X };
 })();
