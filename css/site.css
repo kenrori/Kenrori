@@ -641,6 +641,9 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 
 /* ===== Nhãn loại truyện (phương án A): viên nhãn trên tên truyện ===== */
 .hfm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;font-size:.88rem;font-weight:600;color:#cfc9de;text-shadow:none}
+.flg{width:21px;height:14px;flex:none;display:inline-block;vertical-align:-2px;margin-right:7px;border-radius:3px;fill:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 22%,transparent)}
+.hfm .flg{box-shadow:0 0 0 1px #ffffff38}.fpc .flg,.fc .flg{width:18px;height:12px;margin-right:6px;vertical-align:-1px}
+.fpc .flg{margin-right:0}.hct{display:inline-flex;align-items:center}
 .hfm>b{width:4px;height:4px;border-radius:50%;background:#8a849e}
 .fpill{--fc:#ff00ff;--ft:#ffb8ff;--fi:#2a0030;display:inline-flex;align-items:center;gap:8px;padding:4px 13px 4px 4px;border-radius:999px;background:color-mix(in srgb,var(--fc) 15%,transparent);border:1px solid color-mix(in srgb,var(--fc) 58%,transparent);color:var(--ft);font-weight:700;font-size:.88rem;line-height:1.2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .fpill i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--fc);color:var(--fi);flex:none}
