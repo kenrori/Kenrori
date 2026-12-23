@@ -13970,7 +13970,69 @@
   },
   {
    "slug": "high-school-dxd",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Life 0",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c1_mxzjy8vb.txt",
+     "words": 2274
+    },
+    {
+     "t": "Life 1 : Tôi Không Còn Là Người",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c2_mxzjy8z3.txt",
+     "words": 10226
+    },
+    {
+     "t": "Life 2 : Cuộc Sống Của Ác Quỷ",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c3_mxzjy95g.txt",
+     "words": 13064
+    },
+    {
+     "t": "Life 3 : Người Bạn Mới",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c4_mxzjy9j1.txt",
+     "words": 10180
+    },
+    {
+     "t": "Life 4 : Tôi Sẽ Cứu Bạn Của Tôi",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c5_mxzjy9j3.txt",
+     "words": 13365
+    },
+    {
+     "t": "New Life",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "file": "novels/high-school-dxd/c6_mxzjy9po.txt",
+     "words": 1036
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-23",
+     "vol": "Tập 1 – Con Quỷ Của Khu Trường Học Cũ",
+     "type": "img",
+     "pages": [
+      "novels/high-school-dxd/c7_mxzjy9po/001.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/002.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/003.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/004.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/005.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/006.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/007.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/008.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/009.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/010.webp",
+      "novels/high-school-dxd/c7_mxzjy9po/011.webp"
+     ]
+    }
+   ],
    "title": "High School DxD",
    "orig": "ハイスクールD×D",
    "alts": [],
@@ -14658,7 +14720,7 @@
    "ai": true
   }
  },
- "rev": 1797995150086,
+ "rev": 1797995256513,
  "projectGroups": [
   {
    "name": "Torrent Site",
