@@ -2,14 +2,14 @@
    - "sys": giọng có sẵn trong máy hoặc trình duyệt (Web Speech API). Không tải gì, không gửi chữ đi đâu.
    - "web": giọng nữ của web (Piper vi_VN-vais1000-medium, giấy phép MIT), chạy ngay trong trình duyệt.
             Tải khoảng 63 MB một lần rồi lưu trong máy, sau đó dùng được cả khi mất mạng.
-   - "cloud": giọng HoaiMy của Microsoft, tạo trên máy chủ qua hàm Supabase "tts" (khóa giữ ở máy chủ).
-            Chỉ có khi quản trị viên bật và cài theo file nghe-truyen-azure.md, người nghe phải đăng nhập.
+   - "cloud": giọng HoaiMy (nữ) và NamMinh (nam) của Microsoft, tạo trên máy chủ qua hàm Supabase "tts" (khóa giữ ở máy chủ).
+            Chỉ có khi quản trị viên bật và cài theo docs/NGHE-TRUYEN.md, người nghe phải đăng nhập.
    Cài đặt lưu trên máy (localStorage "tts"). */
 (() => {
   const SY = window.speechSynthesis, SOK = !!(SY && window.SpeechSynthesisUtterance);
   const D = { on: true, voice: "", rate: 1, pitch: 1, next: true, follow: true, title: true, fn: false, sleep: 0, dlok: false };
   const cfg = () => { try { return Object.assign({}, D, JSON.parse(localStorage.getItem("tts") || "{}")) } catch (e) { return { ...D } } };
-  const set = (k, v) => { const c = cfg(); c[k] = v; try { localStorage.setItem("tts", JSON.stringify(c)) } catch (e) {} if (k === "voice") { FB = ""; restartChunk(true) } else if (k === "rate" || k === "pitch") restartChunk(); draw(); return c };
+  const set = (k, v) => { const c = cfg(); c[k] = v; try { localStorage.setItem("tts", JSON.stringify(c)) } catch (e) {} if (k === "voice") { FB = ""; if (A) { AU.pause(); AU.dataset.k = "" } restartChunk(true) } else if (k === "rate" || k === "pitch") restartChunk(); draw(); return c };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const SS = { get: k => { try { return sessionStorage.getItem(k) } catch (e) {} }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k) } catch (e) {} } };
   const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) {} }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k) } catch (e) {} } };
@@ -25,17 +25,18 @@
   /* ----- Giọng của web ----- */
   const site = () => { try { return DATA.site || {} } catch (e) { return {} } };
   const PIPER = { id: "vi_VN-vais1000-medium", mb: 63, src: ["https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm", "https://esm.sh/@diffusionstudio/vits-web@1.0.3"] };
-  const CLOUD = "vi-VN-HoaiMyNeural";
   const piperOk = () => typeof WebAssembly === "object" && !!(navigator.storage && navigator.storage.getDirectory) && !!window.isSecureContext;
   const piperReady = () => LS.get("tts_pv") === PIPER.id;
-  const cloudOn = () => { const s = site(); return !!(s.tts && s.tts.cloud) && /^https:\/\//.test((s.sb || {}).url || "") };
+  let CDEAD = false; // máy chủ báo chưa cài xong: cả phiên này coi như không có giọng máy chủ
+  const cloudOn = () => { const s = site(); return !CDEAD && !!(s.tts && s.tts.cloud) && /^https:\/\//.test((s.sb || {}).url || "") };
   const loggedIn = () => !!(window.ST && ST.me && ST.me());
-  const WEBV = [{ id: "web:hoaimy", eng: "cloud", name: "HoaiMy, giọng nữ tự nhiên" }, { id: "web:piper", eng: "web", name: "Giọng nữ của web" }];
+  const WEBV = [{ id: "web:hoaimy", eng: "cloud", v: "vi-VN-HoaiMyNeural", s: "HoaiMy", name: "HoaiMy, giọng nữ tự nhiên" }, { id: "web:namminh", eng: "cloud", v: "vi-VN-NamMinhNeural", s: "NamMinh", name: "NamMinh, giọng nam tự nhiên" }, { id: "web:piper", eng: "web", name: "Giọng nữ của web" }];
+  const cloudV = () => WEBV.find(v => v.eng === "cloud" && v.id === cfg().voice) || WEBV[0]; // chưa chọn thì dùng HoaiMy
   const webVoices = () => WEBV.filter(v => v.eng === "cloud" ? cloudOn() : piperOk());
   let FB = ""; // giọng dự phòng trong lần nghe này (khi giọng đang chọn lỗi hoặc hết lượt)
   const engine = () => {
     if (FB) return FB; const v = cfg().voice;
-    if (v === "web:hoaimy" && cloudOn() && loggedIn()) return "cloud";
+    if (/^web:(hoaimy|namminh)$/.test(v) && cloudOn() && loggedIn()) return "cloud";
     if (v === "web:piper" && piperOk()) return "web";
     if (v && !/^web:/.test(v) && viVoices().some(x => x.name === v)) return "sys";
     if (viVoices().some(x => rank(x) === 0)) return "sys"; // Edge có sẵn giọng tự nhiên, không tốn lượt máy chủ
@@ -43,7 +44,7 @@
     if (viVoices().length || !piperOk()) return "sys";
     return "web";
   };
-  const engName = e => e === "cloud" ? "HoaiMy" : e === "web" ? "Giọng nữ của web" : ((sysVoice() || {}).name || "Giọng của máy").replace(/^Microsoft |^Google /, "").replace(/\s*Online \(Natural\)/i, "").replace(/\s*-\s*Vietnamese.*$/i, "");
+  const engName = e => e === "cloud" ? cloudV().s : e === "web" ? "Giọng nữ của web" : ((sysVoice() || {}).name || "Giọng của máy").replace(/^Microsoft |^Google /, "").replace(/\s*Online \(Natural\)/i, "").replace(/\s*-\s*Vietnamese.*$/i, "");
   const OK = () => SOK || piperOk() || cloudOn();
 
   // Thư viện Piper chỉ tải khi cần
@@ -58,19 +59,21 @@
   })().catch(e => { DL = null; dlPct = -1; throw e }));
   const piperRemove = async () => { try { const L = await piperLib(); await L.remove(PIPER.id) } catch (e) {} LS.set("tts_pv", ""); DL = null; clips.clear() };
 
-  // Giọng HoaiMy: máy chủ trả file đã lưu nếu đoạn này từng có người nghe, chưa có thì tạo mới.
+  // Giọng máy chủ: trả file đã lưu nếu đoạn này từng có người nghe, chưa có thì tạo mới.
   // Đoạn âm thanh: giữ tối đa 40 đoạn gần nhất, tạo lần lượt từng đoạn (Piper nặng, chạy song song sẽ chậm)
   const clips = new Map(); let pq = Promise.resolve();
   const keep = (k, p) => { clips.set(k, p); while (clips.size > 40) { const [k0, p0] = clips.entries().next().value; clips.delete(k0); p0.then(u => { if (/^blob:/.test(u)) URL.revokeObjectURL(u) }, () => {}) } return p };
-  const CERR = { login: "Cần đăng nhập để dùng giọng HoaiMy.", user: "Bạn đã dùng hết lượt giọng HoaiMy hôm nay.", month: "Giọng HoaiMy đã hết lượt miễn phí của tháng này.", busy: "Máy chủ giọng đọc đang bận.", banned: "Tài khoản đang bị khóa.", setup: "Giọng HoaiMy chưa được cài xong trên máy chủ.", azure: "Máy chủ giọng đọc gặp lỗi.", bad: "Đoạn này không đọc được." };
-  const cloudClip = async t => {
-    if (!loggedIn()) throw Object.assign(new Error(CERR.login), { code: "login" });
-    const sb = await ST.client(); const { data, error } = await sb.functions.invoke("tts", { body: { text: t, voice: CLOUD } });
-    if (error) throw Object.assign(new Error(CERR.setup), { code: "setup" });
-    if (!data || data.error || !data.url) { const c = (data && data.error) || "azure"; throw Object.assign(new Error(CERR[c] || CERR.azure), { code: c }) }
-    return data.url;
+  const CERR = { login: "Cần đăng nhập để dùng giọng này.", user: "Bạn đã dùng hết lượt giọng tự nhiên hôm nay.", month: "Giọng tự nhiên đã hết lượt miễn phí của tháng này.", busy: "Máy chủ giọng đọc đang bận.", banned: "Tài khoản đang bị khóa.", setup: "Giọng tự nhiên chưa được cài xong trên máy chủ.", azure: "Máy chủ giọng đọc gặp lỗi.", bad: "Đoạn này không đọc được." };
+  const cloudErr = c => { if (c === "setup") CDEAD = true; return Object.assign(new Error(CERR[c] || CERR.azure), { code: c }) };
+  const cloudClip = async (t, n = 0) => {
+    if (!loggedIn()) throw cloudErr("login");
+    const sb = await ST.client(); const { data, error } = await sb.functions.invoke("tts", { body: { text: t, voice: cloudV().v } });
+    if (error) throw cloudErr(error.context && error.context.status === 404 ? "setup" : "azure");
+    if (data && data.url) return data.url;
+    if (data && data.error === "busy" && n < 2) { await new Promise(z => setTimeout(z, 4000 * (n + 1))); return cloudClip(t, n + 1) } // gói miễn phí giới hạn số lần mỗi phút
+    throw cloudErr((data && data.error) || "azure");
   };
-  const clip = (e, t) => { const k = e + "|" + t; if (clips.has(k)) return clips.get(k);
+  const clip = (e, t) => { const k = (e === "cloud" ? cloudV().id : e) + "|" + t; if (clips.has(k)) return clips.get(k);
     const p = e === "cloud" ? cloudClip(t) : (pq = pq.catch(() => {}).then(async () => { const L = await piperGet(); return URL.createObjectURL(await L.predict({ text: t, voiceId: PIPER.id })) }));
     p.catch(() => { if (clips.get(k) === p) clips.delete(k) }); return keep(k, p) };
 
@@ -135,6 +138,7 @@
     const was = A.eng, why = was === "cloud" ? (err && err.message) || CERR.azure : was === "web" ? "Không tải được giọng của web" + (navigator.onLine === false ? " vì máy đang mất mạng." : ". Thử tải lại trang.") : "Không đọc được.";
     if (err && err.name === "NotAllowedError") { playing = false; draw("Trình duyệt chặn tự phát âm thanh. Bấm nút phát để nghe tiếp."); return }
     const alt = was === "cloud" ? (viVoices().length ? "sys" : piperOk() && (piperReady() || cfg().dlok) ? "web" : "") : was === "web" && viVoices().length ? "sys" : "";
+    if (!alt && was === "cloud" && piperOk()) { FB = "web"; A.eng = "web"; A.j = 0; playing = false; need = true; draw(); return } // hỏi tải giọng của web thay vì dừng hẳn
     if (alt) { FB = alt; A.eng = alt; A.j = 0; draw(`${why} Chuyển sang ${engName(alt)}.`); setTimeout(speak, 300); setTimeout(() => { if (playing && A) draw("") }, 7000); return }
     playing = false; draw(why);
   };
@@ -227,7 +231,7 @@
     if (m !== undefined) msg = m; if (!B || !A) return; const n = A.Q.length, i = Math.min(A.i, n - 1), c = cfg(), pc = parts(A.Q[i]).length || 1, pct = n ? Math.round(((A.i + (A.Q[i] ? A.j / pc : 0)) / n) * 100) : 0;
     const left = sleepAt ? Math.max(1, Math.round((sleepAt - Date.now()) / 6e4)) + " phút" : sleepLbl(SL);
     const noVi = A.eng === "sys" && !sysVoice();
-    const sub = need ? `Máy chưa có giọng tiếng Việt. Tải giọng nữ của web (${PIPER.mb} MB, chỉ tải một lần) để nghe?`
+    const sub = need ? `${cloudOn() || CDEAD ? "Chưa dùng được giọng tự nhiên" : "Máy chưa có giọng tiếng Việt"}. Tải giọng nữ của web (${PIPER.mb} MB, chỉ tải một lần) để nghe?`
       : msg ? esc(msg) : `${playing ? "Đang đọc" : "Tạm dừng ở"} đoạn ${i + 1}/${n} · ${esc(engName(A.eng))}${noVi ? ' · <a href="#cai-dat/nghe">Máy chưa có giọng tiếng Việt</a>' : ""}`;
     const markup = `<div class="ttsp" style="--p:${dlPct >= 0 ? dlPct : pct}%"></div><div class="ttsm"><span class="ttst"><b>${esc(A.title || "Chương này")}</b><small>${sub}</small></span>
 <button type="button" class="ttsi" data-t="x" title="Tắt nghe truyện" aria-label="Tắt nghe truyện">${svg("x")}</button></div>
