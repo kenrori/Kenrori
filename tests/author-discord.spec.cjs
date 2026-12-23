@@ -67,3 +67,14 @@ test("Webhook · lưu, đổi máy, tắt, xóa qua tài khoản",async({browser
   expect(result).toEqual([false,false]);
   await second.context.close();
 });
+test("Webhook · vào bằng mã GitHub, trình duyệt đang đăng nhập tài khoản thường: vẫn lưu và gửi được trên máy",async({page})=>{
+  const sent=[];await page.route("https://discord.com/**",r=>{sent.push(r.request().postDataJSON());return r.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:"{}"})});
+  await page.goto("/admin.html?cafe=1");
+  await page.addScriptTag({content:`window.boot=async(status,acct,pin)=>{data={site:{url:"https://kenrori.pages.dev/"},novels:[],manga:[]};cfg.sb={auth:{getSession:async()=>({data:{session:{user:{id:"thuong"}}}})},functions:{invoke:async()=>({error:{context:{status}}})}};cfg.acct=acct;sessionPin=pin;await dcLoad();return [dcMode,document.querySelector("#dc_save").disabled,document.querySelector("#dc_err").hidden,document.querySelector("#dc_st").textContent]};window.kho=()=>ls.get("dcwh");`});
+  const v=await page.evaluate(()=>window.boot(403,false,"1234"));expect(v.slice(0,3)).toEqual(["local",false,true]);expect(v[3]).toContain("Tài khoản web đang đăng nhập không phải quản trị");
+  await page.evaluate(async()=>{document.querySelector("#dc_url").value="https://discord.com/api/webhooks/123456789012345678/mocktoken";await document.querySelector("#dc_save").onclick()});
+  const kept=await page.evaluate(()=>window.kho());expect(kept).toBeTruthy();expect(kept).not.toContain("mocktoken");
+  expect((await page.evaluate(()=>window.boot(403,false,"1234")))[3]).toContain("Đang bật");await page.evaluate(()=>document.querySelector("#dc_test").onclick());expect(sent).toHaveLength(1);
+  // tài khoản được giao truyện không có mã GitHub, máy chủ hỏng hay chưa mở PIN: vẫn báo lỗi như cũ
+  for(const a of [[403,true,""],[403,false,""],[500,false,"1234"]]){const e=await page.evaluate(a=>window.boot(...a),a);expect(e.slice(0,3),String(a)).toEqual(["error",true,false])}
+});
