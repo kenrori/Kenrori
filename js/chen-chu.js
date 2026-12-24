@@ -52,16 +52,18 @@
   /* ---------- Vẽ một khối chữ ---------- */
   const seg = t => window.Intl?.Segmenter ? [...new Intl.Segmenter("vi").segment(t)].map(x => x.segment) : [...t];
   const rule = mk(1, 1).getContext("2d");
+  // Mép trái và phải của nét mực. Safari báo thiếu phần đuôi vươn ra khi dòng chữ ghép từ hai file phông, nên đo thêm chữ đầu và chữ cuối
+  const mep = (x, t) => { const m = x.measureText(t), g = seg(t), a = x.measureText(g[0] || ""), z = x.measureText(g[g.length - 1] || ""); return { l: Math.max(m.actualBoundingBoxLeft, a.actualBoundingBoxLeft), r: Math.max(m.actualBoundingBoxRight, m.width + (g.length ? Math.max(0, z.actualBoundingBoxRight - z.width) : 0)), u: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent } };
   function lay(l) {
     const x = rule; x.font = css(l); const ls = l.ls * l.s, wd = t => x.measureText(t).width * l.sx + Math.max(0, seg(t).length - 1) * ls; let L = String(l.t).normalize("NFC").split("\n");
     if (l.m === "w") L = L.join(" ").split(/\s+/).filter(Boolean); else if (l.m === "c") L = seg(L.join(" ")).map(c => c.trim() ? c : "");
     else if (l.w > 0) L = L.flatMap(t => { const O = []; let cur = ""; for (const w of t.split(/ +/)) { const n = cur ? cur + " " + w : w; if (cur && wd(n) > l.w * 1.002 + .5) { O.push(cur); cur = w } else cur = n } O.push(cur); return O });
     if (!L.length) L = [""]; const W = L.map(wd), m = x.measureText("Ấgị"), up = (m.fontBoundingBoxAscent || l.s * .95), dn = (m.fontBoundingBoxDescent || l.s * .3), lh = l.lh * l.s;
-    let y = up; const P = L.map((t, i) => { const k = l.a === "c" && !ls && t ? x.measureText(t) : null, p = { t, w: W[i], y, k: k ? (k.actualBoundingBoxRight - k.actualBoundingBoxLeft) / 2 * l.sx : W[i] / 2 }; /* k: giữa của nét mực, canh theo nét chữ chứ không theo khoảng trắng của phông */ y += lh * (l.m === "c" && !t ? .5 : 1); return p });
+    let y = up; const P = L.map((t, i) => { const k = l.a === "c" && !ls && t ? mep(x, t) : null, p = { t, w: W[i], y, k: k ? (k.r - k.l) / 2 * l.sx : W[i] / 2 }; /* k: giữa của nét mực, canh theo nét chữ chứ không theo khoảng trắng của phông */ y += lh * (l.m === "c" && !t ? .5 : 1); return p });
     return { P, w: l.m === "n" && l.w > 0 ? Math.max(l.w, ...W) : Math.max(l.s * .3, ...W), h: Math.max(l.s * .5, P[P.length - 1].y + dn), ls };
   }
   // Nét vươn ra ngoài khung chữ bao nhiêu (đuôi chữ viết tay, dấu của phông thấp): khung vẽ phải nới theo, không thì nét bị cắt cụt
-  const tran = (l, G) => { const x = rule; x.font = css(l); let o = 0; for (const p of G.P) if (p.t) { const m = x.measureText(p.t), X = l.a === "l" ? 0 : l.a === "r" ? G.w - p.w : G.w / 2 - p.k, n = Math.max(0, seg(p.t).length - 1) * G.ls; o = Math.max(o, m.actualBoundingBoxLeft * l.sx - X, X + m.actualBoundingBoxRight * l.sx + n - G.w, m.actualBoundingBoxAscent - p.y, p.y + m.actualBoundingBoxDescent - G.h) } return o };
+  const tran = (l, G) => { const x = rule; x.font = css(l); let o = 0; for (const p of G.P) if (p.t) { const m = mep(x, p.t), X = l.a === "l" ? 0 : l.a === "r" ? G.w - p.w : G.w / 2 - p.k, n = Math.max(0, seg(p.t).length - 1) * G.ls; o = Math.max(o, m.l * l.sx - X, X + m.r * l.sx + n - G.w, m.u - p.y, p.y + m.d - G.h) } return o };
   function paint(l) {
     const G = lay(l), st = l.sw * l.s, gl = l.gr * l.s, sh = l.dc ? Math.max(Math.abs(l.dx), Math.abs(l.dy)) * l.s + l.db * l.s * 1.5 : 0, sk = Math.abs(l.sk) * G.h / 2, pad = Math.ceil(st + gl * 1.6 + sh + Math.max(l.s * .25, tran(l, G) + l.s * .06)), pw = pad + Math.ceil(sk), W = Math.ceil(G.w) + pw * 2, H = Math.ceil(G.h) + pad * 2;
     const draw = (c, how, pre) => { c.save(); c.translate(pw, pad); if (l.sk) c.transform(1, 0, -l.sk, 1, l.sk * G.h / 2, 0); c.font = css(l); c.lineJoin = "round"; c.miterLimit = 2; for (const p of G.P) { const x = l.a === "l" ? 0 : l.a === "r" ? G.w - p.w : G.w / 2 - p.k; pre?.(c, p); c.save(); c.translate(x, 0); c.scale(l.sx, 1); if (!G.ls) c[how](p.t, 0, p.y); else { const g = seg(p.t); let s = ""; g.forEach((k, i) => { c[how](k, c.measureText(s).width + i * G.ls / l.sx, p.y); s += k }) } c.restore() } c.restore() };
