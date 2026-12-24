@@ -737,6 +737,7 @@ body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
 .thm[hidden]{display:none}
 .thm button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--tx);font:inherit;font-size:.92rem;text-align:left;cursor:pointer}
 .thm button:hover,.thm button:focus-visible{background:var(--s2);outline:none}
+.thm .thmua{margin-top:5px;white-space:nowrap}.thm .thmua::before{content:"";position:absolute;left:14px;right:14px;margin-top:-41px;height:1px;background:var(--bd)}.thm .thmua .i{width:20px;height:20px}
 .thm button[aria-checked=true]{font-weight:700}.thm button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--ac)}
 .thsw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #8884;background:conic-gradient(var(--c) 0 33%,var(--a) 0 67%,var(--b) 0)}
 

@@ -11,6 +11,8 @@ module.exports = defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://127.0.0.1:8080',
+    // Tắt trang trí theo mùa để kết quả không phụ thuộc ngày chạy. tests/mua.spec.cjs tự bật lại để kiểm tra riêng.
+    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:8080', localStorage: [{ name: 'mua', value: '0' }] }] },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },
