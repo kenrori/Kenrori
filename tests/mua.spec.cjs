@@ -1,5 +1,6 @@
 // Trang trí theo mùa: tự bật tắt theo ngày, người đọc và chủ web tắt được, trang đọc chương không bị ảnh hưởng
 const {test,expect}=require("@playwright/test");
+test.use({storageState:{cookies:[],origins:[]}});
 const chs=[1,2].map(i=>({t:`Chương ${i}`,date:"2026-12-0"+i,file:`novels/demo/c${i}.txt`}));
 const DATA=site=>({site:{sb:{},st:false,game:false,...site},novels:["Đường xuyên núi","Quán sách cuối phố","Đêm trên tàu"].map((title,i)=>({title,slug:i?"demo"+i:"demo",author:"Kenrori",status:"Đang dịch",format:"Light Novel",country:"vn",desc:"Mưa lất phất trên mái hiên. ".repeat(8),genres:["Phiêu lưu"],chapters:chs})),manga:[],projects:[],links:[],videos:[],tips:[]});
 async function open(page,{day="2026-12-24T20:00:00",site={},hash="",q="",ls={}}={}){
