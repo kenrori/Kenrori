@@ -39,7 +39,7 @@
       cur = i; const c = C[i]; d.dataset.at = i < 0 ? "bia" : "chuong";
       if (i < 0) {
         const cv = o.cover >= 0 ? url(o.cover) : "", n = C.filter(x => x.k != null).length;
-        art.innerHTML = `<div class="kd-0">${cv ? `<img src="${cv}" alt="Bìa ${esc(o.title)}">` : ""}<h1>${esc(o.title)}</h1>${o.author ? `<p>${esc(o.author)}</p>` : ""}<p>${n < o.total ? `${n.toLocaleString("vi-VN")}/${o.total.toLocaleString("vi-VN")} chương đã dịch` : `${n.toLocaleString("vi-VN")} chương`}</p><button type="button" class="btn pri" data-d="start">${resume >= 0 ? "Đọc tiếp" : "Bắt đầu đọc"}</button>${resume >= 0 ? `<small>${esc(C[resume].t)}</small>` : ""}</div>`;
+        art.innerHTML = `<div class="kd-0">${cv ? `<img src="${cv}" alt="Bìa ${esc(o.title)}">` : ""}<h1>${esc(o.title)}</h1>${o.author ? `<p>${esc(o.author)}</p>` : ""}<p>${n < o.total ? `${n.toLocaleString("vi-VN")}/${o.total.toLocaleString("vi-VN")} chương đã xong` : `${n.toLocaleString("vi-VN")} chương`}</p><button type="button" class="btn pri" data-d="start">${resume >= 0 ? "Đọc tiếp" : "Bắt đầu đọc"}</button>${resume >= 0 ? `<small>${esc(C[resume].t)}</small>` : ""}</div>`;
       } else {
         const go = (x, k, s) => `<button type="button" data-c="${x}"${C[x] || x === -1 ? "" : " disabled"}>${s ? "" : sv(I.back)}<span><small>${k}</small>${esc(C[x]?.t || (x === -1 ? "Trang bìa" : "Hết"))}</span>${s ? sv(I.next) : ""}</button>`;
         // html do KEPUB.weave tạo và đã thoát ký tự, chỉ thay mốc ảnh bằng địa chỉ thật

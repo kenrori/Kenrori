@@ -43,7 +43,7 @@ const TRL = {
   "tiếng Hàn": "Đặc thù tiếng Hàn: tên người giữ dạng Romanization (Kim Dokja); hyung, noona, sunbae chuyển anh, chị, tiền bối theo quan hệ; kính ngữ là dấu hiệu dùng cặp xưng hô lịch sự."
 };
 const CV = "bản convert"; // tiếng Việt đổi máy từng chữ từ tiếng Trung, phần xử lý riêng nằm ở js/convert.js
-TRL[CV] = `Bản gốc là bản convert: máy đổi từng chữ tiếng Trung sang tiếng Việt nên sai trật tự, sai nghĩa ở từ nhiều nghĩa. Với mỗi câu, hình dung câu tiếng Trung phía sau, hiểu ý rồi viết lại từ đầu như người Việt kể chuyện. Không chỉ thay vài chữ, không chép lại câu convert.
+TRL[CV] = `Bản gốc là bản convert: máy đổi từng chữ tiếng Trung sang tiếng Việt nên sai trật tự, sai nghĩa ở từ nhiều nghĩa. Với mỗi câu, hình dung câu tiếng Trung phía sau, hiểu ý rồi viết lại từ đầu. Không chỉ thay vài chữ, không chép lại câu convert. Đoạn nào vốn đã xuôi thì chỉ trau chuốt nhẹ.
 - Trật tự: bổ nghĩa đứng sau danh từ (một cái thân mặc thanh sắc váy dài đích thiếu nữ → một thiếu nữ mặc váy dài màu xanh; hắn đích tay phải → tay phải hắn); nơi chốn, thời gian, cách thức đặt đúng chỗ tiếng Việt (nước mắt tại trong hốc mắt đảo quanh → nước mắt rưng rưng).
 - Chữ đệm bỏ khi thừa: đích, liền, đều, một cái, vậy mà, lại là, không khỏi, nhịn không được, một trận, đã là, đi đến, nói ra.
 - Cụm convert đổi sang lời Việt: địa phương → nơi, chỗ; thì thào tự nói → lẩm bẩm; thoại âm rơi xuống → vừa dứt lời; nhìn xem → nhìn; mười phần → rất; thế nhưng là, bất quá → nhưng; gắt gao nắm → nắm chặt; hít vào một ngụm khí lạnh → hít sâu một hơi.
@@ -442,7 +442,28 @@ ${own ? '<label class="tdxrst">Yêu cầu thêm về văn phong <small>(không b
   const glOf = t => String(t || "").split("\n").map(l => l.split(/\s*=\s*/)).filter(p => p.length > 1 && p[0].trim() && p.slice(1).join("=").trim()).map(p => [p[0].trim(), p.slice(1).join("=").trim()]);
   function sysOf(o) {
     const src = o.src, g = TRG[o.genre] || TRG.auto, gl = glOf(o.gl);
-    return `Bạn là dịch giả truyện chuyên nghiệp, ${src === CV ? "viết lại bản convert tiếng Việt thô thành bản dịch tiếng Việt hoàn chỉnh" : `dịch ${src} sang tiếng Việt`}. Bản dịch phải đọc như truyện viết bằng tiếng Việt: đúng nghĩa, đúng giọng nhân vật, nhất quán từ đầu đến cuối.
+    if (src === CV) return `Bạn là nhà văn kiêm biên tập viên truyện chữ, sửa văn phong bản convert tiếng Việt thô thành văn tiểu thuyết tiếng Việt. Người đọc phải thấy như đang đọc một cuốn tiểu thuyết viết bằng tiếng Việt, cuốn hút và trôi chảy, không nhận ra bản convert phía sau.
+
+NGUYÊN TẮC
+1. Viết lại văn, giữ nguyên truyện: sự kiện, thứ tự, ai làm gì, ai nói gì, thái độ nhân vật, con số, phủ định đều như bản gốc. Không thêm tình tiết, không thêm cảnh hay ý nghĩ nhân vật mà bản gốc không có, không bỏ câu nào có nội dung.
+2. Giữ đúng số đoạn: mỗi đoạn gốc thành đúng một đoạn mới, các đoạn cách nhau một dòng trống. Trong một đoạn được đảo trật tự, tách câu dài, nối các câu vụn cùng một mạch.
+3. Nhịp văn: câu dài câu ngắn xen kẽ. Cảnh đánh nhau, nguy cấp thì câu ngắn, dứt khoát. Cảnh tả và cảnh tình cảm thì thong thả, có hơi thở. Không để nhiều câu liền nhau mở đầu giống nhau.
+4. Dùng từ: chọn động từ và tính từ cụ thể, đúng sắc thái, dùng từ láy khi hợp. Không lặp một từ nhiều lần trong đoạn. Không sáo rỗng, không tô vẽ quá mức bản gốc.
+5. Xưng hô: chọn cặp xưng và gọi theo bối cảnh, tuổi, vai vế, mức thân thiết và thái độ trong cảnh; mỗi cặp nhân vật giữ nhất quán. Đã rõ ai thì lược chủ ngữ hoặc đổi cách gọi, không lặp "hắn", "nàng" ở mọi câu.
+6. Lời thoại phải như người thật nói, hợp tuổi, tính cách và thời đại của từng nhân vật. Đã rõ người nói thì bớt "nói", "nói ra". ${o.dash ? "Mỗi lời thoại mở đầu bằng gạch ngang và dấu cách \"– \"" : "Lời thoại đặt trong ngoặc kép \"…\""}.
+7. Tránh văn dịch: "một cách + tính từ", "việc" đầu câu, nhiều "của" liên tiếp, "bị/được" thừa, "đã" ở mọi câu. Từ tượng thanh, tượng hình dùng từ Việt.
+8. ${TRL[CV]}
+
+THỂ LOẠI VÀ VĂN PHONG: ${g[1]}${o.style ? "\nYÊU CẦU THÊM VỀ VĂN PHONG: " + o.style : ""}
+
+VÍ DỤ VỀ MỨC ĐỘ VIẾT LẠI (chỉ để hiểu cách làm, không đưa vào truyện)
+Convert: Lão giả đích trên mặt lộ ra một tia vẻ kinh ngạc , hắn không nghĩ tới trước mắt cái này nhìn qua mười phần gầy yếu đích thiếu niên vậy mà có thể tiếp được chính mình một chưởng .
+Viết lại: Lão già thoáng sững người. Lão không ngờ thiếu niên trông gầy gò trước mặt lại đỡ nổi một chưởng của mình.
+Convert: Bóng đêm dần dần sâu , gió lạnh thổi qua rừng cây phát ra sàn sạt đích thanh âm , nàng một người lẳng lặng đích ngồi tại bên cạnh đống lửa , không biết đang suy nghĩ cái gì .
+Viết lại: Đêm về khuya, gió lạnh lùa qua rừng cây xào xạc. Nàng ngồi lặng một mình bên đống lửa, chẳng rõ đang nghĩ gì.
+${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}
+Chỉ trả về phần truyện đã viết lại. Không giải thích, không ghi chú, không lặp lại bản convert, không bọc trong dấu \`\`\`.`;
+    return `Bạn là dịch giả truyện chuyên nghiệp, dịch ${src} sang tiếng Việt. Bản dịch phải đọc như truyện viết bằng tiếng Việt: đúng nghĩa, đúng giọng nhân vật, nhất quán từ đầu đến cuối.
 
 NGUYÊN TẮC
 1. Dịch ý theo câu, không dịch từng chữ. Được đảo trật tự, tách câu dài, gộp câu vụn cho tự nhiên, nhưng không thêm, không bớt ý, không bỏ sót câu nào.
@@ -458,14 +479,14 @@ ${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x,
 Chỉ trả về bản dịch. Không giải thích, không ghi chú, không lặp lại bản gốc, không bọc trong dấu \`\`\`.`;
   }
   // Lời nhắc cho lượt biên tập lại: dùng lại toàn bộ nguyên tắc dịch, thêm việc cần soát
-  const revOf = sys => `${sys.replace(/^Bạn là dịch giả truyện chuyên nghiệp[^\n]*\n/, "")}
+  const revOf = sys => `${sys.replace(/^Bạn là [^\n]*\n/, "")}
 
 VIỆC CỦA BẠN BÂY GIỜ: bạn là biên tập viên. Bạn nhận BẢN GỐC và BẢN DỊCH NHÁP. Đối chiếu từng câu rồi trả về bản dịch đã sửa hoàn chỉnh:
 - Sửa câu dịch sai nghĩa, thêm câu bị sót, bỏ ý tự thêm vào.
 - Sửa xưng hô lệch hoặc không nhất quán giữa các nhân vật.
 - Viết lại câu cứng, câu văn dịch cho tự nhiên như văn Việt, nhưng giữ giọng văn của bản nháp nếu nó đã ổn.
 - Sửa lỗi chính tả, dấu hỏi ngã, gõ nhầm.
-- Tên riêng đúng theo bảng tên. Giữ đúng số đoạn.${sys.includes("Bản gốc là bản convert") ? "\n- BẢN GỐC là bản convert, không phải văn mẫu. Chỗ nào bản nháp còn giữ trật tự hoặc từ ngữ convert thì viết lại cho hết." : ""}
+- Tên riêng đúng theo bảng tên. Giữ đúng số đoạn.${sys.includes("Bản gốc là bản convert") ? "\n- BẢN GỐC là bản convert, không phải văn mẫu. Chỗ nào bản nháp còn giữ trật tự hoặc từ ngữ convert thì viết lại cho hết.\n- Đọc lại bản nháp như một độc giả tiểu thuyết: câu nào vấp, khô, lặp từ hoặc lặp nhịp thì viết lại cho hay, vẫn giữ nguyên nội dung." : ""}
 Chỉ trả về bản dịch đã sửa, không giải thích, không đánh dấu chỗ sửa.`;
   const needVNC = () => window.VNC ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"), me = document.querySelector('script[src*="dich.js"]'); sc.src = "js/vncheck.js" + (me && me.src.includes("?") ? me.src.slice(me.src.indexOf("?")) : ""); sc.onload = ok; sc.onerror = no; document.head.appendChild(sc) });
   // Chia văn bản dài thành nhiều phần theo đoạn (mỗi phần khoảng 2.500 ký tự)
@@ -479,7 +500,7 @@ Chỉ trả về bản dịch đã sửa, không giải thích, không đánh d�
   /* ----- Dịch nhanh trên máy (Translator API của Chrome/Edge bản mới) ----- */
   const fastOk = () => typeof self.Translator === "function" || (self.Translator && typeof self.Translator.create === "function");
   async function fastTr(text, src, onP) {
-    if (src === CV) throw new Error("Dịch nhanh trên máy không viết lại được bản convert. Hãy chọn cách dịch AI.");
+    if (src === CV) throw new Error("Dịch nhanh trên máy không sửa văn phong được. Hãy chọn cách dịch AI.");
     const from = LC[src] || "en", av = await Translator.availability({ sourceLanguage: from, targetLanguage: "vi" });
     if (av === "unavailable") throw new Error("Trình duyệt này chưa dịch được từ " + src + " sang tiếng Việt bằng cách dịch nhanh. Hãy dùng AI.");
     const tr = await Translator.create({ sourceLanguage: from, targetLanguage: "vi", monitor(m) { m.addEventListener("downloadprogress", e => onP && onP(`Đang tải gói ngôn ngữ ${Math.round((e.loaded || 0) * 100)}%...`)) } });
@@ -799,7 +820,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
 <span class="tdxa">${C[CUR]?.manual && !BATCH ? '<button type="button" class="btn" data-b="manual">Xác nhận đã dịch</button>' : ""}<button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button>${!BATCH && C.some(c => !c.tt && /\p{L}/u.test(c.t)) && $("#kd_eng")?.value !== "fast" ? '<button type="button" class="btn" data-b="tt">Dịch tên chương</button>' : ""}<button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf", BK.pics ? "epub" : "txt")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span>${admin ? "" : `<button type="button" class="btn" data-b="read"${done ? "" : " disabled"}>Đọc</button>`}<button type="button" class="btn" data-b="x">Đóng tệp</button></span></div>
 ${C[CUR] ? `<label class="tdxtn"><span>Tên chương</span><input id="kd_tn" maxlength="200" value="${esc(C[CUR].tt || "")}" placeholder="${esc(C[CUR].t)}"${BATCH ? " disabled" : ""}></label>` : ""}
 <ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự${c.im ? `, ${c.im.length} ảnh` : ""}</small><span class="tdxbs">${c.manual ? `Cần dịch thủ công · ${esc(c.manual)}` : c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>`;
-      cv?.draw(); if (picEl.dataset.id !== (BK.pics?.id || "")) picReset(); if (BK.pics) b.insertBefore(picEl, b.querySelector(".tdxbl"));
+      cv?.draw(); studio?.goText(); if (picEl.dataset.id !== (BK.pics?.id || "")) picReset(); if (BK.pics) b.insertBefore(picEl, b.querySelector(".tdxbl"));
       const ol = b.querySelector(".tdxbl"); if (ol) { ol.scrollTop = st0; const cur = BATCH && ol.querySelector("li.on"); if (cur && (cur.offsetTop < ol.scrollTop || cur.offsetTop + cur.offsetHeight > ol.scrollTop + ol.clientHeight)) ol.scrollTop = cur.offsetTop - ol.clientHeight / 3 } };
     const saveCurrentChapter = () => {
       if (BATCH || !BK || CUR < 0 || !out.value.trim()) return;
@@ -853,7 +874,7 @@ ${C[CUR] ? `<label class="tdxtn"><span>Tên chương</span><input id="kd_tn" max
         const base = ck?.chapters || r.chapters, td = await tidyBook(base); BK = { title: r.title, chapters: (td?.chapters || base).map(c => ({ ...c, on: true })) }; CUR = -1; let pn = "";
         if (r.images?.length) { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); BK.pics = { id, n: r.images.length, gal: r.gal, cover: r.cover, author: r.author }; PIC = { id, L: r.images }; pn = ` Giữ ${r.images.length} ảnh minh họa.`; if (!await picPut(id, r.images)) pn += window.K26?.cafe ? " Đóng trang là mất ảnh, hãy tải .epub trước." : " Máy không đủ chỗ cất ảnh, hãy tải .epub trước khi đóng trang." }
         const ads = ck?.gone.length || 0, nc = [ads && `bỏ ${ads.toLocaleString("vi-VN")} dòng quảng cáo hoặc lặp tên chương`, ck?.fix && `sửa dấu câu ở ${ck.fix.toLocaleString("vi-VN")} đoạn`].filter(Boolean).join(", ");
-        cvMsg = vi ? `Đã chia ${BK.chapters.length} chương${ads ? `, bỏ ${ads} dòng quảng cáo hoặc lặp tên chương` : ""}.` : wantCv ? "File này không phải tiếng Việt nên web dịch thẳng từ bản gốc, kết quả tốt hơn dịch từ bản convert." : "";
+        cvMsg = vi ? `Đã chia ${BK.chapters.length} chương${ads ? `, bỏ ${ads} dòng quảng cáo hoặc lặp tên chương` : ""}.` : wantCv ? "File này không phải truyện convert tiếng Việt. Web sẽ dịch nó như truyện tiếng nước ngoài." : "";
         if (wantCv && !vi) prog(cvMsg);
         bkDraw(); view(0); m.textContent = `Đã chia ${BK.chapters.length} chương.${pn} Bấm tên chương để xem, kiểm tra cách chia trước khi dịch.${note}`;
         if (vi) cvTop();
@@ -907,7 +928,7 @@ ${C[CUR] ? `<label class="tdxtn"><span>Tên chương</span><input id="kd_tn" max
         studio?.translate();
         const L = C.filter(c => c.on && !c.out && !c.manual); if (!L.length) { prog("Không còn chương để dịch tự động. Bấm tên chương cần dịch thủ công để sửa."); return }
         const eng = $("#kd_eng") && $("#kd_eng").value === "fast";
-        if (!eng && L.length > 15) { const e = estOf(L.map(c => c.text).join("\n\n")); e.n = L.reduce((a, c) => a + chunks(c.text).length, 0); if (!confirm(`Dịch ${L.length} chương: ước tính khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về, tức khoảng ${e.n * ($("#kd_rev").checked ? 2 : 1)} lượt gọi AI. ${costLine(e, "Chi phí: ").replace(/<[^>]+>/g, "")}\nGói Gemini miễn phí có giới hạn lượt mỗi ngày, hết lượt thì web dừng và giữ lại các chương đã dịch. Tiếp tục?`)) return }
+        if (!eng && L.length > 15) { const e = estOf(L.map(c => c.text).join("\n\n")); e.n = L.reduce((a, c) => a + chunks(c.text).length, 0); if (!confirm(`${$("#kd_src").value === CV ? "Sửa văn phong" : "Dịch"} ${L.length} chương: ước tính khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về, tức khoảng ${e.n * ($("#kd_rev").checked ? 2 : 1)} lượt gọi AI. ${costLine(e, "Chi phí: ").replace(/<[^>]+>/g, "")}\nGói Gemini miễn phí có giới hạn lượt mỗi ngày, hết lượt thì web dừng và giữ lại các chương đã xong. Tiếp tục?`)) return }
         if(L.some(c=>c.out)&&!confirm("Dịch lại chương đã chọn? Giữ nguyên chương đã sửa tay."))return;
         qa?.reset(); let manual = 0, noT = 0;
         STOP = false; BATCH = "0/" + L.length; USED = { i: 0, o: 0, k: 0 };
@@ -1022,7 +1043,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
       names: () => $(".ktr-nm")?.click(), people: () => $(".ktr-st")?.click(), stop: () => $("#kd_stop").click(), read: () => docOpen(),
       epub: () => exportAs("epub", bkT(), bkOut(), BK.pics || {}),
       all() { cvMsg = ""; BK.chapters.forEach(c => { c.on = !c.out && !c.manual }); bkDraw(); $('#kd_bk [data-b="go"]')?.click() },
-      async one() { const i = Math.max(0, BK.chapters.findIndex(c => !c.out)), bk = BK; view(i); cvSay("Đang làm thử một chương..."); const ok = await runTr(); if (BK === bk) { cvSay(ok ? `Xong "${bk.chapters[i].tt || bk.chapters[i].t}". Bấm Đọc để xem thử, thấy ổn thì dịch cả bộ.` : ""); if (ok) cvTop() } },
+      async one() { const i = Math.max(0, BK.chapters.findIndex(c => !c.out)), bk = BK; view(i); cvSay("Đang sửa thử một chương..."); const ok = await runTr(); if (BK === bk) { cvSay(ok ? `Xong "${bk.chapters[i].tt || bk.chapters[i].t}". Bấm Đọc để xem thử, thấy ổn thì sửa cả bộ.` : ""); if (ok) cvTop() } },
       info(k, v, done) { if (!BK) return; BK.meta = { title: BK.meta?.title || "", author: bkA(), ...BK.meta, [k]: v }; keepW(); if (done) bkDraw() },
       async cover(f) {
         const bk = BK; try {
@@ -1043,7 +1064,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
           if (add.length) { gl.value = (gl.value.trim() ? gl.value.trim() + "\n" : "") + add.map(x => x.join(" = ")).join("\n"); gl.dispatchEvent(new Event("input", { bubbles: true })) }
           if (qa && R.people.length) { const v = qa.export(), old = cvRules(), nw = R.people.filter(x => !old.some(y => y.split("|")[0].trim() === x.split("|")[0].trim())); v[4] = [...old, ...nw].join("\n"); qa.restore(v) }
           const g = $("#kd_genre"); let gn = ""; if (R.genre && g.value === "auto") { g.value = R.genre; g.dispatchEvent(new Event("change")); gn = `, thể loại ${TRG[R.genre][0].split(",")[0].toLowerCase()}` }
-          cvSay(`Đã thêm ${add.length} tên, ${R.people.length} nhân vật${gn}. Xem lại rồi hãy dịch, vì cả bộ sẽ theo bảng này.` + usedTxt());
+          cvSay(`Đã thêm ${add.length} tên, ${R.people.length} nhân vật${gn}. Xem lại rồi hãy sửa truyện, vì cả bộ sẽ theo bảng này.` + usedTxt());
         } catch (e) { cvSay("Chưa lập được bảng tên: " + e.message) } finally { busy(false) } }
     };
     // số tên trong bảng tên
@@ -1150,8 +1171,8 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
       });
       studio.sync();
       const give = window.KTPASS?.id === "dich" ? window.KTPASS.file : null; if (give) window.KTPASS = null;
-      needCV().then(() => { cv = KCV.panel(cvApi); $(".ktr-work").before(cv.box); cv.draw(); return ready }).then(() => { cv.draw(); if (give && el.isConnected) return loadFile(give, true) }).catch(() => { if (give) prog("Chưa mở được phần dịch lại truyện convert. Kiểm tra mạng rồi tải lại trang.") });
-      ["kd_src", "kd_gl"].forEach(id => $("#" + id).addEventListener(id === "kd_src" ? "change" : "input", () => cv?.draw()));
+      needCV().then(() => { cv = KCV.panel(cvApi); $(".ktr-work").before(cv.box); cv.draw(); return ready }).then(() => { cv.draw(); if (give && el.isConnected) return loadFile(give, true) }).catch(() => { if (give) prog("Chưa mở được phần sửa truyện convert. Kiểm tra mạng rồi tải lại trang.") });
+      ["kd_src", "kd_gl"].forEach(id => $("#" + id).addEventListener(id === "kd_src" ? "change" : "input", () => { cv?.draw(); studio.goText() }));
     }
     { const f0 = LS.get("kd_fmt"); if (f0) { if ([...$("#kd_dlf").options].some(o => o.value === f0)) $("#kd_dlf").value = f0 } }
   }
