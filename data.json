@@ -18051,7 +18051,7 @@
  ],
  "site": {
   "announce": {
-   "text": "Web hiện vẫn đang phát triển, xin vui lòng vào Discord gợi ý nếu bạn có mong muốn",
+   "text": "!! Giáng Sinh An Lành !!",
    "url": ""
   },
   "about": {
@@ -18505,14 +18505,14 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true,
   "tts": {
-   "cloud": true
+   "cloud": false
   },
   "seirin": {
    "on": true,
    "ai": true
   }
  },
- "rev": 1798115825568,
+ "rev": 1798128133834,
  "projectGroups": [
   {
    "name": "Torrent Site",
