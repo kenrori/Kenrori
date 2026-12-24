@@ -4,7 +4,8 @@ test.use({storageState:{cookies:[],origins:[]}});
 const chs=[1,2].map(i=>({t:`Chương ${i}`,date:"2026-12-0"+i,file:`novels/demo/c${i}.txt`}));
 const DATA=site=>({site:{sb:{},st:false,game:false,...site},novels:["Đường xuyên núi","Quán sách cuối phố","Đêm trên tàu"].map((title,i)=>({title,slug:i?"demo"+i:"demo",author:"Kenrori",status:"Đang dịch",format:"Light Novel",country:"vn",desc:"Mưa lất phất trên mái hiên. ".repeat(8),genres:["Phiêu lưu"],chapters:chs})),manga:[],projects:[],links:[],videos:[],tips:[]});
 async function open(page,{day="2026-12-24T20:00:00",site={},hash="",q="",ls={}}={}){
-  page.errs=[];page.reqs=[];page.on("pageerror",e=>page.errs.push(e.message));page.on("request",r=>page.reqs.push(r.url()));
+  page.errs=[];page.reqs=[];page.on("pageerror",e=>{if(!/^ResizeObserver loop completed with undelivered notifications\.$/.test(e.message))page.errs.push(e.message)}); // WebKit báo khi đổi trang nhanh, có sẵn từ trước và vô hại (xem ux-translation.spec)
+  page.on("request",r=>page.reqs.push(r.url()));
   await page.clock.setFixedTime(new Date(day));await page.addInitScript(o=>Object.entries(o).forEach(([k,v])=>localStorage.getItem(k)??localStorage.setItem(k,v)),ls);
   await page.route(/supabase\.co|fonts\.g|jsdelivr/,r=>r.abort());await page.route("**/data.json*",r=>r.fulfill({json:DATA(site)}));
   await page.route("**/novels/demo/*.txt*",r=>r.fulfill({contentType:"text/plain; charset=utf-8",body:"Một đoạn văn.\n".repeat(30)}));
