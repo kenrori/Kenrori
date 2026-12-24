@@ -56,7 +56,7 @@ test('Convert: chưa có khóa thì mở ô khóa, AI lỗi hoặc trả sai m�
  await page.locator('[data-cv="scan"]').click();await expect(page.locator('.cv-m')).toContainText('Chưa lập được bảng tên');dap='Tôi không rõ.';await page.locator('[data-cv="scan"]').click();await expect(page.locator('.cv-m')).toContainText('đúng mẫu');await expect(page.locator('#kd_gl')).toHaveValue('');
 });
 test('Convert: dán chữ trực tiếp cũng tự nhận, bước Duyệt chỉ ra cụm convert còn sót',async({page})=>{
- const calls=await open(page,'#dich');await expect(page.locator('.ktr-cv')).toBeHidden();await page.fill('#kd_in','Lâm Dạ thì thào tự nói, mở ra hai mắt nhìn hướng bốn phía.');await page.click('#kd_go');await expect(page.locator('#kd_out')).toHaveValue('Câu đã viết lại số 1.');expect(calls[0].sys).toContain('Bản gốc là bản convert');
+ const calls=await open(page,'#dich');await expect(page.locator('.ktr-cv')).toBeHidden();await page.fill('#kd_in','Lâm Dạ thì thào tự nói, mở ra hai mắt nhìn hướng bốn phía.');await page.click('#kd_go');await expect(page.locator('#kd_out')).toHaveValue('Câu đã viết lại số 1.');expect(calls[0].sys).toContain('Bản gốc là bản convert');expect(calls[0].sys).toContain('Văn phong tiểu thuyết');expect(calls[0].sys).not.toContain('Văn phong Light Novel');
  await page.fill('#kd_out','Lâm Dạ thì thào tự nói rồi mở mắt.');await page.getByRole('button',{name:'Duyệt',exact:true}).first().click();await expect(page.locator('.ktr-check')).toContainText('Còn cụm từ convert: “thì thào tự nói”');
 });
 test('Convert: bật biên tập lần 2 thì lượt hai nhận bản nháp và chỉ còn một vai biên tập viên',async({page})=>{
