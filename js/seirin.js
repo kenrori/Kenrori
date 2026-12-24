@@ -280,9 +280,11 @@ html:not([data-ktfx=simple]):not([data-ktfx=off]) .kk.dock:is([data-s=typing],[d
     if (ls.get("kk_day") === today()) return;
     setTimeout(() => {
       if (open || document.body.matches(".rdg,.kkoff,.kk-docked,.kk-key") || ls.get("kk_day") === today()) return;
+      const mua = typeof muaNow === "function" && ls.get("mua") !== "0" && muaNow(), hi = mua ? mua[4] : hiWord(); // ngày lễ thì đổi lời chào
       ls.set("kk_day", today()); const C = cont(), first = !ls.get("kk_seen"); ls.set("kk_seen", "1");
       if (first) say(`Chào bạn, mình là ${esc(NAME())}! Cần tìm truyện hay muốn tán gẫu thì bấm vào mình nha.`);
-      else if (C.length) say(`${hiWord()}! Đọc tiếp <i>${esc(C[0].s.title)}</i> không?`, "đọc tiếp");
+      else if (C.length) say(`${hi}! Đọc tiếp <i>${esc(C[0].s.title)}</i> không?`, "đọc tiếp");
+      else if (mua) say(`${hi}! Chúc bạn tìm được một bộ truyện thật hay để đọc hôm nay.`);
       else { root.classList.add("new"); }
     }, 3500);
   }
