@@ -329,7 +329,7 @@ ${FAN ? '<div class="swn" id="sdnr" hidden><span>Nguyên tác</span><div id="sdn
     app.innerHTML = `<div class="rbar"><a class="t" href="${base}" title="Về trang truyện">${esc(w.title)}</a><select aria-label="Chọn chương" onchange="location.hash='${base}/'+this.value">${opts}</select>${me && me.id === w.author_id ? `<a class="btn" href="#viet/c/${esc(wid)}/${esc(cid)}">${ic(I.edit)}Sửa</a>` : ""}</div>
 <header class="rh"><a class="rs" href="${base}">${esc(w.title)}</a>${(c.vol || "").trim() ? `<div class="rv">${esc(c.vol)}</div>` : ""}<h1>${esc(c.title)}</h1><p id="meta">${esc(aName(w))} · ${fmtD(day(c.updated_at))} · ${B.gal ? B.n + " ảnh" : (fmtN(c.words) || "0 chữ") + (B.n ? ", " + B.n + " ảnh" : "")}${c.published ? "" : " · Bản nháp"}</p></header>${nav}
 <article id="rd" class="${B.gal ? "rd gal" : `rd novel ${RS.ff} ${RS.bg}${B.k ? " kdx" : ""}`}">${B.html || '<p class="mu">Chương chưa có nội dung.</p>'}</article>${c.note ? `<aside class="anote"><div class="anh">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>')}<b>Lời tác giả</b><a href="#tg/${esc(w.author_id)}">${esc(aName(w))}</a></div><div class="anb">${esc(c.note).split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, "<br>")}</p>`).join("")}</div></aside>` : ""}${NOTE && c.published ? `<div class="lkr"><button type="button" class="btn lkb" id="lkb" aria-pressed="false"${me && me.id === w.author_id ? ' disabled title="Không thể tự thích chương của mình"' : ""}>${HEART}<span class="lkt">${me && me.id === w.author_id ? "Lượt thích" : "Thích chương này"}</span><b id="lkn"></b></button></div>` : ""}
-<section class="endc"><div class="endr">${prv ? `<a class="btn" href="${base}/${esc(prv.id)}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${esc(nx.id)}"><span>Chương tiếp theo</span><b>${esc(nx.title)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Hãy quay lại sau để đọc chương mới</b></div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a><a href="#tg/${esc(w.author_id)}">Truyện khác của ${esc(aName(w))}</a>${me && me.id !== w.author_id ? `<a href="javascript:void 0" onclick="ST.report('${esc(wid)}','${esc(cid)}')">Báo cáo vi phạm</a>` : ""}</div></section>
+<section class="endc"><div class="endr">${prv ? `<a class="btn" href="${base}/${esc(prv.id)}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${esc(nx.id)}"><span>Chương tiếp theo</span><b>${esc(nx.title)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Hãy quay lại sau để đọc chương mới</b></div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a>${B.gal || !window.theTrich ? "" : '<button type="button" class="lnk" onclick="theTrich()">Tạo thẻ trích dẫn</button>'}<a href="#tg/${esc(w.author_id)}">Truyện khác của ${esc(aName(w))}</a>${me && me.id !== w.author_id ? `<a href="javascript:void 0" onclick="ST.report('${esc(wid)}','${esc(cid)}')">Báo cáo vi phạm</a>` : ""}</div></section>
 <button class="fab" id="rsb" title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-expanded="false" onclick="rsToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><div class="rsp" id="rsp" hidden data-kind="novel"></div>`;    if (window.KGP && c.published) KGP.read({ key: `st/${wid}/${cid}`, series: `st/${wid}`, genres: w.genres || [] });
     if (B.k && $("#rd")) { kAdapt($("#rd")); $("#rd").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } }) }
     if (window.BM && $("#rd") && !B.gal) { BM.init("st/" + wid, cid, $("#rd")); BM.ui("st/" + wid, cid, c.title, `#st/${wid}/${cid}`) }
@@ -1999,27 +1999,16 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
       if (r.exp > 0) { if (window.KGP && KGP.refresh) KGP.refresh(); return `${ok}, +${r.exp} kinh nghiệm (${r.today}/${r.daily} lượt hôm nay)` }
       return ok + ". " + ({ short: `Bình luận từ ${r.min_chars} chữ trở lên mới được cộng kinh nghiệm.`, spam: "Bình luận lặp ký tự không được cộng kinh nghiệm.", dup: "Bình luận giống bình luận trước của bạn nên không được cộng kinh nghiệm.", cooldown: `Mỗi ${r.cooldown} giây chỉ được cộng kinh nghiệm một lần.`, daily: `Hôm nay bạn đã nhận đủ ${r.daily} lượt kinh nghiệm từ bình luận.`, thread: "Mỗi chương chỉ được cộng kinh nghiệm 2 lần một ngày.", own: "Bình luận ở truyện của chính mình không được cộng kinh nghiệm.", self: "Tự trả lời bình luận của mình không được cộng kinh nghiệm." }[r.reason] || "") } catch (e) { return ok }
   }
-  /* Bôi đen một câu trong chương đang đọc: hiện nút "Trích vào bình luận" */
-  (() => { let pop = null, tm = 0; const coarse = matchMedia("(pointer:coarse)").matches;
-    const hide = () => { if (pop) pop.hidden = true };
-    const selT = () => { const s = getSelection(), rd = document.getElementById("rd"); if (!s || s.isCollapsed || !s.rangeCount || !rd || !rd.contains(s.anchorNode) || !rd.contains(s.focusNode)) return ""; return s.toString().replace(/\s+/g, " ").trim() };
-    const quote = () => { let t = selT(); if (!t) return hide(); if (t.length > 300) t = t.slice(0, 297).replace(/\s+\S*$/, "") + "…";
-      const box = document.querySelector(".cmw[data-th]"), ta = box && box.querySelector("form.cmf:not(.cmf2) textarea[name=b]");
-      getSelection().removeAllRanges(); hide();
-      if (!ta) { try { navigator.clipboard.writeText(`"${t}"`); toast("Đã chép câu này, dán vào khung bình luận nhé") } catch (e) {} return }
-      ta.value = (ta.value.trim() ? ta.value.trimEnd() + "\n\n" : "") + "> " + t + "\n\n"; ta.dispatchEvent(new Event("input", { bubbles: true }));
-      box.scrollIntoView({ block: "center", behavior: "smooth" });
-      if (!me) { ss.set("cmq", JSON.stringify({ th: box.dataset.th, q: ta.value })); toast("Đã giữ câu trích. Đăng nhập xong quay lại chương này là câu vẫn còn trong ô bình luận"); return }
-      setTimeout(() => { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length) }, 350) };
-    const show = () => { const t = selT(); if (t.length < 2) return hide();
-      if (!pop) { pop = document.createElement("button"); pop.type = "button"; pop.className = "qpop"; pop.innerHTML = ic('<path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/>') + "<span>Trích vào bình luận</span>"; pop.addEventListener("mousedown", e => e.preventDefault()); pop.onclick = quote; document.body.appendChild(pop) }
-      pop.hidden = false; const r = getSelection().getRangeAt(0).getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
-      const below = coarse || r.top < 80, y = below ? r.bottom + 12 : r.top - h - 10; pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px"; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px" };
-    document.addEventListener("selectionchange", () => { clearTimeout(tm); tm = setTimeout(show, coarse ? 450 : 200) });
-    let raf = 0; addEventListener("scroll", () => { if (!pop || pop.hidden || raf) return; raf = requestAnimationFrame(() => { raf = 0; show() }) }, { passive: true }); addEventListener("hashchange", hide); // cuộn trang thì nút đi theo câu đang chọn
-  })();
+  // Đưa câu đang chọn trong chương vào ô bình luận (nút hiện khi bôi đen nằm ở js/app.js)
+  function cmtQuote(t) { if (t.length > 300) t = t.slice(0, 297).replace(/\s+\S*$/, "") + "…";
+    const box = document.querySelector(".cmw[data-th]"), ta = box && box.querySelector("form.cmf:not(.cmf2) textarea[name=b]");
+    if (!ta) { try { navigator.clipboard.writeText(`"${t}"`); toast("Đã chép câu này, dán vào khung bình luận nhé") } catch (e) {} return }
+    ta.value = (ta.value.trim() ? ta.value.trimEnd() + "\n\n" : "") + "> " + t + "\n\n"; ta.dispatchEvent(new Event("input", { bubbles: true }));
+    box.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (!me) { ss.set("cmq", JSON.stringify({ th: box.dataset.th, q: ta.value })); toast("Đã giữ câu trích. Đăng nhập xong quay lại chương này là câu vẫn còn trong ô bình luận"); return }
+    setTimeout(() => { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length) }, 350) }
   window.CMT = {
-    enabled: sbOk,
+    enabled: sbOk, quote: cmtQuote,
     mount(box, thread, title) {
       box.classList.add("cmw"); box.dataset.th = thread; box.innerHTML = `<div class="sh"><h2>${esc(title || "Bình luận")} <span class="cmn"></span></h2></div><div class="cmlog"><p>Đăng nhập để bình luận và nhận kinh nghiệm Tu luyện.</p><a class="btn pri" href="#viet/dang-nhap">Đăng nhập hoặc tạo tài khoản</a></div>${cForm(false)}<div class="cml"><p class="mu">Đang tải bình luận...</p></div><div class="acts cmmw"><button type="button" class="btn" data-cmore hidden>Xem thêm bình luận</button></div>`;
       let page = 0, last = 0, gt = null;
@@ -2519,7 +2508,6 @@ em.okb,em.drf,em.bad{font-style:normal;font-weight:700;font-size:.75rem;padding:
 .cmu{font-style:normal;font-size:.7rem;font-weight:700;background:var(--acs);color:var(--ac);padding:1px 7px;border-radius:999px}.cmx2{background:#d9363622;color:#d93636}
 .cmt{margin:3px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.cmt.big{font-size:2.1rem;line-height:1.25}
 .cmq{margin:4px 0 6px;padding:6px 12px;border-left:3px solid var(--ac);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--ac) 7%,transparent);color:var(--mu);font-style:italic;white-space:pre-wrap}.cmq+br{display:none}
-.qpop{position:fixed;z-index:90;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:var(--tx);color:var(--bg);font:600 .86rem/1 inherit;box-shadow:0 6px 20px -6px #0008;cursor:pointer}.qpop[hidden]{display:none}.qpop .i{width:16px;height:16px}.qpop:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .cmg{display:block;max-width:min(260px,100%);max-height:220px;border-radius:8px;margin:6px 0;background:var(--s1)}.cms{display:inline-block;width:80px;height:80px;object-fit:contain;vertical-align:bottom;margin:2px 2px 2px 0}
 .cma{display:flex;gap:14px;flex-wrap:wrap}.cma button{border:0;background:none;padding:4px 0;color:var(--mu);font-weight:600;font-size:.84rem;cursor:pointer}.cma button:hover{color:var(--ac)}
 .cmrs{display:flex;flex-direction:column;gap:14px;margin-top:10px}.cmrs .cav{width:28px;height:28px;font-size:.8rem}.cmrf .cmf{margin-top:10px}

@@ -128,6 +128,33 @@ function shareBox(url, title) {
   inp.addEventListener("focus", () => inp.select()); setTimeout(() => d.querySelector('[data-a="cp"]').focus(), 30);
 }
 window.shareBox = shareBox;
+/* Thẻ trích dẫn (js/trich-dan.js): chỉ tải khi bấm. Không truyền câu thì thẻ tự gợi ý câu trong chương */
+const TDLNK = '<button type="button" class="lnk" onclick="theTrich()">Tạo thẻ trích dẫn</button>';
+let tdP = null;
+async function theTrich(o) {
+  const at = location.hash;
+  try { await (tdP ??= Promise.all([window.KTRICH ? 0 : loadJs("js/trich-dan.js"), new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/trich-dan.css" + (VER ? "?v=" + VER : ""); l.onload = ok; l.onerror = () => { l.remove(); no(new Error("css")) }; document.head.appendChild(l) })])) } catch (e) { tdP = null; return toast("Chưa tải được phần làm thẻ. Kiểm tra mạng rồi bấm lại.") }
+  if (location.hash === at) KTRICH.open(o);
+}
+/* Bôi đen một câu trong chương đang đọc: hiện nút làm thẻ và nút trích vào bình luận */
+(() => {
+  let pop = null, tm = 0, raf = 0; const coarse = matchMedia("(pointer:coarse)").matches, hide = () => { if (pop) pop.hidden = true };
+  const sel = () => { const s = getSelection(), rd = document.getElementById("rd"); if (!s || s.isCollapsed || !s.rangeCount || !rd || !rd.contains(s.anchorNode) || !rd.contains(s.focusNode)) return ""; return s.toString().replace(/\s+/g, " ").trim() };
+  const act = e => {
+    const b = e.target.closest("button"), t = sel(); if (!b) return; if (!t) return hide();
+    if (b.dataset.q === "cm") { getSelection().removeAllRanges(); hide(); return CMT.quote(t) }
+    const r = getSelection().getRangeAt(0).cloneRange(); hide(); theTrich({ range: r }); getSelection().removeAllRanges();
+  };
+  const show = () => {
+    if (sel().length < 2 || document.getElementById("tdbx")) return hide();
+    if (!pop) { pop = document.createElement("div"); pop.className = "qpop"; pop.setAttribute("role", "toolbar"); pop.setAttribute("aria-label", "Câu đang chọn"); pop.innerHTML = `<button type="button" data-q="td">${ic('<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9h8M8 13h5"/>')}<span>Làm thẻ ảnh</span></button><button type="button" data-q="cm">${ic('<path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/>')}<span>Trích vào bình luận</span></button>`; pop.addEventListener("mousedown", e => e.preventDefault()); pop.onclick = act; document.body.appendChild(pop) }
+    pop.querySelector('[data-q="cm"]').hidden = !(window.CMT && CMT.quote);
+    pop.hidden = false; const r = getSelection().getRangeAt(0).getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, y = coarse || r.top < 80 ? r.bottom + 12 : r.top - h - 10;
+    pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px"; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  };
+  document.addEventListener("selectionchange", () => { clearTimeout(tm); tm = setTimeout(show, coarse ? 450 : 200) });
+  addEventListener("scroll", () => { if (!pop || pop.hidden || raf) return; raf = requestAnimationFrame(() => { raf = 0; show() }) }, { passive: true }); addEventListener("hashchange", hide); // cuộn trang thì nút đi theo câu đang chọn
+})();
 function shareS(k, slug) {
   const s = (DATA[KEY[k]] || []).find(x => x.slug === slug); if (!s) return;
   const pre = shLink(k, slug), url = SHOK[pre] ? pre : new URL(`./#${k}/${slug}`, location.href).href; // trang chia sẻ chưa được tạo thì dùng link thẳng
@@ -981,7 +1008,7 @@ async function read(kind, s, i) {
   const goto = j => { if (j >= 0 && j < n) location.hash = `${base}/${j}` }; RDKEY = d => goto(i + d);
   const nav = `<div class="nv"><a class="btn" ${i > 0 ? `href="${base}/${i - 1}"` : "disabled"}>${ic(I.prev)}Chương trước</a><a class="btn pri" ${i < n - 1 ? `href="${base}/${i + 1}"` : "disabled"}>Chương sau${ic(I.next)}</a></div>`;
   const nx = s.chapters[i + 1], repU = DATA.site.report || (DATA.site.about || {}).discord, isU = u => /^https?:\/\//.test(u || "");
-  const endc = `<section class="endc"><div class="endr">${i > 0 ? `<a class="btn" href="${base}/${i - 1}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${i + 1}"><span>Chương tiếp theo${nx.vol && nx.vol !== c.vol ? ", " + esc(nx.vol) : ""}</span><b>${esc(nx.t)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Chương mới sẽ hiện ở đây khi được đăng</b>${isFav(kind, s.slug) ? "" : `<button class="btn pri" id="fve" onclick="toggleFav('${kind}','${esc(s.slug)}')">${ic(I.bmark)}Theo dõi bộ này</button>`}</div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a>${isU(repU) ? `<a href="${esc(repU)}" target="_blank" rel="noopener">Báo lỗi chương này</a>` : ""}</div></section>`;
+  const endc = `<section class="endc"><div class="endr">${i > 0 ? `<a class="btn" href="${base}/${i - 1}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${i + 1}"><span>Chương tiếp theo${nx.vol && nx.vol !== c.vol ? ", " + esc(nx.vol) : ""}</span><b>${esc(nx.t)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Chương mới sẽ hiện ở đây khi được đăng</b>${isFav(kind, s.slug) ? "" : `<button class="btn pri" id="fve" onclick="toggleFav('${kind}','${esc(s.slug)}')">${ic(I.bmark)}Theo dõi bộ này</button>`}</div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a>${kind === "novel" && !isImgCh(c) ? TDLNK : ""}${isU(repU) ? `<a href="${esc(repU)}" target="_blank" rel="noopener">Báo lỗi chương này</a>` : ""}</div></section>`;
   const opts = (() => { const o = j => `<option value="${j}" ${j == i ? "selected" : ""}>${esc(s.chapters[j].t)}</option>`; if (!s.chapters.some(x => (x.vol || "").trim())) return s.chapters.map((_, j) => o(j)).join(""); const g = new Map(); s.chapters.forEach((x, j) => { const v = (x.vol || "").trim() || "Chương lẻ"; if (!g.has(v)) g.set(v, []); g.get(v).push(j) }); return [...g].map(([v, a]) => `<optgroup label="${esc(v)}">${a.map(o).join("")}</optgroup>`).join("") })();
   app.innerHTML = `<div class="rbar"><a class="t" href="${base}" title="Về trang truyện">${esc(s.title)}</a><select aria-label="Chọn chương" onchange="location.hash='${base}/'+this.value">${opts}</select>${canEdS(s) ? `<a class="btn" href="admin.html#editchap/${kind}/${s.slug}/${i}">${ic(I.edit)}Sửa</a>` : ""}</div>
 <header class="rh"><a class="rs" href="${base}">${esc(s.title)}</a>${c.vol ? `<div class="rv">${esc(c.vol)}</div>` : ""}<h1>${esc(c.t)}</h1><p id="meta">${fmtD(c.date)}</p></header>${nav}<article id="rd" class="rd ${isImgCh(c) ? "gal" : kind} ${kind === "novel" && !isImgCh(c) ? RS.ff + " " + RS.bg : ""}"></article>${endc}
