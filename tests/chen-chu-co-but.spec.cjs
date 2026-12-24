@@ -44,7 +44,7 @@ test('Xóa tay với cài đặt có sẵn: chữ đổi từ trắng sang xám 
 test('Kéo ngang khối AI vừa chèn: chữ rộng ra nhưng không bị ngắt thêm dòng',async({page})=>{
  const log=await open(page,{tra:[{box_2d:[748,130,927,860],text:'我的剑鞘',vi:'Mẫu Thân Ta',color:'#ffffff',font:'brush'}]});await nap(page);await page.locator('[data-a="ai"]').click();await page.locator('[data-a="aigo"]').click();await page.locator('[data-a="aiput"]').click();await expect(page.locator('[data-l="0"]')).toBeVisible({timeout:40000});await expect(page.locator('.kc.busy')).toHaveCount(0);await page.locator('[data-l="0"]').click();await mo(page);
  const khung=async()=>page.evaluate(async b=>{const m=await createImageBitmap(await(await fetch('data:image/png;base64,'+b)).blob()),c=document.createElement('canvas');c.width=600;c.height=800;const x=c.getContext('2d');x.drawImage(m,0,0);const d=x.getImageData(0,575,600,225).data;let a=600,z=0,t=225,y1=0;for(let y=0;y<225;y++)for(let X=0;X<600;X++)if(d[(y*600+X)*4+1]>200){a=Math.min(a,X);z=Math.max(z,X);t=Math.min(t,y);y1=Math.max(y1,y)}return [z-a,y1-t]},await tai(page));
- const a=await khung();await keo(page,'sx',80);const b=await khung();await keo(page,'sx',125);const c=await khung();expect(b[0]).toBeLessThan(a[0]*.86);expect(c[0]).toBeGreaterThan(a[0]*1.1);expect(Math.abs(c[1]-a[1])).toBeLessThan(12);expect(log).toEqual([]);
+ await keo(page,'s',36);const a=await khung();await keo(page,'sx',80);const b=await khung();await keo(page,'sx',125);const c=await khung();expect(b[0]).toBeLessThan(a[0]*.86);expect(c[0]).toBeGreaterThan(a[0]*1.1);expect(Math.abs(c[1]-a[1])).toBeLessThan(12);expect(log).toEqual([]);
 });
 
 test('Kiểu đã lưu từ bản cũ không có chất kim loại: áp lên chữ bạc thì trở về màu thường',async({page})=>{
