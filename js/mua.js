@@ -39,7 +39,7 @@
 
   /* ---------- Tuyết rơi trong banner: ba lớp xa, giữa, gần trôi bằng transform, card đồ họa tự lo nên không chạy JS mỗi khung hình.
      Mỗi lớp lát từ một ô w x 3w và trôi đúng một ô rồi lặp lại, nhờ vậy không thấy chỗ nối. ---------- */
-  const flakes = [[200, 9, .7, 1.1, .5, 30], [260, 8, 1.2, 1.9, .7, 23], [340, 5, 2.1, 3, .85, 19]].map(([w, n, a, b, o, t], k) => {
+  const flakes = [[200, 9, .7, 1.1, .4, 30], [260, 8, 1.2, 1.9, .5, 23], [340, 5, 2, 2.8, .6, 19]].map(([w, n, a, b, o, t], k) => {
     const R = rnd(41 + k), h = w * 3, c = Array.from({ length: n }, (_, i) => { const r = a + R() * (b - a); return `<circle cx="${f1(4 + R() * (w - 8))}" cy="${f1(4 + (i + R() * .9) * (h - 8) / n)}" r="${f1(r)}"/>` }).join("");
     return `<i style="--w:${w}px;--t:${t}s;background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" fill="#fff" fill-opacity="${o}">${c}</svg>`)}&quot;)"></i>`;
   }).join("");
