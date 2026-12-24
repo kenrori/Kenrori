@@ -11,6 +11,15 @@
     const old=new Set(inspect(a,b).map(([i,,msg])=>i+":"+msg));
     return inspect(a,c).some(([i,,msg])=>!old.has(i+":"+msg))?b:c;
   };
+  // Số viết bằng chữ vẫn là đúng: "3 ngày" thành "ba ngày", "tầng 4" thành "tầng bốn"
+  const ONE=['','một|mốt','hai','ba','bốn|tư','năm|lăm','sáu','bảy','tám','chín'];
+  const spell = n => n<10 ? ONE[n] : n===10 ? 'mười' : n<20 ? 'mười (?:'+ONE[n-10]+')' : n<100 ? '(?:'+ONE[n/10|0]+')(?: mươi)?'+(n%10?' (?:'+ONE[n%10]+')':'(?: mươi|chục)?') : ({100:'(?:một )?trăm',1000:'(?:một )?(?:nghìn|ngàn)',10000:'(?:mười (?:nghìn|ngàn)|(?:một )?vạn)'})[n];
+  function sameNum(x,y) {
+    const X=x.match(/\d+/g)||[], Y=y.match(/\d+/g)||[]; if(X.join()===Y.join()) return true;
+    const left=[...Y]; let s=y.toLowerCase();
+    for(const v of X){const i=left.indexOf(v); if(i>=0){left.splice(i,1);continue} const w=v.length<6&&spell(+v), r=w&&new RegExp('(?<!\\p{L})(?:'+w+')(?!\\p{L})','u'); if(!r||!r.test(s)) return false; s=s.replace(r,'·')}
+    return !left.length;
+  }
   function inspect(a,b) {
     const A=lines(a), B=lines(b), issues=[];
     if(A.length!==B.length) issues.push([0,'Kiểm tra','Lệch số đoạn '+A.length+' / '+B.length+'. Kiểm tra lời thoại hoặc lời kể bị thiếu.']);
@@ -19,7 +28,7 @@
       if(extra.length) issues.push([i,'Cao','Đối chiếu chi tiết mới “'+extra.join(', ')+'”. Giữ mức cụ thể của bản gốc.']);
       if(/exchang\w* contact/i.test(x) && /kết bạn|số điện thoại/i.test(y))
         issues.push([i,'Cao','Cân nhắc “trao đổi thông tin liên lạc”.']);
-      if((x.match(/\d+/g)||[]).join()!==(y.match(/\d+/g)||[]).join()) issues.push([i,'Kiểm tra','Đối chiếu con số, giờ và đơn vị.']);
+      if(!sameNum(x,y)) issues.push([i,'Kiểm tra','Đối chiếu con số, giờ và đơn vị.']);
       if(!/[ăđơưẠ-ỹ]/i.test(x)&&/\b(not|never|no)\b|n’t|n't/i.test(x)&&!/không|chẳng|chưa|đừng|chả|đâu/i.test(y)) issues.push([i,'Kiểm tra','Có thể mất ý phủ định.']);
       if(/["“「『]/u.test(x) && !/["“「『]|^\s*[-–—]/u.test(y))
         issues.push([i,'Kiểm tra','Có thể mất dấu lời thoại. Đối chiếu với lời kể.']);
