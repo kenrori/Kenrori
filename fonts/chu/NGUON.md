@@ -29,4 +29,5 @@ Mỗi phông có hai tệp: `latin` và `vi` (chữ có dấu tiếng Việt). L
 | `protest-revolution` | Copyright 2020 The Protest Project Authors (https://github.com/octaviopardo/Protest) |
 | `sedgwick-ave-display` | Copyright 2017 The Sedgwick Ave Project Authors (https://github.com/googlefonts/sedgwickave) |
 | `splash` | Copyright 2017-2021 The Splash Project Authors (https://github.com/googlefonts/splash) |
-| `noto-serif-display` | Copyright 2016 Google Inc. All Rights Reserved. |
+| `eb-garamond` | Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12) |
+| `cormorant-sc` | Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant) |
