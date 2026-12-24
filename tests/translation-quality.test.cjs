@@ -17,3 +17,8 @@ test("bảo toàn dấu gốc và báo sai số, mất phủ định, thiếu đ
   assert.equal(inspect("Not 30\nhello","40 USD").length,4);
   assert.equal(choose(src,good,""),good);
 });
+test('số viết bằng chữ không bị báo lệch, số sai vẫn bị báo',()=>{
+  const Q=require('../js/translation-quality.js'), lech=(a,b)=>Q.inspect(a,b).some(x=>/con số/.test(x[2]));
+  for(const [a,b] of [['3 ngày 3 đêm','Ba ngày ba đêm'],['Luyện Khí tầng 4','Luyện Khí tầng bốn'],['He is 15.','Cậu ấy mười lăm tuổi.'],['21 người','hai mươi mốt người'],['100 năm','trăm năm'],['Lúc 7:30','Lúc 7:30']]) assert.equal(lech(a,b),false,a);
+  for(const [a,b] of [['3 ngày 3 đêm','Ba ngày đêm'],['tầng 4','tầng năm'],['15 tuổi','mười sáu tuổi'],['0 điểm','không có gì'],['Đi thôi','Đi 5 bước'],['250 đồng','hai trăm đồng']]) assert.equal(lech(a,b),true,a);
+});
