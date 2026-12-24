@@ -91,3 +91,13 @@ test("EPUB xuất ra trình bày như sách: số chương tách dòng, dấu ng
   expect(r.p).toContain("<h1>Lời bạt</h1>");expect(r.p).toMatch(/p\{margin:0;text-indent:1\.4em/);
   expect(r.back.chapters.map(c=>c.t)).toEqual(expect.arrayContaining(["Chương 1: Chiếc hộp & chìa khóa","Lời bạt"]));
 });
+test("nhập lại EPUB do web tạo: trang bìa và trang giới thiệu không thành chương, ảnh minh họa còn nguyên",async({page})=>{
+  await open(page);await page.addScriptTag({path:"js/epub.js"});
+  const make=cover=>page.evaluate(async cover=>{const c=document.createElement("canvas");c.width=40;c.height=60;c.getContext("2d").fillRect(5,5,20,20);const im={data:new Uint8Array(await (await new Promise(r=>c.toBlob(r,"image/png"))).arrayBuffer()),type:"image/png"};
+    const b=await KEPUB.build({title:"Bộ Thử",author:"Ai Đó",lang:"vi",desc:"Bản dịch tạo bằng Công cụ dịch của Kenrori.",cover:cover?im:null,images:[{...im}],chapters:[1,2].map(n=>({t:`Chương ${n}: Lên đường`,html:`<p>Hắn bước ra khỏi cửa lần thứ ${n}.</p>`+(n===2?'<figure><img src="img:0" alt=""/></figure>':"")+"<p>Trời đã sáng.</p>"}))});
+    return [...new Uint8Array(await b.arrayBuffer())]},cover);
+  for(const cover of [true,false]){
+    const R=await read(page,Buffer.from(await make(cover)));expect(R.map(x=>[x[1],x[2]])).toEqual([["Chương 1: Lên đường","text"],["Chương 2: Lên đường","text"]]);
+    expect(await page.evaluate(()=>JSON.stringify(IMP[1]).match(/\[img/g)?.length||IMP[1].imgs?.length)).toBe(1);
+  }
+});
