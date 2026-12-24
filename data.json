@@ -18505,14 +18505,14 @@
   "r2": "https://pub-a06f796c65994d6a89f28986792c9b40.r2.dev",
   "r2on": true,
   "tts": {
-   "cloud": true
+   "cloud": false
   },
   "seirin": {
    "on": true,
    "ai": true
   }
  },
- "rev": 1798115825568,
+ "rev": 1798128074560,
  "projectGroups": [
   {
    "name": "Torrent Site",
