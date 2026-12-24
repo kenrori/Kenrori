@@ -243,6 +243,9 @@ body.rdg #up{right:74px}
 a.nxc:hover{background:var(--ach)}
 .nxc.last{background:var(--s1);color:var(--tx);grid-template-columns:1fr}.nxc.last span{color:var(--mu);opacity:1}.nxc.last b{white-space:normal}.nxc.last .btn{justify-self:start;margin-top:10px;grid-column:1}
 .endf{display:flex;gap:20px;justify-content:center;margin-top:16px;font-size:.9rem}.endf a{color:var(--mu);font-weight:600}.endf a:hover{color:var(--ac)}
+.endf{flex-wrap:wrap}.endf .lnk{border:0;padding:0;background:none;color:var(--mu);font:inherit;font-weight:600;cursor:pointer}.endf .lnk:hover{color:var(--ac)}
+.qpop{position:fixed;z-index:90;display:flex;max-width:calc(100vw - 16px);border-radius:999px;background:var(--tx);color:var(--bg);box-shadow:0 6px 20px -6px #0008;overflow:hidden}.qpop[hidden],.qpop button[hidden]{display:none}
+.qpop button{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:0;background:none;color:inherit;font-family:inherit;font-weight:600;font-size:.86rem;line-height:1;white-space:nowrap;cursor:pointer}.qpop button+button{border-left:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}.qpop button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}.qpop button:focus-visible{outline:2px solid var(--ac);outline-offset:-3px;border-radius:999px}.qpop .i{width:16px;height:16px}
 .flt{background:var(--s1);border-radius:8px;padding:14px 16px;margin-bottom:18px;display:flex;flex-direction:column;gap:12px}
 .flt input,.flt select{border:0;background:var(--bg);border-radius:6px;padding:8px 12px;outline:none}.flt input:focus{box-shadow:0 0 0 2px var(--ac)}
 .frow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:start}.frow>span{font-weight:600;font-size:.88rem;padding-top:5px}.frow>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
