@@ -22,7 +22,7 @@ const buoc=(page,n)=>page.locator('.ktr-cv li').nth(n-1);
 
 test('Convert: từ trang Công cụ chọn file là vào thẳng, tự nhận bản convert, chia chương và bỏ quảng cáo',async({page})=>{
  await open(page,'#cong-cu');await page.locator('.bc-c.wide input').setInputFiles(F('bo-mau.txt',RAW));await expect(page).toHaveURL(/#dich\/convert$/);
- await expect(page.locator('.ktr-cv li')).toHaveCount(3);await expect(page.locator('#kd_src')).toHaveValue('bản convert');
+ await expect(page.locator('.ktr-cv li')).toHaveCount(3);await expect(page.locator('#kd_src')).toHaveValue('bản convert');await expect(page.locator('#kd_go')).toHaveText('Sửa văn phong');
  expect(await page.locator('.tdxbt').allTextContents()).toEqual(['Chương 1: Tỉnh giấc','Chương 2: Khiêu khích','Chương 3: Lôi đài']);
  await expect(page.locator('#kd_in')).toHaveValue('Lâm Dạ thì thào tự nói, mở ra hai mắt nhìn hướng bốn phía.\n\n“Nơi này là địa phương nào?”');
  await page.locator('.tdxgo summary').click();await expect(page.locator('.tdxgo div')).toContainText('Cầu hoa tươi');
@@ -32,7 +32,7 @@ test('Convert: lập bảng tên một lượt, dịch cả bộ rồi đọc v�
  const calls=await open(page);await nap(page);await page.locator('[data-cv="scan"]').click();await expect(page.locator('.cv-m')).toContainText('Đã thêm 2 tên, 2 nhân vật, thể loại tiên hiệp');expect(calls).toHaveLength(1);
  await expect(page.locator('#kd_gl')).toHaveValue('Lâm Dạ = Lâm Dạ\nTriệu Khôn = Triệu Khôn');await expect(page.locator('#kd_genre')).toHaveValue('tienhiep');
  await page.locator('[data-cv="all"]').click();await expect(buoc(page,2)).toContainText('3/3 chương');await expect(buoc(page,2)).toContainText(/cụm từ convert [1-9]\d* → 0/);
- const dich=calls.find(c=>c.sys.includes('viết lại bản convert tiếng Việt thô'));expect(dich.sys).toContain('Lâm Dạ | nam, nhân vật chính | lời kể gọi: hắn');expect(calls.every(c=>!c.sys.includes('dịch tiếng Anh'))).toBe(true);
+ const dich=calls.find(c=>c.sys.includes('sửa văn phong bản convert tiếng Việt thô'));expect(dich.sys).toContain('Lâm Dạ | nam, nhân vật chính | lời kể gọi: hắn');expect(calls.every(c=>!c.sys.includes('dịch tiếng Anh'))).toBe(true);
  await page.locator('[data-cv="info"]').click();await page.locator('[data-cv="title"]').fill('Kiếm Chủ');await page.locator('[data-cv="author"]').click();await page.keyboard.type('Ai Đó');await expect(page.locator('[data-cv="author"]')).toHaveValue('Ai Đó');
  await page.locator('[data-cv="cover"]').setInputFiles('icons/icon-192.png');await expect(page.locator('.cv-c img')).toBeVisible();await expect(page.locator('[data-cv="title"]')).toHaveValue('Kiếm Chủ');
  await page.locator('[data-cv="epub"]').click();await expect.poll(()=>page.evaluate(()=>window.__dl)).toEqual(['Kiếm Chủ.epub']);
@@ -47,7 +47,7 @@ test('Convert: lập bảng tên một lượt, dịch cả bộ rồi đọc v�
 test('Convert: đang mở bộ khác thì tạo dự án mới, bộ cũ giữ nguyên, file tiếng khác không bị coi là convert',async({page})=>{
  await open(page,'#dich');await page.setInputFiles('#kd_file',F('sach-anh.txt','Chapter 1\nHello there, my old friend from the village.\nChapter 2\nBye.'));await expect(page.locator('.ktr-cv')).toBeHidden();await expect(page.locator('#kd_src')).toHaveValue('auto');
  await page.fill('#kd_out','Chào.');await page.goto('/#dich/convert');await expect(page.locator('.cv-0')).toBeVisible();await nap(page);await expect(page.locator('#kd_pj option')).toHaveCount(2);
- await page.setInputFiles('#kd_file',F('sach-nhat.txt','第1話\n雨が降っていた。\n第2話\n「ただいま」'));await expect(page.locator('#kd_pj option')).toHaveCount(3);await expect(page.locator('#kd_src')).toHaveValue('auto');
+ await page.setInputFiles('#kd_file',F('sach-nhat.txt','第1話\n雨が降っていた。\n第2話\n「ただいま」'));await expect(page.locator('#kd_pj option')).toHaveCount(3);await expect(page.locator('#kd_src')).toHaveValue('auto');await expect(page.locator('#kd_go')).toHaveText('Dịch');
  await page.selectOption('#kd_pj',{label:'sach-anh (1/2 chương)'});await expect(page.locator('#kd_out')).toHaveValue('Chào.');await expect(page.locator('#kd_src')).toHaveValue('auto');
 });
 test('Convert: chưa có khóa thì mở ô khóa, AI lỗi hoặc trả sai mẫu thì báo rõ và không mất gì',async({page})=>{
@@ -58,6 +58,10 @@ test('Convert: chưa có khóa thì mở ô khóa, AI lỗi hoặc trả sai m�
 test('Convert: dán chữ trực tiếp cũng tự nhận, bước Duyệt chỉ ra cụm convert còn sót',async({page})=>{
  const calls=await open(page,'#dich');await expect(page.locator('.ktr-cv')).toBeHidden();await page.fill('#kd_in','Lâm Dạ thì thào tự nói, mở ra hai mắt nhìn hướng bốn phía.');await page.click('#kd_go');await expect(page.locator('#kd_out')).toHaveValue('Câu đã viết lại số 1.');expect(calls[0].sys).toContain('Bản gốc là bản convert');
  await page.fill('#kd_out','Lâm Dạ thì thào tự nói rồi mở mắt.');await page.getByRole('button',{name:'Duyệt',exact:true}).first().click();await expect(page.locator('.ktr-check')).toContainText('Còn cụm từ convert: “thì thào tự nói”');
+});
+test('Convert: bật biên tập lần 2 thì lượt hai nhận bản nháp và chỉ còn một vai biên tập viên',async({page})=>{
+ const calls=await open(page,'#dich',{ai:()=>'Lâm Dạ lẩm bẩm, mở mắt nhìn quanh bốn phía.'});await page.fill('#kd_in','Lâm Dạ thì thào tự nói, mở ra hai mắt nhìn hướng bốn phía.');await page.locator('#kd_rev').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))});await page.click('#kd_go');await expect.poll(()=>calls.length).toBe(2);
+ expect(calls[0].sys).toMatch(/^Bạn là nhà văn/);expect(calls[1].sys).not.toContain('Bạn là nhà văn');expect(calls[1].sys).toContain('như một độc giả tiểu thuyết');expect(calls[1].t).toContain('BẢN DỊCH NHÁP');
 });
 for(const w of [320,390,768,1360])test(`Convert ${w}px: không tràn ngang, trang đọc dùng được`,async({page})=>{
  await page.setViewportSize({width:w,height:844});await open(page);await expect(page.locator('.cv-0')).toBeVisible();expect(await over(page)).toBeLessThanOrEqual(0);

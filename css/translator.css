@@ -161,7 +161,7 @@
 @media(prefers-reduced-motion:reduce){.ktr-dr[open]{animation:none}}
 @media(max-width:350px){.ktr-h h1{font-size:16.5px}.ktr-nm{display:none}.ktr-nav button{gap:4px;padding-right:4px}.ktr-nav i{width:24px;background:none!important}}
 
-/* Dịch lại truyện convert: ba bước (js/convert.js) */
+/* Sửa văn phong truyện convert: ba bước (js/convert.js) */
 .ktr-cv{border:1px solid color-mix(in srgb,var(--ac) 34%,var(--bd));border-radius:18px;background:var(--s1);overflow:hidden}.ktr-cv.over{border-color:var(--ac);background:var(--pick)}
 .ktr-cv ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none}
 .ktr-cv li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-content:space-between;padding:16px 18px}.ktr-cv li+li{border-left:1px solid var(--bd)}.ktr-cv li.now{background:color-mix(in srgb,var(--ac) 9%,transparent)}
