@@ -15,14 +15,14 @@ Văn phong: ${o.tone}
 ${o.gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + o.gl.slice(0, 300).map(([a, b]) => a + " = " + b).join("\n") + "\n" : ""}
 TRẢ VỀ duy nhất một mảng JSON, theo thứ tự đọc, không giải thích:
 [{"box_2d":[ymin,xmin,ymax,xmax],"text":"chữ gốc","vi":"bản dịch","color":"#rrggbb","font":"brush"}]
-box_2d là số nguyên từ 0 đến 1000 so với chiều cao và chiều rộng ảnh. color là màu ruột chữ, không phải màu viền. font là dáng chữ gốc, chọn một trong: brush (cọ, thư pháp), serif (có chân, chữ Minh, Tống), sans (nét đều), gothic (Gothic châu Âu), hand (viết tay). Không có chữ nào thì trả về [].`;
+box_2d là số nguyên từ 0 đến 1000 so với chiều cao và chiều rộng ảnh. color là màu ruột chữ, không phải màu viền. font là dáng chữ gốc, chọn một trong: brush (cọ, thư pháp), serif (có chân, chữ Minh, Tống), sans (nét đều), gothic (Gothic châu Âu), hand (viết tay rời nét), script (viết tay uốn lượn, nối nét), heavy (khối rất dày), round (tròn, dễ thương), tech (vuông vức, máy móc). Không có chữ nào thì trả về [].`;
 
   // w, h: cỡ ảnh đã gửi. Có model trả tọa độ theo điểm ảnh hoặc theo tỉ lệ 0 đến 1 thay vì 0 đến 1000
   function parse(text, w = 1000, h = 1000) {
     const t = String(text || "").replace(/```(?:json)?/gi, ""), a = t.indexOf("["), z = t.lastIndexOf("]"); let L = null;
     if (a >= 0) try { L = JSON.parse(t.slice(a, z + 1)) } catch (e) { }
     if (!Array.isArray(L)) { L = []; for (const m of t.matchAll(/\{[^{}]*\}/g)) try { L.push(JSON.parse(m[0])) } catch (e) { } if (!L.length) { if (/\[\s*\]/.test(t)) return []; throw Object.assign(new Error("AI trả về sai mẫu"), { bad: true }) } } // bị cắt giữa chừng: lấy các khối còn nguyên
-    const str = v => typeof v === "string" ? v.replace(/\r/g, "").replace(/[ \t]+/g, " ").trim() : "", R = L.filter(x => x && typeof x === "object").map(x => { const b = x.box_2d || x.box || x.bbox; return { b: Array.isArray(b) && b.length === 4 ? b.map(Number) : [], src: str(x.text ?? x.src).slice(0, 2000), vi: str(x.vi ?? x.translation).slice(0, 2000), color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color.toLowerCase() : "", font: ["brush", "serif", "sans", "gothic", "hand"].includes(x.font) ? x.font : "" } }).filter(x => x.vi && x.b.length === 4 && x.b.every(Number.isFinite));
+    const str = v => typeof v === "string" ? v.replace(/\r/g, "").replace(/[ \t]+/g, " ").trim() : "", R = L.filter(x => x && typeof x === "object").map(x => { const b = x.box_2d || x.box || x.bbox; return { b: Array.isArray(b) && b.length === 4 ? b.map(Number) : [], src: str(x.text ?? x.src).slice(0, 2000), vi: str(x.vi ?? x.translation).slice(0, 2000), color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color.toLowerCase() : "", font: ["brush", "serif", "sans", "gothic", "hand", "script", "heavy", "round", "tech"].includes(x.font) ? x.font : "" } }).filter(x => x.vi && x.b.length === 4 && x.b.every(Number.isFinite));
     const top = Math.max(0, ...R.flatMap(x => x.b)), S = top <= 1 ? [1, 1] : top <= 1000 ? [1000, 1000] : [h, w], out = [];
     for (const { b, ...x } of R) {
       let [y0, x0, y1, x1] = b.map((v, i) => Math.max(0, Math.min(1, v / S[i & 1]))); if (x0 > x1) [x0, x1] = [x1, x0]; if (y0 > y1) [y0, y1] = [y1, y0];
