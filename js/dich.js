@@ -104,10 +104,11 @@ async function callOne(p, prompt, o = {}) {
 async function requestTranslation(p, prompt, o) {
   LASTU = null;
   let finished = false;
+  const pics = o.images || []; // [{ type, data }], data là base64
   const sys = o.sys || "", stream = !!o.onDelta, xk = p.type + "|" + p.model, extra = !NOX.has(xk); let url, headers = { "Content-Type": "application/json" }, body, pick, dpick, hasX = false;
   if (p.type === "gemini") {
     url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`; headers["x-goog-api-key"] = p.key;
-    body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } }; if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+    body = { contents: [{ role: "user", parts: [...pics.map(x => ({ inlineData: { mimeType: x.type, data: x.data } })), { text: prompt }] }], generationConfig: { temperature: 0.4 } }; if (sys) body.systemInstruction = { parts: [{ text: sys }] };
     if (o.urlContext) body.tools = [{ url_context: {} }];
     if (extra && /2\.5-flash/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingBudget: 0 }; hasX = true } else if (extra && /gemini-3/.test(p.model)) { body.generationConfig.thinkingConfig = { thinkingLevel: "low" }; hasX = true }
     pick = dpick = j => {
@@ -131,12 +132,12 @@ async function requestTranslation(p, prompt, o) {
     };
   } else if (p.type === "anthropic") {
     url = "https://api.anthropic.com/v1/messages"; Object.assign(headers, { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" });
-    body = { model: p.model, max_tokens: 12000, messages: [{ role: "user", content: prompt }] }; if (sys) body.system = sys; if (stream) body.stream = true;
+    body = { model: p.model, max_tokens: 12000, messages: [{ role: "user", content: pics.length ? [...pics.map(x => ({ type: "image", source: { type: "base64", media_type: x.type, data: x.data } })), { type: "text", text: prompt }] : prompt }] }; if (sys) body.system = sys; if (stream) body.stream = true;
     pick = j => (j.content || []).map(x => x.text || "").join(""); dpick = j => j.type === "content_block_delta" ? j.delta?.text || "" : "";
   } else {
     url = (p.type === "openai" ? "https://api.openai.com/v1" : p.type === "openrouter" ? "https://openrouter.ai/api/v1" : p.type === "groq" ? PV.groq.url : p.url) + "/chat/completions";
     if (p.key) headers.Authorization = "Bearer " + p.key; if (p.type === "openrouter") headers["X-Title"] = "Kenrori";
-    body = { model: p.model, messages: [...(sys ? [{ role: "system", content: sys }] : []), { role: "user", content: prompt }] }; if (p.type !== "openai") body.temperature = 0.4; if (stream) { body.stream = true; if (p.type === "openai" || p.type === "openrouter") body.stream_options = { include_usage: true } }
+    body = { model: p.model, messages: [...(sys ? [{ role: "system", content: sys }] : []), { role: "user", content: pics.length ? [...pics.map(x => ({ type: "image_url", image_url: { url: `data:${x.type};base64,${x.data}` } })), { type: "text", text: prompt }] : prompt }] }; if (p.type !== "openai") body.temperature = 0.4; if (stream) { body.stream = true; if (p.type === "openai" || p.type === "openrouter") body.stream_options = { include_usage: true } }
     if (extra && p.type === "openai" && /^(gpt-5|gpt-6|o\d)/.test(p.model)) { body.reasoning_effort = "low"; hasX = true }
     pick = j => j.choices?.[0]?.message?.content || ""; dpick = j => j.choices?.[0]?.delta?.content || "";
   }
@@ -780,7 +781,8 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
       const ol0 = b.querySelector(".tdxbl"), st0 = ol0 ? ol0.scrollTop : 0; // giữ chỗ đang cuộn trong danh sách chương
       const C = BK.chapters, sel = C.filter(c => c.on).length, done = C.filter(c => c.out).length;
       b.innerHTML = `<div class="tdxbh"><div><b>${esc(BK.title)}</b><small class="tdxl">${C.length} chương, ${C.reduce((a, c) => a + c.text.length, 0).toLocaleString("vi-VN")} ký tự. Đã dịch ${done}/${C.length}.</small>${(() => { const L = C.filter(c => c.on && (!c.out || (!tmOn()&&!c.edited)) && !c.manual); if (!L.length || ($("#kd_eng") && $("#kd_eng").value === "fast")) return ""; const k = [L.length, L.reduce((a, c) => a + c.text.length, 0), C.indexOf(L[0]), curModel(), $("#kd_rev").checked, $("#kd_src").value, $("#kd_genre").value, $("#kd_gl").value.length, TM.size].join("|"); if (bkEM.k !== k) { const e = estOf(L.map(c => c.text).join("\n\n")); bkEM = { k, v: `<small class="tdxl tdxbe">Dịch ${L.length} chương chưa dịch: khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} nhận về. ${costLine(e, "")}</small>` } } return bkEM.v })()}</div>
-<span class="tdxa">${C[CUR]?.manual && !BATCH ? '<button type="button" class="btn" data-b="manual">Xác nhận đã dịch</button>' : ""}<button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button><button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf", BK.pics ? "epub" : "txt")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng tệp</button></span></div>
+<span class="tdxa">${C[CUR]?.manual && !BATCH ? '<button type="button" class="btn" data-b="manual">Xác nhận đã dịch</button>' : ""}<button type="button" class="btn" data-b="all">${sel === C.length ? "Bỏ chọn hết" : "Chọn hết"}</button>${!BATCH && C.some(c => !c.tt && /\p{L}/u.test(c.t)) && $("#kd_eng")?.value !== "fast" ? '<button type="button" class="btn" data-b="tt">Dịch tên chương</button>' : ""}<button type="button" class="btn pri" data-b="go"${sel ? "" : " disabled"}>Dịch ${sel} chương đã chọn</button><span class="tdxdl">${FMTSEL("kd_bkf", BK.pics ? "epub" : "txt")}<button type="button" class="btn" data-b="dl"${done ? "" : " disabled"}>Tải bản dịch</button></span><button type="button" class="btn" data-b="x">Đóng tệp</button></span></div>
+${C[CUR] ? `<label class="tdxtn"><span>Tên chương</span><input id="kd_tn" maxlength="200" value="${esc(C[CUR].tt || "")}" placeholder="${esc(C[CUR].t)}"${BATCH ? " disabled" : ""}></label>` : ""}
 <ol class="tdxbl">${C.map((c, i) => `<li class="${i === CUR ? "on" : ""}${c.out ? " ok" : ""}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(c.t)}"${c.on ? " checked" : ""}><button type="button" class="tdxbt" data-v="${i}" title="Xem chương này">${esc(c.tt || c.t)}${c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""}</button><small class="tdxl">${c.text.length.toLocaleString("vi-VN")} ký tự${c.im ? `, ${c.im.length} ảnh` : ""}</small><span class="tdxbs">${c.manual ? `Cần dịch thủ công · ${esc(c.manual)}` : c.out ? "Đã dịch" : ""}</span></li>`).join("")}</ol>`;
       if (picEl.dataset.id !== (BK.pics?.id || "")) picReset(); if (BK.pics) b.insertBefore(picEl, b.querySelector(".tdxbl"));
       const ol = b.querySelector(".tdxbl"); if (ol) { ol.scrollTop = st0; const cur = BATCH && ol.querySelector("li.on"); if (cur && (cur.offsetTop < ol.scrollTop || cur.offsetTop + cur.offsetHeight > ol.scrollTop + ol.clientHeight)) ol.scrollTop = cur.offsetTop - ol.clientHeight / 3 } };
@@ -809,18 +811,45 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
     ["dragover", "dragenter"].forEach(ev => inp.addEventListener(ev, e => { if ([...(e.dataTransfer.types || [])].includes("Files")) { e.preventDefault(); inp.classList.add("tdxdrop") } }));
     ["dragleave", "drop"].forEach(ev => inp.addEventListener(ev, () => inp.classList.remove("tdxdrop")));
     inp.addEventListener("drop", e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); if (/\.(txt|epub|docx)$/i.test(f.name)) loadFile(f); else prog("Chỉ nhận file .txt, .epub, .docx.") });
+    /* File chuyển từ PDF hay dính nhiều lời thoại vào một đoạn, cắt đôi câu, lọt số trang: dọn trước khi dịch để AI nhận ra ai đang nói.
+       Chỉ chạy với file hỏng rõ ràng (js/doan-van.js). Ảnh được cắm mốc vào giữa các đoạn nên dọn xong vẫn đúng chỗ. */
+    const tidyBook = async L => {
+      try { if (!window.KDOAN) await needJs("doan-van.js") } catch (e) { return null }
+      const r = KDOAN.tidy(L.map(c => { const P = paras(c.text), o = []; for (let i = 0; i <= P.length; i++) { (c.im || []).forEach(m => { if (Math.min(m.p, P.length) === i) o.push("\u0000img" + m.i) }); if (i < P.length) o.push(P[i]) } return o }));
+      if (!r.broken || !(r.split || r.join || r.pages)) return null;
+      return { note: [r.split && `tách ${r.split.toLocaleString("vi-VN")} lượt thoại dính nhau`, r.join && `nối ${r.join.toLocaleString("vi-VN")} chỗ bị cắt giữa câu`, r.pages && `bỏ ${r.pages} số trang lọt vào truyện`].filter(Boolean).join(", "),
+        chapters: L.map((c, n) => { const T = [], im = []; r.chapters[n].forEach(x => { if (x.startsWith("\u0000img")) im.push({ i: +x.slice(4), p: T.length }); else if (x) T.push(x) }); return c.im ? { ...c, text: T.join("\n\n"), np: T.length, im } : { ...c, text: T.join("\n\n") } }) };
+    };
     async function loadFile(f) { if (BATCH) { prog("Đang dịch hàng loạt, hãy dừng trước."); return } const m = $("#kd_fm"); m.textContent = "Đang đọc " + f.name + "...";
       try { const r = await readBook(f); if (!r.chapters.length) throw new Error("Không thấy chữ nào trong file"); let note = "";
         if (PJ && BK) { if (!await pjNew(r.title || "Bộ mới", { st: keepSt() })) { m.textContent = ""; return } note = ` Đã tạo dự án mới "${r.title || "Bộ mới"}" cho bộ này, dự án cũ cùng bảng tên vẫn giữ nguyên.` } else if (PJ) pjAutoName(r.title);
-        BK = { title: r.title, chapters: r.chapters.map(c => ({ ...c, on: true })) }; CUR = -1; let pn = "";
+        const td = await tidyBook(r.chapters); BK = { title: r.title, chapters: (td?.chapters || r.chapters).map(c => ({ ...c, on: true })) }; CUR = -1; let pn = "";
         if (r.images?.length) { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); BK.pics = { id, n: r.images.length, gal: r.gal, cover: r.cover, author: r.author }; PIC = { id, L: r.images }; pn = ` Giữ ${r.images.length} ảnh minh họa.`; if (!await picPut(id, r.images)) pn += window.K26?.cafe ? " Đóng trang là mất ảnh, hãy tải .epub trước." : " Máy không đủ chỗ cất ảnh, hãy tải .epub trước khi đóng trang." }
-        bkDraw(); view(0); m.textContent = `Đã chia ${r.chapters.length} chương.${pn} Bấm tên chương để xem, kiểm tra cách chia trước khi dịch.${note}` }
+        bkDraw(); view(0); m.textContent = `Đã chia ${r.chapters.length} chương.${pn} Bấm tên chương để xem, kiểm tra cách chia trước khi dịch.${note}`;
+        if (td) { const p = document.createElement("span"), b = document.createElement("button"), bk = BK; p.className = "tdxtd"; p.textContent = `Đã dọn ngắt đoạn: ${td.note}. `; b.type = "button"; b.className = "lnk"; b.textContent = "Trả lại cách ngắt gốc"; p.append(b); m.append(p);
+          b.onclick = () => { if (BK !== bk) return p.remove(); if (BATCH || !$("#kd_stop").hidden || BK.chapters.some(c => c.out || c.manualDraft)) return prog("Đã dịch rồi thì không đổi cách ngắt đoạn được nữa. Muốn đổi, hãy nhập lại file."); BK.chapters = BK.chapters.map((c, i) => ({ ...r.chapters[i], tt: c.tt, on: c.on })); view(Math.max(0, CUR)); p.textContent = "Đã trả lại cách ngắt đoạn gốc." } } }
       catch (x) { m.textContent = "Không đọc được file: " + x.message } }
-    const tTitles = async L => { // dịch tên các chương một lần, giữ đúng số dòng
+    /* Dịch tên chương theo nhóm 40 tên. Tên nào thiếu, sai số chương hoặc còn nguyên văn thì hỏi lại một lần.
+       Tên riêng (Morioh, Tsukumojuku) dịch ra vẫn y nguyên: hỏi lại mà AI vẫn giữ thì nhận. Trả về số tên chưa dịch được. */
+    const tNum = t => +(/^(?:chapter|chap\.?|ch\.?|chương|episode|ep\.?|第)\s*(\d+)|^(\d+)\s*(?:[.:：、\-–—]|$)/iu.exec(String(t).normalize("NFKC").trim())?.slice(1).find(Boolean) ?? NaN);
+    const tName = t => t.replace(/^(?:chapter|chap\.?|ch\.?|chương|episode|ep\.?|第)\s*\d+(?:\.\d+)?\s*[話章]?\s*[:：.、\-–—]?\s*/iu, "").trim();
+    const tGood = (src, t, last) => {
+      if (!t || t.length > 200 || CJK.test(t.replace(/[(（][^)）]*[)）]/g, "")) || /^(?:chapter|episode)\b/i.test(t)) return false; const a = tNum(src), b = tNum(t); if (a === a && b === b && a !== b) return false;
+      const x = tName(src.trim()); if (!/\p{L}/u.test(x) || tName(t).toLowerCase() !== x.toLowerCase()) return true;
+      return last && !/^(?:prologue|epilogue|afterword|foreword|preface|introduction|interlude|intermission|illustrations?|contents|part|volume|the|an?|of)\b/i.test(x);
+    };
+    const tTitles = async L => {
       const src = $("#kd_src").value === "auto" ? detect(L.map(c => c.text.slice(0, 300)).join("\n")) : $("#kd_src").value;
-      const r = await ai(L.map((c, i) => `${i + 1}. ${c.t}`).join("\n"), { sys: sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: false, hon: $("#kd_hon").value, style: "" }) + (qa?.prompt()||"") + "\n\nViệc lần này: dịch DANH SÁCH TÊN CHƯƠNG. Giữ nguyên số thứ tự ở đầu mỗi dòng, mỗi dòng một tên, không thêm gì khác." });
-      const M = {}; String(r).split("\n").forEach(l => { const m = /^\s*(\d+)[.)]\s*(.+)$/.exec(l); if (m) M[+m[1]] = m[2].trim() }); L.forEach((c, i) => { if (M[i + 1]) c.tt = M[i + 1] }) };
+      const sys = sysOf({ src, genre: $("#kd_genre").value, gl: $("#kd_gl").value, dash: false, hon: $("#kd_hon").value, style: "" }) + (qa?.prompt()||"") + "\n\nViệc lần này: dịch DANH SÁCH TÊN CHƯƠNG. Giữ nguyên số thứ tự ở đầu mỗi dòng, mỗi dòng một tên, không thêm gì khác. Chapter 28 → Chương 28, 第3話 → Chương 3, Prologue → Mở đầu, Epilogue → Vĩ thanh, Afterword → Lời bạt, Interlude → Giữa chương.";
+      const ask = async (B, last) => { const r = await ai(B.map((c, i) => `${i + 1}. ${c.t.replace(/\s+/g, " ")}`).join("\n"), { sys: sys + (last ? " Các tên này lần trước bị bỏ sót hoặc trả về nguyên văn. Phần nào là tên riêng của người, địa danh, chiêu thức thì giữ nguyên, mọi từ còn lại phải dịch." : "") }); addU();
+        const M = {}; String(r).split("\n").forEach(l => { const m = /^\s*\**(\d+)[.):]\s*(.+)$/.exec(l); if (m && !(+m[1] in M)) M[+m[1]] = m[2].replace(/\*\*/g, "").trim() });
+        B.forEach((c, i) => { if (!c.tt && tGood(c.t, M[i + 1], last)) c.tt = M[i + 1] }) };
+      for (let i = 0; i < L.length && !STOP; i += 40) { const B = L.slice(i, i + 40); if (L.length > 40) prog(`Đang dịch tên chương ${i + 1} đến ${i + B.length}/${L.length}...`); await ask(B); const R = B.filter(c => !c.tt); if (R.length && !STOP) await ask(R, true); bkDraw() }
+      return L.filter(c => !c.tt).length;
+    };
     const plain = c => `${c.tt || c.t}\n\n${c.out}`;
+    $("#kd_bk").addEventListener("change", e => { if (e.target.id !== "kd_tn" || !BK?.chapters[CUR] || BATCH) return; const c = BK.chapters[CUR], v = e.target.value.replace(/\s+/g, " ").trim(); if (v) c.tt = v; else delete c.tt;
+      const b = $(`#kd_bk [data-v="${CUR}"]`); if (b) b.innerHTML = esc(c.tt || c.t) + (c.tt && c.tt !== c.t ? ` <small>${esc(c.t)}</small>` : ""); studio?.sync(); keepW() }); // không vẽ lại cả khung, kẻo nút vừa bấm bị thay mất
     $("#kd_bk").addEventListener("click", async e => { const v = e.target.closest("[data-v]"), b = e.target.closest("[data-b]"), ck = e.target.closest("[data-c]");
       if (ck) { BK.chapters[+ck.dataset.c].on = ck.checked; bkDraw(); return }
       if (BATCH && !(b && b.dataset.b === "x")) { prog("Đang dịch hàng loạt. Bấm Dừng trước nếu muốn làm việc khác."); return }
@@ -836,6 +865,9 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
         prog("Đã lưu bản dịch thủ công.");
         return;
       }
+      if (k === "tt") { // chỉ dịch tên, dùng khi nội dung đã dịch mà tên còn sót
+        if (!$("#kd_stop").hidden) return; if (!admin && !myProv()) { prog("Cần khóa AI để dịch."); studio?.needKey(); return } STOP = false; busy(true); USED = { i: 0, o: 0, k: 0 }; prog("Đang dịch tên các chương...");
+        try { const n = await tTitles(C.filter(c => !c.tt)); prog((STOP ? "Đã dừng." : n ? `Còn ${n} tên chưa dịch được. Bấm vào chương rồi sửa ở ô Tên chương.` : "Đã dịch xong tên các chương.") + usedTxt()) } catch (x) { prog("Chưa dịch được tên chương: " + x.message) } finally { busy(false); bkDraw() } return }
       if (k === "all") { const on = C.some(c => !c.on); C.forEach(c => c.on = on); bkDraw(); return }
       if (k === "dl") { const f = $("#kd_bkf").value; LS.set("kd_fmt", f); exportAs(f, BK.title, C.flatMap((c, i) => c.out ? [{ t: c.tt || c.t, text: c.out, k: i, np: c.np, im: c.im }] : []), BK.pics); return }
       if (k === "go") {
@@ -844,7 +876,7 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
         const eng = $("#kd_eng") && $("#kd_eng").value === "fast";
         if (!eng && L.length > 15) { const e = estOf(L.map(c => c.text).join("\n\n")); e.n = L.reduce((a, c) => a + chunks(c.text).length, 0); if (!confirm(`Dịch ${L.length} chương: ước tính khoảng ${fmtTok(e.i)} token gửi đi, ${fmtTok(e.o)} token nhận về, tức khoảng ${e.n * ($("#kd_rev").checked ? 2 : 1)} lượt gọi AI. ${costLine(e, "Chi phí: ").replace(/<[^>]+>/g, "")}\nGói Gemini miễn phí có giới hạn lượt mỗi ngày, hết lượt thì web dừng và giữ lại các chương đã dịch. Tiếp tục?`)) return }
         if(L.some(c=>c.out)&&!confirm("Dịch lại chương đã chọn? Giữ nguyên chương đã sửa tay."))return;
-        qa?.reset(); let manual = 0;
+        qa?.reset(); let manual = 0, noT = 0;
         STOP = false; BATCH = "0/" + L.length; USED = { i: 0, o: 0, k: 0 };
         try { if (!eng && L.some(c => !c.tt)) { prog("Đang dịch tên các chương..."); try { await tTitles(L.filter(c => !c.tt)) } catch (x) { if (x.st === 0) throw x } }
           for (let n = 0; n < L.length; n++) { if (STOP) break; const c = L[n], i = C.indexOf(c); CUR = i; BATCH = `${n + 1}/${L.length}`; PBN = n; PBT = L.length; inp.value = c.text; out.value = ""; cnt(); bkDraw();
@@ -860,7 +892,8 @@ ${L.map(c => `<section class="ch"><h2>${X(c.t)}</h2>${c.text.split(/\n+/).map(x 
             }
             bkDraw();
           }
-          prog((STOP ? `Đã dừng. Đã dịch ${C.filter(c => c.out).length}/${C.length} chương.` : `Xong ${L.length - manual} chương, ${manual} chương cần dịch thủ công. Bấm "Tải bản dịch" để lưu về máy.`) + usedTxt());
+          if (!eng && !STOP) { const Z = L.filter(c => !c.tt); if (Z.length) { prog("Đang dịch bù các tên chương còn thiếu..."); try { noT = await tTitles(Z) } catch (x) { noT = Z.filter(c => !c.tt).length } } } // lúc đầu AI bận nên sót
+          prog((STOP ? `Đã dừng. Đã dịch ${C.filter(c => c.out).length}/${C.length} chương.` : `Xong ${L.length - manual} chương, ${manual} chương cần dịch thủ công. Bấm "Tải bản dịch" để lưu về máy.${noT ? ` Còn ${noT} tên chương chưa dịch, bấm vào chương rồi sửa ở ô Tên chương.` : ""}`) + usedTxt());
         } catch (x) { prog(`Dừng ở chương ${BATCH}: ${x.message}. Các chương đã dịch vẫn còn, bấm Dịch lại để làm tiếp.`) } finally { BATCH = ""; PBN = 0; PBT = 1; pbar(null); bkDraw() }
       } });
     /* Soát chính tả: bộ soát trên máy (nhanh, miễn phí) + soát thêm bằng AI */
@@ -1046,6 +1079,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxd{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxd summary{cursor:pointer;font-weight:700}
 .tdxf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.tdxf label.btn{cursor:pointer}
 .tdxbk{background:var(--s1);border-radius:12px;padding:12px 14px}.tdxbh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.tdxbh>div{display:flex;flex-direction:column}.tdxbh .tdxa{margin-left:auto}
+.tdxtn{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:12px;font-weight:700}.tdxtn input{width:100%;min-height:44px;margin:0}.tdxtd{display:block;margin-top:4px}.tdxtd .lnk{min-height:32px;padding:0 4px;cursor:pointer}
 .tdxpic{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}.tdxpic summary{min-height:32px;cursor:pointer;font-weight:700}.tdxpic summary small{color:var(--mu);font-weight:400}.tdxpic p{margin:4px 0 8px}.tdxpic p:empty{display:none}
 .tdxpic ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:0;padding:0;list-style:none;max-height:300px;overflow:auto}.tdxpic li>*{position:relative;display:block;width:100%;aspect-ratio:3/4;margin:0;padding:0;border:1px solid var(--bd);border-radius:9px;overflow:hidden;background:var(--bg)}.tdxpic button{cursor:pointer}.tdxpic button:is(:hover,:focus-visible){border-color:var(--ac);outline:2px solid var(--ac)}.tdxpic img{width:100%;height:100%;object-fit:contain}.tdxpic li small{position:absolute;inset:auto 0 0;padding:2px;background:var(--ac);color:var(--aci);font-size:.72rem;text-align:center}
 .tdxbl{list-style:none;margin:10px 0 0;padding:0;max-height:280px;overflow:auto;position:relative;display:flex;flex-direction:column;gap:2px}
@@ -1075,5 +1109,7 @@ Tối đa 40 dòng, tên quan trọng trước. Chỉ trả về các dòng, kh�
 .tdxpjx{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed var(--bd)}.tdxpjx label.btn{cursor:pointer}.tdxpjx .btn{background:var(--bg);border:1px solid var(--line,rgba(127,127,127,.3))}.tdxpjx .btn.warn{border-color:#e5484d;color:#e5484d}#kd_pjmsg:empty{display:none}
 @media(max-width:760px){.tdxkb{display:none}.tdxk{grid-template-columns:minmax(0,1fr)!important}.tdx select,.tdx input:not([type=checkbox]){max-width:100%}.tdxg{grid-template-columns:1fr}.tdxc textarea{min-height:200px}.tdxk{grid-template-columns:1fr}.tdxo label{flex:1 1 140px}.tdxo select{min-width:0;width:100%}}`;
   document.head.appendChild(css);
-  window.KDICH = { mount, sysOf, callOne, PV, howHtml, rvSys, rvRun, rvQuick, wdiff, RVL, rvMount, myKey };
+  window.KDICH = { mount, sysOf, callOne, PV, howHtml, rvSys, rvRun, rvQuick, wdiff, RVL, rvMount, myKey,
+    // Bảng tên và thể loại của dự án đang mở, cho công cụ Chèn chữ vào ảnh
+    context: () => { const J = (k, d) => { try { return JSON.parse(LS.get(k) || "") || d } catch (e) { return d } }, s = J("kd_set", {}), a = J("kd_pjs", []), p = Array.isArray(a) && a.find(x => x?.id === LS.get("kd_pj")); return { name: p?.name || "", gl: glOf(LS.get("kd_gl")), tone: (TRG[s.genre] || TRG.auto)[1] } } };
 })();
