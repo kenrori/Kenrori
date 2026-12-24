@@ -26,3 +26,7 @@ Mỗi phông có hai tệp: `latin` và `vi` (chữ có dấu tiếng Việt). L
 | `playball` | Copyright 2011 The Playball Project Authors (https://github.com/googlefonts/play-ball) |
 | `lalezar` | Copyright 2015 The Lalezar Project Authors (https://github.com/BornaIz/Lalezar) |
 | `chakra-petch` | Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) |
+| `protest-revolution` | Copyright 2020 The Protest Project Authors (https://github.com/octaviopardo/Protest) |
+| `sedgwick-ave-display` | Copyright 2017 The Sedgwick Ave Project Authors (https://github.com/googlefonts/sedgwickave) |
+| `splash` | Copyright 2017-2021 The Splash Project Authors (https://github.com/googlefonts/splash) |
+| `noto-serif-display` | Copyright 2016 Google Inc. All Rights Reserved. |
