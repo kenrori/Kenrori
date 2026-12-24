@@ -181,7 +181,11 @@ details.ms>summary::-webkit-details-marker{display:none}
 #t_set{background:var(--s1);border-radius:8px;padding:12px 16px;margin:16px 0}
 #t_set>summary{cursor:pointer;font-weight:600}
 #t_set input,#t_set select,#t_set textarea{background:var(--bg)}
-#pv_list .li{background:var(--bg)}#pv_list .li input{width:auto;margin:0}.pvs{font-size:.8rem;color:var(--mu);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvs.ok{color:var(--ok)}.pvs.err{color:var(--err)}
+/* Mỗi dịch vụ AI là một thẻ: tên, kết quả (hiện đủ chữ, không cắt), rồi hàng nút tự xuống dòng. Trước đây xếp một hàng nên trên điện thoại tên và kết quả bị bóp mất. */
+#pv_list{gap:10px}#pv_list .li{flex-wrap:wrap;gap:10px 8px;padding:14px;border-radius:10px}#pv_list .li input{width:auto;margin:0}#pv_list .li [data-pon]{flex:none;width:22px;height:22px}
+#pv_list .li .lt{flex:1 1 calc(100% - 34px);white-space:normal;overflow-wrap:anywhere;font-weight:600;line-height:1.45}#pv_list .li .lt em{display:block;font-weight:400;font-size:.85rem}
+#pv_list .li button{min-height:40px;padding-inline:11px;white-space:nowrap}#pv_list .li:only-child [data-pm]{display:none}
+.pvs{flex:1 0 100%;display:flex;gap:8px;font-size:.88rem;line-height:1.5;color:var(--mu);overflow-wrap:anywhere;min-width:0}.pvs:empty{display:none}.pvs.ok{color:var(--ok)}.pvs.err{color:var(--err)}.pvs select{width:100%;margin:0}#pv_list .pvs input{flex:1;width:100%;min-width:0}.pvs button{flex:none}
 .pvadd{margin-top:10px}
 .insw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.insw button{margin:0}.insw small{font-size:.8rem}
 .pvt figure{margin:1.2em 0;text-align:center}.pvt figure img{max-width:100%;max-height:70vh;border-radius:6px}.pvt figcaption{color:var(--mu);font-size:.85rem;margin-top:4px}
@@ -693,7 +697,7 @@ body.insr #ws_one .wstb::before{content:"Công cụ cho danh sách chương";fle
 #aiw[hidden]{display:none}
 .aiwb{background:var(--bg);color:var(--tx);border-radius:16px;width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:22px 24px;box-shadow:0 20px 60px #0005}
 .aiwh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px}.aiwh h3{margin:0;font-size:1.3rem}.aiwh .mu{margin:4px 0 0}.aiwh button{margin:0;flex:none}
-body.aiwo{overflow:hidden}
+body.aiwo{overflow:hidden}body.aiwo #log{z-index:96} /* dòng báo phải nằm trên hộp, nếu không sẽ bị che */
 .aisum{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 4px;padding:12px 14px;border-radius:10px;background:var(--s1);font-size:.92rem}.aisum button{margin:0}
 #i_trsum+button[data-aiopen]{margin-top:8px}
 
