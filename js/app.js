@@ -704,7 +704,8 @@ function cdDraw() {
   m.innerHTML = `<section class="cdc" id="cd-giao-dien"><h2>Giao diện</h2>
 <div class="cdthm" role="radiogroup" aria-label="Bộ màu">${THEMES.map(([id, name, , , c]) => `<button type="button" role="radio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("")}</div>
 ${row("Hiệu năng thiết bị", "Lite giảm hiệu ứng và tải trước; không giảm chất lượng ảnh.", `<select id="cd_perf" aria-label="Hiệu năng thiết bị">${[["lite","Lite"],["balanced","Cân bằng"],["full","Đầy đủ"]].map(([v,l]) => `<option value="${v}"${(ls.get("mobilePerf") || "balanced") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`)}
-${cdSw("cd_rm", ls.get("rm") === "1", "Giảm hiệu ứng chuyển động", "Tắt các hiệu ứng động của khung, danh hiệu, ảnh chạy. Hợp với máy yếu hoặc người dễ chóng mặt.")}</section>
+${cdSw("cd_rm", ls.get("rm") === "1", "Giảm hiệu ứng chuyển động", "Tắt các hiệu ứng động của khung, danh hiệu, ảnh chạy. Hợp với máy yếu hoặc người dễ chóng mặt.")}
+${cdSw("cd_mua", ls.get("mua") !== "0", "Trang trí theo mùa", "Trang chủ có thêm cảnh vật vào dịp lễ như Giáng sinh. Trang đọc truyện không đổi.")}</section>
 <section class="cdc" id="cd-doc"><h2>Đọc truyện</h2><div class="cdpv"><p class="cdpvl">Xem trước</p><div class="rd novel ${RS.ff} ${RS.bg}" id="cdpr"><p>Gió đầu đông lùa qua khe cửa, mang theo mùi giấy cũ của thư viện. Cô gái khẽ lật trang, ánh đèn vàng hắt lên những dòng chữ đã phai màu.</p></div></div>
 ${row("Cỡ chữ", "", stp("fs", RS.fs, "px"))}${row("Giãn dòng", "", stp("lh", RS.lh, ""))}${row("Kiểu chữ", "", cdSeg("ff", [["lora", "Lora"], ["merri", "Merriweather"], ["sans", "Không chân"], ["serif", "Noto Serif"], ["bfort", "Beaufort"]], RS.ff))}
 ${row("Màu nền trang đọc", "Riêng cho khung đọc chương, không đổi màu cả web.", cdSeg("bg", [["", "Theo giao diện"], ["sepia", "Giấy cũ"], ["night", "Đen"]], RS.bg))}${row("Độ rộng khung đọc", "", cdSeg("w", [["n", "Hẹp"], ["m", "Vừa"], ["w", "Rộng"]], RS.w))}
@@ -746,6 +747,7 @@ function cdInit(sub) {
     if (map[t.id] && T) { T.set(map[t.id], t.checked); if (t.id === "cd_tts") { const sb = m.querySelector(".cdsub"); if (sb) sb.hidden = !t.checked } }
     else if (t.id === "cd_vo" && T) { T.set("voice", t.value); cdKeep() }
     else if (t.id === "cd_perf") { ls.set("mobilePerf", t.value); mobilePerfApply() }
+    else if (t.id === "cd_mua") muaSet(t.checked);
     else if (t.id === "cd_rm") { ls.set("rm", t.checked ? "1" : ""); root.classList.toggle("rm", t.checked) }
     else if (t.id === "cd_kk") { ls.set("kk_hide", t.checked ? "" : "1"); document.body.classList.toggle("kkoff", !t.checked); if (t.checked && !window.SEIRIN) loadJs("js/seirin.js").catch(() => {}) } });
   m.addEventListener("input", e => { const t = e.target, T = window.TTS; if (!T || !/^cd_(rate|pitch)$/.test(t.id)) return; const k = t.id.slice(3); T.set(k, +t.value); $("#" + t.id + "_v").textContent = (+t.value).toFixed(2).replace(/0$/, "").replace(".", ",") + (k === "rate" ? "x" : "") });
@@ -1254,6 +1256,7 @@ function route() {
   libInit();
   navBadge();
   if (document.querySelectorAll(".hs").length > 1) HT = setInterval(() => heroGo(1), 8000);
+  muaPaint();
 }
 $("#q").addEventListener("input", e => {
   // Trình duyệt tự điền email đã lưu vào ô tìm kiếm (khi trang có ô mật khẩu): người dùng không gõ thì bỏ qua
@@ -1302,6 +1305,20 @@ function thApply(id) {
 const thCur = () => ls.get("skin") || ls.get("theme") || "auto"; // "theme" cũ (light/dark) vẫn dùng được
 thApply(thCur()); root.classList.toggle("rm", ls.get("rm") === "1"); document.body.classList.toggle("kkoff", ls.get("kk_hide") === "1");
 $("#thm").innerHTML = THEMES.map(([id, name, , , c]) => `<button type="button" role="menuitemradio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("");
+/* Trang trí theo mùa: [mã, từ ngày, đến hết ngày, tên, lời chào của Seirin], ngày dạng tháng-ngày theo giờ máy người đọc. Phần vẽ nằm ở js/mua.js, chỉ tải khi đúng mùa.
+   Chủ web tắt bằng site.mua = false, người đọc tắt trong nút đổi giao diện hoặc trang Cài đặt. Xem thử ngoài mùa: thêm ?mua=giang-sinh vào địa chỉ. */
+const MUA_L = [["giang-sinh", "12-15", "12-26", "Giáng sinh", "Giáng sinh an lành nha"]];
+const muaNow = () => { const q = new URLSearchParams(location.search).get("mua"), t = MUA_L.find(x => x[0] === q); if (t) return t; if (DATA.site && DATA.site.mua === false) return null; const d = new Date(), k = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return MUA_L.find(x => k >= x[1] && k <= x[2]) || null };
+let muaP = null;
+function muaPaint() {
+  const m = muaNow(), on = !!m && ls.get("mua") !== "0", b = $("#thm [data-mua]"); if (b) { b.hidden = !m; b.setAttribute("aria-checked", on); if (m) b.querySelector("span").textContent = "Cảnh " + m[3] }
+  if (!on) return window.KMUA && KMUA.clear();
+  if (window.KMUA) return KMUA.paint(m[0]);
+  muaP ??= Promise.all([loadJs("js/mua.js"), new Promise(ok => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/mua.css" + (VER ? "?v=" + VER : ""); l.onload = ok; l.onerror = ok; document.head.appendChild(l) })]).then(() => muaPaint(), () => { muaP = null });
+}
+const muaSet = on => { ls.set("mua", on ? "" : "0"); muaPaint(); if ($("#cd_mua")) $("#cd_mua").checked = on };
+$("#thm").insertAdjacentHTML("beforeend", `<button type="button" role="menuitemcheckbox" class="thmua" data-mua hidden>${ic('<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>')}<span></span></button>`);
+$("#thm [data-mua]").addEventListener("click", e => { e.stopPropagation(); muaSet(ls.get("mua") === "0"); });
 const thOpen = o => { $("#thm").hidden = !o; $("#th").setAttribute("aria-expanded", o); if (o) ($("#thm [aria-checked=true]") || $("#thm button")).focus() };
 $("#th").onclick = e => { e.stopPropagation(); thOpen($("#thm").hidden) };
 $("#thm").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; const id = b.dataset.th; ls.set("skin", id); ls.set("theme", ""); thApply(id); thOpen(false); $("#th").focus() };
@@ -1350,7 +1367,7 @@ if (ls.get("kx")) loadExtras();
   DATA.site ??= {}; DATA.projects = (DATA.projects || []).filter(d => !d.hidden); applyTcap(); if (window.KG && KG.addFonts) KG.addFonts(DATA.site.fonts);
   if (sbOn()) { ls.set("kx", "1"); await loadExtras() } else ls.del("kx");
   gcInit(); renderSide(); renderAnn(); if (window.ST) ST.initBtn();
-  route();
+  route(); muaPaint();
   if (seiOn() && ls.get("kk_hide") !== "1") setTimeout(() => loadJs("js/seirin.js").catch(() => {}), 500); // Seirin, đã ẩn thì không tải gì
 })();
 
