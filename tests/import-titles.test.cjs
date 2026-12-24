@@ -36,3 +36,14 @@ test("Dừng sau nhóm hiện tại rồi tiếp tục",async()=>{
   await run();assert.equal(calls.length,1);assert.equal(list[12].t,"Chapter 40 Example");
   await run();assert.equal(calls[1].length,1);assert.equal(list[12].t,"Chương 40: Ví dụ");
 });
+test("Tên riêng dịch ra vẫn y nguyên: hỏi lại một lần rồi nhận, đổi Chapter thành Chương",async()=>{
+  const {list,calls,run}=setup(4,(items,n)=>JSON.stringify(items.map(({id,title})=>({id,title:title.replace(/^Chapter (\d+)/,n>1||id%2?"Chương $1":"Chapter $1").replace("The Box","Chiếc hộp")}))));
+  ["Chapter 1: Tsukumojuku (九十九十九)","Chapter 4: Morioh (杜王町)","Chapter 5: The Box (箱)","Chapter 6: The Enemy (敵)"].forEach((t,i)=>list[i].t=t);
+  await run();assert.deepEqual(calls.map(c=>c.length),[4,3]);
+  assert.deepEqual(list.map(x=>x.t),["Chương 1: Tsukumojuku (九十九十九)","Chương 4: Morioh (杜王町)","Chương 5: Chiếc hộp (箱)","Chapter 6: The Enemy (敵)"]);
+  assert.ok(!list[0].titleIssue&&list[0].titleDone);assert.ok(list[3].titleIssue);
+});
+test("Chữ Hán chưa dịch vẫn bị từ chối",async()=>{
+  const {list,run}=setup(1,items=>JSON.stringify(items));list[0].t="第3話 傷";
+  await run();assert.equal(list[0].t,"第3話 傷");assert.ok(list[0].titleIssue);
+});
