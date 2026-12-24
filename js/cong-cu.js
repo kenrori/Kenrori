@@ -2,6 +2,7 @@
    window.KTOOLS = { mount(el, id), leave(), send(id, files) }
    - Phóng to ảnh: giao diện và AI lấy từ kho Kenrori-Upscaler (KUpscaler.mount), trang này chỉ gắn vào.
    - Nén và đổi định dạng ảnh: viết ngay trong tệp này.
+   - Chèn chữ vào ảnh: js/chen-chu.js, chỉ tải khi mở. Ảnh trong bộ đang dịch được gửi qua window.KTPASS (js/dich.js).
    - Dịch truyện: trang riêng #dich (js/dich.js, js/translator.js), ở đây chỉ có ô giới thiệu và lối "Dịch tiếp".
    Thêm công cụ mới: thêm một mục vào T và một hàm mount trả về { open(files), dispose() }. */
 (() => {
@@ -13,7 +14,8 @@
   const IMG = "img/cong-cu/", SE = "img/seirin/seirin-";
   const T = [
     { id: "phong-anh", t: "Phóng to ảnh", icon: S.up, pick: "Chọn ảnh", art: `<span class="bc-a up" aria-hidden="true"><img src="${SE}idle.webp" alt="" width="362" height="362"><img src="${IMG}phong-truoc.webp" alt="" width="72" height="72"><i></i></span>`, mount: mUp },
-    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", icon: S.zip, pick: "Chọn ảnh", many: true, art: `<span class="bc-a zip" aria-hidden="true">${["PNG", "JPG", "WebP"].map(n => `<span><img src="${SE}happy.webp" alt="" width="362" height="362"><b>${n}</b></span>`).join("")}</span>`, mount: mZip }
+    { id: "nen-anh", t: "Nén và đổi định dạng ảnh", icon: S.zip, pick: "Chọn ảnh", many: true, art: `<span class="bc-a zip" aria-hidden="true">${["PNG", "JPG", "WebP"].map(n => `<span><img src="${SE}happy.webp" alt="" width="362" height="362"><b>${n}</b></span>`).join("")}</span>`, mount: mZip },
+    { id: "chen-chu", t: "Chèn chữ vào ảnh", icon: '<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>', pick: "Chọn ảnh", art: `<span class="bc-a pen" aria-hidden="true"><img src="${SE}reading.webp" alt="" width="362" height="362"><i lang="ja">星の図書館</i><b>Thư viện<br>tinh tú</b></span>`, mount: mPen }
   ];
   // Cuốn sách mở: trang gốc viết dọc như sách Nhật, trang dịch hiện dần từng câu (câu mẫu tự viết)
   const PAIR = [["雨が降っていた。", "Trời đang mưa."], ["アリスは傘を閉じて、<br>静かにドアを開けた。", "Alice gập ô lại, khẽ khàng mở cửa."], ["「ただいま」", "“Em về rồi đây.”"]];
@@ -37,7 +39,7 @@
 ${p ? `<p class="bc-go2"><b>${esc(p.name)}</b><span>${+p.d || 0}/${+p.t} chương</span><progress max="${+p.t}" value="${+p.d || 0}" aria-label="Tiến độ dịch"></progress></p>` : ""}<span class="btn pri" aria-hidden="true">${ic(I.play)}${p ? "Dịch tiếp" : "Bắt đầu dịch"}</span></div>
 <img class="bc-ki" src="${SE}typing.webp" alt="" width="362" height="362">
 <div class="bc-a tr" aria-hidden="true"><div lang="ja">${PAIR.map(x => `<span>${x[0]}</span>`).join("")}</div><div>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div>${FLY}</article>
-${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}"><i class="bc-k">${ic(x.icon)}</i>${x.t}</a></h2><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
+${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}"><i class="bc-k">${ic(x.icon)}</i>${x.t}</a></h2><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.id === "chen-chu" ? "chèn chữ" : x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
 <a class="bc-m" href="#tien-ich"><i class="bc-k">${ic(I.spark)}</i><b>Tiện ích</b>${ic('<path d="m9 6 6 6-6 6"/>')}</a>`;
       // Chọn hoặc thả ảnh ngay tại đây là vào thẳng công cụ, khỏi mở trang rồi mới chọn
       el.querySelectorAll("[data-id]").forEach(c => {
@@ -49,7 +51,7 @@ ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t">
     }
     document.title = `${t.t} | Kenrori`;
     el.innerHTML = `<header class="bc-h"><a class="bc-b" href="#cong-cu">${ic(I.prev)}Công cụ</a><h1>${t.t}</h1></header><div class="bc-w"></div>`;
-    const p = pass && pass.id === id ? pass.files : null; pass = null; t.mount(el.querySelector(".bc-w"), p, ++seq);
+    const k = window.KTPASS, p = pass && pass.id === id ? pass.files : null; pass = null; window.KTPASS = null; if (k?.id === id && k.book) { const b = el.querySelector(".bc-b"); b.href = "#dich"; b.lastChild.textContent = "Dịch truyện" } t.mount(el.querySelector(".bc-w"), p, ++seq, k?.id === id ? k.book : null);
   }
 
   /* ---------- Phóng to ảnh ---------- */
@@ -63,6 +65,13 @@ ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t">
     el.innerHTML = '<p class="empty">Đang mở công cụ phóng ảnh...</p>';
     try { await loadUp(); if (my !== seq) return; el.replaceChildren(); cur = KUpscaler.mount(el, { base: KUP, sendLabel: "Nén ảnh này cho nhẹ", onSend: (b, n) => send("nen-anh", [new File([b], n, { type: b.type })]) }); if (files?.[0]) cur.open(files[0]); const tool = cur; let was = false; watch = setInterval(() => { const on = !!tool.busy?.(); if (on !== was) { was = on; window.SEI?.task("anh", on ? "thinking" : "") } }, 400) }
     catch (e) { if (my !== seq) return; el.innerHTML = '<div class="bc-e"><b>Chưa mở được công cụ phóng ảnh</b><p>Có thể mạng đang chập chờn hoặc công cụ đang được cập nhật.</p><button type="button" class="btn">Thử lại</button></div>'; el.querySelector("button").onclick = () => mUp(el, files, my) }
+  }
+
+  /* ---------- Chèn chữ vào ảnh ---------- */
+  async function mPen(el, files, my, book) {
+    el.innerHTML = '<p class="empty">Đang mở công cụ chèn chữ...</p>';
+    try { if (!document.getElementById("kccss")) { const l = document.createElement("link"); l.id = "kccss"; l.rel = "stylesheet"; l.href = "css/chen-chu.css" + (VER ? "?v=" + VER : ""); await new Promise((ok, no) => { l.onload = ok; l.onerror = () => { l.remove(); no(new Error("css")) }; document.head.appendChild(l) }) } if (!window.KCHU) await loadJs("js/chen-chu.js"); if (my !== seq) return; el.replaceChildren(); cur = KCHU.mount(el, files, book, { send }) }
+    catch (e) { if (my !== seq) return; el.innerHTML = '<div class="bc-e"><b>Chưa mở được công cụ chèn chữ</b><p>Kiểm tra mạng rồi thử lại.</p><button type="button" class="btn">Thử lại</button></div>'; el.querySelector("button").onclick = () => mPen(el, files, my, book) }
   }
 
   /* ---------- Nén và đổi định dạng ảnh ---------- */
