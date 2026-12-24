@@ -37,13 +37,20 @@
 <path d="M0 192C180 180 380 190 600 182S980 160 1160 150s170 14 300 2 100-10 140-14V200H0z" fill="url(#mu-near)"/></svg>`;
   const hat = `<svg class="mu-hat" viewBox="0 0 48 40" aria-hidden="true"><path d="M8 29C10 14 20 4 33 6c7 1 11 7 11 14-4-4-7-4-9-2 2 4 3 7 3 11z" fill="#d92f3a"/><path d="M33 6c7 1 11 7 11 14-4-4-7-4-9-2-1-5-1-8-2-12z" fill="#b3202b"/><rect x="4" y="27" width="38" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="22" r="4.8" fill="#fff"/></svg>`;
 
-  /* ---------- Tuyết rơi trong banner: ba lớp xa, giữa, gần trôi bằng transform, card đồ họa tự lo nên không chạy JS mỗi khung hình.
-     Mỗi lớp lát từ một ô w x 3w và trôi đúng một ô rồi lặp lại, nhờ vậy không thấy chỗ nối. ---------- */
-  const flakes = [[200, 9, .7, 1.1, .4, 30], [260, 8, 1.2, 1.9, .5, 23], [340, 5, 2, 2.8, .6, 19]].map(([w, n, a, b, o, t], k) => {
-    const R = rnd(41 + k), h = w * 3, c = Array.from({ length: n }, (_, i) => { const r = a + R() * (b - a); return `<circle cx="${f1(4 + R() * (w - 8))}" cy="${f1(4 + (i + R() * .9) * (h - 8) / n)}" r="${f1(r)}"/>` }).join("");
-    return `<i style="--w:${w}px;--t:${t}s;background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" fill="#fff" fill-opacity="${o}">${c}</svg>`)}&quot;)"></i>`;
+  /* ---------- Tuyết rơi trên cả trang: ba lớp xa, giữa, gần trôi bằng transform, card đồ họa tự lo nên không chạy JS mỗi khung hình.
+     Mỗi lớp lát từ một ô w x h, trôi đúng một ô (x là phần trôi ngang: 0 hoặc w) rồi lặp lại, nhờ vậy không thấy chỗ nối.
+     Hai màu hạt: trắng cho nền tối, xanh nhạt cho nền sáng (css/mua.css chọn theo giao diện). ---------- */
+  const star = (x, y, r, a) => `<path transform="translate(${x} ${y}) rotate(${a})" d="${[0, 60, 120].map(d => { const p = (l, t) => { const q = (d + t) * Math.PI / 180; return f1(l * Math.cos(q)) + " " + f1(l * Math.sin(q)) }; return `M${p(-r, 0)}L${p(r, 0)}` + [1, -1].map(k => `M${p(k * r, 22)}L${p(k * r * .6, 0)}L${p(k * r, -22)}`).join("") }).join("")}" fill="none" stroke-width="1.1" stroke-linecap="round"/>`;
+  const flakes = [[240, 400, 0, 15, .8, 1.3, .38, 26, 0], [330, 560, 1, 21, 1.4, 2.1, .65, 25, 0], [640, 620, 0, 20, 2.2, 3.2, .75, 17, 3]].map(([w, h, x, n, a, b, o, t, st], k) => {
+    const R = rnd(41 + k), c = Array.from({ length: n }, (_, i) => { const r = a + R() * (b - a), X = f1(9 + R() * (w - 18)), Y = f1(9 + (i + R() * .9) * (h - 18) / n); return st && i % st === 1 ? star(X, Y, f1(r * 2.4), Math.floor(R() * 60)) : `<circle cx="${X}" cy="${Y}" r="${f1(r)}"/>` }).join("");
+    const img = col => `url(&quot;data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" fill="${col}" stroke="${col}" stroke-width="0" opacity="${o}">${c}</svg>`)}&quot;)`;
+    return `<i style="--w:${w}px;--h:${h}px;--x:${x * w}px;--t:${t}s;--d:${img("#fff")};--l:${img("#8d9be0")}"></i>`;
   }).join("");
   const snow = `<div class="mu-snow" aria-hidden="true"><div>${flakes}</div></div>`;
+  // Chỉ rơi ở các trang để xem và tìm truyện. Trang đọc (body.rdg, xem css), Gacha, Tu luyện, viết truyện, công cụ và cài đặt thì không, để khỏi vướng mắt
+  const PAGES = /^(home|novels?|webnovel|manga|the-loai|tac-gia|tim-kiem|library|fav|sang-tac|st|tg|blog|links|videos|tips|about|tien-ich|projects)?$/;
+  const where = () => { const s = document.querySelector(".mu-snow"), [a, b] = location.hash.slice(1).split("/"); if (s) s.hidden = !PAGES.test(a) || a === "blog" && !!b };
+  addEventListener("hashchange", where);
 
   /* ---------- Các mùa ---------- */
   const SCENE = { "giang-sinh": { land: pines, hat, fall: snow } };
@@ -52,7 +59,8 @@
   function paint(id) {
     const S = SCENE[id]; if (!S) return clear(); if (document.body.dataset.mua !== id) clear(); document.body.dataset.mua = id;
     document.querySelectorAll(".logo .lgw").forEach(l => { if (!l.querySelector(".mu-hat")) l.insertAdjacentHTML("beforeend", S.hat) });
-    const h = document.getElementById("hero"); if (h && !h.querySelector(".mu-land")) h.insertAdjacentHTML("beforeend", S.land + S.fall);
+    const h = document.getElementById("hero"); if (h && !h.querySelector(".mu-land")) h.insertAdjacentHTML("beforeend", S.land);
+    if (!document.querySelector(".mu-snow")) document.body.insertAdjacentHTML("beforeend", S.fall); where();
   }
   window.KMUA = { paint, clear };
 })();

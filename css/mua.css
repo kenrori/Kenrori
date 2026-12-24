@@ -2,13 +2,19 @@
 .lgw{position:relative}.mu-hat{position:absolute!important;width:74%!important;height:auto!important;right:-22%;top:-38%;transform:rotate(16deg);pointer-events:none}
 body.rdg .mu-hat{display:none}
 .mu-land{position:absolute;left:0;right:0;bottom:0;z-index:1;width:100%;height:178px;overflow:visible;pointer-events:none}
-.mu-snow{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.mu-snow div{position:absolute;inset:0 -12px;animation:muS 7s ease-in-out infinite alternate}@keyframes muS{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
-.mu-snow i{position:absolute;inset:calc(var(--w)*-3) 0 0 calc(var(--w)*-1);background-size:var(--w) calc(var(--w)*3);animation:muF var(--t) linear infinite;will-change:transform}@keyframes muF{to{transform:translate3d(var(--w),calc(var(--w)*3),0)}}
+/* Tuyết phủ cả màn hình, nằm trên nội dung nhưng dưới thanh trên, thanh dưới, Seirin và mọi hộp thoại; không nhận chạm.
+   Khi thanh trên có nền mờ thì cắt phần tuyết dưới hai thanh để máy khỏi phải làm mờ lại từng khung hình */
+.mu-snow{position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none}body.rdg .mu-snow,body.mrx .mu-snow{display:none}
+.mu-snow div{position:absolute;inset:0 -20px;animation:muS 8s ease-in-out infinite alternate}@keyframes muS{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+body:not(.clear) .mu-snow{top:var(--top)}body:not(.clear) .mu-snow div{top:calc(var(--top)*-1)}
+.mu-snow i{position:absolute;inset:calc(var(--h)*-1) 0 0 calc(var(--x)*-1);background-image:var(--d);background-size:var(--w) var(--h);animation:muF var(--t) linear infinite;will-change:transform}@keyframes muF{to{transform:translate3d(var(--x),var(--h),0)}}
+:root[data-theme=light] .mu-snow i{background-image:var(--l)}@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .mu-snow i{background-image:var(--l)}}
 /* đổi độ sáng theo nấc thay vì liên tục để máy yếu đỡ phải vẽ lại */
 .mu-b{animation:muB 3.2s var(--d,0s) steps(3) infinite}@keyframes muB{0%,100%{opacity:1}50%{opacity:.35}}
 /* chừa chỗ cho nền tuyết để hàng bìa nhỏ không bị che */
 body[data-mua] .hero .hn{bottom:44px}body[data-mua] .hero .hw{padding-bottom:128px}
-@media(max-width:700px){.mu-land{height:84px}body[data-mua] .hero .hn{bottom:86px}body[data-mua] .hero .hw{padding-bottom:148px}}
-:is(.rm,[data-mobile-perf=lite]) :is(.mu-b,.mu-snow div,.mu-snow i){animation:none!important}
-@media(prefers-reduced-motion:reduce){.mu-b,.mu-snow div,.mu-snow i{animation:none}}
+@media(max-width:760px){body.bnv .mu-snow{bottom:calc(60px + env(safe-area-inset-bottom))}body.bnv .mu-snow div{bottom:calc(-60px - env(safe-area-inset-bottom))}}
+@media(max-width:700px){.mu-land{height:52px}body[data-mua] .hero{--mub:max(62px,13vw + 12px)}body[data-mua] .hero .hn{bottom:var(--mub)}body[data-mua] .hero .hw{padding-bottom:calc(var(--mub) + 62px)}}
+/* Giảm chuyển động hoặc Lite: bỏ hẳn tuyết, vì chấm trắng đứng yên trên chữ trông như bụi */
+:is(.rm,[data-mobile-perf=lite]) .mu-b{animation:none}:is(.rm,[data-mobile-perf=lite]) .mu-snow{display:none}
+@media(prefers-reduced-motion:reduce){.mu-b{animation:none}.mu-snow{display:none}}

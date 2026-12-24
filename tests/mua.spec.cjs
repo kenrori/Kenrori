@@ -35,16 +35,30 @@ test("Chủ web tắt thì không ai thấy, xem thử bằng địa chỉ vẫn
 });
 
 test("Trang đọc chương không có trang trí, đi qua lại không bị nhân đôi",async({page})=>{
-  await open(page,{hash:"#novel/demo/0"});await page.waitForSelector("#rd p");await expect(page.locator(".mu-land,.mu-snow")).toHaveCount(0);
+  await open(page,{hash:"#novel/demo/0"});await page.waitForSelector("#rd p");await expect(page.locator(".mu-land")).toHaveCount(0);await expect(page.locator(".mu-snow")).toBeHidden();
   expect(await page.locator(".mu-hat").evaluateAll(L=>L.filter(x=>getComputedStyle(x).display!=="none").length)).toBe(0);
   for(let i=0;i<3;i++){await page.evaluate(()=>location.hash="#home");await expect(land(page)).toHaveCount(1);await page.evaluate(()=>location.hash="#novel/demo");await page.waitForFunction(()=>!document.querySelector("#hero"))}
   await page.evaluate(()=>location.hash="#home");await expect(land(page)).toHaveCount(1);await expect(page.locator(".mu-snow")).toHaveCount(1);await expect(page.locator(".mu-hat")).toHaveCount(2);expect(page.errs).toEqual([]);
 });
 
 const moving=page=>page.evaluate(async()=>{const y=()=>document.querySelector(".mu-snow i").getBoundingClientRect().y,a=y();await new Promise(o=>setTimeout(o,500));return y()>a});
-test("Tuyết rơi, còn khi giảm chuyển động hoặc chọn Lite thì đứng yên",async({page})=>{
-  await open(page);await expect(page.locator(".mu-snow")).toHaveCount(1);expect(await moving(page)).toBe(true);
-  for(const [k,v] of [["rm","1"],["mobilePerf","lite"]]){await page.evaluate(([k,v])=>{localStorage.removeItem("rm");localStorage.removeItem("mobilePerf");localStorage.setItem(k,v)},[k,v]);await page.reload();await expect(page.locator(".mu-snow")).toHaveCount(1);await page.waitForTimeout(200);expect(await moving(page),k).toBe(false)}
+const snow=p=>p.locator(".mu-snow");
+test("Tuyết rơi khắp trang chủ và trang truyện, không rơi ở chỗ đọc và làm việc",async({page})=>{
+  await open(page);await expect(snow(page)).toBeVisible();expect(await moving(page)).toBe(true);
+  const cover=()=>page.evaluate(()=>{const b=document.querySelector(".mu-snow").getBoundingClientRect(),n=document.querySelector("#bnav"),t=document.querySelector("#top").getBoundingClientRect();return {top:b.top<=t.bottom,bottom:b.bottom>=innerHeight-(n&&n.offsetHeight||0)-1,wide:b.width>=document.documentElement.clientWidth-1}});
+  const full={top:true,bottom:true,wide:true};expect(await cover()).toEqual(full);
+  await page.evaluate(()=>scrollTo(0,600));await page.waitForFunction(()=>!document.body.classList.contains("clear"));expect(await cover()).toEqual(full);
+  for(const [h,on] of [["#novel/demo",1],["#novel/demo/0",0],["#novels",1],["#cai-dat",0],["#cong-cu",0],["#gacha",0],["#home",1]]){await page.evaluate(h=>location.hash=h,h);if(on)await expect(snow(page),h).toBeVisible();else await expect(snow(page),h).toBeHidden()}
+  expect(page.errs).toEqual([]);
+});
+test("Giảm chuyển động hoặc chọn Lite thì không có tuyết, cảnh vẫn còn",async({page})=>{
+  await open(page);
+  for(const [k,v] of [["rm","1"],["mobilePerf","lite"]]){await page.evaluate(([k,v])=>{localStorage.removeItem("rm");localStorage.removeItem("mobilePerf");localStorage.setItem(k,v)},[k,v]);await page.reload();await expect(land(page)).toHaveCount(1);await expect(snow(page),k).toBeHidden()}
+});
+test("Điện thoại: cây thông không đè lên hàng bìa nhỏ",async({page})=>{
+  for(const w of [320,390,600]){await page.setViewportSize({width:w,height:844});await open(page);await expect(land(page)).toHaveCount(1);await page.waitForTimeout(200);
+    const r=await page.evaluate(()=>{const T=[...document.querySelectorAll(".mu-land path[fill='#ffd45e']")].map(x=>x.getBoundingClientRect().top),n=document.querySelector(".hn").getBoundingClientRect(),h=document.querySelector("#hero").getBoundingClientRect();return {gap:Math.min(...T)-n.bottom,tree:h.bottom-Math.min(...T)}});
+    expect(r.gap,`${w}px`).toBeGreaterThanOrEqual(0);if(w<=430)expect(r.tree).toBeLessThan(60)}
 });
 
 for(const w of [320,390,768,1024,1363,1920]) test(`Không che nút, không tràn ngang ở ${w}px`,async({page})=>{
