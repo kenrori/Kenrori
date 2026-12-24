@@ -1,0 +1,14 @@
+/* Trang trí theo mùa (js/mua.js). Chỉ nạp trong những ngày có lễ */
+.lgw{position:relative}.mu-hat{position:absolute!important;width:74%!important;height:auto!important;right:-22%;top:-38%;transform:rotate(16deg);pointer-events:none}
+body.rdg .mu-hat{display:none}
+.mu-land{position:absolute;left:0;right:0;bottom:0;z-index:1;width:100%;height:178px;overflow:visible;pointer-events:none}
+.mu-snow{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#0007 0,#0007 50%,#000 78%);mask-image:linear-gradient(90deg,#0007 0,#0007 50%,#000 78%)}
+.mu-snow div{position:absolute;inset:0 -12px;animation:muS 7s ease-in-out infinite alternate}@keyframes muS{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+.mu-snow i{position:absolute;inset:calc(var(--w)*-3) 0 0 calc(var(--w)*-1);background-size:var(--w) calc(var(--w)*3);animation:muF var(--t) linear infinite;will-change:transform}@keyframes muF{to{transform:translate3d(var(--w),calc(var(--w)*3),0)}}
+/* đổi độ sáng theo nấc thay vì liên tục để máy yếu đỡ phải vẽ lại */
+.mu-b{animation:muB 3.2s var(--d,0s) steps(3) infinite}@keyframes muB{0%,100%{opacity:1}50%{opacity:.35}}
+/* chừa chỗ cho nền tuyết để hàng bìa nhỏ không bị che */
+body[data-mua] .hero .hn{bottom:44px}body[data-mua] .hero .hw{padding-bottom:128px}
+@media(max-width:700px){.mu-land{height:84px}body[data-mua] .hero .hn{bottom:86px}body[data-mua] .hero .hw{padding-bottom:148px}.mu-snow{-webkit-mask-image:none;mask-image:none;opacity:.75}}
+:is(.rm,[data-mobile-perf=lite]) :is(.mu-b,.mu-snow div,.mu-snow i){animation:none!important}
+@media(prefers-reduced-motion:reduce){.mu-b,.mu-snow div,.mu-snow i{animation:none}}
