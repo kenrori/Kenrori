@@ -2087,7 +2087,10 @@ async function epubBlocks(f) {
     if (vl.length) for (const x of top) if (!chap(x)) { VT.add(nTxt(x.t)); const k = x.kids.find(k => k.f && k.f !== x.f); if (!VF.has(k.f)) VF.set(k.f, x.t.normalize("NFC")) }
   }
   let lastV = "";
-  const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && (/html/.test(i.type) || /\.(x?html?|xml)$/i.test(i.href)) && !/ncx|opf/i.test(i.type) && !/\bnav\b/.test(i.props)); // có file ghi sai loại nội dung, nên xét cả đuôi file
+  // EPUB do chính web tạo (js/epub.js) có thêm trang bìa và trang giới thiệu, không phải chương
+  const OWN = /(^|\/)text\/about\.xhtml$/.test(man.about?.href || "") && /(^|\/)text\/c0001\.xhtml$/.test(man.c1?.href || "");
+  const spine = [...opf.querySelectorAll("spine > itemref")].map(r => man[r.getAttribute("idref")]).filter(i => i && (/html/.test(i.type) || /\.(x?html?|xml)$/i.test(i.href)) && !/ncx|opf/i.test(i.type) && !/\bnav\b/.test(i.props))
+    .filter(i => !(OWN && (i === man.about || i === man.cover))); // có file ghi sai loại nội dung, nên xét cả đuôi file
   // Ảnh trang trí lặp lại ở nhiều chương (hoa văn, logo nhóm dịch): cùng một file ảnh có mặt trong từ 3 chương và quá nửa số chương thì bỏ
   const seen = new Map(), srcRx = /<(?:img|image)\b[^>]*?(?:src|xlink:href|href)\s*=\s*["']([^"']+)["']/gi;
   for (const it of spine) { const set = new Set(); for (const m of txt(it.href).matchAll(srcRx)) set.add(res(dir(it.href), m[1])); set.forEach(p => seen.set(p, (seen.get(p) || 0) + 1)) }

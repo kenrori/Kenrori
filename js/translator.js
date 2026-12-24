@@ -151,7 +151,7 @@ window.KTranslator = function(root, api) {
   const chapter = node("details","ktr-book");
   chapter.append(html("summary","",svg(ICON.list)+"<span>Mục lục và dịch cả tập</span>"),book);
   // dich.js vẽ lại danh sách mỗi lần đổi, nên gắn lại biểu tượng sau mỗi lần vẽ
-  const marks = {all:"tick",go:"trans",dl:"down",x:"close",manual:"check",tt:"pen"};
+  const marks = {all:"tick",go:"trans",dl:"down",x:"close",manual:"check",tt:"pen",read:"book"};
   new MutationObserver(()=>{ for (const b of book.querySelectorAll("[data-b]")) deco(b,marks[b.dataset.b]) }).observe(book,{childList:true});
   const progress = node("small","");
   chapter.firstChild.append(" ",progress);
@@ -360,15 +360,18 @@ window.KTranslator = function(root, api) {
   output.addEventListener("input",stats);
   input.addEventListener("input",()=>{api.review.reset(); accepted.clear()});
   stats(); select("key"); status(); switchTo("translate");
+  // Bản convert thì việc chính là sửa văn, không phải dịch
+  const goText = (on=locked) => { const cv=$("#kd_src").value==="bản convert"; word($("#kd_go"),on ? cv ? "Đang sửa..." : "Đang dịch..." : cv ? "Sửa văn phong" : "Dịch") };
   return {
     needKey() { openSettings("key") },
+    goText,
     reset() { accepted.clear(); api.review.reset(); stats() },
     translate() { switchTo("translate") },
     sync() { sync(); stats() },
     closed() { if(mode==="edit")switchTo("translate") },
     busy(on) {
       locked=on; modes(); root.toggleAttribute("data-busy",on);
-      word($("#kd_go"),on ? "Đang dịch..." : "Dịch"); status();
+      goText(on); status();
       if (on && mode === "translate") {
         api.selectMobileTab("result");
         if (phone.matches && tabs.getBoundingClientRect().top < 60) tabs.scrollIntoView({block:"start",behavior:"instant"}); // bấm Dịch từ cuối ô gốc vẫn thấy bản dịch từ đầu
