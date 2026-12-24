@@ -151,7 +151,7 @@ window.KTranslator = function(root, api) {
   const chapter = node("details","ktr-book");
   chapter.append(html("summary","",svg(ICON.list)+"<span>Mục lục và dịch cả tập</span>"),book);
   // dich.js vẽ lại danh sách mỗi lần đổi, nên gắn lại biểu tượng sau mỗi lần vẽ
-  const marks = {all:"tick",go:"trans",dl:"down",x:"close",manual:"check",tt:"pen"};
+  const marks = {all:"tick",go:"trans",dl:"down",x:"close",manual:"check",tt:"pen",read:"book"};
   new MutationObserver(()=>{ for (const b of book.querySelectorAll("[data-b]")) deco(b,marks[b.dataset.b]) }).observe(book,{childList:true});
   const progress = node("small","");
   chapter.firstChild.append(" ",progress);

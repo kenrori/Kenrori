@@ -20,7 +20,7 @@
       if(/exchang\w* contact/i.test(x) && /kết bạn|số điện thoại/i.test(y))
         issues.push([i,'Cao','Cân nhắc “trao đổi thông tin liên lạc”.']);
       if((x.match(/\d+/g)||[]).join()!==(y.match(/\d+/g)||[]).join()) issues.push([i,'Kiểm tra','Đối chiếu con số, giờ và đơn vị.']);
-      if(/\b(not|never|no)\b|n’t|n't/i.test(x)&&!/không|chẳng|chưa|đừng|chả|đâu/i.test(y)) issues.push([i,'Kiểm tra','Có thể mất ý phủ định.']);
+      if(!/[ăđơưẠ-ỹ]/i.test(x)&&/\b(not|never|no)\b|n’t|n't/i.test(x)&&!/không|chẳng|chưa|đừng|chả|đâu/i.test(y)) issues.push([i,'Kiểm tra','Có thể mất ý phủ định.']);
       if(/["“「『]/u.test(x) && !/["“「『]|^\s*[-–—]/u.test(y))
         issues.push([i,'Kiểm tra','Có thể mất dấu lời thoại. Đối chiếu với lời kể.']);
       if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(y))
