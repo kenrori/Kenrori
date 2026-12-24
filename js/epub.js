@@ -4,7 +4,7 @@
    - read(file): đọc EPUB cho Công cụ dịch, trả về { title, author, chapters, images, gal, cover }.
      chapters: [{ t, text, np, im: [{ i, p }] }]: ảnh images[i] nằm sau đoạn thứ p trong np đoạn (np, im chỉ có khi chương có ảnh).
      gal: [{ at, t, im: [i] }]: trang chỉ có ảnh, đứng trước chương thứ at. cover: số thứ tự ảnh bìa hoặc -1.
-   - weave(L, B): ghép ảnh vào bản dịch để đưa cho build.
+   - weave(L, B): ghép ảnh vào bản dịch để đưa cho build. Chương có k (số thứ tự trong bộ) thì trả lại k.
    - imgData(url): tải ảnh về để nhét vào EPUB; ảnh WebP/AVIF đổi sang JPEG cho máy đọc cũ mở được. */
 (() => {
   const enc = new TextEncoder();
@@ -200,7 +200,7 @@ sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1e
       if (c.k != null) pages(c.k);
       const T = String(c.text || "").split(/\n+/).map(x => x.trim()).filter(Boolean), n = T.length, at = Array.from({ length: n + 1 }, () => []);
       (c.im || []).forEach(m => at[m.p >= c.np ? n : c.np === n ? m.p : Math.round(m.p * n / c.np)].push(m.i));
-      out.push({ t: c.t, html: at.map((a, j) => a.map(fig).join("") + (j < n ? `<p>${X(T[j])}</p>` : "")).join("") });
+      out.push({ t: c.t, html: at.map((a, j) => a.map(fig).join("") + (j < n ? `<p>${X(T[j])}</p>` : "")).join(""), ...(c.k != null && { k: c.k }) });
       if (c.k != null && !has.has(c.k + 1)) pages(c.k + 1); // trang ảnh sau chương cuối, hoặc trước một chương chưa dịch
     });
     return out;

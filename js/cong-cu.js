@@ -4,6 +4,7 @@
    - Nén và đổi định dạng ảnh: viết ngay trong tệp này.
    - Chèn chữ vào ảnh: js/chen-chu.js, chỉ tải khi mở. Ảnh trong bộ đang dịch được gửi qua window.KTPASS (js/dich.js).
    - Dịch truyện: trang riêng #dich (js/dich.js, js/translator.js), ở đây chỉ có ô giới thiệu và lối "Dịch tiếp".
+   - Dịch lại truyện convert: cũng ở trang dịch (#dich/convert, js/convert.js), ở đây chỉ nhận file rồi chuyển qua window.KTPASS.
    Thêm công cụ mới: thêm một mục vào T và một hàm mount trả về { open(files), dispose() }. */
 (() => {
   const KUP = "https://kenrori.github.io/Kenrori-Upscaler/";
@@ -23,6 +24,8 @@
   const FLY = [1, 2, 3].map(n => `<svg class="bc-fly f${n}" viewBox="-20 -16 40 32" aria-hidden="true">${["", ' transform="scale(-1 1)"'].map(t => `<g${t}><g class="w"><path d="M1-1C4-14 16-17 18-10 19-4 10 1 1 1Z"/><path d="M1 1C9 1 14 5 11 10 8 14 2 9 1 2Z"/></g></g>`).join("")}<path class="b" d="M0-5V6"/></svg>`).join("");
   // Bộ đang dịch dở trên máy này, để quay lại làm tiếp bằng một lần bấm
   function doing() { try { const S = window.K26?.store || localStorage, a = JSON.parse(S.getItem("kd_pjs") || "[]"), p = a.find(x => x.id === S.getItem("kd_pj")); return p && p.t ? p : null } catch (e) { return null } }
+  // Câu mẫu tự viết: trên là câu convert, dưới là câu đã dịch lại
+  const RAW = ["một cái thân mặc thanh sắc váy dài đích thiếu nữ đi đến.", "Một thiếu nữ mặc váy xanh bước vào."];
   let cur = null, pass = null, seq = 0, watch = 0;
   const css = () => { if (document.getElementById("ktcss")) return; const l = document.createElement("link"); l.id = "ktcss"; l.rel = "stylesheet"; l.href = "css/cong-cu.css" + (VER ? "?v=" + VER : ""); document.head.appendChild(l) };
   const size = b => b < 1000 ? b + " B" : b < 1e6 ? Math.round(b / 1e3).toLocaleString("vi-VN") + " KB" : (b / 1e6).toFixed(b < 1e7 ? 2 : 1).replace(".", ",") + " MB";
@@ -39,6 +42,8 @@
 ${p ? `<p class="bc-go2"><b>${esc(p.name)}</b><span>${+p.d || 0}/${+p.t} chương</span><progress max="${+p.t}" value="${+p.d || 0}" aria-label="Tiến độ dịch"></progress></p>` : ""}<span class="btn pri" aria-hidden="true">${ic(I.play)}${p ? "Dịch tiếp" : "Bắt đầu dịch"}</span></div>
 <img class="bc-ki" src="${SE}typing.webp" alt="" width="362" height="362">
 <div class="bc-a tr" aria-hidden="true"><div lang="ja">${PAIR.map(x => `<span>${x[0]}</span>`).join("")}</div><div>${PAIR.map(x => `<span>${x[1]}</span>`).join("")}</div></div>${FLY}</article>
+<article class="bc-c wide"><img class="bc-kv" src="${SE}thinking.webp" alt="" width="362" height="362"><div class="bc-t"><h2><a href="#dich/convert"><i class="bc-k">${ic('<path d="M4 6h9M4 11h6M4 16h5"/><path d="M12 20h3.5L21 14.5 17.5 11 12 16.5z"/>')}</i>Dịch lại truyện convert</a></h2><label class="btn">${ic('<path d="M13 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5zM13 3.5v6h6"/>')}Chọn file<input type="file" accept=".txt,.epub,.docx,text/plain,application/epub+zip" aria-label="Chọn file truyện convert để dịch lại"></label></div>
+<div class="bc-cv" aria-hidden="true"><s>${RAW[0]}</s><b>${RAW[1]}</b></div></article>
 ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t"><h2><a href="#cong-cu/${x.id}"><i class="bc-k">${ic(x.icon)}</i>${x.t}</a></h2><label class="btn">${ic(S.img)}${x.pick}<input type="file" accept="image/png,image/jpeg,image/webp"${x.many ? " multiple" : ""} aria-label="${x.pick} để ${x.id === "chen-chu" ? "chèn chữ" : x.many ? "nén" : "phóng to"}"></label></div></article>`).join("")}</div>
 <a class="bc-m" href="#tien-ich"><i class="bc-k">${ic(I.spark)}</i><b>Tiện ích</b>${ic('<path d="m9 6 6 6-6 6"/>')}</a>`;
       // Chọn hoặc thả ảnh ngay tại đây là vào thẳng công cụ, khỏi mở trang rồi mới chọn
@@ -47,6 +52,9 @@ ${T.map(x => `<article class="bc-c" data-id="${x.id}">${x.art}<div class="bc-t">
         c.querySelector("input").onchange = e => { if (e.target.files.length) go(e.target.files) };
         c.ondragover = e => { if (files(e)) { e.preventDefault(); c.classList.add("over") } }; c.ondragleave = e => { if (!c.contains(e.relatedTarget)) c.classList.remove("over") }; c.ondrop = e => { c.classList.remove("over"); if (files(e)) { e.preventDefault(); go(e.dataTransfer.files) } };
       });
+      { const c = el.querySelector(".wide"), files = e => [...(e.dataTransfer?.types || [])].includes("Files"), go = f => { if (!f) return; if (!/\.(txt|epub|docx)$/i.test(f.name)) return toast("Hãy chọn file .txt, .epub hoặc .docx."); window.KTPASS = { id: "dich", file: f }; location.hash = "#dich/convert" };
+        c.querySelector("input").onchange = e => go(e.target.files[0]);
+        c.ondragover = e => { if (files(e)) { e.preventDefault(); c.classList.add("over") } }; c.ondragleave = e => { if (!c.contains(e.relatedTarget)) c.classList.remove("over") }; c.ondrop = e => { c.classList.remove("over"); if (files(e)) { e.preventDefault(); go(e.dataTransfer.files[0]) } } }
       return;
     }
     document.title = `${t.t} | Kenrori`;

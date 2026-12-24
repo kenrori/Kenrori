@@ -64,3 +64,8 @@ html:is([data-ktfx=simple],[data-ktfx=off]) :is(.bc-fly,.bc-fly .w){animation:no
 @media(prefers-reduced-motion:reduce){.bc-a.tr>div+div span,.bc-fly,.bc-fly .w{animation:none}.bc-c img,.bc-a.up i,.bc-a.pen :is(i,b){transition:none!important}}
 /* Màn rất hẹp hoặc chữ lớn: mỗi công cụ một hàng */
 @media(max-width:340px){.bc-g{grid-template-columns:minmax(0,1fr)}.bc-a.pen b{font-size:1.7rem;right:6%}.bc-a.pen img{left:-6%}.bc-c.big{grid-template-columns:minmax(0,1fr) 110px}.bc-c.big .bc-ki{width:128px;margin:6px 0 -28px -14px}.f1{display:none}}
+/* Dịch lại truyện convert: câu convert bị gạch, câu dịch lại nằm dưới */
+.bc-c.wide{grid-column:1/-1;display:grid;grid-template-columns:172px minmax(0,1fr) minmax(0,1.15fr);align-items:center;min-height:148px}.bc-kv{align-self:end;width:172px;height:auto;margin:6px 0 -12px 14px}.bc-c.wide .bc-t{gap:12px 18px;flex-wrap:wrap}
+.bc-cv{display:grid;gap:9px;align-self:stretch;align-content:center;padding:18px 26px;border-left:1px solid var(--bd);line-height:1.5}.bc-cv s{color:var(--mu);text-decoration-color:color-mix(in srgb,#e5484d 75%,transparent)}.bc-cv b{font-size:1.12rem}
+@media(max-width:1100px){.bc-c.wide{grid-template-columns:140px minmax(0,1fr)}.bc-kv{grid-row:1/3;width:140px}.bc-c.wide .bc-t{padding:16px 18px 10px}.bc-cv{border-left:0;padding:0 18px 16px}}
+@media(max-width:600px){.bc-c.wide{grid-template-columns:104px minmax(0,1fr);min-height:0}.bc-kv{grid-row:auto;width:112px;margin:6px 0 -6px 4px}.bc-c.wide .bc-t{align-items:stretch}.bc-cv{grid-column:1/-1;gap:5px;padding:12px 14px;border-top:1px solid var(--bd);font-size:.92rem;background:var(--s1);z-index:1}.bc-cv b{font-size:1rem}}
