@@ -34,14 +34,16 @@
 
   // Chữ an toàn cho XHTML (bỏ ký tự điều khiển mà XML không cho phép)
   const X = s => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // Trình bày như sách in: số chương nằm riêng một dòng trên tên chương, dấu ngăn cảnh đứng giữa trang
+  const book = h => h.replace(/^<h1>\s*((?:Chương|Hồi|Quyển|Phần|Tập|Chapter)\s+[\d.]+)\s*[:.–—-]\s*(?=\S)([^<]+)<\/h1>/i, '<h1><span class="no">$1</span><br/>$2</h1>').replace(/<p>\s*([*＊◆◇■□●○★☆※~～\-–—―_=.·•＿\s]{1,30})\s*<\/p>/g, (m, t) => /^[.…\s]+$/.test(t) ? m : `<p class="sb">${t.trim()}</p>`);
   const page = (title, body, lang) => `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${lang}" lang="${lang}">
 <head><meta charset="utf-8"/><title>${X(title)}</title><link rel="stylesheet" type="text/css" href="../style.css"/></head>
-<body>${body}</body></html>`;
+<body>${book(body)}</body></html>`;
   const CSS = `body{font-family:serif;line-height:1.7;margin:0 4%;text-align:justify}
-h1{font-size:1.4em;line-height:1.35;text-align:center;margin:2em 0 1.2em}h2.vol{font-size:1.8em;text-align:center;margin:30% 0 0}
-p{margin:0 0 .9em;text-indent:1.5em}p.c{text-indent:0;text-align:center}
+h1{font-size:1.4em;line-height:1.4;text-align:center;text-indent:0;margin:3em 0 2em;page-break-after:avoid}h1 .no{font-size:.7em;font-weight:normal;letter-spacing:.06em}h2.vol{font-size:1.8em;text-align:center;margin:30% 0 0}
+p{margin:0;text-indent:1.4em;orphans:2;widows:2}h1+p,.sb+p,figure+p{text-indent:0}p.c{text-indent:0;text-align:center}p.sb{text-indent:0;text-align:center;margin:1.4em 0}.about p{margin:0 0 .8em}
 figure{margin:1em 0;text-align:center;page-break-inside:avoid}figure img{max-width:100%;max-height:95vh}figcaption{font-size:.85em;opacity:.75}
 sup a{text-decoration:none}aside.fn{font-size:.9em;margin:.4em 0;padding-left:1em;text-indent:-1em}hr.fnl{margin:2em 30% 1em;border:0;border-top:1px solid #999}
 .cover{text-align:center;margin:0;padding:0}.cover img{max-width:100%;max-height:100vh}.about{font-size:.9em}.about p{text-indent:0}`;
