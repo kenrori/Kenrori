@@ -634,7 +634,6 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
       if (!RVW) { b.disabled = true; try { if (!window.KDICH) await loadJs("js/dich.js") } catch (e) { b.disabled = false; return toast("Không tải được công cụ rà soát, thử lại sau") } b.disabled = false;
         RVW = KDICH.rvMount($("#c_rvw"), { what: "chương", author:true, genre: g0, getText: () => ta.value, setText: v => { ta.value = v; ta.dispatchEvent(new Event("input")) }, skip: l => !!imgOf(l) || /^([*\-–—=~·•]\s*){3,}$/.test(l), onClose: () => { b.classList.remove("on"); b.setAttribute("aria-expanded", false) } }) }
       const on = RVW.toggle(); b.classList.toggle("on", on); b.setAttribute("aria-expanded", on) };
-    const ksave = e => { if (!$("#c_save")) return removeEventListener("keydown", ksave); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("#c_save").click() } }; addEventListener("keydown", ksave);
     let tmr = null; const keep = () => { clearTimeout(tmr); tmr = setTimeout(() => { if (!$("#c_t") || !ta.isConnected) return; ls.set(dk, JSON.stringify({ t: $("#c_t").value, c: ta.value, v: $("#c_v").value, at: Date.now() })); const a = $("#c_as"); if (a) a.textContent = "Bản nháp tự lưu trên máy này lúc " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }, 800) };
     ["c_t", "c_c", "c_v"].forEach(i => $("#" + i).addEventListener("input", () => { upd(); keep() }));
     if (hasDr) { $("#c_rs").onclick = () => { $("#c_t").value = dr.t; ta.value = dr.c; if (dr.v != null) $("#c_v").value = dr.v; upd(); $("#c_dr").remove() }; $("#c_rx").onclick = () => { ls.del(dk); $("#c_dr").remove() } }
@@ -670,7 +669,7 @@ ${hasDr ? `<p class="stwarn" id="c_dr">Có bản nháp chưa lưu trên máy nà
         else r = await sb.from("chapters").update(row).eq("id", cid).select("id").single();
         if (r.error) throw r.error; ls.del(dk);
         const keepU = new Set(imgsIn(content).map(x => x.u)); [...fresh].filter(u => !keepU.has(u)).forEach(u => { fresh.delete(u); rmImg(u) }); // ảnh vừa tải rồi gỡ ra thì xóa khỏi kho
-        clearTimeout(tmr); stDayLog(); stFocus(false); removeEventListener("keydown", ksave);
+        clearTimeout(tmr); stDayLog(); stFocus(false);
         await pDone({ wid, wt: w.title, cid: r.data.id, title, pub: row.published, isNew, wasPub: !isNew && !!c.published, w0: isNew ? 0 : (c.words || 0), content });
       } catch (x) { err(viMsg(x)); busy(b, false) }
     };
@@ -824,7 +823,6 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
     $("#c_pv").onclick = () => { $("#c_pvw").hidden = false; $("#c_pvt").textContent = $("#c_t").value || "Chưa có tên chương"; const t = E.get(), B = t ? kBody(t) : { html: "" }, pv = $("#c_pvc"); pv.className = `rd novel ${RS.ff} ${RS.bg} kdx`; pv.innerHTML = B.html || '<p class="mu">Chưa có nội dung.</p>'; kAdapt(pv); $("#c_pvw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) };
     $("#c_pvx").onclick = () => { $("#c_pvw").hidden = true; E.focus() };
     $("#c_pvc").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } });
-    const ksave = e => { if (!$("#c_save")) return removeEventListener("keydown", ksave); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("#c_save").click() } }; addEventListener("keydown", ksave);
     $("#c_save").onclick = async e => {
       const b = e.currentTarget, err = m => { $("#c_err").textContent = m }, title = $("#c_t").value.trim(), content = E.get().normalize("NFC");
       if (!title) { $("#c_t").focus(); return err("Hãy nhập tên chương.") } if (!content) { E.focus(); return err("Chương chưa có nội dung.") }
@@ -837,7 +835,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
         else r = await sb.from("chapters").update(row).eq("id", cid).select("id,words").single();
         if (r.error) throw r.error; ls.del(dk);
         const keepU = new Set([...content.matchAll(/src="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&"))); [...fresh].filter(u => !keepU.has(u)).forEach(u => { fresh.delete(u); rmImg(u) });
-        clearTimeout(tmr); stDayLog(); removeEventListener("keydown", ksave); document.body.classList.remove("stfoc");
+        clearTimeout(tmr); stDayLog(); document.body.classList.remove("stfoc");
         await pDone({ wid, wt: w.title, cid: r.data.id, title, pub: row.published, isNew, wasPub: !isNew && !!c.published, w0: isNew ? 0 : (c.words || 0), content });
       } catch (x) { err(/content_check|check constraint/i.test(x.message || "") ? "Chương dài hơn giới hạn của máy chủ. Chủ web cần chạy file sang-tac-dinh-dang.sql trong Supabase một lần." : viMsg(x)); busy(b, false) }
     };
@@ -1000,6 +998,9 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
   }
   // Trả màu gốc trước khi lưu (màu người dùng tự đổi sau đó thì giữ)
   const kUnadapt = root => { const c = root.cloneNode(true); c.querySelectorAll("[data-kc],[data-kb]").forEach(el => { if (el.dataset.kc && el.style.color === el.dataset.ka) el.style.color = el.dataset.kc; if (el.dataset.kb && el.style.backgroundColor === el.dataset.kab) el.style.backgroundColor = el.dataset.kb; ["kc", "ka", "kb", "kab"].forEach(k => delete el.dataset[k]) }); return c.innerHTML };
+  // Các khung soạn thảo đang mở. Cả web chỉ nghe "đổi vùng chọn" và "nhấn chuột" một lần, khung đã rời trang thì bỏ khỏi danh sách để trả lại bộ nhớ
+  const EDS = new Map(), edLive = () => { for (const e of EDS.keys()) if (!e.isConnected) EDS.delete(e) };
+  for (const [ev, k] of [["selectionchange", "sel"], ["mousedown", "down"]]) document.addEventListener(ev, x => { for (const [e, h] of EDS) e.isConnected ? h[k]?.(x) : EDS.delete(e) });
   { let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => document.querySelectorAll(".kadp").forEach(kAdapt), 60) }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin", "class", "style"] }) }
   // Bài theo Google Docs: dấu <!--gd:ID--> nằm ngay sau KHTML
   const gdOf = t => (/^<!--kr1--><!--gd:([\w-]{20,})-->/.exec(String(t || "")) || [])[1] || "";
@@ -1080,7 +1081,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
       let n = s.anchorNode; n = n && n.nodeType === 3 ? n.parentNode : n; let fs = ""; while (n && n !== ed) { const c = [...(n.classList || [])].find(x => /^fs-/.test(x)); if (c) { fs = c.slice(3); break } n = n.parentNode } tb.querySelector('[data-k="fs"]').value = fs;
       const cc = s.anchorNode && (s.anchorNode.nodeType === 3 ? s.anchorNode.parentNode : s.anchorNode), col = cc ? getComputedStyle(cc).color : ""; tb.querySelector('[data-k="tc"] .kbar').style.setProperty("--c", col || "var(--tx)");
     };
-    document.addEventListener("selectionchange", () => { if (!ed.isConnected) return; if (inEd(getSelection().anchorNode)) state() });
+    edLive(); const hear = { sel: () => { if (inEd(getSelection().anchorNode)) state() } }; EDS.set(ed, hear);
     tb.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault() });
     pop.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault() });
     ib.addEventListener("mousedown", e => e.preventDefault());
@@ -1122,7 +1123,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
     });
     tb.addEventListener("change", e => { const s = e.target.closest("select"); if (!s) return; if (s.dataset.k === "blk") { exec("formatBlock", "<" + s.value + ">"); state() } else if (s.dataset.k === "fs") fsApply(s.value); ed.focus({ preventScroll: true }); if (R && R.startContainer.isConnected) { const g = getSelection(); g.removeAllRanges(); g.addRange(R) } });
     tb.querySelector("[data-kf]").onchange = e => { const f = [...e.target.files]; e.target.value = ""; upImgs(f) };
-    document.addEventListener("mousedown", e => { if (!ed.isConnected) return; if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".ktb")) closePop(); if (!ib.hidden && !ib.contains(e.target) && !(e.target.closest && e.target.closest("figure.kimg"))) { ib.hidden = true; imSel && imSel.classList.remove("sel"); imSel = null } });
+    hear.down = e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".ktb")) closePop(); if (!ib.hidden && !ib.contains(e.target) && !(e.target.closest && e.target.closest("figure.kimg"))) { ib.hidden = true; imSel && imSel.classList.remove("sel"); imSel = null } };
     W.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { closePop(); restore(); return } if (e.key === "Escape" && W.classList.contains("kfull") && pop.hidden) { W.classList.remove("kfull"); document.body.classList.remove("stfoc"); tb.querySelector('[data-k="full"]').setAttribute("aria-pressed", "false") } });
     ed.addEventListener("keydown", e => {
       const mod = e.ctrlKey || e.metaKey;
@@ -1465,7 +1466,6 @@ ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy nà
     const show = () => { $("#b_pvw").hidden = false; $("#b_pvt").textContent = $("#b_t").value || "Chưa có tiêu đề"; const c = E.get(), B = c ? kRender(c) : { html: "", imgs: [] }; window.BLI = B.imgs; $("#b_pvc").innerHTML = (isCover(cover) ? `<img class="blcvi" src="${esc(cover)}" alt="">` : "") + (B.html || '<p class="mu">Chưa có nội dung.</p>'); kAdapt($("#b_pvc")); $("#b_pvw").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) };
     $("#b_pv").onclick = show; $("#b_pvx").onclick = () => { $("#b_pvw").hidden = true; E.focus() };
     $("#b_pvc").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.BLI || []; lbShow(+im.dataset.z) } });
-    const ksave = e => { if (!$("#b_save")) return removeEventListener("keydown", ksave); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("#b_save").click() } }; addEventListener("keydown", ksave);
     $("#b_save").onclick = async e => {
       const bt = e.currentTarget, err = m => { $("#b_err").textContent = m }, title = $("#b_t").value.trim(), content = E.get().normalize("NFC");
       if ($("#b_tg").value.trim()) addTag();
@@ -1475,7 +1475,7 @@ ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy nà
       try {
         const row = { title, content: gdMark(content, $("#b_gdl").checked ? gdId : ""), tags, cover_url: cover, published: $("#b_p").checked };
         const r = id ? await sb.from("posts").update(row).eq("id", id).select("id").single() : await sb.from("posts").insert(row).select("id").single();
-        if (r.error) throw r.error; clearTimeout(tmr); ls.del(dk); removeEventListener("keydown", ksave);
+        if (r.error) throw r.error; clearTimeout(tmr); ls.del(dk);
         const keepU = new Set([...[...content.matchAll(/src="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&")), cover]); [...fresh].filter(u => !keepU.has(u)).forEach(u => rmImg(u));
         if (id && b.cover_url && b.cover_url !== cover && b.author_id === me.id) rmImg(b.cover_url);
         toast(row.published ? (id ? "Đã lưu bài" : "Đã đăng bài") : "Đã lưu nháp"); go("#blog/" + r.data.id);
@@ -1504,7 +1504,9 @@ ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy nà
     d.querySelector("#stfz_x").onclick = () => stFocus(false);
     const esc_ = e => { if (e.key === "Escape" && $("#stfz")) { e.preventDefault(); stFocus(false) } if (!$("#stfz")) removeEventListener("keydown", esc_) }; addEventListener("keydown", esc_);
   }
-  addEventListener("hashchange", () => stFocus(false));
+  addEventListener("hashchange", () => { stFocus(false); setTimeout(edLive, 1500) });
+  // Ctrl+S (hoặc Cmd+S) ở trang viết chương và viết blog. Chỉ gắn một lần cho cả web: gắn theo từng lần mở chương thì một lần bấm lưu nhiều lần và khung cũ kẹt lại trong bộ nhớ
+  addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== "s") return; const b = $("#c_save") || $("#b_save"); if (b) { e.preventDefault(); b.click() } });
   const countUp = (el, to) => { if (!el) return; if (matchMedia("(prefers-reduced-motion: reduce)").matches || to < 10) { el.textContent = to.toLocaleString("vi-VN"); return } const t0 = performance.now(), D = 900; const f = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString("vi-VN"); if (k < 1 && el.isConnected) requestAnimationFrame(f) }; requestAnimationFrame(f) };
   async function pDone(o) {
     let chs = [], S = new Set();
