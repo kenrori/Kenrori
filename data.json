@@ -11609,7 +11609,7 @@
      "r2": 1
     },
     {
-     "t": "Minh Họa",
+     "t": "Minh Họa 2",
      "date": "2026-11-29",
      "vol": "Tập 2",
      "type": "img",
@@ -11624,7 +11624,8 @@
       "novels/last-embryo/c16_mx1sj495/008.webp",
       "novels/last-embryo/c16_mx1sj495/009.webp"
      ],
-     "r2": 1
+     "r2": 1,
+     "ck": "novels/last-embryo/c16_mx1sj495/001.webp"
     },
     {
      "t": "Mở Đầu",
@@ -18609,7 +18610,7 @@
    "ai": false
   }
  },
- "rev": 1798223961573,
+ "rev": 1798223972997,
  "projectGroups": [
   {
    "name": "Torrent Site",
