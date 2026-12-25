@@ -1,8 +1,8 @@
-/* Kenrori: thông báo của nhóm. Khung nhiều dòng ở trang chủ (tự ẩn sau ít giây) và nút chuông ở đầu mọi trang để xem lại.
+/* Kenrori: thông báo của nhóm. Dải một dòng ở trên cùng, các tin thay nhau trượt lên, tự ẩn sau ít giây; nút chuông ở đầu mọi trang để xem lại.
    Dữ liệu: site.notices = [{ id, k: loại, t: tiêu đề, b: nội dung, u: link, ul: chữ trên nút, d: ngày hiện, end: ngày cuối cùng còn hiện, pin: ghim, bell: chỉ để trong chuông }]
-            site.noticeHide = số giây khung tự ẩn, 0 là không tự ẩn, không có thì 20.
+            site.noticeHide = số giây dải tự ẩn, 0 là không tự ẩn, không có thì 20.
    Trong tiêu đề và nội dung, [chữ](https://...) thành chữ có gắn link.
-   window.KTB = { TYPES, list(site), all(site), row(tin, mở, đãxem), frame([tin], giây), link(u), home(), start(site), route() }. Trang quản trị dùng chung để xem trước.
+   window.KTB = { TYPES, list(site), all(site), row(tin, mở, đãxem), line(tin), link(u), start(site) }. Trang quản trị dùng chung để xem trước.
    Mọi chữ do chủ web nhập đều được mã hóa trước khi đưa vào trang; link chỉ nhận https hoặc địa chỉ trong web. */
 (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -37,9 +37,8 @@
     if (!body) return `<li class="${cls}" data-ntc="${esc(n.id)}">${u ? `<a class="ntc-r" href="${esc(u)}"${out(u)}>${head}${svg(GO).replace('class="i"', 'class="i ntc-c"')}</a>` : `<div class="ntc-r">${head}</div>`}</li>`;
     return `<li class="${cls}" data-ntc="${esc(n.id)}"><button type="button" class="ntc-r" aria-expanded="${!!open}" aria-controls="${id}">${head}${svg(DOWN).replace('class="i"', 'class="i ntc-c"')}</button><div class="ntc-b" id="${id}"${open ? "" : " inert"}><div>${text(body)}${u ? `<a class="btn pri" href="${esc(u)}"${out(u)}>${esc(String(n.ul || "").trim() || "Xem thêm")}</a>` : ""}</div></div></li>`;
   }
-  // Một dòng trong khung ở trang chủ: chữ theo màu của loại tin, có nội dung thì thêm nút mở trong chuông, chỉ có link thì thêm link ở cuối
-  function line(n) { const k = type(n), u = link(n.u), t = String(n.ul || "").trim(); return `<li class="ntc-${k} ntc" data-ntc="${esc(n.id)}"><i class="ntc-i" title="${TYPES[k][0]}">${svg(TYPES[k][1])}</i><p>${inl(n.t)}${String(n.b || "").trim() ? ` <button type="button" data-ntcgo>${esc(t && !u ? t : "Xem thêm")}</button>` : u ? ` <a href="${esc(u)}"${out(u)}>${esc(t || "Xem thêm")}</a>` : ""}</p></li>` }
-  const frame = (S, sec) => `<section class="ntc-box" aria-label="Thông báo"><div><ul>${S.map(line).join("")}</ul><button type="button" class="ntc-off" data-ntcoff aria-label="Đóng thông báo" title="Đóng, xem lại ở nút chuông">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button>${sec ? '<i class="ntc-bar" aria-hidden="true"></i>' : ""}</div></section>`;
+  // Ruột của dải một dòng: chữ theo màu của loại tin, có nội dung thì thêm nút mở trong chuông, chỉ có link thì thêm link ở cuối
+  function line(n) { const k = type(n), u = link(n.u), t = String(n.ul || "").trim(); return `<i class="ntc-i" title="${TYPES[k][0]}">${svg(TYPES[k][1])}</i><p><span>${inl(String(n.t).replace(/\s+/g, " "))}${String(n.b || "").trim() ? ` <button type="button" data-ntcgo>${esc(t && !u ? t : "Xem thêm")}</button>` : u ? ` <a href="${esc(u)}"${out(u)}>${esc(t || "Xem thêm")}</a>` : ""}</span></p>` }
   const flip = b => { const li = b.closest(".ntc"), on = !li.classList.contains("open"); li.classList.toggle("open", on); b.setAttribute("aria-expanded", on); li.querySelector(".ntc-b").inert = !on; return on };
 
   /* ---------- Trên web đọc ---------- */
@@ -52,21 +51,26 @@
     const b = $("#ntcb"), n = fresh(); if (b) { b.hidden = !L.length; b.classList.toggle("new", n > 0); b.innerHTML = svg(BELL) + (n ? `<span class="ntc-n" aria-hidden="true">${n > 9 ? "9+" : n}</span>` : ""); const t = n ? `Thông báo, ${n} tin chưa đọc` : "Thông báo"; b.setAttribute("aria-label", t); b.title = t }
     document.querySelectorAll(".ntc.new").forEach(li => { if (SEEN.has(li.dataset.ntc)) { li.classList.remove("new"); li.querySelector(".ntc-new")?.remove() } });
   }
-  /* Khung ở trang chủ. Bấm ✕ thì các dòng đó không hiện lại nữa, tự ẩn thì chỉ ẩn trong lần ghé này; cả hai đều xem lại được ở chuông. */
+  /* Dải một dòng ở trên cùng. Bấm ✕ thì các tin đó không hiện lại nữa, tự ẩn thì chỉ ẩn trong lần ghé này; cả hai đều xem lại được ở chuông. */
   const get = (st, k) => { try { return JSON.parse(st().getItem(k) || "[]") } catch (e) { return [] } }, add = (st, k, ids) => { try { st().setItem(k, JSON.stringify([...new Set([...get(st, k), ...ids])].slice(-80))) } catch (e) {} };
-  const LSt = () => localStorage, SSt = () => sessionStorage; let secs = 20, tick = 0;
-  const home = () => { const off = new Set([...get(LSt, "tbx"), ...get(SSt, "tbh")]), S = L.filter(n => !n.bell && !off.has(n.id)).slice(0, 5); return S.length ? frame(S, secs) : "" };
-  function shut(box, keep) {
-    if (!box || box.classList.contains("out")) return; clearInterval(tick); const ids = [...box.querySelectorAll("[data-ntc]")].map(x => x.dataset.ntc); add(keep ? LSt : SSt, keep ? "tbx" : "tbh", ids); mark(ids);
-    const r = box.getBoundingClientRect(); if (r.bottom < 0) { const h = document.documentElement.scrollHeight; box.remove(); const d = h - document.documentElement.scrollHeight; if (d && !CSS.supports("overflow-anchor", "auto")) scrollBy({ top: -d, behavior: "instant" }); return } // đã cuộn qua: bỏ đi mà chỗ đang xem không nhảy
-    if (box.contains(document.activeElement)) $("#ntcb")?.focus({ preventScroll: true }); box.classList.add("out"); setTimeout(() => box.remove(), 320);
-  }
-  // Chỉ đếm khi khung đang nằm trên màn hình, không đếm lúc rê chuột, chạm giữ, chọn chữ hay chuyển sang thẻ khác
-  function count() {
-    clearInterval(tick); const box = $(".ntc-box"), bar = box?.querySelector(".ntc-bar"); if (!bar) return; let left = secs * 1000, hold = false, last = Date.now();
-    box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold = true }); box.addEventListener("pointerleave", () => { hold = false }); box.addEventListener("pointerdown", () => { hold = true }); for (const t of ["pointerup", "pointercancel"]) box.addEventListener(t, e => { if (e.pointerType !== "mouse") hold = false });
-    tick = setInterval(() => { const now = Date.now(), d = Math.min(1000, now - last); last = now; if (!box.isConnected) return clearInterval(tick); const r = box.getBoundingClientRect();
-      if (document.hidden || hold || box.querySelector(":focus-visible") || $("dialog[open]") || r.bottom < 60 || r.top > innerHeight - 40) return; left -= d; bar.style.transform = `scaleX(${Math.max(0, left / secs / 1000)})`; if (left <= 0) shut(box) }, 250);
+  const LSt = () => localStorage, SSt = () => sessionStorage;
+  function strip(sec) {
+    const bar = $("#ntct"), off = new Set([...get(LSt, "tbx"), ...get(SSt, "tbh")]), S = L.filter(n => !n.bell && !off.has(n.id)).slice(0, 6); if (!bar || !S.length) return; const calm = matchMedia("(prefers-reduced-motion:reduce)").matches || document.documentElement.classList.contains("rm");
+    bar.innerHTML = `<div class="ntct-w"></div><button type="button" class="ntct-x" aria-label="Đóng thông báo" title="Đóng, xem lại ở nút chuông">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button>${sec ? '<i class="ntct-b" aria-hidden="true"></i>' : ""}`; bar.hidden = false;
+    const w = bar.firstElementChild, line1 = bar.querySelector(".ntct-b"); let at = -1, stay = 0, left = sec * 1000, hold = false, last = Date.now(); const shown = new Set();
+    const next = () => { at = (at + 1) % S.length; const n = S[at], d = document.createElement("div"), old = w.lastElementChild; d.className = `ntct-l ntc-${type(n)}`; d.dataset.ntc = n.id; d.innerHTML = line(n); bar.className = "ntc ntc-" + type(n); w.append(d); shown.add(n.id);
+      if (old) { old.classList.add("up"); old.inert = true; setTimeout(() => old.remove(), calm ? 0 : 420); d.classList.add("in") }
+      // Tin dài hơn một dòng: đứng yên một chút rồi trôi ngang cho đọc hết; máy tắt chuyển động thì cắt bằng dấu ba chấm
+      const p = d.querySelector("p"), t = p.firstElementChild, x = p.scrollWidth - p.clientWidth, go = x > 4 && !calm ? x / 90 * 1000 : 0; if (go) { p.classList.add("run"); t.animate([{ transform: "none" }, { transform: `translateX(${-x - 22}px)` }], { duration: go, delay: 1400, fill: "forwards" }) }
+      stay = Math.max(4500, go ? go + 2900 : 0) };
+    const shut = keep => { clearInterval(tick); const ids = S.map(n => n.id); add(keep ? LSt : SSt, keep ? "tbx" : "tbh", ids); mark(keep ? ids : [...shown]); if (bar.contains(document.activeElement)) $("#ntcb")?.focus({ preventScroll: true });
+      const h = bar.offsetHeight; if (h && bar.getBoundingClientRect().bottom <= 0) { bar.hidden = true; if (!CSS.supports("overflow-anchor", "auto")) scrollBy({ top: -h, behavior: "instant" }); return } bar.classList.add("out"); setTimeout(() => { bar.hidden = true }, calm ? 0 : 300) };
+    bar.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold = true }); bar.addEventListener("pointerleave", () => { hold = false }); bar.addEventListener("pointerdown", () => { hold = true }); for (const t of ["pointerup", "pointercancel"]) bar.addEventListener(t, e => { if (e.pointerType !== "mouse") hold = false });
+    bar.addEventListener("click", e => { if (e.target.closest(".ntct-x")) shut(true); else if (e.target.closest("[data-ntcgo]") || !e.target.closest("a")) panel(S[at].id) }); next();
+    // Chỉ đếm khi dải đang nằm trên màn hình; rê chuột, chạm giữ, mở hộp khác hay chuyển sang thẻ khác thì dừng cả chữ lẫn thời gian
+    const tick = setInterval(() => { const now = Date.now(), d = Math.min(1000, now - last); last = now; const stop = document.hidden || hold || !!bar.querySelector(":focus-visible") || !!$("dialog[open]") || bar.getBoundingClientRect().bottom <= 8;
+      for (const a of w.getAnimations?.({ subtree: true }) || []) if (a.effect?.target?.tagName === "SPAN") stop ? a.pause() : a.playState === "paused" && a.play(); if (stop) return;
+      if (sec) { left -= d; line1.style.transform = `scaleX(${Math.max(0, left / sec / 1000)})`; if (left <= 0) return shut(false) } if (S.length > 1 && (stay -= d) <= 0) next() }, 250);
   }
   // Hộp thông báo: máy tính là khung nhỏ dưới chuông, điện thoại là tấm trượt từ dưới lên
   function panel(id) {
@@ -76,11 +80,10 @@
     d.addEventListener("close", () => { d.remove(); mark(L.map(n => n.id)) }); d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-x]")) d.close(); else if (e.target.closest("a")) setTimeout(() => d.open && d.close()) });
     d.showModal ? d.showModal() : d.setAttribute("open", ""); if (id) d.querySelector(".ntc.open")?.scrollIntoView({ block: "nearest" });
   }
-  const route = count;
   function start(site) {
-    L = list(site); secs = site && Number.isFinite(site.noticeHide) ? Math.max(0, Math.min(120, site.noticeHide)) : 20; read(); paint(); $("#ntcb")?.addEventListener("click", () => panel());
-    document.addEventListener("click", e => { const b = e.target.closest?.("button.ntc-r"); if (b) { if (flip(b)) mark([b.closest(".ntc").dataset.ntc]) } else if (e.target.closest?.("[data-ntcoff]")) shut(e.target.closest(".ntc-box"), true); else if (e.target.closest?.("[data-ntcgo]")) panel(e.target.closest("[data-ntc]").dataset.ntc); else { const a = e.target.closest?.("a.ntc-r"); if (a) mark([a.closest(".ntc").dataset.ntc]) } });
+    L = list(site); read(); paint(); strip(site && Number.isFinite(site.noticeHide) ? Math.max(0, Math.min(120, site.noticeHide)) : 20); $("#ntcb")?.addEventListener("click", () => panel());
+    document.addEventListener("click", e => { const b = e.target.closest?.("button.ntc-r"); if (b) { if (flip(b)) mark([b.closest(".ntc").dataset.ntc]) } else { const a = e.target.closest?.("a.ntc-r"); if (a) mark([a.closest(".ntc").dataset.ntc]) } });
     addEventListener("storage", e => { if (e.key === "tb") { read(); paint() } });
   }
-  window.KTB = { TYPES, list, all, row, frame, plain, link, when, today, flip, home, start, route };
+  window.KTB = { TYPES, list, all, row, line, plain, link, when, today, flip, start };
 })();
