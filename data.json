@@ -7941,6 +7941,12 @@
      "words": 13269
     },
     {
+     "t": "Chương 6: Hòn Đảo",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c16_my3ajpsm.txt",
+     "words": 12550
+    },
+    {
      "t": "Chương 7: Máy Bay (飛行機)",
      "date": "2026-12-25",
      "file": "novels/jorge-joestar/c6_my3afong.txt",
@@ -7999,12 +8005,6 @@
      "date": "2026-12-25",
      "file": "novels/jorge-joestar/c15_my3afoo4.txt",
      "words": 38928
-    },
-    {
-     "t": "Chương 6: Hòn Đảo",
-     "date": "2026-12-25",
-     "file": "novels/jorge-joestar/c16_my3ajpsm.txt",
-     "words": 12550
     }
    ],
    "title": "JORGE JOESTAR",
@@ -18609,7 +18609,7 @@
    "ai": true
   }
  },
- "rev": 1798221324619,
+ "rev": 1798221344945,
  "projectGroups": [
   {
    "name": "Torrent Site",
