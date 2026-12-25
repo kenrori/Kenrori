@@ -18509,7 +18509,7 @@
   },
   "seirin": {
    "on": true,
-   "ai": true
+   "ai": false
   }
  },
  "rev": 1798163564624,
