@@ -339,7 +339,7 @@ $("#a_go").onclick = async () => {
     needHttps();
     const d = await (await fetch("data.json?v=" + Date.now(), { cache: "no-store" })).json(), S = (d.site || {}).sb || {};
     if (!/^https:\/\//.test(S.url || "") || !S.key) throw new Error("Web chưa kết nối Supabase nên chưa dùng được cách này.");
-    if (!(window.supabase && window.supabase.createClient)) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"; sc.onload = ok; sc.onerror = () => no(new Error("Không tải được thư viện Supabase. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(sc) });
+    await sbLib();
     const sb = window.supabase.createClient(S.url, S.key, { auth: { persistSession: true, ...window.K26?.auth, autoRefreshToken: true, detectSessionInUrl: false } });
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { say('Bạn chưa đăng nhập tài khoản web trên trình duyệt này. <a href="index.html#viet/dang-nhap">Đăng nhập trên web</a> rồi quay lại trang này.'); B.disabled = false; return }
@@ -1067,7 +1067,7 @@ async function unzipFile(file) {
   }
   return out;
 }
-const UPOK = /^(index\.html|admin\.html|sw\.js|manifest\.webmanifest|(js|css)\/[\w.-]+\.(js|css)|(img|fonts|icons|stickers)\/[\w\/.-]+\.(webp|png|jpe?g|gif|svg|woff2?|ico))$/;
+const UPOK = /^(index\.html|admin\.html|sw\.js|manifest\.webmanifest|(js|css|vendor)\/[\w.-]+\.(js|css)|(img|fonts|icons|stickers)\/[\w\/.-]+\.(webp|png|jpe?g|gif|svg|woff2?|ico))$/;
 function upPath(name) { // bỏ thư mục bọc ngoài nếu có, chỉ nhận file của web
   if (/(^|\/)(__MACOSX|\.DS_Store)/.test(name)) return "";
   const seg = name.split("/").filter(Boolean);
@@ -1091,14 +1091,20 @@ $("#up_go").onclick = () => run(async () => {
 /* ===== Dịch cả tập ngay sau khi nhập file ===== */
 const IMGM = /^\u0000IMG(\d+)$/;
 let import26,single26,cloud26;
+/* Thư viện đăng nhập để sẵn trên web (vendor/README.md), nạp khi cần */
+const SB_LIB="vendor/supabase-js-2.121.0.js";let sbLibP=null;
+function sbLib(){
+  if(window.supabase?.createClient)return Promise.resolve();
+  return sbLibP??=new Promise((ok,no)=>{
+    const sc=document.createElement("script");sc.src=SB_LIB;sc.onload=ok;
+    sc.onerror=()=>{sbLibP=null;sc.remove();no(Error("Không tải được phần đăng nhập của web. Kiểm tra mạng rồi thử lại."))};document.head.append(sc)
+  });
+}
 async function client26(){
   if(cfg.sb)return cfg.sb;
   if(cloud26)return cloud26;
   const S=data?.site?.sb;if(!S?.url||!S.key)return;
-  if(!window.supabase?.createClient)await new Promise((ok,no)=>{
-    const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-    sc.onload=ok;sc.onerror=()=>no(Error("Không tải được Supabase"));document.head.append(sc)
-  });
+  await sbLib();
   return cloud26=window.supabase.createClient(S.url,S.key,{auth:{...K26.auth,detectSessionInUrl:false}});
 }
 let impTrOn = false;
