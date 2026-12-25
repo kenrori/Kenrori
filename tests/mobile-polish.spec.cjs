@@ -40,6 +40,6 @@ test('Trang chủ điện thoại: kệ giới thiệu bộ khác khung đầu t
  await setup(page,{['novel:'+S.slug]:'1'});await page.setViewportSize({width:390,height:880});await page.goto('/#home');
  await expect(page.locator('.hs').first()).toBeAttached();
  const m=await page.evaluate(()=>({hero:document.querySelector('.hs .book').getAttribute('href'),shelf:[...document.querySelectorAll('.fsh-p .fsc')].map(a=>a.getAttribute('href')),
-  w:document.querySelector('.shelf>.rcs>.sc').offsetWidth,ann:(e=>e.hidden||e.scrollWidth<=e.clientWidth)(document.querySelector('#ann'))}));
+  w:document.querySelector('.shelf>.rcs>.sc').offsetWidth,ann:[...document.querySelectorAll('.ntc-home .ntc-t')].every(e=>e.scrollWidth<=e.clientWidth+1)}));
  expect(m.shelf).not.toContain(m.hero);expect(m.w).toBeGreaterThan(340);expect(m.ann).toBe(true);expect(await over(page)).toBeLessThanOrEqual(0);
 });

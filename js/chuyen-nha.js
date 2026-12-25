@@ -111,7 +111,7 @@ body:has(#cnb:not([hidden])):not(.rdg) .kk,body:has(#cnd) .kk{display:none}
       addEventListener("message", old.on);
     };
     later.onclick = () => { try { localStorage.setItem(LATER, String(Date.now())) } catch (e) {} b.hidden = true };
-    document.getElementById("ann").after(b);
+    document.getElementById("top").before(b);
   }
 
   /* ---------- Trang mới ---------- */
