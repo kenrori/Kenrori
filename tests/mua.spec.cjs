@@ -13,7 +13,7 @@ async function open(page,{day="2026-12-24T20:00:00",site={},hash="",q="",ls={}}=
 }
 const land=p=>p.locator(".hero .mu-land"),loaded=p=>p.reqs.some(u=>/mua\.(js|css)/.test(u));
 
-for(const [day,on] of [["2026-12-14T23:59:00",0],["2026-12-15T00:01:00",1],["2026-12-26T23:59:00",1],["2026-12-27T00:01:00",0],["2027-07-01T09:00:00",0]])
+for(const [day,on] of [["2026-12-14T23:59:00",0],["2026-12-15T00:01:00",1],["2026-12-25T23:59:00",1],["2026-12-26T00:01:00",0],["2027-07-01T09:00:00",0]])
   test(`Ngày ${day.slice(0,10)}: ${on?"có":"không có"} trang trí`,async({page})=>{
     await open(page,{day});
     if(on){await expect(land(page)).toHaveCount(1);await expect(page.locator(".mu-hat")).toHaveCount(2)}

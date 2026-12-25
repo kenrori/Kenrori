@@ -11493,7 +11493,7 @@
      "r2": 1
     },
     {
-     "t": "Minh Họa",
+     "t": "Minh Họa 2",
      "date": "2026-11-29",
      "vol": "Tập 1",
      "file": "novels/last-embryo/c2_mx1shil5.txt",
@@ -11609,7 +11609,7 @@
      "r2": 1
     },
     {
-     "t": "Minh Họa",
+     "t": "Minh Họa 2",
      "date": "2026-11-29",
      "vol": "Tập 2",
      "type": "img",
@@ -11624,7 +11624,8 @@
       "novels/last-embryo/c16_mx1sj495/008.webp",
       "novels/last-embryo/c16_mx1sj495/009.webp"
      ],
-     "r2": 1
+     "r2": 1,
+     "ck": "novels/last-embryo/c16_mx1sj495/001.webp"
     },
     {
      "t": "Mở Đầu",
@@ -12795,7 +12796,13 @@
     "Tập 5": "images/magika-no-kenshi-to-shoukan-maou-tap-5-mxds84r0.jpg",
     "Tập 6": "images/magika-no-kenshi-to-shoukan-maou-tap-6-mxfk9jkw.jpg",
     "Tập 7": "images/magika-no-kenshi-to-shoukan-maou-tap-7-mxfk9p72.jpg",
-    "Tập 8": "images/magika-no-kenshi-to-shoukan-maou-tap-8-mxszk5nr.jpg"
+    "Tập 8": "images/magika-no-kenshi-to-shoukan-maou-tap-8-mxszk5nr.jpg",
+    "Tập 9": "images/magika-no-kenshi-to-shoukan-maou-tap-9-my3eocmb.jpg",
+    "Tập 10": "images/magika-no-kenshi-to-shoukan-maou-tap-10-my3eojdc.jpg",
+    "Tập 11": "images/magika-no-kenshi-to-shoukan-maou-tap-11-my3eooye.jpg",
+    "Tập 12": "images/magika-no-kenshi-to-shoukan-maou-tap-12-my3eovd8.jpg",
+    "Tập 13": "images/magika-no-kenshi-to-shoukan-maou-tap-13-my3ep0ta.jpg",
+    "Tập 14": "images/magika-no-kenshi-to-shoukan-maou-tap-14-my3ep5yf.jpg"
    }
   },
   {
@@ -18609,7 +18616,7 @@
    "ai": false
   }
  },
- "rev": 1798221344945,
+ "rev": 1798228297783,
  "projectGroups": [
   {
    "name": "Torrent Site",
