@@ -1053,9 +1053,9 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
 <button type="button" data-k="hr" title="Đường kẻ ngang" aria-label="Đường kẻ ngang">${kic("hr")}</button><button type="button" data-k="clear" title="Xóa định dạng (Ctrl+\\)" aria-label="Xóa định dạng">${kic("clr")}</button><span class="kfill"></span><button type="button" data-k="full" title="Toàn màn hình (Esc để thoát)" aria-label="Toàn màn hình" aria-pressed="false">${kic("full")}</button>
 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-kf></div>
 <div class="kpop" hidden role="dialog"></div>
-<div class="kpage"><div class="kdoc kdx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(o.label || "Nội dung")}" data-ph="${esc(o.ph || "Bắt đầu viết...")}" spellcheck="true"></div><div class="kimgbar" hidden role="toolbar" aria-label="Ảnh"><button type="button" data-im="s">Nhỏ</button><button type="button" data-im="m">Vừa</button><button type="button" data-im="">Toàn khổ</button><button type="button" data-im="cap">Chú thích</button><button type="button" data-im="del" class="dng">Xóa ảnh</button></div></div>
+<div class="kpage"><div class="kwrite kdx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(o.label || "Nội dung")}" data-ph="${esc(o.ph || "Bắt đầu viết...")}" spellcheck="true"></div><div class="kimgbar" hidden role="toolbar" aria-label="Ảnh"><button type="button" data-im="s">Nhỏ</button><button type="button" data-im="m">Vừa</button><button type="button" data-im="">Toàn khổ</button><button type="button" data-im="cap">Chú thích</button><button type="button" data-im="del" class="dng">Xóa ảnh</button></div></div>
 <div class="kfoot"><span class="kedwc"></span><span class="kedst">${esc(o.hint || "Gõ # rồi dấu cách để tạo tiêu đề, - để tạo danh sách, > để trích dẫn. Dán từ Google Docs, Word giữ nguyên chữ đậm, màu chữ.")}</span></div></div>`;
-    const W = host.querySelector(".ked"), ed = W.querySelector(".kdoc"), tb = W.querySelector(".ktb"), pop = W.querySelector(".kpop"), ib = W.querySelector(".kimgbar"); let R = null, imSel = null;
+    const W = host.querySelector(".ked"), ed = W.querySelector(".kwrite"), tb = W.querySelector(".ktb"), pop = W.querySelector(".kpop"), ib = W.querySelector(".kimgbar"); let R = null, imSel = null;
     ed.innerHTML = html0 || "<p><br></p>"; kPrep(ed); setTimeout(() => kAdapt(ed), 0); try { document.execCommand("defaultParagraphSeparator", false, "p") } catch (e) {}
     const norm = () => { // Chrome hay lồng danh sách vào trong <p> và tạo <div> cho dòng mới: dọn lại, giữ nguyên chỗ con trỏ
       const s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = r && inEd(r.startContainer) ? [r.startContainer, r.startOffset, r.endContainer, r.endOffset] : null, MAP = new Map(); let moved = false;
@@ -2309,13 +2309,14 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .klp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:min(420px,80vw)}.ked .klp input{flex:1 1 220px;min-width:0}.kph{flex-basis:100%;color:var(--mu);font-size:.8rem}
 .kbtn{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;background:var(--s2);font-size:.86rem;font-weight:600}.kbtn.pri{background:var(--ac);color:var(--aci,#fff)}
 .kpage{position:relative;padding:28px 20px;background:color-mix(in srgb,var(--s2) 55%,var(--s1));border-radius:0 0 0 0}
-.kdoc{max-width:780px;min-height:62vh;margin:0 auto;background:var(--bg);padding:52px 60px;border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.12),0 0 0 1px var(--bd);outline:none;caret-color:var(--ac)}
-.kdoc.kempty::before{content:attr(data-ph);position:absolute;color:var(--mu);pointer-events:none}
-.kdoc.drop{box-shadow:0 0 0 3px var(--ac)}
+/* Ô viết. Đừng đặt trùng tên lớp với css/translator.css: tệp đó nạp ở mọi trang (.kdoc là khung đọc cả bộ, js/doc-bo.js) */
+.kwrite{max-width:780px;min-height:62vh;margin:0 auto;background:var(--bg);padding:52px 60px;border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.12),0 0 0 1px var(--bd);outline:none;caret-color:var(--ac)}
+.kwrite.kempty::before{content:attr(data-ph);position:absolute;color:var(--mu);pointer-events:none}
+.kwrite.drop{box-shadow:0 0 0 3px var(--ac)}
 .kfoot{display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;font-size:.8rem;color:var(--mu);border-top:1px solid var(--bd)}
 .kemb{display:block;margin:0 0 1em;padding:12px 14px;border:1px dashed color-mix(in srgb,var(--ac) 50%,var(--bd));border-radius:10px;background:var(--s1);user-select:none}
 .kemt{display:flex;align-items:center;gap:10px;min-width:0}.kemt .i{width:22px;height:22px;stroke:var(--ac);fill:none;stroke-width:2;flex:none}.kemt b{flex:none}.kemt small{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.kdoc figure.kimg{cursor:pointer}.kdoc figure.kimg.sel img{outline:3px solid var(--ac);outline-offset:2px}
+.kwrite figure.kimg{cursor:pointer}.kwrite figure.kimg.sel img{outline:3px solid var(--ac);outline-offset:2px}
 .kimgbar{position:absolute;z-index:7;display:flex;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 20px rgb(0 0 0/.2)}
 .kimgbar button{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;font-size:.84rem;font-weight:600}.kimgbar button:hover{background:var(--s2)}.kimgbar .dng{color:var(--err,#d93636)}
 .ked.kfull{position:fixed;inset:0;z-index:96;margin:0;border-radius:0;display:flex;flex-direction:column}.ked.kfull .ktb{position:static;border-radius:0}.ked.kfull .kpage{flex:1;overflow:auto}.ked.kfull .kfoot{border-radius:0}
@@ -2333,7 +2334,7 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .kdx span.hl{color:#16141f;border-radius:2px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .kdx table{border-collapse:collapse;margin:0 0 1.2em;width:100%;display:block;overflow-x:auto}.kdx td,.kdx th{border:1px solid var(--bd);padding:6px 10px;vertical-align:top}.kdx th{background:var(--s1)}
 .kdx sub,.kdx sup{font-size:.75em}
-@media (max-width:700px){.blmeta{grid-template-columns:1fr}.kpage{padding:10px 6px}.kdoc{padding:22px 16px;min-height:55vh}.ked .ktb select[data-k=blk]{width:130px}.stf input#b_t.bltit{font-size:1.3rem}.ked .ktb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ked .ktb button,.ked .ktb select{flex:none}.kdx .ind-3,.kdx .ind-4{margin-left:4em}.kdx figure.w-s{max-width:60%}}
+@media (max-width:700px){.blmeta{grid-template-columns:1fr}.kpage{padding:10px 6px}.kwrite{padding:22px 16px;min-height:55vh}.ked .ktb select[data-k=blk]{width:130px}.stf input#b_t.bltit{font-size:1.3rem}.ked .ktb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ked .ktb button,.ked .ktb select{flex:none}.kdx .ind-3,.kdx .ind-4{margin-left:4em}.kdx figure.w-s{max-width:60%}}
 .modhelp{background:var(--s1);border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:.92rem}.modhelp summary{cursor:pointer;font-weight:700}.modhelp ul{margin:8px 0 2px;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;line-height:1.55}
 @media (prefers-reduced-motion:reduce){.sdr,.sdc{animation:none;stroke-dashoffset:0}.sdbadge i{display:none}.stgbb i{transition:none}}
 @media (max-width:600px){.stdone .sdst{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stdone .sdst>div{padding:10px}.stdone .sdst b{font-size:1.25rem}.stdone .sdst small{font-size:.74rem}.stdone{padding:26px 14px 20px;margin-top:14px}.sdac .btn{flex:1 1 100%;justify-content:center}.sdst b{font-size:1.45rem}}
