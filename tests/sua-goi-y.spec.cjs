@@ -2,8 +2,9 @@
 const {test,expect}=require("@playwright/test");
 const T="Cô về nhà.\nAnh đi đi chợ mua rau.\nTrời mưa rất là to.";
 async function mount(page,{w=1280,items=false,ai}={}){
-  page.errs=[];page.on("pageerror",e=>page.errs.push(e.message));await page.setViewportSize({width:w,height:800});await page.route("**/trang-trong",r=>r.fulfill({contentType:"text/html;charset=utf-8",body:"<!doctype html><html lang=vi><title>Thử</title>"}));await page.goto("/trang-trong");
-  await page.setContent(`<link rel="stylesheet" href="/css/site.css"><div style="padding:12px"><div id="box"></div>${items?`<div id="ed">${T.split("\n").map((x,i)=>`<p>${i===1?x.replace("chợ","<b>chợ</b>"):x}</p>`).join("")}</div>`:`<textarea id="draft">${T}</textarea>`}</div>`);
+  page.errs=[];page.on("pageerror",e=>page.errs.push(e.message));await page.setViewportSize({width:w,height:800});
+  // Trang riêng có khai báo mã chữ như web thật: thiếu nó thì Safari đọc sai các tệp js nạp thêm
+  const html=`<!doctype html><html lang="vi"><meta charset="utf-8"><title>Thử</title><link rel="stylesheet" href="/css/site.css"><div style="padding:12px"><div id="box"></div>${items?`<div id="ed">${T.split("\n").map((x,i)=>`<p>${i===1?x.replace("chợ","<b>chợ</b>"):x}</p>`).join("")}</div>`:`<textarea id="draft">${T}</textarea>`}</div>`;await page.route("**/trang-trong",r=>r.fulfill({contentType:"text/html;charset=utf-8",body:html}));await page.goto("/trang-trong");
   await page.addScriptTag({path:"js/dich.js"});await page.evaluate(([items,ai])=>{
     const P=()=>[...document.querySelectorAll("#ed p")],old=new WeakMap(),d=document.querySelector("#draft");
     KDICH.rvMount(document.querySelector("#box"),{author:true,what:"chương",ai:async()=>ai,...(items?{items:()=>P().map(p=>({t:p.textContent,fmt:!!p.querySelector("b")})),put:(i,v,undo)=>{const p=P()[i];if(undo&&old.has(p)){p.replaceChildren(...old.get(p));old.delete(p)}else{old.set(p,[...p.childNodes]);p.textContent=v}}}:{getText:()=>d.value,setText:t=>d.value=t})}).open(true)},[items,ai]);
