@@ -7,7 +7,7 @@ window.CHUYEN = (() => {
   const OLD = "https://kenrori.github.io", NEW = "https://kenrori.pages.dev", TAG = "kenrori-chuyen-nha", MARK = "chuyen_nha", LATER = "chuyen_nha_sau";
   const DBS = { "kenrori-dich": "w", "kenrori-dich-tm": "p" };
   // Không gửi: phiên đăng nhập (dùng chung một phiên ở hai nơi sẽ bị đăng xuất cả hai), mã GitHub chưa khóa PIN kiểu cũ, PIN nhớ tạm và dấu của riêng máy
-  const SKIP = /^(sb-|supabase\.|cfg$|admkeep$|chuyen_nha|kx$|kenrori-cafe)/;
+  const SKIP = /^(sb-|supabase\.|cfg$|admkeep$|chuyen_nha|kx$|lbs|kenrori-cafe)/;
   const J = (t, d = null) => { try { return JSON.parse(t) ?? d } catch (e) { return d } };
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const all = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!SKIP.test(k)) o[k] = localStorage.getItem(k) } } catch (e) {} return o };
