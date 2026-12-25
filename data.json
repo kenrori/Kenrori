@@ -7909,7 +7909,98 @@
   },
   {
    "slug": "jorge-joestar",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Chương 1: Tsukumojuku (九十九十九)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c1_my3afon4.txt",
+     "words": 13509
+    },
+    {
+     "t": "Chương 2: Nishi Akatsuki (西暁)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c2_my3afon7.txt",
+     "words": 14461
+    },
+    {
+     "t": "Chương 3: Vết Thương (傷)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c3_my3afona.txt",
+     "words": 9765
+    },
+    {
+     "t": "Chương 4: Morioh (杜王町)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c4_my3afonc.txt",
+     "words": 15315
+    },
+    {
+     "t": "Chương 5: Cái Hộp (箱)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c5_my3afone.txt",
+     "words": 13269
+    },
+    {
+     "t": "Chương 7: Máy Bay (飛行機)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c6_my3afong.txt",
+     "words": 12544
+    },
+    {
+     "t": "Chương 8: Đảo Nero Nero (ネーロネーロ島)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c7_my3afoni.txt",
+     "words": 11238
+    },
+    {
+     "t": "Chương 9: Vách Đá (崖)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c8_my3afonk.txt",
+     "words": 16593
+    },
+    {
+     "t": "Chương 10: Tàu H.G. Wells (H.G.ウェルズ)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c9_my3afonm.txt",
+     "words": 17593
+    },
+    {
+     "t": "Chương 11: Gremlin (グレムリン)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c10_my3afonp.txt",
+     "words": 13872
+    },
+    {
+     "t": "Chương 12: Bọ Cánh Cứng (カブト虫)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c11_my3afont.txt",
+     "words": 14921
+    },
+    {
+     "t": "Chương 13: Kẻ Thù (敵)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c12_my3afonw.txt",
+     "words": 15699
+    },
+    {
+     "t": "Chương 14: Con Phố Hoang Tàn (廃墟の街)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c13_my3afony.txt",
+     "words": 18550
+    },
+    {
+     "t": "Chương 15: Vượt Qua (ビヨンド)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c14_my3afoo1.txt",
+     "words": 24194
+    },
+    {
+     "t": "Chương 16: Vượt Qua II (ビヨンドII)",
+     "date": "2026-12-25",
+     "file": "novels/jorge-joestar/c15_my3afoo4.txt",
+     "words": 38928
+    }
+   ],
    "title": "JORGE JOESTAR",
    "orig": "ジョージ・ジョースター",
    "alts": [],
@@ -18512,7 +18603,7 @@
    "ai": true
   }
  },
- "rev": 1798163564624,
+ "rev": 1798221137509,
  "projectGroups": [
   {
    "name": "Torrent Site",
