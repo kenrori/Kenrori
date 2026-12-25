@@ -159,6 +159,7 @@
     const el = $("#stu"); if (!el) return; el.hidden = !acct();
     el.title = prof ? (enabled() ? "Góc tác giả: " : "Tài khoản: ") + prof.display_name : "Đăng nhập";
     el.innerHTML = prof ? avHtml(prof) : ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
+    if (window.KLIB) KLIB.me(me); // js/thu-vien.js đồng bộ Thư viện theo người đang đăng nhập
     const k = (prof && prof.role) || ""; if (authBtn.k !== k) { authBtn.k = k; try { if (typeof renderSide === "function") renderSide() } catch (e) {} } // hiện hoặc ẩn mục Quản lý trên menu
   }
 
