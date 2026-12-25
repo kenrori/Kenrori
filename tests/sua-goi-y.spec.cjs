@@ -2,7 +2,7 @@
 const {test,expect}=require("@playwright/test");
 const T="Cô về nhà.\nAnh đi đi chợ mua rau.\nTrời mưa rất là to.";
 async function mount(page,{w=1280,items=false,ai}={}){
-  page.errs=[];page.on("pageerror",e=>page.errs.push(e.message));await page.setViewportSize({width:w,height:800});await page.goto("/manifest.webmanifest");
+  page.errs=[];page.on("pageerror",e=>page.errs.push(e.message));await page.setViewportSize({width:w,height:800});await page.route("**/trang-trong",r=>r.fulfill({contentType:"text/html;charset=utf-8",body:"<!doctype html><html lang=vi><title>Thử</title>"}));await page.goto("/trang-trong");
   await page.setContent(`<link rel="stylesheet" href="/css/site.css"><div style="padding:12px"><div id="box"></div>${items?`<div id="ed">${T.split("\n").map((x,i)=>`<p>${i===1?x.replace("chợ","<b>chợ</b>"):x}</p>`).join("")}</div>`:`<textarea id="draft">${T}</textarea>`}</div>`);
   await page.addScriptTag({path:"js/dich.js"});await page.evaluate(([items,ai])=>{
     const P=()=>[...document.querySelectorAll("#ed p")],old=new WeakMap(),d=document.querySelector("#draft");
@@ -26,7 +26,9 @@ test("Chỉ góp ý và Soát nhanh: viết lại đoạn ngay dưới góp ý",
   const a=li(page,1);await expect(a).toContainText("Vấn đề: lặp từ");await act(a,"edit");await expect(a.locator("textarea")).toHaveValue("Anh đi đi chợ mua rau.");await a.locator("textarea").fill("Anh đi chợ mua rau.");await act(a,"save");await expect(page.locator("#draft")).toHaveValue(/\nAnh đi chợ mua rau\.\n/);await expect(a).toContainText("Đã sửa");
   await page.locator("#draft").evaluate(d=>d.value="Cô về nhà.\nAnh ấy đã đi một cách nhanh chóng một cách vội vàng.\nTrời mưa.");await page.locator('[data-r="qk"]').click();const q=page.locator('[data-r="qres"] li').first();await expect(q).toBeVisible();const i=+await q.getAttribute("data-i");
   await act(q,"edit");await q.locator("textarea").fill("Đoạn tôi tự viết.");await act(q,"save");expect((await page.locator("#draft").inputValue()).split("\n")[i]).toBe("Đoạn tôi tự viết.");await act(q,"undo");expect(await page.locator("#draft").inputValue()).toContain("một cách nhanh chóng");
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);expect(page.errs).toEqual([]);
+  // Safari: dòng chữ dài của ô Mức độ từng thò ra ngoài, làm trang trượt ngang
+  for(const w of [390,320]){await page.setViewportSize({width:w,height:800});const [o,L]=await page.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll("#box *")].filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth).map(e=>e.tagName+"."+e.className+" "+(e.dataset.r||e.dataset.a||"")).join(", ")]);expect(o,`khổ ${w}, phần tràn: ${L}`).toBeLessThanOrEqual(0)}
+  expect(page.errs).toEqual([]);
 });
 test("Đoạn đã sửa ở chỗ khác thì không ghi đè, chữ đang gõ vẫn còn",async({page})=>{
   await mount(page,{ai:COACH});await page.locator('[data-r="go"]').click();const a=li(page,1);await act(a,"edit");await a.locator("textarea").fill("Câu mới.");await page.locator("#draft").evaluate(d=>d.value=d.value.replace("rau","cá"));await act(a,"save");
