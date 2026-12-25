@@ -15,6 +15,7 @@
 | Biên dịch | [dich.js](js/dich.js), [translator.js](js/translator.js), [translator.css](css/translator.css) | translator.js chỉ xếp lại ô của dich.js thành ba bước và bảng Cài đặt, trang quản trị không dùng. Chuyển bước, lưu chương, ô thiếu khóa AI |
 | Bộ nhớ và chất lượng | [story.js](js/story.js), [translation-quality.js](js/translation-quality.js) | Dự án hiện tại, khôi phục, xung đột khi đổi thiết bị |
 | Dọn ngắt đoạn khi nhập | [doan-van.js](js/doan-van.js) | Chỉ đổi chỗ xuống dòng và bỏ số trang, không được thêm bớt chữ. File lành phải giữ nguyên |
+| Thông báo | [thong-bao.js](js/thong-bao.js), [thong-bao.css](css/thong-bao.css), [admin-thong-bao.js](js/admin-thong-bao.js) | Tin nằm ở `site.notices` trong data.json. `KTB.row` vẽ một tin cho cả web đọc và phần xem trước ở quản trị. Tin đã đọc nhớ ở khóa `tb` trên máy người đọc |
 | Trang trí theo mùa | [mua.js](js/mua.js), [mua.css](css/mua.css) | Chỉ tải đúng ngày lễ (bảng `MUA_L` trong app.js), không hiện ở trang đọc, tắt được ở cả hai phía. Xem thử: `?mua=giang-sinh` |
 | Sáng tác | [sangtac.js](js/sangtac.js), [dich.js](js/dich.js) | Rà soát chung và bảo toàn nội dung sửa tay |
 | Công cụ | [cong-cu.js](js/cong-cu.js), [cong-cu.css](css/cong-cu.css), [img/cong-cu](img/cong-cu) | Trang `#cong-cu` nạp động. Phóng ảnh lấy `engine.js`, `ui.js` từ kho Kenrori-Upscaler trên GitHub Pages, sửa cách gọi phải khớp README bên đó |

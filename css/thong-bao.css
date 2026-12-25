@@ -1,0 +1,40 @@
+/* Thông báo của nhóm (js/thong-bao.js): bảng ở trang chủ, chuông, hộp danh sách, thẻ nổi. Dùng chung cho xem trước ở trang quản trị */
+.ntc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Màu từng loại tin, đủ tương phản trên nền sáng lẫn nền tối. Khai báo riêng vì trang quản trị không có đủ biến màu của web */
+.ntc,#ntcp{--k:var(--ac)}.ntc.ntc-truyen,#ntcp.ntc-truyen{--k:#0b7a70}.ntc.ntc-sukien,#ntcp.ntc-sukien{--k:#935d00}.ntc.ntc-quantrong,#ntcp.ntc-quantrong{--k:#cf2039}.ntc.ntc-baotri,#ntcp.ntc-baotri{--k:#1f63c2}
+:root[data-theme=dark] :is(.ntc,#ntcp).ntc-truyen{--k:#2bb6a3}:root[data-theme=dark] :is(.ntc,#ntcp).ntc-sukien{--k:#f0a92a}:root[data-theme=dark] :is(.ntc,#ntcp).ntc-quantrong{--k:#ff7285}:root[data-theme=dark] :is(.ntc,#ntcp).ntc-baotri{--k:#6ba6f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.ntc,#ntcp).ntc-truyen{--k:#2bb6a3}:root:not([data-theme=light]) :is(.ntc,#ntcp).ntc-sukien{--k:#f0a92a}:root:not([data-theme=light]) :is(.ntc,#ntcp).ntc-quantrong{--k:#ff7285}:root:not([data-theme=light]) :is(.ntc,#ntcp).ntc-baotri{--k:#6ba6f5}}
+.ntc-l{list-style:none;margin:0;padding:0}
+.ntc-home .ntc-l{border-radius:14px;background:var(--s1);overflow:hidden}
+.ntc-home .more{border:0;color:var(--tx);cursor:pointer}
+.ntc{position:relative}.ntc+.ntc::before{content:"";position:absolute;top:0;left:70px;right:16px;height:1px;background:var(--bd)}
+.ntc .ntc-r{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;border:0;border-radius:0;background:none;color:var(--tx);font:inherit;text-align:left;text-decoration:none}
+button.ntc-r,a.ntc-r{cursor:pointer;transition:background .15s}button.ntc-r:hover,a.ntc-r:hover{background:color-mix(in srgb,var(--k) 7%,transparent)}.ntc-r:focus-visible{outline-offset:-3px}
+.ntc-i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--k) 14%,var(--bg));color:var(--k)}.ntc-i .i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ntc-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ntc-m{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px;color:var(--mu);font-size:.8rem;line-height:1.5}.ntc-m b{color:var(--k);font-weight:700}.ntc-m em{display:inline-flex}.ntc-m em .i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ntc-t{font-weight:600;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}.ntc.new .ntc-t{font-weight:700}
+.ntc-new{flex:none;width:9px;height:9px;border-radius:50%;background:var(--k)}
+.ntc-r .ntc-c{flex:none;width:20px;height:20px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease}.ntc.open .ntc-c{transform:rotate(180deg)}
+.ntc-b{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .24s ease,visibility .24s}.ntc.open .ntc-b{grid-template-rows:1fr;visibility:visible}
+.ntc-b>div{min-height:0;overflow:hidden;padding:0 16px 0 70px;max-width:78ch;line-height:1.7}.ntc.open .ntc-b>div::after{content:"";display:block;height:16px}
+.ntc-b p{margin:0 0 10px;overflow-wrap:anywhere}.ntc-b p:last-child{margin-bottom:0}.ntc-b p a{color:var(--ac);text-decoration:underline;text-underline-offset:3px}.ntc-b .btn{margin:2px 0}
+/* Chuông: có tin mới thì lắc nhẹ một lần */
+#ntcb{position:relative}#ntcb .i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 12%}#ntcb.new .i{animation:ntcring .9s ease .6s 1 both}
+@keyframes ntcring{0%,100%{transform:none}15%{transform:rotate(16deg)}35%{transform:rotate(-13deg)}55%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+.ntc-n{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--ac);color:var(--aci);font-size:.68rem;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bg)}body.clear .ntc-n{box-shadow:none}
+/* Hộp danh sách */
+#ntcw{position:fixed;inset:var(--ntct,64px) var(--ntcr,16px) auto auto;width:min(410px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - var(--ntct,64px) - 16px));margin:0;padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);box-shadow:0 18px 50px rgb(10 5 30/.24);overflow:auto;overscroll-behavior:contain;animation:ntcin .18s ease-out}
+#ntcw::backdrop{background:transparent}
+.ntcw-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 8px 18px;background:var(--bg);border-bottom:1px solid var(--bd)}.ntcw-h h2{margin:0;font-size:1.12rem}
+@keyframes ntcin{from{opacity:0;transform:translateY(-8px)}}@keyframes ntcup{from{transform:translateY(100%)}}
+/* Thẻ nổi */
+#ntcp{position:fixed;z-index:60;top:calc(var(--top,56px) + 12px);right:20px;width:min(390px,calc(100vw - 24px));display:flex;gap:14px;padding:16px;border-radius:16px;background:var(--bg);color:var(--tx);border:1px solid color-mix(in srgb,var(--k) 32%,var(--bd));box-shadow:0 18px 50px rgb(10 5 30/.24);animation:ntcpop .42s cubic-bezier(.2,.9,.3,1.15)}
+#ntcp.out{opacity:0;transform:translateY(-10px);transition:opacity .17s,transform .17s}#ntcp p{margin:0}#ntcp .ntcp-b{color:var(--mu);font-size:.92rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ntcp-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}@keyframes ntcpop{from{opacity:0;transform:translateY(-18px) scale(.97)}}
+@media(max-width:760px){
+  .ntc .ntc-r{gap:12px;padding:12px 14px}.ntc+.ntc::before{left:66px;right:14px}.ntc-b>div{padding:0 14px 0 66px}
+  #ntcw{inset:auto 0 0 0;width:100%;max-width:none;max-height:82dvh;border:0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:ntcup .26s cubic-bezier(.2,.8,.3,1)}#ntcw::backdrop{background:rgb(10 5 30/.5)}.ntcw-h{padding-top:14px}
+  #ntcp{left:12px;right:12px;width:auto}.ntc .btn,.ntcp-a .btn{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){#ntcb.new .i,#ntcw,#ntcp{animation:none}.ntc-b,.ntc-c,#ntcp.out{transition:none}}
