@@ -1307,7 +1307,7 @@ thApply(thCur()); root.classList.toggle("rm", ls.get("rm") === "1"); document.bo
 $("#thm").innerHTML = THEMES.map(([id, name, , , c]) => `<button type="button" role="menuitemradio" data-th="${id}" aria-checked="${id === thCur()}"><span class="thsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></span>${name}</button>`).join("");
 /* Trang trí theo mùa: [mã, từ ngày, đến hết ngày, tên, lời chào của Seirin], ngày dạng tháng-ngày theo giờ máy người đọc. Phần vẽ nằm ở js/mua.js, chỉ tải khi đúng mùa.
    Chủ web tắt bằng site.mua = false, người đọc tắt trong nút đổi giao diện hoặc trang Cài đặt. Xem thử ngoài mùa: thêm ?mua=giang-sinh vào địa chỉ. */
-const MUA_L = [["giang-sinh", "12-15", "12-26", "Giáng sinh", "Giáng sinh an lành nha"]];
+const MUA_L = [["giang-sinh", "12-15", "12-25", "Giáng sinh", "Giáng sinh an lành nha"]];
 const muaNow = () => { const q = new URLSearchParams(location.search).get("mua"), t = MUA_L.find(x => x[0] === q); if (t) return t; if (DATA.site && DATA.site.mua === false) return null; const d = new Date(), k = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return MUA_L.find(x => k >= x[1] && k <= x[2]) || null };
 let muaP = null;
 function muaPaint() {
