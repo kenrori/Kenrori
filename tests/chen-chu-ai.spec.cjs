@@ -1,5 +1,7 @@
 // AI đọc và dịch chữ trong ảnh: gửi đúng ảnh, xem lại trước khi chèn, xóa chữ cũ, lỗi thì nói rõ. AI giả lập, ảnh vẽ bằng canvas.
-const {test,expect}=require('@playwright/test');
+const {test,expect:E}=require('@playwright/test');
+// Chrome chỉ nén ảnh (canvas.toBlob) khi rảnh, máy kiểm thử bận có lúc mất gần 7 giây mới gửi ảnh cho AI: chờ lâu hơn mức chung
+const expect=E.configure({timeout:20000});test.describe.configure({timeout:90000});
 const fs=require('node:fs');
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));
 const KHOI=[{box_2d:[60,100,190,900],text:'星の図書館',vi:'Thư viện tinh tú',color:'#ffffff'},{box_2d:[700,120,800,880],text:'ようこそ',vi:'Mừng bạn đến <img src=x onerror=alert(1)>',color:'#ffffff'}];
