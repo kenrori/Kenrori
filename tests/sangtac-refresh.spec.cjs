@@ -66,3 +66,13 @@ for(const [h,sel] of [['#sang-tac','.swr'],['#st/w1','#awb .awc'],['#viet','.adw
  expect(await page.evaluate(()=>{const r=[...document.querySelectorAll('.stk button')].map(e=>e.getBoundingClientRect());return r.every((x,i)=>!i||x.left>=r[i-1].right-1)})).toBe(true);
  expect(await page.evaluate(()=>[...document.querySelectorAll('.adstat b,.awp small,.awp b')].filter(e=>e.getBoundingClientRect().height>parseFloat(getComputedStyle(e).fontSize)*2).length)).toBe(0);expect(await over(page)).toBeLessThanOrEqual(0);
 });
+/* Lỗi 25/12/2026: css/translator.css có lớp trùng tên với ô viết và đặt chiều cao cố định, chữ tràn ra đè lên nút Lưu */
+for(const w of [390,1366])test(`Ô viết chương và bài Blog ${w}px: cao theo nội dung, chữ không tràn ra khỏi khung`,async({page})=>{
+ const text='<p>'+Array(40).fill('Con đường đèo vắng lặng, chiếc xe chạy chậm trong màn sương. '.repeat(5)).join('</p><p>')+'</p>';
+ for(const h of ['#viet/c/w1/w1c1','#blog/viet']){
+  await open(page,h,w);const ed=page.locator('.ked [contenteditable]');await expect(ed).toBeVisible();await ed.evaluate((e,t)=>{e.innerHTML=t},text);
+  const r=await ed.evaluate(e=>{const b=e.getBoundingClientRect(),l=e.lastElementChild.getBoundingClientRect(),f=document.querySelector('.kfoot').getBoundingClientRect(),s=getComputedStyle(e);return{tran:e.scrollHeight-e.clientHeight,duoi:l.bottom<=b.bottom,chan:b.bottom<=f.top+1,le:parseFloat(s.paddingLeft)}});
+  expect(r.tran,h).toBeLessThanOrEqual(1);expect(r.duoi,h).toBe(true);expect(r.chan,h).toBe(true);expect(r.le,h).toBeGreaterThanOrEqual(12);expect(await over(page)).toBeLessThanOrEqual(0);
+  await page.locator('.ked [data-k="full"]').evaluate(b=>b.click());expect(await ed.evaluate(e=>e.scrollHeight-e.clientHeight),'toàn màn hình '+h).toBeLessThanOrEqual(1);
+ }
+});
