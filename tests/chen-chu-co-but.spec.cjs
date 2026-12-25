@@ -1,5 +1,7 @@
 // Chèn chữ vào ảnh: phông cọ bút, chữ kim loại, tia sáng, canh giữa theo nét chữ, xóa chữ mà giữ quầng và viền băng.
-const {test,expect}=require('@playwright/test');
+const {test,expect:E}=require('@playwright/test');
+// Chrome chỉ nén ảnh (canvas.toBlob) khi rảnh, máy kiểm thử bận có lúc mất gần 7 giây mới gửi ảnh cho AI: chờ lâu hơn mức chung
+const expect=E.configure({timeout:20000});test.describe.configure({timeout:90000});
 const fs=require('node:fs');
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));
 const open=async(page,{w=1280,tra,ls={}}={})=>{const d=structuredClone(D),log=[];d.site.sb=null;d.site.game=false;page.on('pageerror',e=>log.push('LỖI '+e.message));await page.addInitScript(o=>{localStorage.setItem('kk_hide','1');for(const k in o)localStorage.setItem(k,o[k])},{...(tra?{kd_prov:JSON.stringify({type:'gemini',key:'thu',model:'gemini-3.6-flash'})}:{}),...ls});
