@@ -1,19 +1,18 @@
-/* Thông báo của nhóm (js/thong-bao.js): khung ở trang chủ, chuông, hộp danh sách. Dùng chung cho xem trước ở trang quản trị */
+/* Thông báo của nhóm (js/thong-bao.js): dải một dòng ở trên cùng, chuông, hộp danh sách. Dùng chung cho xem trước ở trang quản trị */
 .ntc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Màu từng loại tin, đủ tương phản trên nền sáng lẫn nền tối. Khai báo riêng vì trang quản trị không có đủ biến màu của web */
 .ntc{--k:var(--ac)}.ntc.ntc-truyen{--k:#0b7a70}.ntc.ntc-sukien{--k:#935d00}.ntc.ntc-quantrong{--k:#cf2039}.ntc.ntc-baotri{--k:#1f63c2}
 :root[data-theme=dark] .ntc.ntc-truyen{--k:#2bb6a3}:root[data-theme=dark] .ntc.ntc-sukien{--k:#f0a92a}:root[data-theme=dark] .ntc.ntc-quantrong{--k:#ff7285}:root[data-theme=dark] .ntc.ntc-baotri{--k:#6ba6f5}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ntc.ntc-truyen{--k:#2bb6a3}:root:not([data-theme=light]) .ntc.ntc-sukien{--k:#f0a92a}:root:not([data-theme=light]) .ntc.ntc-quantrong{--k:#ff7285}:root:not([data-theme=light]) .ntc.ntc-baotri{--k:#6ba6f5}}
 .ntc-l{list-style:none;margin:0;padding:0}
-/* Khung ở trang chủ: mỗi tin một dòng, một màu; vạch dưới cùng là thời gian còn lại trước khi tự ẩn */
-.ntc-box{display:grid;grid-template-rows:1fr;margin:22px 0;transition:grid-template-rows .3s ease,margin .3s ease,opacity .2s ease;animation:ntcin .3s ease-out}.ntc-box.out{grid-template-rows:0fr;margin:0;opacity:0}
-.ntc-box>div{position:relative;min-height:0;overflow:hidden;border-radius:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 13%,var(--bg)),color-mix(in srgb,var(--ac) 4%,var(--bg)) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 24%,transparent)}
-.ntc-box ul{list-style:none;margin:0;padding:14px 58px 16px 16px;display:flex;flex-direction:column;gap:10px}
-.ntc-box .ntc{display:flex;gap:12px;align-items:flex-start}.ntc-box .ntc::before{display:none}.ntc-box .ntc-i{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--k) 16%,var(--bg))}.ntc-box .ntc-i .i{width:18px;height:18px}
-.ntc-box p{margin:0;padding-top:2px;color:color-mix(in srgb,var(--k) 88%,var(--tx));font-weight:700;font-size:1rem;line-height:1.6;overflow-wrap:anywhere}
-.ntc-box p a,.ntc-box p button{display:inline;padding:0;border:0;background:none;color:var(--tx);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--k);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}.ntc-box p a:hover,.ntc-box p button:hover{color:var(--k)}
-.ntc-off{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--tx);cursor:pointer}.ntc-off:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}.ntc-off .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.ntc-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ac);transform-origin:0 50%;transition:transform .25s linear}
+/* Dải một dòng ở trên cùng: nền và chữ đổi màu theo loại tin, vạch mảnh dưới đáy là thời gian còn lại trước khi tự ẩn */
+#ntct,.ntct-demo{position:relative;height:38px;overflow:hidden;background:color-mix(in srgb,var(--k) 11%,var(--bg));color:var(--tx);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--k) 26%,transparent);cursor:pointer;transition:background .4s ease,height .28s ease,opacity .2s ease}#ntct{animation:ntcin .3s ease-out}#ntct.out{height:0;opacity:0}#ntct::before{display:none!important}body.rdg #ntct,body.mrx #ntct{display:none}
+.ntct-w{position:absolute;inset:0 44px 0 14px}.ntct-l{position:absolute;inset:0;display:flex;align-items:center;gap:9px;max-width:1412px;margin:0 auto}.ntct-l .ntc-i{width:24px;height:24px;border-radius:7px;background:none}.ntct-l .ntc-i .i{width:19px;height:19px}
+.ntct-l.in{animation:ntcup1 .4s cubic-bezier(.2,.8,.3,1)}.ntct-l.up{animation:ntcup2 .4s cubic-bezier(.4,0,.6,1) forwards}@keyframes ntcup1{from{transform:translateY(100%);opacity:0}}@keyframes ntcup2{to{transform:translateY(-100%);opacity:0}}
+.ntct-l p{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--k) 88%,var(--tx));font-size:.92rem;font-weight:700;line-height:38px}.ntct-l p.run{text-overflow:clip;-webkit-mask:linear-gradient(90deg,transparent,#000 10px calc(100% - 14px),transparent);mask:linear-gradient(90deg,transparent,#000 10px calc(100% - 14px),transparent);padding-left:8px;margin-left:-8px}.ntct-l p.run span{display:inline-block;padding-right:14px;will-change:transform}
+.ntct-l p a,.ntct-l p button{display:inline;padding:0 2px;border:0;background:none;color:var(--tx);font:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--k);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}.ntct-l p a:hover,.ntct-l p button:hover{color:var(--k)}
+.ntct-x{position:absolute;top:0;right:4px;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;background:none;color:var(--tx);cursor:pointer}.ntct-x .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ntct-b{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--k);transform-origin:0 50%;transition:transform .25s linear}
 .ntc{position:relative}.ntc+.ntc::before{content:"";position:absolute;top:0;left:70px;right:16px;height:1px;background:var(--bd)}
 .ntc .ntc-r{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;border:0;border-radius:0;background:none;color:var(--tx);font:inherit;text-align:left;text-decoration:none}
 button.ntc-r,a.ntc-r{cursor:pointer;transition:background .15s}button.ntc-r:hover,a.ntc-r:hover{background:color-mix(in srgb,var(--k) 7%,transparent)}.ntc-r:focus-visible{outline-offset:-3px}
@@ -38,6 +37,6 @@ button.ntc-r,a.ntc-r{cursor:pointer;transition:background .15s}button.ntc-r:hove
 @media(max-width:760px){
   .ntc .ntc-r{gap:12px;padding:12px 14px}.ntc+.ntc::before{left:66px;right:14px}.ntc-b>div{padding:0 14px 0 66px}
   #ntcw{inset:auto 0 0 0;width:100%;max-width:none;max-height:82dvh;border:0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:ntcup .26s cubic-bezier(.2,.8,.3,1)}#ntcw::backdrop{background:rgb(10 5 30/.5)}.ntcw-h{padding-top:14px}
-  .ntc .btn{min-height:42px}.ntc-box{margin:18px 0}.ntc-box ul{padding:12px 50px 15px 12px}.ntc-off{top:5px;right:4px}
+  .ntc .btn{min-height:42px}
 }
-@media(prefers-reduced-motion:reduce){#ntcb.new .i,#ntcw,.ntc-box{animation:none}.ntc-b,.ntc-c,.ntc-box{transition:none}}
+@media(prefers-reduced-motion:reduce){#ntcb.new .i,#ntcw,#ntct,.ntct-l{animation:none!important}.ntc-b,.ntc-c,#ntct{transition:none}}
