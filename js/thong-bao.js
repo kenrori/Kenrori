@@ -1,6 +1,8 @@
-/* Kenrori: thông báo của nhóm. Bảng ở trang chủ, chuông ở đầu trang và thẻ nổi cho tin cần chú ý.
-   Dữ liệu: site.notices = [{ id, k: loại, t: tiêu đề, b: nội dung, u: link, ul: chữ trên nút, d: ngày hiện, end: ngày cuối cùng còn hiện, pin: ghim, pop: thẻ nổi }]
-   window.KTB = { TYPES, list(site), row(tin, mở, đãxem), link(u), home(), start(site), route() }. Trang quản trị dùng chung list, row để xem trước.
+/* Kenrori: thông báo của nhóm. Khung nhiều dòng ở trang chủ (tự ẩn sau ít giây) và nút chuông ở đầu mọi trang để xem lại.
+   Dữ liệu: site.notices = [{ id, k: loại, t: tiêu đề, b: nội dung, u: link, ul: chữ trên nút, d: ngày hiện, end: ngày cuối cùng còn hiện, pin: ghim, bell: chỉ để trong chuông }]
+            site.noticeHide = số giây khung tự ẩn, 0 là không tự ẩn, không có thì 20.
+   Trong tiêu đề và nội dung, [chữ](https://...) thành chữ có gắn link.
+   window.KTB = { TYPES, list(site), all(site), row(tin, mở, đãxem), frame([tin], giây), link(u), home(), start(site), route() }. Trang quản trị dùng chung để xem trước.
    Mọi chữ do chủ web nhập đều được mã hóa trước khi đưa vào trang; link chỉ nhận https hoặc địa chỉ trong web. */
 (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -21,20 +23,27 @@
   const all = site => { const S = site || {}; return (Array.isArray(S.notices) ? S.notices : S.announce && S.announce.text ? [{ id: "cu-" + S.announce.text, k: "tin", t: S.announce.text, u: S.announce.url }] : []).filter(n => n && typeof n === "object" && String(n.t || "").trim() && n.id) };
   const list = site => { const T = today(); return all(site).filter(n => (!DAY.test(n.d || "") || n.d <= T) && (!DAY.test(n.end || "") || n.end >= T)).map((n, i) => [n, i]).sort(([a, i], [b, j]) => !!b.pin - !!a.pin || String(b.d || "").localeCompare(String(a.d || "")) || i - j).map(x => x[0]) };
   const type = n => TYPES[n.k] ? n.k : "tin";
-  const text = b => esc(String(b || "").trim()).replace(/https:\/\/[^\s<]+?(?=[.,;:!?)]*(?:\s|$))/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\//, "")}</a>`).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+  const LK = /\[([^\[\]\n]{1,120})\]\(([^()\s]+)\)|https:\/\/[^\s<]+?(?=[.,;:!?)]*(?:\s|$))/g, out = u => u.startsWith("#") ? "" : ' target="_blank" rel="noopener"';
+  // Chữ thường được mã hóa, [chữ](link) và địa chỉ https thành thẻ a. Link không hợp lệ thì giữ nguyên chữ đã gõ
+  const inl = t => { let o = "", at = 0; t = String(t || ""); for (const m of t.matchAll(LK)) { const u = link(m[2] || m[0]); o += esc(t.slice(at, m.index)) + (u ? `<a href="${esc(u)}"${out(u)}>${esc(m[1] || m[0].replace(/^https:\/\//, ""))}</a>` : esc(m[0])); at = m.index + m[0].length } return o + esc(t.slice(at)) };
+  const plain = t => String(t || "").replace(/\[([^\[\]\n]{1,120})\]\(([^()\s]+)\)/g, (m, a, u) => link(u) ? a : m), linked = t => /<a /.test(inl(t));
+  const text = b => String(b || "").trim().split(/\n{2,}/).map(p => `<p>${inl(p).replace(/\n/g, "<br>")}</p>`).join("");
   let uid = 0;
   // Một dòng tin: có nội dung thì bấm để mở ra, chỉ có link thì bấm là đi, không có gì thêm thì chỉ để đọc
   function row(n, open, seen) {
-    const k = type(n), [name, ico] = TYPES[k], u = link(n.u), out = u && !u.startsWith("#") ? ' target="_blank" rel="noopener"' : "", body = String(n.b || "").trim(), id = "ntcb-" + ++uid, w = when(n.d);
-    const head = `<i class="ntc-i">${svg(ico)}</i><span class="ntc-x"><span class="ntc-m"><b>${name}</b>${n.pin ? `<em title="Đang ghim">${svg(PIN)}<span class="ntc-sr">Đang ghim</span></em>` : ""}${w ? `<time datetime="${n.d}">${w}</time>` : ""}</span><span class="ntc-t">${esc(n.t)}</span></span>${seen ? "" : '<i class="ntc-new"><span class="ntc-sr">Chưa đọc</span></i>'}`;
+    const k = type(n), [name, ico] = TYPES[k], u = link(n.u), body = String(n.b || "").trim() || (linked(n.t) ? n.t : ""), id = "ntcb-" + ++uid, w = when(n.d);
+    const head = `<i class="ntc-i">${svg(ico)}</i><span class="ntc-x"><span class="ntc-m"><b>${name}</b>${n.pin ? `<em title="Đang ghim">${svg(PIN)}<span class="ntc-sr">Đang ghim</span></em>` : ""}${w ? `<time datetime="${n.d}">${w}</time>` : ""}</span><span class="ntc-t">${esc(plain(n.t))}</span></span>${seen ? "" : '<i class="ntc-new"><span class="ntc-sr">Chưa đọc</span></i>'}`;
     const cls = `ntc ntc-${k}${open && body ? " open" : ""}${seen ? "" : " new"}`;
-    if (!body) return `<li class="${cls}" data-ntc="${esc(n.id)}">${u ? `<a class="ntc-r" href="${esc(u)}"${out}>${head}${svg(GO).replace('class="i"', 'class="i ntc-c"')}</a>` : `<div class="ntc-r">${head}</div>`}</li>`;
-    return `<li class="${cls}" data-ntc="${esc(n.id)}"><button type="button" class="ntc-r" aria-expanded="${!!open}" aria-controls="${id}">${head}${svg(DOWN).replace('class="i"', 'class="i ntc-c"')}</button><div class="ntc-b" id="${id}"${open ? "" : " inert"}><div>${text(body)}${u ? `<a class="btn pri" href="${esc(u)}"${out}>${esc(String(n.ul || "").trim() || "Xem thêm")}</a>` : ""}</div></div></li>`;
+    if (!body) return `<li class="${cls}" data-ntc="${esc(n.id)}">${u ? `<a class="ntc-r" href="${esc(u)}"${out(u)}>${head}${svg(GO).replace('class="i"', 'class="i ntc-c"')}</a>` : `<div class="ntc-r">${head}</div>`}</li>`;
+    return `<li class="${cls}" data-ntc="${esc(n.id)}"><button type="button" class="ntc-r" aria-expanded="${!!open}" aria-controls="${id}">${head}${svg(DOWN).replace('class="i"', 'class="i ntc-c"')}</button><div class="ntc-b" id="${id}"${open ? "" : " inert"}><div>${text(body)}${u ? `<a class="btn pri" href="${esc(u)}"${out(u)}>${esc(String(n.ul || "").trim() || "Xem thêm")}</a>` : ""}</div></div></li>`;
   }
+  // Một dòng trong khung ở trang chủ: chữ theo màu của loại tin, có nội dung thì thêm nút mở trong chuông, chỉ có link thì thêm link ở cuối
+  function line(n) { const k = type(n), u = link(n.u), t = String(n.ul || "").trim(); return `<li class="ntc-${k} ntc" data-ntc="${esc(n.id)}"><i class="ntc-i" title="${TYPES[k][0]}">${svg(TYPES[k][1])}</i><p>${inl(n.t)}${String(n.b || "").trim() ? ` <button type="button" data-ntcgo>${esc(t && !u ? t : "Xem thêm")}</button>` : u ? ` <a href="${esc(u)}"${out(u)}>${esc(t || "Xem thêm")}</a>` : ""}</p></li>` }
+  const frame = (S, sec) => `<section class="ntc-box" aria-label="Thông báo"><div><ul>${S.map(line).join("")}</ul><button type="button" class="ntc-off" data-ntcoff aria-label="Đóng thông báo" title="Đóng, xem lại ở nút chuông">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button>${sec ? '<i class="ntc-bar" aria-hidden="true"></i>' : ""}</div></section>`;
   const flip = b => { const li = b.closest(".ntc"), on = !li.classList.contains("open"); li.classList.toggle("open", on); b.setAttribute("aria-expanded", on); li.querySelector(".ntc-b").inert = !on; return on };
 
   /* ---------- Trên web đọc ---------- */
-  const $ = s => document.querySelector(s); let L = [], SEEN = new Set(), popT = 0;
+  const $ = s => document.querySelector(s); let L = [], SEEN = new Set();
   const read = () => { try { SEEN = new Set(JSON.parse(localStorage.getItem("tb") || "[]")) } catch (e) { SEEN = new Set() } };
   const mark = ids => { const n = SEEN.size; ids.forEach(i => SEEN.add(i)); if (SEEN.size === n) return; try { localStorage.setItem("tb", JSON.stringify([...SEEN].slice(-80))) } catch (e) {} paint() };
   const fresh = () => L.filter(n => !SEEN.has(n.id)).length;
@@ -43,28 +52,35 @@
     const b = $("#ntcb"), n = fresh(); if (b) { b.hidden = !L.length; b.classList.toggle("new", n > 0); b.innerHTML = svg(BELL) + (n ? `<span class="ntc-n" aria-hidden="true">${n > 9 ? "9+" : n}</span>` : ""); const t = n ? `Thông báo, ${n} tin chưa đọc` : "Thông báo"; b.setAttribute("aria-label", t); b.title = t }
     document.querySelectorAll(".ntc.new").forEach(li => { if (SEEN.has(li.dataset.ntc)) { li.classList.remove("new"); li.querySelector(".ntc-new")?.remove() } });
   }
-  const home = () => { read(); return L.length ? `<section class="sec ntc-home" aria-labelledby="ntc-h"><div class="sh"><h2 id="ntc-h">Thông báo</h2>${L.length > 3 ? `<button type="button" class="more all" data-ntcall>Xem tất cả ${L.length} tin</button>` : ""}</div><ul class="ntc-l">${L.slice(0, 3).map(n => row(n, false, SEEN.has(n.id))).join("")}</ul></section>` : "" };
+  /* Khung ở trang chủ. Bấm ✕ thì các dòng đó không hiện lại nữa, tự ẩn thì chỉ ẩn trong lần ghé này; cả hai đều xem lại được ở chuông. */
+  const get = (st, k) => { try { return JSON.parse(st().getItem(k) || "[]") } catch (e) { return [] } }, add = (st, k, ids) => { try { st().setItem(k, JSON.stringify([...new Set([...get(st, k), ...ids])].slice(-80))) } catch (e) {} };
+  const LSt = () => localStorage, SSt = () => sessionStorage; let secs = 20, tick = 0;
+  const home = () => { const off = new Set([...get(LSt, "tbx"), ...get(SSt, "tbh")]), S = L.filter(n => !n.bell && !off.has(n.id)).slice(0, 5); return S.length ? frame(S, secs) : "" };
+  function shut(box, keep) {
+    if (!box || box.classList.contains("out")) return; clearInterval(tick); const ids = [...box.querySelectorAll("[data-ntc]")].map(x => x.dataset.ntc); add(keep ? LSt : SSt, keep ? "tbx" : "tbh", ids); mark(ids);
+    const r = box.getBoundingClientRect(); if (r.bottom < 0) { const h = document.documentElement.scrollHeight; box.remove(); const d = h - document.documentElement.scrollHeight; if (d && !CSS.supports("overflow-anchor", "auto")) scrollBy({ top: -d, behavior: "instant" }); return } // đã cuộn qua: bỏ đi mà chỗ đang xem không nhảy
+    if (box.contains(document.activeElement)) $("#ntcb")?.focus({ preventScroll: true }); box.classList.add("out"); setTimeout(() => box.remove(), 320);
+  }
+  // Chỉ đếm khi khung đang nằm trên màn hình, không đếm lúc rê chuột, chạm giữ, chọn chữ hay chuyển sang thẻ khác
+  function count() {
+    clearInterval(tick); const box = $(".ntc-box"), bar = box?.querySelector(".ntc-bar"); if (!bar) return; let left = secs * 1000, hold = false, last = Date.now();
+    box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold = true }); box.addEventListener("pointerleave", () => { hold = false }); box.addEventListener("pointerdown", () => { hold = true }); for (const t of ["pointerup", "pointercancel"]) box.addEventListener(t, e => { if (e.pointerType !== "mouse") hold = false });
+    tick = setInterval(() => { const now = Date.now(), d = Math.min(1000, now - last); last = now; if (!box.isConnected) return clearInterval(tick); const r = box.getBoundingClientRect();
+      if (document.hidden || hold || box.querySelector(":focus-visible") || $("dialog[open]") || r.bottom < 60 || r.top > innerHeight - 40) return; left -= d; bar.style.transform = `scaleX(${Math.max(0, left / secs / 1000)})`; if (left <= 0) shut(box) }, 250);
+  }
   // Hộp thông báo: máy tính là khung nhỏ dưới chuông, điện thoại là tấm trượt từ dưới lên
   function panel(id) {
-    let d = $("#ntcw"); if (d) return d.close(); unpop(); d = document.createElement("dialog"); d.id = "ntcw"; d.setAttribute("aria-labelledby", "ntcw-h");
+    let d = $("#ntcw"); if (d) return d.close(); d = document.createElement("dialog"); d.id = "ntcw"; d.setAttribute("aria-labelledby", "ntcw-h");
     d.innerHTML = `<div class="ntcw-h"><h2 id="ntcw-h">Thông báo</h2><button type="button" class="ib" data-x aria-label="Đóng">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><ul class="ntc-l">${L.map(n => row(n, n.id === id, SEEN.has(n.id))).join("")}</ul>`;
     document.body.append(d); const b = $("#ntcb"), r = b.getBoundingClientRect(); d.style.setProperty("--ntcr", Math.max(12, document.documentElement.clientWidth - r.right - 6) + "px"); d.style.setProperty("--ntct", Math.max(8, r.bottom + 8) + "px");
     d.addEventListener("close", () => { d.remove(); mark(L.map(n => n.id)) }); d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-x]")) d.close(); else if (e.target.closest("a")) setTimeout(() => d.open && d.close()) });
     d.showModal ? d.showModal() : d.setAttribute("open", ""); if (id) d.querySelector(".ntc.open")?.scrollIntoView({ block: "nearest" });
   }
-  // Thẻ nổi: mỗi tin một lần cho mỗi người, không chen vào lúc đang đọc, đang viết hay đang mở hộp khác
-  const quiet = () => /^#(novels|manga)\/[^/]+\/\d|^#viet\/|^#doc-|^#(dich|cong-cu|chuyen-nha)/.test(location.hash) || document.body.matches(".mrx,.reader-focus") || !!$("dialog[open],#shbx,#lb.on,[aria-modal=true]:not([hidden])");
-  const unpop = () => { clearTimeout(popT); $("#ntcp")?.remove() };
-  function pop() {
-    const n = L.find(x => x.pop && !SEEN.has(x.id)); if (!n || $("#ntcp") || quiet()) return; const k = type(n), u = link(n.u), body = String(n.b || "").trim(), d = document.createElement("div");
-    d.id = "ntcp"; d.className = "ntc-" + k; d.setAttribute("role", "status"); d.innerHTML = `<i class="ntc-i">${svg(TYPES[k][1])}</i><div class="ntc-x"><span class="ntc-m"><b>${TYPES[k][0]}</b></span><p class="ntc-t">${esc(n.t)}</p>${body ? `<p class="ntcp-b">${esc(body)}</p>` : ""}<div class="ntcp-a">${body ? '<button type="button" class="btn pri" data-go>Đọc tiếp</button>' : u ? `<a class="btn pri" href="${esc(u)}"${u.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>${esc(String(n.ul || "").trim() || "Xem thêm")}</a>` : ""}<button type="button" class="btn" data-x>${body || u ? "Để sau" : "Đã hiểu"}</button></div></div>`;
-    d.addEventListener("click", e => { if (e.target.closest("[data-go]")) { unpop(); panel(n.id) } else if (e.target.closest("a,[data-x]")) { mark([n.id]); d.classList.add("out"); setTimeout(unpop, 180) } }); document.body.append(d);
-  }
-  const route = () => { clearTimeout(popT); if ($("#ntcp") && quiet()) $("#ntcp").remove(); popT = setTimeout(pop, 1200) };
+  const route = count;
   function start(site) {
-    L = list(site); read(); paint(); $("#ntcb")?.addEventListener("click", () => panel());
-    document.addEventListener("click", e => { const b = e.target.closest?.("button.ntc-r"); if (b) { if (flip(b)) mark([b.closest(".ntc").dataset.ntc]) } else if (e.target.closest?.("[data-ntcall]")) panel(); else { const a = e.target.closest?.("a.ntc-r"); if (a) mark([a.closest(".ntc").dataset.ntc]) } });
+    L = list(site); secs = site && Number.isFinite(site.noticeHide) ? Math.max(0, Math.min(120, site.noticeHide)) : 20; read(); paint(); $("#ntcb")?.addEventListener("click", () => panel());
+    document.addEventListener("click", e => { const b = e.target.closest?.("button.ntc-r"); if (b) { if (flip(b)) mark([b.closest(".ntc").dataset.ntc]) } else if (e.target.closest?.("[data-ntcoff]")) shut(e.target.closest(".ntc-box"), true); else if (e.target.closest?.("[data-ntcgo]")) panel(e.target.closest("[data-ntc]").dataset.ntc); else { const a = e.target.closest?.("a.ntc-r"); if (a) mark([a.closest(".ntc").dataset.ntc]) } });
     addEventListener("storage", e => { if (e.key === "tb") { read(); paint() } });
   }
-  window.KTB = { TYPES, list, all, row, link, when, today, flip, home, start, route };
+  window.KTB = { TYPES, list, all, row, frame, plain, link, when, today, flip, home, start, route };
 })();

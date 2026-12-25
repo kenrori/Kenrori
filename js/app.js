@@ -616,8 +616,8 @@ const P = {
     const soon = allS().filter(({ s }) => !s.chapters.length || STC(s.status) === "soon").sort((x, y) => x.s.title.localeCompare(y.s.title, "vi")), fin = allS().filter(({ s }) => s.chapters.length && STC(s.status) === "done").sort(byU).slice(0, 18);
     const cat = f => allS().filter(({ k, s }) => fKey(k, s) === f && s.chapters.length).sort((x, y) => latest(y.s).localeCompare(latest(x.s))).slice(0, 18);
     const tabs = [["all", "Tất cả"], ["ln", "Light Novel"], ["wn", "Web Novel"], ["manga", "Manga"]].filter(([f]) => f === "all" || cat(f).length);
-    return (matchMedia("(max-width:760px)").matches && (rd.length || fl.length) ? `<div class="mobile-first-library" id="hlib">${libSec(rd, fl)}</div>` + heroHtml() : heroHtml() + `<div id="hlib">${libSec(rd, fl)}</div>`)
-      + (window.KTB ? KTB.home() : "")
+    const tb = window.KTB ? KTB.home() : ""; // khung thông báo nằm ngay dưới khung giới thiệu, hoặc trên cùng khi điện thoại đưa Thư viện lên đầu
+    return (matchMedia("(max-width:760px)").matches && (rd.length || fl.length) ? tb + `<div class="mobile-first-library" id="hlib">${libSec(rd, fl)}</div>` + heroHtml() : heroHtml() + tb + `<div id="hlib">${libSec(rd, fl)}</div>`)
       + `<section class="sec"><div class="sh"><h2>Mới cập nhật</h2>${tabs.length > 2 ? `<div class="utabs lutabs" role="tablist">${tabs.map(([f, l]) => `<button role="tab" data-f="${f}" class="${f === lt ? "on" : ""}" onclick="luTab('${f}')">${l}</button>`).join("")}</div>` : ""}</div><div id="lu">${latestUpdates(tabs.some(([f]) => f === lt) ? lt : "all")}</div></section>`
       + schedSec()
       + fmtTabs(FMTS.map(([f, l, h, c, d]) => [f, l, h, c, d, cat(f)]).filter(x => x[5].length))
