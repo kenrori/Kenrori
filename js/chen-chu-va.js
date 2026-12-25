@@ -7,16 +7,40 @@ let seed = 7; const rnd = () => ((seed = Math.imul(seed ^ seed >>> 15, 1 | seed)
 
 /* ---------- Vùng cần vá ---------- */
 // Chỉ lấy phần có màu giống màu chữ trong vùng tô, rồi nới ra để ăn hết viền và quầng sáng
-function narrow(px, mask, W, H, c, tol, grow) {
-  const hit = new Uint8Array(W * H), t2 = tol * tol * 3;
-  for (let i = 0, j = 0; i < hit.length; i++, j += 4) if (mask[i]) { const a = px[j] - c[0], b = px[j + 1] - c[1], d = px[j + 2] - c[2]; if (a * a + b * b + d * d <= t2) hit[i] = 1 }
+function narrow(px, mask, W, H, c, tol, grow, lan, had) {
+  const hit = had || new Uint8Array(W * H), t2 = tol * tol * 3;
+  if (!had) for (let i = 0, j = 0; i < hit.length; i++, j += 4) if (mask[i]) { const a = px[j] - c[0], b = px[j + 1] - c[1], d = px[j + 2] - c[2]; if (a * a + b * b + d * d <= t2) hit[i] = 1 }
   // khoảng cách tới điểm chữ gần nhất (hai lượt quét), chỉ giữ phần nằm trong vùng tô
   const D = new Float32Array(W * H).fill(1e9), q = Math.SQRT2;
   for (let i = 0; i < D.length; i++) if (hit[i]) D[i] = 0;
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { if (x) D[i] = Math.min(D[i], D[i - 1] + 1); if (y) { D[i] = Math.min(D[i], D[i - W] + 1); if (x) D[i] = Math.min(D[i], D[i - W - 1] + q); if (x < W - 1) D[i] = Math.min(D[i], D[i - W + 1] + q) } }
   for (let y = H - 1, i = W * H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--, i--) { if (x < W - 1) D[i] = Math.min(D[i], D[i + 1] + 1); if (y < H - 1) { D[i] = Math.min(D[i], D[i + W] + 1); if (x < W - 1) D[i] = Math.min(D[i], D[i + W + 1] + q); if (x) D[i] = Math.min(D[i], D[i + W - 1] + q) } }
-  let n = 0; for (let i = 0; i < D.length; i++) { hit[i] = mask[i] && D[i] <= grow ? 1 : 0; n += hit[i] } return n ? hit : null;
+  let n = 0; if (lan && spill(px, mask, W, H, c, hit, D)) return narrow(px, mask, W, H, c, tol, grow, false, hit);
+  for (let i = 0; i < D.length; i++) { hit[i] = mask[i] && D[i] <= grow ? 1 : 0; n += hit[i] } return n ? hit : null;
 }
+
+// Chữ ánh bạc, chữ đổi màu: từ chỗ chắc chắn là chữ, lan sang điểm kề có màu đổi từ từ, ít rực như màu chữ và giống chữ hơn giống nền
+function spill(px, mask, W, H, c, hit, D) {
+  let n = 0, k = 0; const s = [0, 0, 0]; for (let i = 0; i < D.length; i++) { if (hit[i]) n++; else if (mask[i] && D[i] > 5) { k++; for (let z = 0; z < 3; z++) s[z] += px[i * 4 + z] } } if (!n || k < 40) return false;
+  const bg = s.map(v => v / k), sat = (a, b, d) => Math.max(a, b, d) - Math.min(a, b, d), sc = sat(...c); if (Math.abs(sat(...bg) - sc) < 50) return false; // nền cũng xám như chữ: không đủ chắc để lan
+  const Q = []; for (let i = 0; i < hit.length; i++) if (hit[i]) Q.push(i); const n0 = Q.length;
+  while (Q.length) { const i = Q.pop(), x = i % W, j = i * 4; for (const t of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) { if (t < 0 || t >= hit.length || hit[t] || !mask[t]) continue; const u = t * 4, r = px[u], g = px[u + 1], b = px[u + 2]; if (Math.max(Math.abs(r - px[j]), Math.abs(g - px[j + 1]), Math.abs(b - px[j + 2])) > 22 || Math.abs(sat(r, g, b) - sc) > 38) continue; const dc = (r - c[0]) ** 2 + (g - c[1]) ** 2 + (b - c[2]) ** 2, db = (r - bg[0]) ** 2 + (g - bg[1]) ** 2 + (b - bg[2]) ** 2; if (dc < db) { hit[t] = 1; n++; Q.push(t) } } }
+  return n > n0;
+}
+
+// Điểm sát chỗ vá mà giống màu chữ hơn giống nền (đầu chữ khác, viền vàng, đốm sáng): không lấy màu của nó để loang, kẻo nền bị ố. Trả về chỗ trống tính cả các điểm đó
+function stray(px, M, W, H, c) {
+  const N = grow(M, W, H, 10), S = [[], [], []]; for (let i = 0; i < M.length; i++) if (N[i] && !M[i]) for (let z = 0; z < 3; z++) S[z].push(px[i * 4 + z]); if (S[0].length < 60) return null; const bg = S.map(a => a.sort((x, y) => x - y)[a.length >> 1]), Z = Uint8Array.from(M); let k = 0;
+  for (let i = 0; i < M.length; i++) if (N[i] && !M[i]) { const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2]; if ((r - c[0]) ** 2 + (g - c[1]) ** 2 + (b - c[2]) ** 2 < (r - bg[0]) ** 2 + (g - bg[1]) ** 2 + (b - bg[2]) ** 2) { Z[i] = 1; k++ } }
+  return k && k < S[0].length * .45 ? grow1(Z, M, N, W, H) : null;
+}
+// Quanh nét chữ phần lớn là một màu rực: đó là quầng sáng, loang màu cho mịn chứ không chép mảng tranh ở nơi khác vào
+function halo(px, M, W, H) {
+  const N = grow(M, W, H, 6), I = []; for (let i = 0; i < M.length; i++) if (N[i] && !M[i]) I.push(i * 4); if (I.length < 60) return false; const m = [0, 1, 2].map(z => { const a = I.map(j => px[j + z]).sort((x, y) => x - y); return a[a.length >> 1] });
+  let k = 0; for (const j of I) if (Math.hypot(px[j] - m[0], px[j + 1] - m[1], px[j + 2] - m[2]) < 70) k++; return Math.max(...m) - Math.min(...m) > 100 && k > I.length * .75;
+}
+// Nới thêm một điểm để bỏ cả phần nhòe ở mép
+function grow1(Z, M, N, W, H) { const O = grow(Z, W, H, 1); for (let i = 0; i < O.length; i++) if (!N[i] && !M[i]) O[i] = 0; return O }
 
 /* ---------- Loang màu ---------- */
 // F: ảnh RGB dạng số thực, M: 1 là chỗ trống. Thu nhỏ dần cho tới khi hết chỗ trống rồi phóng ngược lên, mỗi tầng làm mượt vài lượt
@@ -92,12 +116,12 @@ function vote(F, M, W, H, Q, nn, cost) {
 }
 
 function va({ px, mask, W, H, how, only }, say) {
-  seed = 7; let M = mask; let V = null; if (only) { M = narrow(px, mask, W, H, only.c, only.tol, only.grow); if (!M) return { none: true }; V = narrow(px, mask.map(v => v ? 0 : 1), W, H, only.c, only.tol, only.grow) }
+  seed = 7; let M = mask; let V = null; if (only) { M = narrow(px, mask, W, H, only.c, only.tol, only.grow, only.lan); if (!M) return { none: true }; V = narrow(px, mask.map(v => v ? 0 : 1), W, H, only.c, only.tol, only.grow) }
   let n = 0; for (let i = 0; i < M.length; i++) n += M[i]; if (!n) return { none: true }; if (n === M.length) return { full: true };
   const F = new Float32Array(W * H * 3); for (let i = 0, j = 0, k = 0; i < W * H; i++, j += 4, k += 3) { F[k] = px[j]; F[k + 1] = px[j + 1]; F[k + 2] = px[j + 2] }
-  const r = rough(F, M, W, H, 24); let kind = how; if (how === "auto") { const a = half(F, M, W, H), b = half(a.F, a.M, a.W, a.H), q = rough(b.F, b.M, b.W, b.H, 12); kind = r.rms > 2.6 && r.med > .45 || q.rms > 2.8 ? "net" : "min" } // xem cả ở cỡ thu nhỏ: hình vẽ nét to nhìn gần vẫn trơn
+  const r = rough(F, M, W, H, 24); let kind = how; if (how === "auto" && only && halo(px, M, W, H)) kind = "min"; else if (how === "auto") { const a = half(F, M, W, H), b = half(a.F, a.M, a.W, a.H), q = rough(b.F, b.M, b.W, b.H, 12); kind = r.rms > 2.6 && r.med > .45 || q.rms > 2.8 ? "net" : "min" } // xem cả ở cỡ thu nhỏ: hình vẽ nét to nhìn gần vẫn trơn
   if (kind === "net" && !synth(F, M, W, H, say, V)) kind = "min";
-  if (kind === "min") { smooth(F, M, W, H); const g = Math.min(3, r.med * 1.2); if (g > .3) for (let i = 0; i < M.length; i++) if (M[i]) { const d = (rnd() + rnd() + rnd() - 1.5) * 1.6 * g; F[i * 3] += d; F[i * 3 + 1] += d; F[i * 3 + 2] += d } } // thêm chút hạt cho khớp nền
+  if (kind === "min") { const Z = only ? stray(px, M, W, H, only.c) : null, B = Z && F.slice(); if (Z) { smooth(F, Z, W, H); for (let i = 0; i < M.length; i++) if (!M[i] && Z[i]) for (let c = 0; c < 3; c++) F[i * 3 + c] = B[i * 3 + c] } else smooth(F, M, W, H); const g = Math.min(3, r.med * 1.2); if (g > .3) for (let i = 0; i < M.length; i++) if (M[i]) { const d = (rnd() + rnd() + rnd() - 1.5) * 1.6 * g; F[i * 3] += d; F[i * 3 + 1] += d; F[i * 3 + 2] += d } } // thêm chút hạt cho khớp nền
   const out = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < M.length; i++) if (M[i]) { out[i * 4] = F[i * 3]; out[i * 4 + 1] = F[i * 3 + 1]; out[i * 4 + 2] = F[i * 3 + 2]; out[i * 4 + 3] = 255 }
   return { out, kind };
 }

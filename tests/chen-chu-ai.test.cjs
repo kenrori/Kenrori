@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('node:f
 const c=vm.createContext({window:{}});vm.runInContext(fs.readFileSync('js/chen-chu-ai.js','utf8'),c);const A=c.window.KCHUAI,J=x=>JSON.parse(JSON.stringify(x));
 test('Đọc JSON: có rào ```, bị cắt giữa chừng, tọa độ theo điểm ảnh hoặc 0 đến 1',()=>{
  const one={box_2d:[100,200,300,600],text:'星',vi:'Sao',color:'#FFFFFF'};
- const a=J(A.parse('Đây:\n```json\n'+JSON.stringify([one])+'\n```'));assert.deepEqual(a,[{x:.2,y:.1,w:.4,h:.2,src:'星',vi:'Sao',color:'#ffffff'}].map(x=>({...x,w:a[0].w,h:a[0].h})));assert.ok(Math.abs(a[0].w-.4)<1e-9&&Math.abs(a[0].h-.2)<1e-9);
+ const a=J(A.parse('Đây:\n```json\n'+JSON.stringify([one])+'\n```'));assert.deepEqual(a,[{x:.2,y:.1,w:.4,h:.2,src:'星',vi:'Sao',color:'#ffffff',font:''}].map(x=>({...x,w:a[0].w,h:a[0].h})));assert.ok(Math.abs(a[0].w-.4)<1e-9&&Math.abs(a[0].h-.2)<1e-9);
  assert.equal(A.parse(JSON.stringify([one,one,{...one,vi:'Hai',box_2d:[500,0,700,90]}]).slice(0,-20)).length,1,'khối cụt thì bỏ, khối trùng chỉ giữ một');
  const p=J(A.parse(JSON.stringify([{...one,box_2d:[160,320,480,1200]}]),1600,1600))[0];assert.ok(Math.abs(p.x-.2)<1e-9&&Math.abs(p.h-.2)<1e-9);
  const q=J(A.parse(JSON.stringify([{...one,box_2d:[.1,.2,.3,.6]}])))[0];assert.ok(Math.abs(q.w-.4)<1e-9);
@@ -20,3 +20,14 @@ test('Nhận màu: thoại đen trên nền trắng để trơn và giữ viền
  const z=A.look(anh(60,60,()=>[128,128,128]),{src:'あ',color:''});assert.equal(z.c,'');
  assert.ok(A.em('あいうえ',400,100)>70&&A.em('あいうえ',400,100)<=100);
 });
+// Bìa mạng: chữ trên băng đen có hai viền vàng, và chữ bạc trên quầng đỏ rộng
+const chu=(x,y,W)=>x>24&&x<W-24&&x%26<9;
+test('Băng đen viền vàng: chỉ gỡ nét chữ, giữ hai viền dù chữ sát viền, vá mịn',()=>{
+ const W=300,H=60,a=A.look(anh(W,H,(x,y)=>y>0&&y<4||y>54&&y<58?[250,214,130]:y>10&&y<52&&chu(x,y,W)?[255,253,240]:[62,50,44]),{src:'反派女帝是',color:'#fffdf0'});
+ assert.equal(a.how,'min');for(const x of [5,30,150,290])for(const y of [2,56])assert.equal(a.giu[y*W+x],1,`viền ${x},${y}`);assert.ok(!a.giu[30*W+30],'ruột chữ không được giữ');assert.ok(a.vach&&a.grow<9);
+});
+test('Chữ bạc trên quầng đỏ rộng: giữ quầng, nới màu tới phần xám, đổi sang kiểu bạc',()=>{
+ const W=400,H=160,a=A.look(anh(W,H,(x,y)=>{if(y>20&&y<140&&chu(x,y,W)){const v=255-Math.max(0,y-60)*1.3;return [v,v,v]}return [170-Math.abs(y-80)*.3,18,20]}),{src:'我的剑鞘',color:'#ffffff'});
+ assert.equal(a.how,'min');assert.ok(a.tol>60,a.tol);assert.ok(a.grow<14);assert.equal(a.k.mt,'bac');
+});
+test('Kiểu phông AI trả về: chỉ nhận loại đã biết',()=>{const o={box_2d:[0,0,100,100],vi:'a'};const f=v=>A.parse(JSON.stringify([{...o,font:v}]))[0].font;assert.equal(f('brush'),'brush');assert.equal(f('Comic <b>'),'');assert.equal(f(undefined),'')});
