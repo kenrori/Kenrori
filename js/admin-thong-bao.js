@@ -30,7 +30,7 @@
   const state = n => { const T = KTB.today(); return n.d && n.d > T ? ["Hẹn " + n.d.split("-").reverse().join("/"), "wait"] : n.end && n.end < T ? ["Đã hết hạn", "off"] : ["Đang hiện", "on"] };
   function draw() {
     const L = norm(); f("s").value = [10, 20, 30, 60, 0].includes(sec()) ? sec() : 20; f("n").textContent = L.length ? L.length + " tin" : "";
-    f("us").innerHTML = (data.novels || []).slice(0, 400).map(s => `<option value="#novels/${E(s.slug)}">${E(s.title)}</option>`).join("");
+    f("us").innerHTML = (data.novels || []).slice(0, 400).map(s => `<option value="#novel/${E(s.slug)}">${E(s.title)}</option>`).join("");
     f("l").innerHTML = L.length ? L.map(n => { const [t, c] = state(n), k = KTB.TYPES[n.k] || KTB.TYPES.tin; return `<div class="li tbi" data-id="${E(n.id)}"><span class="lt">${E(KTB.plain(n.t))}<span class="tbs"><em class="tbs-${c}">${t}</em>${n.pin ? "<em>Đang ghim</em>" : ""}${n.bell ? "<em>Chỉ trong chuông</em>" : ""}<small>${k[0]}${n.end && c !== "off" ? `, đến ${n.end.split("-").reverse().join("/")}` : ""}</small></span></span><span class="isa"><button type="button" class="sec sm" data-a="pin">${n.pin ? "Bỏ ghim" : "Ghim"}</button><button type="button" class="sec sm" data-a="edit">Sửa</button><button type="button" class="sec sm" data-a="del">Gỡ</button></span></div>` }).join("") : '<p class="mu">Chưa có tin nào. Khung thông báo và nút chuông đang ẩn trên web.</p>';
   }
   // Đổi trên bản sao rồi mới lưu: lưu lỗi thì danh sách trở về như cũ
@@ -39,7 +39,7 @@
   f("f").addEventListener("input", view); f("f").addEventListener("change", view);
   f("pv").addEventListener("click", e => { const b = e.target.closest("button.ntc-r"); if (b) KTB.flip(b); if (e.target.closest("a")) e.preventDefault() });
   f("f").onsubmit = e => { e.preventDefault(); run(async () => {
-    const n = form(), L = norm(), i = L.findIndex(x => x.id === edit); if (!n.t) throw new Error("Hãy nhập tiêu đề thông báo."); if (n.u && !KTB.link(n.u)) throw new Error("Link phải bắt đầu bằng https:// hoặc là địa chỉ trong web dạng #novels/ten-bo.");
+    const n = form(), L = norm(), i = L.findIndex(x => x.id === edit); if (!n.t) throw new Error("Hãy nhập tiêu đề thông báo."); if (n.u && !KTB.link(n.u)) throw new Error("Link phải bắt đầu bằng https:// hoặc là địa chỉ trong web dạng #novel/ten-bo.");
     if (n.u) n.u = KTB.link(n.u); if (n.end && n.end < n.d) throw new Error("Ngày tự ẩn phải sau ngày bắt đầu hiện."); if (i < 0 && L.length >= MAX) throw new Error(`Tối đa ${MAX} tin. Hãy gỡ bớt tin cũ.`);
     i < 0 ? L.unshift(n) : L[i] = n; await commit(L, (i < 0 ? "Thông báo: " : "Sửa thông báo: ") + n.t.slice(0, 60)); reset(); log(n.d > KTB.today() ? "✅ Đã hẹn. Tin tự hiện vào ngày bạn chọn." : "✅ Đã lưu thông báo. Web cập nhật sau 1–2 phút.") }) };
   f("x").onclick = reset; f("pb").addEventListener("click", e => { if (e.target.closest("a,button")) e.preventDefault() });
