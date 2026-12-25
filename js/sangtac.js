@@ -136,7 +136,7 @@
   function init() {
     if (initP) return initP;
     initP = (async () => {
-      if (!(window.supabase && window.supabase.createClient)) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"; s.onload = res; s.onerror = () => rej(new Error("Không tải được thư viện Supabase. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(s) });
+      if (!(window.supabase && window.supabase.createClient)) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "vendor/supabase-js-2.121.0.js"; s.onload = res; s.onerror = () => rej(new Error("Không tải được phần đăng nhập của web. Kiểm tra mạng rồi thử lại.")); document.head.appendChild(s) });
       sb = window.supabase.createClient(cfg().url, cfg().key, { auth: { flowType: "implicit", detectSessionInUrl: true, persistSession: true, ...(window.K26?.auth||{}), autoRefreshToken: true } });
       const { data } = await sb.auth.getSession(); me = (data.session && data.session.user) || null;
       const fanP = (async () => { if (ss.get("stfan2") === "1") FAN = true; else { const { error } = await sb.from("works").select("kind,fandom").limit(1); FAN = !error; if (FAN) ss.set("stfan2", "1") } if (FAN) WSEL += ",kind,fandom" })().catch(() => {}); // chỉ nhớ khi đã có cột, chưa có thì lần sau kiểm tra lại
