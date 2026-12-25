@@ -19,6 +19,7 @@ const ok={page:true,box:true};
 for(const w of [320,390,900,1280]) test(`Sửa truyện được giao không tràn khung ở ${w}px`,async({page})=>{
   await open(page,w);await page.setViewportSize({width:w,height:800});
   for(const s of ["#who","#l_out"])expect(await inside(page,s),s).toEqual(ok);
+  expect(await page.evaluate(()=>{const n=document.querySelector("#nav");return n.scrollWidth-n.clientWidth}),"thanh bên không có thanh cuộn ngang").toBeLessThanOrEqual(1);
   await page.evaluate(()=>wsOpen("novels",0));await expect(page.locator("#ws_one")).toBeVisible();expect(await inside(page,"#ws_list")).toEqual(ok);
   await page.locator("#ws_list [data-wed]").first().evaluate(b=>b.click());await expect(page.locator("#p-edit")).toHaveClass(/\bon\b/);await expect(page.locator("#e_text")).toHaveValue(/Đoạn văn thử/);expect(await inside(page,"#e_text")).toEqual(ok);
   await page.locator("#e_pv").evaluate(b=>b.click());await expect(page.locator("#pvw")).toBeVisible();expect(await inside(page,"#pvw .pvb")).toEqual(ok);
