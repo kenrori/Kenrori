@@ -36,3 +36,21 @@ test("Đoạn đã sửa ở chỗ khác thì không ghi đè, chữ đang gõ v
   await expect(page.locator('[data-r="p"]')).toContainText("Đoạn 2 đã được sửa ở chỗ khác");await expect(a.locator("textarea")).toHaveValue("Câu mới.");await expect(page.locator("#draft")).toHaveValue(/mua cá/);
   await page.locator('[data-r="all"]').click();await expect(page.locator('[data-r="p"]')).toContainText("Còn 1 đoạn bạn đang sửa dở");await expect(page.locator("#draft")).toHaveValue(/tầm tã/);
 });
+/* Trang quản trị trên điện thoại: góp ý từng bị nhét vào cột số thứ tự (26px) nên mỗi chữ một dòng. Kiểm cả đoạn AI trả lỗi và Soát nhanh */
+for(const w of [320,390,1280])test(`Admin ${w}px: góp ý, đoạn lỗi và Soát nhanh nằm đúng cột chữ, sửa được`,async({page})=>{
+  const D={novels:[{slug:"bo-thu",title:"Bộ thử",format:"Light Novel",cover:"",desc:"",genres:[],chapters:[{t:"Chương 1",file:"content/bo-thu/1.txt",vol:"Tập 1",date:"2026-12-01",words:90}]}],manga:[],tips:[],links:[],videos:[],projects:[],site:{},rev:1};
+  const V="Con đường đèo vắng lặng, chiếc xe tải chạy chậm chậm trong màn sương dày đặc.\nTài xế Trương nói một cách nhỏ nhẹ một cách chậm rãi rằng anh ta cũng không biết đó là gì.\nTôi nhìn ra ngoài cửa kính, trời tối đen như mực.";
+  const errs=[];page.on("pageerror",e=>{if(!/^ResizeObserver loop/.test(e.message))errs.push(e.message)});await page.setViewportSize({width:w,height:800});
+  await page.route("**/*",r=>{const u=new URL(r.request().url());if(u.origin!=="http://127.0.0.1:8080")return r.abort();if(u.pathname!=="/fake-gh")return r.continue();const b=r.request().postDataJSON();if(b.a!=="get")return r.fulfill({status:403,json:{message:"không ghi trong kiểm thử"}});
+    const p=decodeURIComponent(b.p),t=/data\.json/.test(p)?JSON.stringify(D):/content\//.test(p)?V:null;if(t==null)return r.fulfill({status:404,json:{message:"Not Found"}});return /raw/.test(b.h||"")?r.fulfill({body:t,contentType:"text/plain; charset=utf-8"}):r.fulfill({json:{sha:"x",encoding:"base64",content:Buffer.from(t).toString("base64")}})});
+  await page.goto("/admin.html",{waitUntil:"domcontentloaded"});
+  await page.evaluate(async()=>{sessionPin="123456";await connect({acct:true,uid:"u1",u:"a",r:"b",b:"main",sb:{auth:{getSession:async()=>({data:{session:{access_token:"x"}}})}},fn:"/fake-gh",key:"",who:"An",only:new Set(["bo-thu"])});wsOpen("novels",0)});
+  await page.locator("#ws_list [data-wed]").first().evaluate(b=>b.click());await expect(page.locator("#e_text")).toHaveValue(/Con đường đèo/);
+  await page.evaluate(()=>{window.gem=async()=>'[2] Vấn đề: "một cách nhỏ nhẹ một cách chậm rãi" lặp cấu trúc và giống văn dịch. | Gợi ý: gộp thành một ý.'});await page.locator('#tt_e_text [data-tt="rv"]').evaluate(b=>b.click());
+  const box=page.locator(".ttrvw"),cot=s=>page.evaluate(s=>{const e=document.querySelector(".ttrvw "+s),l=e.closest("li").getBoundingClientRect(),b=e.getBoundingClientRect();return {chu:b.width>l.width*.4,trong:b.right<=l.right+1,trang:document.documentElement.scrollWidth<=innerWidth+1}},s),dung={chu:true,trong:true,trang:true};
+  await box.locator('[data-r="lv"]').selectOption("note");await box.locator('[data-r="go"]').evaluate(b=>b.click());await expect(box.locator('[data-r="res"] .tdxrn')).toContainText("lặp cấu trúc");expect(await cot('[data-r="res"] .tdxrn')).toEqual(dung);
+  const a=box.locator('[data-r="res"] li').first();await a.locator('[data-a="edit"]').evaluate(b=>b.click());expect(await cot('[data-r="res"] textarea')).toEqual(dung);await a.locator("textarea").fill("Tài xế Trương hạ giọng.");await a.locator('[data-a="save"]').evaluate(b=>b.click());await expect(page.locator("#e_text")).toHaveValue(/\nTài xế Trương hạ giọng\.\n/);
+  await a.locator('[data-a="undo"]').evaluate(b=>b.click());await box.locator('[data-r="qk"]').evaluate(b=>b.click());await expect(box.locator('[data-r="qres"] li').first()).toBeVisible();expect(await cot('[data-r="qres"] .tdxqi')).toEqual(dung);
+  await page.evaluate(()=>{window.gem=async()=>"Tôi không làm được."});await box.locator('[data-r="lv"]').selectOption("light");await box.locator('[data-r="go"]').evaluate(b=>b.click());await expect(box.locator('[data-r="res"] li.fl .tdxsf').first()).toBeVisible({timeout:20000});expect(await cot('[data-r="res"] li.fl .tdxsf')).toEqual(dung);
+  expect(errs).toEqual([]);
+});
