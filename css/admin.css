@@ -304,7 +304,7 @@ button,input,select,textarea{font-family:inherit}
 .bkwarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 18px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,#e89a00 14%,var(--s1));border:1px solid color-mix(in srgb,#e89a00 45%,var(--bd))}
 .bkwarn b{font-size:.98rem}.bkwarn span{flex:1 1 260px;color:var(--mu);font-size:.88rem}
 .bkwarn button{margin:0}
-.bkln{margin:6px 0 0;font-size:.88rem;color:var(--mu)}.bkln.warn{color:#c27c00}
+.bkln{margin:6px 0 0;font-size:.88rem;color:var(--mu)}.bkln.warn{color:#c27c00}.bkm{color:var(--tx)}.bkm:empty{display:none}.bkm.bad{color:var(--err)}
 h4 .cnt{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--s1);font-size:.75rem;font-weight:600;color:var(--mu)}
 .isr{align-items:flex-start}
 .isr .lt{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
