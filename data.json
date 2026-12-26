@@ -7380,19 +7380,6 @@
      "r2": 1
     },
     {
-     "t": "Minh Họa",
-     "date": "2026-11-29",
-     "vol": "Tập 10",
-     "type": "img",
-     "pages": [
-      "novels/mondaiji/c131_mx1nnn0e/001.webp",
-      "novels/mondaiji/c131_mx1nnn0e/002.webp",
-      "novels/mondaiji/c131_mx1nnn0e/003.webp",
-      "novels/mondaiji/c131_mx1nnn0e/004.webp"
-     ],
-     "r2": 1
-    },
-    {
      "t": "Ngoại Truyện 1",
      "date": "2026-11-29",
      "vol": "Tập 10",
@@ -18616,7 +18603,7 @@
    "ai": false
   }
  },
- "rev": 1798228297783,
+ "rev": 1798317800300,
  "projectGroups": [
   {
    "name": "Torrent Site",
