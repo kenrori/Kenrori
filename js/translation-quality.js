@@ -3,13 +3,47 @@
   const policy = 'Trước khi trả lời, tự đối chiếu người nói và người nghe từng lượt thoại, chủ thể hành động, lời kể, phủ định, số liệu và thời gian. Quy tắc khóa chỉ áp dụng đúng chiều và điều kiện. Không suy ngược cách xưng hô. Không đưa nội dung kiểm tra vào bản dịch. Khi dịch và biên tập, giữ cả sự mơ hồ của nguyên tác. Không tự thêm thông tin, thương hiệu, cách liên lạc, tiền tệ, giới tính, chú thích hay Việt hóa bối cảnh. exchange contact → trao đổi thông tin liên lạc, không suy diễn ứng dụng hay số điện thoại. Giữ đúng tên riêng, đơn vị, phủ định và quan hệ nhân vật. Không tự chèn dấu nghi vấn trong ngoặc vuông.';
   const brands = /\b(?:Zalo|LINE|WhatsApp|WeChat|Telegram|Instagram|Facebook|Messenger|iPhone|Twitter|TikTok|Discord|Gmail|VND|USD|JPY)\b|[₫¥$€]|đồng Việt Nam|yên Nhật/giu;
   const lines = s => s.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  // Chữ cái ngoài bảng La-tinh (Hán, kana, Hàn, Ả Rập, Thái, Nga...). Dấu thanh rời và ký hiệu dùng chung không tính.
+  const ALIEN = /(?!\p{Script=Latin})(?!\p{Script=Common})\p{L}|ー/u;
+  const wordsOf = s => s.normalize('NFC').match(/[\p{L}\p{M}ー]+/gu)||[];
+  // Từ lẫn chữ lạ trong bản dịch. Bản gốc chữ La-tinh có sẵn đúng cụm đó (ví dụ tên viết kanji trong bản tiếng Anh) thì hợp lệ.
+  function stray(a,b) {
+    if(!ALIEN.test(b)) return [];
+    const src=wordsOf(a), latin=src.filter(w=>!ALIEN.test(w)).length*2>src.length, ok=new Set(latin?src:[]);
+    return [...new Set(wordsOf(b).filter(w=>ALIEN.test(w)&&!ok.has(w)))];
+  }
+  // Dính liền chữ Việt (tiến步) hoặc thuộc hệ chữ không liên quan tới bản gốc: chắc chắn là lỗi của AI
+  const broken = (a,w) => /\p{Script=Latin}/u.test(w) || !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}ー]/u.test(w) && !a.normalize('NFC').includes(w);
+  // Dịch lại riêng những đoạn lẫn chữ lạ. Chỉ nhận câu sửa khi nó sạch hơn và không bị cụt, còn lại giữ bản cũ.
+  async function repair(a,b,ask,stop=()=>false,tries=2) {
+    const A=lines(a), B=lines(b), same=A.length===B.length;
+    if(!same&&!stray(a,b).length) return b;
+    const bad=()=>B.map((y,i)=>[i,stray(same?A[i]:a,y)]).filter(([,w])=>w.length);
+    let left=bad(), fixed=0;
+    for(let n=0;n<tries&&left.length&&!stop();n++) {
+      let raw;
+      try {
+        raw=await ask('Các đoạn dịch dưới đây bị lẫn chữ không phải tiếng Việt. Dịch lại từng đoạn cho trọn nghĩa, chỉ dùng chữ cái tiếng Việt, giữ nguyên xưng hô, tên riêng, giọng văn và dấu câu của bản dịch. Chỉ giữ chữ nước ngoài khi câu văn đang nói về chính chữ đó.\n'+
+          'Mỗi đoạn trả về đúng một dòng, mở đầu bằng số trong ngoặc vuông như dưới đây, không giải thích.\n\n'+
+          left.map(([i,w])=>'['+(i+1)+'] Chữ lẫn: '+w.join(', ')+(same?'\nGốc: '+A[i]:'')+'\nBản dịch: '+B[i]).join('\n\n'));
+      } catch { break }
+      for(const l of lines(String(raw||''))) {
+        const m=/^\[(\d+)\]\s*(?:Bản dịch:\s*)?(.+)$/.exec(l), i=m&&m[1]-1, was=m&&left.find(x=>x[0]===i);
+        if(!was) continue;
+        const y=m[2].trim(), now=stray(same?A[i]:a,y).length;
+        if(now<stray(same?A[i]:a,B[i]).length && y.length>=B[i].length*.6 && y.length<=B[i].length*1.7+20) { B[i]=y; fixed++ }
+      }
+      left=bad();
+    }
+    return fixed?B.join('\n\n'):b;
+  }
   const added = (a,b) => [...new Set(b.match(brands)||[])].filter(x=>!a.toLowerCase().includes(x.toLowerCase()));
   const clean = (a,b) => a.includes('[?]') ? b : b.replace(/[ \t]*\[\?\]/g,'');
   const choose = (a,b,c) => {
     if(!c.trim() || added(a,c).some(x=>!b.includes(x)))return b;
     if(lines(a).length===lines(b).length && lines(c).length!==lines(b).length)return b;
-    const old=new Set(inspect(a,b).map(([i,,msg])=>i+":"+msg));
-    return inspect(a,c).some(([i,,msg])=>!old.has(i+":"+msg))?b:c;
+    const id=([i,,msg])=>i+":"+msg.replace(/Chữ lẫn .*$/,''), old=new Set(inspect(a,b).map(id));
+    return inspect(a,c).some(x=>!old.has(id(x)))?b:c;
   };
   // Số viết bằng chữ vẫn là đúng: "3 ngày" thành "ba ngày", "tầng 4" thành "tầng bốn"
   const ONE=['','một|mốt','hai','ba','bốn|tư','năm|lăm','sáu','bảy','tám','chín'];
@@ -32,8 +66,8 @@
       if(!/[ăđơưẠ-ỹ]/i.test(x)&&/\b(not|never|no)\b|n’t|n't/i.test(x)&&!/không|chẳng|chưa|đừng|chả|đâu/i.test(y)) issues.push([i,'Kiểm tra','Có thể mất ý phủ định.']);
       if(/["“「『]/u.test(x) && !/["“「『]|^\s*[-–—]/u.test(y))
         issues.push([i,'Kiểm tra','Có thể mất dấu lời thoại. Đối chiếu với lời kể.']);
-      if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(y))
-        issues.push([i,'Kiểm tra','Còn chữ nguyên tác. Kiểm tra tên riêng hoặc phần chưa dịch.']);
+      const odd=stray(x,y);
+      if(odd.length) issues.push([i,odd.some(w=>broken(x,w))?'Cao':'Kiểm tra','Còn chữ nguyên tác hoặc chữ lạ. Kiểm tra tên riêng hoặc phần chưa dịch. Chữ lẫn “'+odd.join(', ')+'”.']);
       if(x.trim().length>=24 && x.trim()===y.trim() && /[a-z]/i.test(x))
         issues.push([i,'Kiểm tra','Đoạn dịch trùng nguyên văn. Kiểm tra phần bị bỏ sót.']);
       if(y.includes('[?]')&&!x.includes('[?]')) issues.push([i,'Kiểm tra','AI báo chưa rõ nghĩa. Đã bỏ dấu nghi vấn tự thêm.']);
@@ -106,7 +140,7 @@
     field.focus(); if(pos>=0)field.setSelectionRange(pos,pos+str.length);
     field.scrollIntoView({block:'center'});
   }
-  const api={policy,inspect,clean,choose,mount,focus};
+  const api={policy,inspect,clean,choose,stray,repair,mount,focus};
   if(typeof window!=='undefined')window.KQuality=api;
   else module.exports=api;
 })();
