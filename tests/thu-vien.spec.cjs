@@ -1,5 +1,5 @@
 // Đồng bộ Thư viện: hai máy (hai phiên trình duyệt riêng) dùng chung một tài khoản trên máy chủ giả
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const ch=n=>Array.from({length:n},(_,i)=>({t:`Chương ${i+1}: Thử`,file:`content/thu/${i+1}.txt`,vol:'',date:'2026-12-01',words:900}));
 const S=(slug,title,n)=>({slug,title,format:'Light Novel',cover:'',desc:'Giới thiệu bộ thử.',author:'A',genres:['Fantasy'],status:'Đang dịch',chapters:ch(n)});

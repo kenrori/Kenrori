@@ -1,5 +1,5 @@
 // Dịch EPUB giữ ảnh: đọc ảnh và vị trí, ghép lại khi tải về, sửa ảnh rồi đưa về sách. Sách giả, không gọi AI.
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const fs=require('node:fs');
 const {crc32,deflateSync,deflateRawSync}=require('node:zlib');
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));

@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const fs=require('node:fs'),path=require('node:path');
 const source=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const html=source('admin.html'), js=source('js/admin.js');

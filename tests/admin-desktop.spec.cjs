@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const BASE='http://127.0.0.1:8080/admin.html';
 test('PC Admin 2.0 navigation finder filters without changing account permissions',async({page})=>{
  const errors=[];

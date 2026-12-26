@@ -1,5 +1,5 @@
 // Ctrl+S trong Sáng tác và Blog: mở bao nhiêu chương thì một lần bấm vẫn chỉ lưu một lần, và rời trang viết thì khung cũ được giải phóng
-const {test,expect}=require('@playwright/test');const fs=require('node:fs');
+const {test,expect}=require('./khung.cjs');const fs=require('node:fs');
 const fake=eval(/const fake=(\(\)=>\{[\s\S]*?\n\});/.exec(fs.readFileSync('tests/sangtac-refresh.spec.cjs','utf8'))[1]);
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));
 const open=async(page,hash)=>{const d=structuredClone(D);d.site.sb={url:'https://x.supabase.co',key:'k'};d.site.game=false;await page.addInitScript(()=>localStorage.setItem('kk_hide','1'));await page.addInitScript(fake);

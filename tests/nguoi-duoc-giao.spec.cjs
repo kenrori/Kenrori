@@ -1,5 +1,5 @@
 // Người được giao truyện vào trang quản trị bằng tài khoản web: có thêm dòng "Biên tập N bộ: tên", dòng này không được đẩy trang rộng hơn màn hình
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 const NAME="Nguyễn Trần Thảo Nguyên Nhóm Dịch Thử AB"; // 40 ký tự, dài nhất mà trang Hồ sơ cho đặt
 const ser=(slug,title)=>({slug,title,format:"Light Novel",cover:"",desc:"",genres:[],chapters:[1,2,3].map(n=>({t:`Chương ${n}: Một cái tên chương thử khá dài để xem có tràn khung hay không`,file:`content/${slug}/${n}.txt`,vol:"Tập 1",date:"2026-12-01",words:1200}))});
 const DATA={novels:[ser("bo-thu","Bộ truyện thử có cái tên rất là dài để xem dòng có tự xuống hàng không"),ser("bo-khac","Bộ không được giao")],manga:[],tips:[],links:[],videos:[],projects:[],site:{},rev:1};

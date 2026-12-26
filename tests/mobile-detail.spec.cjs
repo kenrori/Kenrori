@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const S=D.novels.find(s=>/light/i.test(s.format||'')&&s.chapters.length>20&&s.team?.length)||D.novels[0];
 const setup=async(page,edit)=>{

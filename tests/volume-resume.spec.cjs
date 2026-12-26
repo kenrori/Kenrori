@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 test('Admin · đổi máy giữa chương và tiếp tục từ phần còn thiếu',async({browser,baseURL})=>{
   const machine=async row=>{
     const ctx=await browser.newContext({baseURL});

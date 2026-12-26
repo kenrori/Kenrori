@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const fs=require('node:fs'),D=JSON.parse(fs.readFileSync('data.json','utf8'));
 const NOVEL='novel/'+D.novels.find(s=>s.chapters.length>3&&!(s.genres||[]).some(g=>['Ecchi','Gore','Mature','Adult','Smut'].includes(g))).slug;
 const open=async(page,hash,width,{height=820,seed={},on,fail=[],day=true}={})=>{

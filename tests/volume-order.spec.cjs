@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const BASE='http://127.0.0.1:8080/admin.html';
 const vols=[['Tập 1',3],['Shin Tập 1',2],['Tập 2',4],['Shin Tập 2',2]];
 const chapters=[];let n=0;for(const [v,k] of vols)for(let i=0;i<k;i++){n++;chapters.push({t:'Chương '+n,vol:v,file:'novels/x/'+n+'.txt',words:100})}

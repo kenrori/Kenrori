@@ -1,4 +1,4 @@
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 test("Sáng tác giữ bản thảo sạch khi nhận từng đoạn hoặc nhận tất cả",async({page})=>{
   await page.goto("/");
   await page.setContent('<div id="box"></div><textarea id="draft">Cô về nhà.\nAnh đi đi chợ.</textarea>');

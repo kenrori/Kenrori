@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const setup=async(page,edit)=>{
  const d=structuredClone(D);d.site.sb=null;d.site.game=false;edit?.(d);

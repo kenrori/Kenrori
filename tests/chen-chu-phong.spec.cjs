@@ -1,5 +1,5 @@
 // Chèn chữ vào ảnh: danh sách nhiều phông. Tìm, lọc nhóm, chỉ tải khi cuộn tới, xem trước theo chữ đang chọn; mọi phông đủ file, đủ dấu và không bị cắt nét.
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const fs=require('node:fs');
 const D=JSON.parse(fs.readFileSync('data.json','utf8')),PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
 const open=async(page,{w=1280,ls={}}={})=>{const d=structuredClone(D),log=[],tai=new Set;d.site.sb=null;d.site.game=false;page.on('pageerror',e=>log.push('LỖI '+e.message));page.on('request',r=>{const m=r.url().match(/fonts\/chu\/(.+)-(?:latin|vi)\.woff2/);if(m)tai.add(m[1])});await page.addInitScript(o=>{localStorage.setItem('kk_hide','1');for(const k in o)if(!localStorage.getItem(k))localStorage.setItem(k,o[k])},ls);

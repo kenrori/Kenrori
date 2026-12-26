@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 /* Máy chủ giả tối thiểu: đủ cho trang Sáng tác, trang truyện và Góc tác giả */
 const fake=()=>{

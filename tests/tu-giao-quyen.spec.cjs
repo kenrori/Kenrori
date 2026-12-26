@@ -1,5 +1,5 @@
 // Trang Thành viên: chủ web (có mật khẩu kiểm duyệt) tự đặt được vai trò của mình, Quản trị viên thường thì không
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const fake=({owner,role})=>{
  const me='11111111-1111-1111-1111-111111111111',o='22222222-2222-2222-2222-222222222222',now=new Date().toISOString();

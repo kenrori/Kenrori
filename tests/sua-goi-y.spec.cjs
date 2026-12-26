@@ -1,5 +1,5 @@
 // Khung Rà soát văn phong: sửa thẳng từng đoạn tại chỗ, không chỉ xem rồi nhận
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 const T="Cô về nhà.\nAnh đi đi chợ mua rau.\nTrời mưa rất là to.";
 async function mount(page,{w=1280,items=false,ai}={}){
   page.errs=[];page.on("pageerror",e=>page.errs.push(e.message));await page.setViewportSize({width:w,height:800});

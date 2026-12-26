@@ -844,7 +844,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
 
   /* ---------- Blog: ai có tài khoản cũng đăng được bài (dịch linh tinh, chia sẻ, ghi chép) ---------- */
   const blogOn = () => { try { return acct() && DATA.site.blog !== false } catch (e) { return false } };
-  const BSEL = "id,title,content,cover_url,tags,published,hidden,pinned,created_at,updated_at,author_id,author:profiles(id,display_name,avatar_url)", BPG = 12, BMAX = 200000;
+  const BMETA = "id,title,cover_url,tags,published,hidden,pinned,created_at,updated_at,author_id,author:profiles(id,display_name,avatar_url)", BSEL = "content," + BMETA, BPG = 12, BMAX = 200000;
   const BA = async (act, a = {}) => { const r = await sb.rpc("blog_admin", { p: modPw() || null, act, a }); if (r.error && /blog_admin|schema cache|Could not find/i.test(r.error.message || "")) r.error = { message: "Máy chủ chưa có phần Blog: chủ web cần chạy file blog.sql trong Supabase." }; return r };
   const bErr = e => /posts|relation .* does not exist|schema cache|Could not find/i.test((e && e.message) || "") ? notice("Khu Blog chưa sẵn sàng trên máy chủ. Chủ web cần chạy file <b>blog.sql</b> trong Supabase (SQL Editor) một lần.") : errBox(e);
   function needLogin(h) { ss.set("stnext", h); toast("Hãy đăng nhập hoặc tạo tài khoản để viết bài"); go("#viet") }
@@ -895,6 +895,19 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
   const bThumb = b => { if (isCover(b.cover_url)) return b.cover_url; if (isK(b.content)) return kThumb(b.content); for (const l of String(b.content || "").split("\n")) { const x = l.trim(), m = /^\[img:\s*(https:\/\/[^\s|\]]+)/i.exec(x); if (m) return m[1]; if (/^https?:\/\/\S+$/.test(x)) { const e = bEmbed(x); if (e && (e.img || e.th)) return e.img || e.th } } return "" };
   const bText = t => isK(t) ? kText(t) : bTextMd(t);
   const bWords = t => (bText(t).match(/\S+/g) || []).length;
+  /* Danh sách bài chỉ tải phần đầu bài (BMETA). Ảnh, đoạn mở đầu và số chữ nằm trong nội dung nên phải tải nội dung một lần,
+     rút gọn thành b.dg rồi nhớ trên máy; bài sửa lại (updated_at đổi) thì tải lại đúng bài đó. Bản nháp và bài bị ẩn chỉ nhớ trong phiên. */
+  let BDG = null;
+  const bDg = b => { const t = bText(b.content); return { u: b.updated_at, th: bThumb(b), ex: t.slice(0, 280), n: (t.match(/\S+/g) || []).length } };
+  async function bFill(L, need = () => true) {
+    if (!BDG) { BDG = new Map(); try { for (const [k, v] of JSON.parse(ls.get("bldg") || "[]")) if (v && typeof v.ex === "string") BDG.set(k, v) } catch (e) {} }
+    const miss = []; for (const b of L) { const g = BDG.get(b.id); if (g && g.u === b.updated_at) b.dg = g; else if (need(b)) miss.push(b) }
+    if (!miss.length) return L;
+    const { data } = await sb.from("posts").select("id,content").in("id", miss.map(b => b.id)), C = new Map((data || []).map(x => [x.id, x.content]));
+    let keep = false; for (const b of miss) if (C.has(b.id)) { b.dg = bDg({ ...b, content: C.get(b.id) }); BDG.delete(b.id); BDG.set(b.id, b.dg); if (b.published && !b.hidden) keep = true; else b.dg.tam = 1 }
+    if (keep) ls.set("bldg", JSON.stringify([...BDG].filter(x => !x[1].tam).slice(-60)));
+    return L;
+  }
   /* ---------- Bài dạng định dạng sẵn (soạn kiểu Google Docs): lưu HTML đã lọc, chỉ giữ thẻ và kiểu chữ an toàn ---------- */
   const KHTML = "<!--kr1-->", isK = t => String(t || "").startsWith(KHTML);
   const COLOK = v => /^#[0-9a-f]{3,8}$/i.test(v) || /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/i.test(v);
@@ -1161,18 +1174,18 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
 
   const bAuthor = b => (b.author && b.author.display_name) || "Thành viên";
   const bWhen = b => { const c = fmtD(day(b.created_at)), u = new Date(b.updated_at) - new Date(b.created_at) > 6e5; return `<time datetime="${esc(b.created_at)}" title="${esc(new Date(b.created_at).toLocaleString("vi-VN"))}">${ago(day(b.created_at))}</time>${u ? `<span class="mu" title="Sửa lần cuối ${esc(new Date(b.updated_at).toLocaleString("vi-VN"))}">, đã sửa</span>` : ""}` };
-  const bMins = b => Math.max(1, Math.round(bWords(b.content) / 230));
+  const bMin = n => Math.max(1, Math.round(n / 230)), bMins = b => bMin(bWords(b.content));
   const bTags = (b, n) => (b.tags || []).length ? `<div class="bltg">${b.tags.slice(0, n || 8).map(g => `<a class="pill" href="#blog/the/${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}</div>` : "";
   // Thẻ bài trong lưới. big: bài nổi bật đầu trang
-  const bTile = (b, big) => { const th = bThumb(b), ex = bText(b.content).slice(0, big ? 280 : 160);
+  const bTile = (b, big) => { const g = b.dg, th = g ? g.th : bThumb(b), ex = g ? g.ex.slice(0, big ? 280 : 160) : "";
     return `<article class="blt${big ? " big" : ""}${b.pinned ? " pin" : ""}"><a class="blca" href="#blog/${esc(b.id)}" aria-label="${esc(b.title)}"></a>
 <div class="bltv" style="--h:${hue(b.title)}">${th ? `<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<span class="bltvn" aria-hidden="true">${esc((b.tags || [])[0] || "Blog")}</span>${b.pinned ? '<em class="blpin2">Ghim</em>' : ""}</div>
 <div class="bltx">${bTags(b, big ? 3 : 2)}<h3>${esc(b.title)}</h3>${ex ? `<p>${esc(ex)}</p>` : ""}
-<div class="blau"><a href="#tg/${esc(b.author_id)}">${avHtml(b.author, "sm")}<span>${esc(bAuthor(b))}</span></a><span class="mu">${ago(day(b.created_at))}, ${bMins(b)} phút đọc</span></div></div></article>` };
+<div class="blau"><a href="#tg/${esc(b.author_id)}">${avHtml(b.author, "sm")}<span>${esc(bAuthor(b))}</span></a><span class="mu">${ago(day(b.created_at))}${g ? `, ${bMin(g.n)} phút đọc` : ""}</span></div></div></article>` };
   // Dòng bài trong "Bài của tôi": có trạng thái và nút sửa
-  const bRow = b => { const th = bThumb(b); return `<div class="adw blr"><a class="adcv" href="#blog/${esc(b.id)}" style="--h:${hue(b.title)}" aria-label="${esc(b.title)}">${th ? `<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</a>
+  const bRow = b => { const g = b.dg, th = g ? g.th : bThumb(b); return `<div class="adw blr"><a class="adcv" href="#blog/${esc(b.id)}" style="--h:${hue(b.title)}" aria-label="${esc(b.title)}">${th ? `<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</a>
 <div class="adwb"><a class="adwt" href="#blog/${esc(b.id)}">${esc(b.title)}</a><div class="adwc">${b.published ? '<em class="okb">Đã đăng</em>' : '<em class="drf">Nháp</em>'}${b.hidden ? '<em class="bad">Bị ẩn bởi kiểm duyệt</em>' : ""}${b.pinned ? "<em>Ghim</em>" : ""}${(b.tags || []).slice(0, 3).map(g => `<em>${esc(g)}</em>`).join("")}</div>
-<p class="adwm"><span><b>${bWords(b.content).toLocaleString("vi-VN")}</b> chữ</span><span>Đăng ${ago(day(b.created_at)).toLowerCase()}</span>${new Date(b.updated_at) - new Date(b.created_at) > 6e5 ? `<span>Sửa ${ago(day(b.updated_at)).toLowerCase()}</span>` : ""}</p></div>
+<p class="adwm">${g ? `<span><b>${g.n.toLocaleString("vi-VN")}</b> chữ</span>` : ""}<span>Đăng ${ago(day(b.created_at)).toLowerCase()}</span>${new Date(b.updated_at) - new Date(b.created_at) > 6e5 ? `<span>Sửa ${ago(day(b.updated_at)).toLowerCase()}</span>` : ""}</p></div>
 <div class="adwa"><a class="btn sm" href="#blog/sua/${esc(b.id)}">${ic(I.edit)}Sửa</a><a class="btn sm" href="#blog/${esc(b.id)}">Xem</a></div></div>` };
 
   async function pBlog(mode, tag0) {
@@ -1180,19 +1193,21 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
     app.innerHTML = `<section class="sec blw"><header class="blhd"><div><h1>${mine ? "Bài blog của tôi" : "Blog"}</h1><p>${mine ? "Gồm cả bài nháp, chỉ bạn thấy." : "Bài dịch ngắn, tin tức, ghi chép và link hay do thành viên đăng. Ai có tài khoản cũng viết được."}</p></div><div class="acts">${me ? `<a class="btn pri" href="#blog/viet">${ic(I.edit)}Viết bài</a>${mine ? `<a class="btn" href="#blog">Tất cả bài</a>` : `<a class="btn" href="#blog/cua-toi">Bài của tôi</a>`}` : `<button class="btn pri" onclick="ST.blogLogin()">${ic(I.edit)}Đăng nhập để viết bài</button>`}</div></header>
 ${mine ? "" : `<div class="bltool"><label class="blq">${ic(I.search)}<input id="bq" type="search" placeholder="Tìm bài theo tiêu đề" aria-label="Tìm bài"></label><div class="bltags" id="btags" role="group" aria-label="Lọc theo thẻ"></div></div>`}
 <div id="bll" class="bll"><p class="empty">Đang tải...</p></div><div class="acts" style="justify-content:center;margin-top:18px"><button class="btn" id="bmore" hidden>Xem thêm</button></div></section>`;
-    let page = 0, q = "", tag = tag0 || "", all = [], tmr = null;
+    let page = 0, q = "", tag = tag0 || "", all = [], tmr = null, lan = 0; const box = $("#bll");
     const load = async more => {
-      page = more ? page + 1 : 0; if (!more) all = [];
-      let qy = sb.from("posts").select(BSEL);
+      const L = ++lan; page = more ? page + 1 : 0; if (!more) all = []; // lan: gõ tìm nhanh thì chỉ nhận kết quả của lần cuối
+      let qy = sb.from("posts").select(BMETA);
       qy = mine ? qy.eq("author_id", me.id) : qy.eq("published", true).eq("hidden", false);
       if (q) qy = qy.ilike("title", `%${q.replace(/[%_\\]/g, m => "\\" + m)}%`);
       if (tag) qy = qy.contains("tags", [tag]);
       if (!mine) qy = qy.order("pinned", { ascending: false });
       const { data, error } = await qy.order("created_at", { ascending: false }).range(page * BPG, page * BPG + BPG - 1);
-      if (error) { $("#bll").innerHTML = bErr(error); return }
+      if (!error) await bFill(data || []);
+      if (L !== lan || !box.isConnected) return; // đã gõ tìm khác hoặc đã sang trang khác
+      if (error) { box.innerHTML = bErr(error); return }
       all = all.concat(data || []);
       const feat = !mine && !q && !tag && all.length > 2;
-      $("#bll").innerHTML = all.length ? (mine ? `<div class="adl">${all.map(bRow).join("")}</div>` : (feat ? bTile(all[0], true) : "") + `<div class="blgrid">${all.slice(feat ? 1 : 0).map(b => bTile(b)).join("")}</div>`) : `<p class="empty">${q || tag ? "Không có bài nào khớp." : mine ? 'Bạn chưa viết bài nào. Bấm "Viết bài" để bắt đầu.' : "Chưa có bài nào. Hãy là người đầu tiên đăng bài!"}</p>`;
+      box.innerHTML = all.length ? (mine ? `<div class="adl">${all.map(bRow).join("")}</div>` : (feat ? bTile(all[0], true) : "") + `<div class="blgrid">${all.slice(feat ? 1 : 0).map(b => bTile(b)).join("")}</div>`) : `<p class="empty">${q || tag ? "Không có bài nào khớp." : mine ? 'Bạn chưa viết bài nào. Bấm "Viết bài" để bắt đầu.' : "Chưa có bài nào. Hãy là người đầu tiên đăng bài!"}</p>`;
       $("#bmore").hidden = (data || []).length < BPG;
     };
     $("#bmore").onclick = () => load(true);
@@ -1239,7 +1254,7 @@ ${isCover(b.cover_url) ? `<button type="button" class="blcv" onclick="LBL=window
 ${own || mod ? `<div class="blmg"><span>${own ? "Bài của bạn" : "Kiểm duyệt"}</span><a class="btn sm" href="#blog/sua/${esc(b.id)}">${ic(I.edit)}Sửa bài</a>${mod ? `<button class="btn sm" onclick="ST.bPin('${esc(b.id)}',${!b.pinned})">${b.pinned ? "Bỏ ghim" : "Ghim lên đầu"}</button><button class="btn sm" onclick="ST.bHide('${esc(b.id)}',${!b.hidden})">${b.hidden ? "Bỏ ẩn" : "Ẩn bài"}</button>` : ""}<button class="btn sm dngb" onclick="ST.bDel('${esc(b.id)}')">Xóa</button></div>` : ""}
 <a class="blab" href="#tg/${esc(b.author_id)}">${avHtml(b.author)}<span class="blabt"><small>Viết bởi</small><b>${esc(bAuthor(b))}</b></span><em>Xem trang hồ sơ${ic(I.next)}</em></a></footer>
 <section class="blrel" id="blrel" hidden aria-labelledby="blrelh"><h2 id="blrelh">Đọc thêm</h2><div class="blgrid"></div></section></article>`;
-    (async () => { try { const { data } = await sb.from("posts").select(BSEL).eq("published", true).eq("hidden", false).neq("id", b.id).order("created_at", { ascending: false }).limit(24); const T = new Set(b.tags || []), L = (data || []).map(x => [x, (x.tags || []).filter(g => T.has(g)).length]).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]); const r = $("#blrel"); if (r && L.length) { r.querySelector(".blgrid").innerHTML = L.map(x => bTile(x)).join(""); r.hidden = false } } catch (e) {} })();
+    (async () => { try { const { data } = await sb.from("posts").select(BMETA).eq("published", true).eq("hidden", false).neq("id", b.id).order("created_at", { ascending: false }).limit(24); const T = new Set(b.tags || []), L = (data || []).map(x => [x, (x.tags || []).filter(g => T.has(g)).length]).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]); await bFill(L); const r = $("#blrel"); if (r && L.length) { r.querySelector(".blgrid").innerHTML = L.map(x => bTile(x)).join(""); r.hidden = false } } catch (e) {} })();
     { const bd = app.querySelector(".blbody"), off = isCover(b.cover_url) ? 1 : 0; if (bd) { bd.addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.BLI; lbShow(+im.dataset.z + off) } }); kAdapt(bd); const gid = gdOf(b.content); if (gid) gdLive(b, gid, bd, B.imgs, off, own || mod) } }
     if (b.published && !b.hidden && (DATA.site.cmt || "anon") === "anon" && window.CMT) { const bx = document.createElement("section"); bx.className = "blcm"; app.appendChild(bx); CMT.mount(bx, "bl/" + b.id) }
   }
@@ -1812,8 +1827,8 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
     },
     async homeBlog() { // dải nhỏ "Từ Blog" trên trang chủ: 3 bài mới, một hàng
       const el = $("#bl_home"); if (!el) return; if (!blogOn()) return el.remove();
-      try { await init(); const { data } = await sb.from("posts").select(BSEL).eq("published", true).eq("hidden", false).order("created_at", { ascending: false }).limit(3); const x = $("#bl_home"); if (!x) return; if (!(data || []).length) return x.remove();
-        x.outerHTML = `<section class="sec blhm" aria-labelledby="blhm-h"><div class="sh"><h2 id="blhm-h">Từ Blog</h2><a class="more all" href="#blog">Xem Blog</a></div><div class="blhml">${data.map(b => { const th = bThumb(b); return `<a class="blhi" href="#blog/${esc(b.id)}"><span class="blhv" style="--h:${hue(b.title)}">${th ? `<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="blht"><b>${esc(b.title)}</b><small>${esc(bAuthor(b))}, ${ago(day(b.created_at)).toLowerCase()}</small></span></a>` }).join("")}</div></section>` } catch (e) { const x = $("#bl_home"); if (x) x.remove() }
+      try { await init(); const { data } = await sb.from("posts").select(BMETA).eq("published", true).eq("hidden", false).order("created_at", { ascending: false }).limit(3); await bFill(data || [], b => !isCover(b.cover_url)); const x = $("#bl_home"); if (!x) return; if (!(data || []).length) return x.remove();
+        x.outerHTML = `<section class="sec blhm" aria-labelledby="blhm-h"><div class="sh"><h2 id="blhm-h">Từ Blog</h2><a class="more all" href="#blog">Xem Blog</a></div><div class="blhml">${data.map(b => { const th = b.dg ? b.dg.th : bThumb(b); return `<a class="blhi" href="#blog/${esc(b.id)}"><span class="blhv" style="--h:${hue(b.title)}">${th ? `<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="blht"><b>${esc(b.title)}</b><small>${esc(bAuthor(b))}, ${ago(day(b.created_at)).toLowerCase()}</small></span></a>` }).join("")}</div></section>` } catch (e) { const x = $("#bl_home"); if (x) x.remove() }
     },
     follow() { const [id, m] = ST._meta || []; if (id) toggleFav("st", id, m) },
     async libRefresh() { // cập nhật số chương của truyện Sáng tác đang theo dõi

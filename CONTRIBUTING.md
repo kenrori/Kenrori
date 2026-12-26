@@ -26,6 +26,6 @@ npx playwright test --browser=all
 
 ## Dữ liệu và tài liệu
 
-- Dùng dữ liệu giả và mô phỏng dịch vụ có phí hoặc có thao tác ghi. Không gửi thông báo Discord thật trong kiểm thử. Không ghi vào Supabase đang phục vụ người dùng.
+- Dùng dữ liệu giả và mô phỏng dịch vụ có phí hoặc có thao tác ghi. Không gửi thông báo Discord thật trong kiểm thử. Không ghi vào Supabase đang phục vụ người dùng. Bài kiểm thử trình duyệt lấy `test` từ `tests/khung.cjs`, không gọi thẳng `@playwright/test`: khung này chặn mọi lượt gọi tới Supabase thật, kể cả lượt chỉ đọc.
 - Không đưa API key, service role, webhook, token, bản thảo riêng hoặc dữ liệu cá nhân vào kho công khai, prompt, log, ảnh hay artifact. Khi phát hiện bí mật, che giá trị và báo chủ dự án để thu hồi.
 - Chỉ cập nhật tài liệu liên quan. [ROADMAP.md](ROADMAP.md) ghi dự kiến, [CHANGELOG.md](CHANGELOG.md) ghi thay đổi đã phát hành. GitHub Issues và PR lưu tiến độ thực tế.

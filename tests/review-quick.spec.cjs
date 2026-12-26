@@ -1,4 +1,4 @@
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 test("Rà soát · soát nhanh miễn phí rồi chỉ gửi AI đoạn được đánh dấu",async({page})=>{
   await page.goto("/");
   await page.setContent('<div id="box"></div><textarea id="draft"></textarea>');

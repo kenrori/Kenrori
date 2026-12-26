@@ -1,5 +1,5 @@
 // Thẻ trích dẫn: lấy đúng câu đang chọn, vẽ thẻ trên máy người đọc, tải ảnh, không tràn ngang, không gửi gì lên mạng.
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const fs=require('node:fs');
 const D=JSON.parse(fs.readFileSync('data.json','utf8')),BIA=D.novels.find(n=>n.cover).cover;
 const DOAN=['Trời vừa hửng sáng, con phố nhỏ vẫn còn ngái ngủ.','“Nếu cậu đi hết con đường này,” cô nói khẽ,[^a] “thì đừng ngoảnh lại nhé.”','Cậu gật đầu, siết chặt quai ba lô rồi bước tiếp về phía cánh rừng đang tan sương.','“Tớ hứa.”','Gió thổi qua, mang theo mùi cỏ ướt và tiếng chuông rất xa.','[^a]: Ghi chú thử.'];

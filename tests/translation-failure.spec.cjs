@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 test('Gián đoạn Gemini · báo lỗi an toàn và chỉ dịch tiếp phần thiếu',async({page})=>{
   await page.goto('/');
   await page.setContent('<div id="kdw"></div>');

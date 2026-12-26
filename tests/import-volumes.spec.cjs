@@ -1,5 +1,5 @@
 // Nhập EPUB: chia tập theo mục lục nhiều tầng (Shin Tập 1, EX...) và đặt ảnh bìa tập
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 const {crc32,deflateSync}=require("node:zlib");
 function zip(files){
   const out=[],dir=[];let at=0;
