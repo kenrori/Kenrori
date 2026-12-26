@@ -15,6 +15,8 @@
 | Biên dịch | [dich.js](js/dich.js), [translator.js](js/translator.js), [translator.css](css/translator.css) | translator.js chỉ xếp lại ô của dich.js thành ba bước và bảng Cài đặt, trang quản trị không dùng. Chuyển bước, lưu chương, ô thiếu khóa AI |
 | Bộ nhớ và chất lượng | [story.js](js/story.js), [translation-quality.js](js/translation-quality.js) | Dự án hiện tại, khôi phục, xung đột khi đổi thiết bị |
 | Dọn ngắt đoạn khi nhập | [doan-van.js](js/doan-van.js) | Chỉ đổi chỗ xuống dòng và bỏ số trang, không được thêm bớt chữ. File lành phải giữ nguyên |
+| Tải trang | [index.html](index.html), cuối [app.js](js/app.js) | `D0` xin data.json từ dòng đầu. Trang trong `EARLY` vẽ ngay, phần `EXTRAS` (Sáng tác, Tu luyện, Gacha) tải ở nền; mã nào cần chúng thì gọi `whenExtras` hoặc chờ `loadExtras()`. `stOn`, `blOn` trả lời được khi chưa tải xong |
+| Ảnh bìa | `covTag` trong [app.js](js/app.js), `putCov` trong [admin.js](js/admin.js) | `images/x.jpg` có bản nhỏ `images/x.s.webp` rộng 320px, trình duyệt tự chọn, thiếu thì lùi về ảnh gốc |
 | Thông báo | [thong-bao.js](js/thong-bao.js), [thong-bao.css](css/thong-bao.css), [admin-thong-bao.js](js/admin-thong-bao.js) | Tin nằm ở `site.notices` trong data.json. `KTB.row` vẽ một tin cho cả web đọc và phần xem trước ở quản trị. Tin đã đọc nhớ ở khóa `tb` trên máy người đọc |
 | Trang trí theo mùa | [mua.js](js/mua.js), [mua.css](css/mua.css) | Chỉ tải đúng ngày lễ (bảng `MUA_L` trong app.js), không hiện ở trang đọc, tắt được ở cả hai phía. Xem thử: `?mua=giang-sinh` |
 | Sáng tác | [sangtac.js](js/sangtac.js), [dich.js](js/dich.js) | Rà soát chung và bảo toàn nội dung sửa tay |

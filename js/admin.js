@@ -8,6 +8,14 @@ const t64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, 
 const fileB64 = f => new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result.split(",")[1]); x.readAsDataURL(f) });
 const resize = (f, w = 600) => new Promise(r => { const im = new Image(); im.onload = () => { const k = Math.min(1, w / im.width), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); r(c.toDataURL("image/jpeg", .85).split(",")[1]) }; im.src = URL.createObjectURL(f) });
 const rid = () => Date.now().toString(36);
+// Bìa: đăng ảnh rộng 600px kèm bản nhỏ 320px (images/x.s.webp) cho danh sách truyện nhẹ hơn. Không tạo được bản nhỏ thì thôi, web tự dùng ảnh lớn
+async function putCov(p, b64, msg) {
+  await put(p, b64, msg);
+  try {
+    const im = new Image(); im.src = "data:image/jpeg;base64," + b64; await im.decode(); const k = Math.min(1, 320 / im.width), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); const u = c.toDataURL("image/webp", .8); if (u.startsWith("data:image/webp")) await put(p.replace(/\.\w+$/, ".s.webp"), u.split(",")[1], msg);
+  } catch (e) { console.warn("Không tạo được bìa nhỏ: " + e.message) }
+}
 const NEWIMG = new Map(), imgSrc = p => NEWIMG.get(p) || p || ""; // ảnh vừa tải lên: hiện bản trên máy cho đến khi web cập nhật xong
 let cfg = {}, data = null;
 
@@ -593,7 +601,7 @@ $("#p-series").onsubmit = e => { e.preventDefault(); run(async () => {
   Object.assign(s, { title, orig: $("#s_orig").value.trim(), alts: $("#s_alts").value.split("\n").map(x => x.trim()).filter(Boolean), artist: $("#s_artist").value.trim(), author: $("#s_author").value.trim(), country: $("#s_country").value, age: $("#s_age").value, status: $("#s_status").value, genres: $("#s_genres").value.split(",").map(x => x.trim()).filter(Boolean), desc: $("#s_desc").value.trim(), src, team: $("#s_team").value.split("\n").map(l => { const [r, ...n] = l.split("|"); return n.length ? { r: r.trim(), n: n.join("|").trim() } : { r: "", n: r.trim() } }).filter(t => t.n), prog: $("#s_prog").value.trim(), sched: $("#s_sched").value.trim() }); if ($("#s_feat").checked) s.feat = true; else delete s.feat; if (kind === "novel") s.format = fmt === "webnovel" ? "Web Novel" : "Light Novel";
   relApply(kind, s);
   const f = $("#s_cover").files[0];
-  if (f) { log("Đang tải ảnh bìa..."); const p = `images/${kind === "manga" ? "manga-" : ""}${slug}-bia-${rid()}.jpg`, b = await resize(f); await put(p, b, "Bìa: " + title); s.cover = p; NEWIMG.set(p, URL.createObjectURL(f)) }
+  if (f) { log("Đang tải ảnh bìa..."); const p = `images/${kind === "manga" ? "manga-" : ""}${slug}-bia-${rid()}.jpg`, b = await resize(f); await putCov(p, b, "Bìa: " + title); s.cover = p; NEWIMG.set(p, URL.createObjectURL(f)) }
   else if ($("#mt_cover").value) s.cover = $("#mt_cover").value;
   $("#mt_cover").value = ""; $("#mt_res").innerHTML = "";
   await save("Thêm/sửa truyện: " + title);
@@ -881,7 +889,7 @@ $("#ws_list").addEventListener("click", e => {
 $("#ws_list").addEventListener("change", e => {
   const a = e.target.closest(".vga"); if (a) { a.closest(".vg").querySelectorAll(".vgb input").forEach(c => c.checked = a.checked); wsSync(); return }
   const f = e.target.closest("[data-wvc]"); if (!f || !f.files[0]) return; const s = wsS(), v = f.dataset.wvc, file = f.files[0];
-  run(async () => { log("Đang tải bìa " + v + "..."); const p = `images/${s.slug}-${slugify(v) || "tap"}-${rid()}.jpg`; await put(p, await resize(file), "Bìa " + v + ": " + s.title); s.vc = { ...(s.vc || {}), [v]: p }; await save("Bìa tập: " + s.title + " - " + v); done("✅ Đã đổi bìa " + v + "."); wsDraw() });
+  run(async () => { log("Đang tải bìa " + v + "..."); const p = `images/${s.slug}-${slugify(v) || "tap"}-${rid()}.jpg`; await putCov(p, await resize(file), "Bìa " + v + ": " + s.title); s.vc = { ...(s.vc || {}), [v]: p }; await save("Bìa tập: " + s.title + " - " + v); done("✅ Đã đổi bìa " + v + "."); wsDraw() });
 });
 // Gom chương cùng tên tập về một chỗ (theo chỗ tập đó xuất hiện đầu tiên), giữ nguyên thứ tự bên trong
 const volRegroup = L => { const g = new Map(); L.forEach(c => { const v = wsVol(c); if (!g.has(v)) g.set(v, []); g.get(v).push(c) }); return [...g.values()].flat() };
@@ -907,7 +915,7 @@ $("#ws_addb").onclick = () => { const f = $("#p-chap"); if (f.classList.contains
 $("#ws_tr").onclick = () => { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước"); if (WS.k !== "novels") return; RET = "ws"; tab("tr"); trFill(); $("#t_ser").value = WS.i; $("#t_ser").dispatchEvent(new Event("change")) };
 $("#ws_imp").onclick = () => { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước"); RET = "ws"; tab("imp"); impFill(); $("#i_ser").value = WS.i };
 $("#ws_edit").onclick = () => { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước"); RET = "ws"; let b = $("#manage").querySelector(`button[data-s="${WS.k}|${WS.i}"]`); if (!b) { $("#m_q").value = ""; manage(); b = $("#manage").querySelector(`button[data-s="${WS.k}|${WS.i}"]`) } b?.click() };
-$("#ws_cvf").onchange = e => { const f = e.target.files[0], s = wsS(); if (!f || !s) return; run(async () => { log("Đang tải ảnh bìa..."); const p = `images/${WS.k === "manga" ? "manga-" : ""}${s.slug}-bia-${rid()}.jpg`; await put(p, await resize(f), "Bìa: " + s.title); s.cover = p; NEWIMG.set(p, URL.createObjectURL(f)); await save("Đổi bìa: " + s.title); try { await writeShare(WS.k === "manga" ? "manga" : "novel", s) } catch (err) {} e.target.value = ""; done("✅ Đã đổi ảnh bìa. Web cập nhật sau 1–2 phút."); wsDraw() }) };
+$("#ws_cvf").onchange = e => { const f = e.target.files[0], s = wsS(); if (!f || !s) return; run(async () => { log("Đang tải ảnh bìa..."); const p = `images/${WS.k === "manga" ? "manga-" : ""}${s.slug}-bia-${rid()}.jpg`; await putCov(p, await resize(f), "Bìa: " + s.title); s.cover = p; NEWIMG.set(p, URL.createObjectURL(f)); await save("Đổi bìa: " + s.title); try { await writeShare(WS.k === "manga" ? "manga" : "novel", s) } catch (err) {} e.target.value = ""; done("✅ Đã đổi ảnh bìa. Web cập nhật sau 1–2 phút."); wsDraw() }) };
 addEventListener("beforeunload", e => { if (WS.dirty) { e.preventDefault(); e.returnValue = "" } });
 function deepLink() {
   const [a, k, slug, j] = decodeURIComponent(location.hash.slice(1)).split("/");
@@ -1926,7 +1934,7 @@ function vcRender() {
 $("#vc_save").onclick = () => run(async () => {
   if (!ve) throw new Error("Chưa chọn bộ truyện"); const s = data[ve.k][ve.i], v = $("#vc_vol").value, f = $("#vc_file").files[0];
   if (!v) throw new Error("Bộ này chưa có tập nào. Gán chương vào tập trước."); if (!f) throw new Error("Hãy chọn ảnh bìa tập");
-  log("Đang tải bìa tập..."); const p = `images/${s.slug}-${slugify(v) || "tap"}-${rid()}.jpg`; await put(p, await resize(f), "Bìa " + v + ": " + s.title);
+  log("Đang tải bìa tập..."); const p = `images/${s.slug}-${slugify(v) || "tap"}-${rid()}.jpg`; await putCov(p, await resize(f), "Bìa " + v + ": " + s.title);
   s.vc = { ...(s.vc || {}), [v]: p }; await save("Bìa tập: " + s.title + " - " + v); $("#vc_file").value = ""; vcRender(); done("✅ Đã lưu bìa " + v + ".");
 });
 $("#vc_list").onclick = e => { const b = e.target.closest("button[data-vcx]"); if (!b || !ve) return; const s = data[ve.k][ve.i], v = b.dataset.vcx; if (!confirm("Gỡ bìa " + v + "?")) return; run(async () => { delete s.vc[v]; await save("Gỡ bìa tập: " + s.title + " - " + v); vcRender(); done("✅ Đã gỡ bìa " + v + ".") }) };
@@ -2468,7 +2476,7 @@ $("#i_pub").onclick = () => {
     const date = $("#i_date").value, cz = $("#i_cz").checked, nv = {}; let n = 0, added = 0;
     try {
       for (const x of L) {
-        if (x.cov) { n++; const v = x.vol.trim(), p = `images/${s.slug}-${slugify(v).slice(0, 60) || "tap"}-${rid()}.jpg`; log(`Đang đăng ${n}/${L.length}: bìa ${v}...`); await put(p, await resize(await (await fetch(x.imgs[0])).blob()), "Bìa " + v + ": " + s.title); nv[v] = p; x.on = false; continue }
+        if (x.cov) { n++; const v = x.vol.trim(), p = `images/${s.slug}-${slugify(v).slice(0, 60) || "tap"}-${rid()}.jpg`; log(`Đang đăng ${n}/${L.length}: bìa ${v}...`); await putCov(p, await resize(await (await fetch(x.imgs[0])).blob()), "Bìa " + v + ": " + s.title); nv[v] = p; x.on = false; continue }
         n++; const id = `c${s.chapters.length + 1}_${rid()}`, ch = { t: x.t.trim(), date }; if (x.vol.trim()) ch.vol = x.vol.trim();
         if (x.type === "img") {
           ch.type = "img"; ch.pages = [];

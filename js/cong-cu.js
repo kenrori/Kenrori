@@ -27,14 +27,16 @@
   // Câu mẫu tự viết: trên là câu convert, dưới là câu đã viết lại
   const RAW = ["một cái thân mặc thanh sắc váy dài đích thiếu nữ đi đến.", "Một thiếu nữ mặc váy xanh bước vào."];
   let cur = null, pass = null, seq = 0, watch = 0;
-  const css = () => { if (document.getElementById("ktcss")) return; const l = document.createElement("link"); l.id = "ktcss"; l.rel = "stylesheet"; l.href = "css/cong-cu.css" + (VER ? "?v=" + VER : ""); document.head.appendChild(l) };
+  let cssP = null, cssOk = false; const css = () => cssP ??= new Promise(ok => { const l = document.createElement("link"); l.id = "ktcss"; l.rel = "stylesheet"; l.href = "css/cong-cu.css" + (VER ? "?v=" + VER : ""); l.onload = l.onerror = () => { cssOk = true; ok() }; document.head.appendChild(l) });
   const size = b => b < 1000 ? b + " B" : b < 1e6 ? Math.round(b / 1e3).toLocaleString("vi-VN") + " KB" : (b / 1e6).toFixed(b < 1e7 ? 2 : 1).replace(".", ",") + " MB";
   const saveBlob = (b, n) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) };
 
   function leave() { seq++; clearInterval(watch); window.SEI?.task("anh"); const c = cur; cur = null; try { c?.dispose() } catch (e) { } }
   function send(id, files) { pass = { id, files }; location.hash = "#cong-cu/" + id }
+  // Lần đầu chờ có kiểu dáng rồi mới vẽ, để các ô không nhảy chỗ
   function mount(el, id) {
-    css(); leave(); const t = T.find(x => x.id === id);
+    if (!cssOk) { const my = ++seq; css().then(() => { if (my === seq && el.isConnected) mount(el, id) }); return }
+    leave(); const t = T.find(x => x.id === id);
     if (!t) {
       const p = doing(); document.title = "Công cụ | Kenrori";
       el.innerHTML = `<header class="bc-h"><h1>Công cụ</h1></header>
