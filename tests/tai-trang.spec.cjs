@@ -1,5 +1,5 @@
 // Cách tải trang: trang đọc hiện ngay khi có danh sách truyện, phần tài khoản và Sáng tác tải ở nền; hỏng phần nền thì vẫn đọc được
-const {test,expect}=require('@playwright/test');const fs=require('node:fs');
+const {test,expect}=require('./khung.cjs');const fs=require('node:fs');
 const fake=eval(/const fake=(\(\)=>\{[\s\S]*?\n\});/.exec(fs.readFileSync('tests/sangtac-refresh.spec.cjs','utf8'))[1]);
 const D=JSON.parse(fs.readFileSync('data.json','utf8')),S=D.novels[0],EX=/js\/(sangtac|thu-vien|game|tuluyen|gacha)\.js/;
 async function mo(page,hash,{nen='cho',w=390,data=d=>d,xin=0}={}){

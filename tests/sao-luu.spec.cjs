@@ -1,5 +1,5 @@
 // Nút Tải dữ liệu thành viên trong trang quản trị, chạy với máy chủ giả
-const {test,expect}=require('@playwright/test'),fs=require('node:fs'),zlib=require('node:zlib'),{build}=require('../sql/khoi-phuc-thanh-vien.cjs');
+const {test,expect}=require('./khung.cjs'),fs=require('node:fs'),zlib=require('node:zlib'),{build}=require('../sql/khoi-phuc-thanh-vien.cjs');
 const N=2350,U='22222222-2222-2222-2222-222222222222';
 const DB={chapters:Array.from({length:7},(_,i)=>({id:'c'+i,author_id:U,content:'Nội dung chương "'+i+'" \u{1F338}\n'.repeat(20)})),empty_t:[],gc_owned:Array.from({length:N},(_,i)=>({user_id:U,char_id:i+1,stars:1})),profiles:[{id:U,display_name:'Bạn đọc'}]};
 const FILES=[{b:'covers',n:U+'/bia 1#.webp',s:5},{b:'covers',n:U+'/hong.webp',s:5}];

@@ -1,5 +1,5 @@
 // Thông báo của nhóm: dải một dòng ở trên cùng, chuông, trang quản trị (js/thong-bao.js, js/admin-thong-bao.js)
-const {test,expect}=require("@playwright/test");const fs=require("node:fs");
+const {test,expect}=require("./khung.cjs");const fs=require("node:fs");
 const D=JSON.parse(fs.readFileSync("data.json","utf8")),slug=D.novels[0].slug;
 const N=[{id:"a",k:"quantrong",t:'Web đổi địa chỉ, vào [trang mới](https://kenrori.pages.dev/#library) hoặc [bẫy](javascript:alert(1)) <img src=x onerror="window.xss=1">',d:"2026-12-20",pin:true},
   {id:"b",k:"truyen",t:"Bộ mới",u:"#novel/"+slug,ul:"Đọc ngay",d:"2026-12-25"},{id:"c",k:"la",t:"Sự kiện",b:"Dòng một <b>đậm</b>\nDòng hai\n\nXem https://kenrori.pages.dev/abc. Hết.",u:"javascript:alert(1)",d:"2026-12-26"},{id:"d",k:"tin",t:"Hẹn ngày mai",d:"2026-12-27"},{id:"e",k:"tin",t:"Hết hạn hôm qua",d:"2026-12-01",end:"2026-12-25"},{id:"f",k:"baotri",t:"Chỉ trong chuông",d:"2026-11-01",end:"2026-12-26",bell:true}];

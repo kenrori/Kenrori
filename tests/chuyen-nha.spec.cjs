@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test'),fs=require('node:fs'),path=require('node:path');
+const {test,expect}=require('./khung.cjs'),fs=require('node:fs'),path=require('node:path');
 /* Hai tên miền thật (kenrori.github.io và kenrori.pages.dev) nhưng tệp lấy từ kho đang thử, không ra mạng */
 // Service worker tải thẳng từ mạng, vượt qua phần thay tệp ở trên, nên ở lần tải thứ hai sẽ thành bản đang chạy thật
 test.use({serviceWorkers:'block'});

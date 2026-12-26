@@ -1,5 +1,5 @@
 // Hộp Dịch vụ AI dùng chung: tên, kết quả kiểm tra, danh sách model và mọi nút phải thấy được trên điện thoại
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 const KEY="khoa-thu-1234",MODELS=["gemini-3.6-flash","gemini-3.8-flash","gemini-2.5-flash-lite"];
 async function open(page,width,fail){
   page.errs=[];page.on("pageerror",e=>page.errs.push(e.message));page.on("dialog",d=>d.accept());await page.setViewportSize({width,height:800});

@@ -1,4 +1,4 @@
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 test("3.1 · xem trước đúng thứ tự, khôi phục hồ sơ và xóa ngữ cảnh khi đổi dự án",async({page})=>{
  await page.goto("/");
  await page.setContent("<main></main>");

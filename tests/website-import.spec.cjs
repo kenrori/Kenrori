@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const path=require('node:path');
 
 test('Đọc HTML và favicon, kiểm tra CORS và URL Context trước khi đăng',async ({page})=>{

@@ -1,5 +1,5 @@
 // Chèn chữ vào ảnh: chữ, xóa chữ cũ, ghép hai bản, xuất đúng cỡ, tự lưu, đưa ảnh về bộ đang dịch. Ảnh vẽ bằng canvas, không gửi gì lên mạng.
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const fs=require('node:fs');
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));
 const open=async(page,w=1280,hash='#cong-cu/chen-chu')=>{const d=structuredClone(D),out=[];d.site.sb=null;d.site.game=false;page.on('pageerror',e=>out.push('LỖI '+e.message));await page.addInitScript(()=>localStorage.setItem('kk_hide','1'));

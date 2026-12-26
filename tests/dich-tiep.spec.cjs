@@ -1,5 +1,5 @@
 // Công cụ dịch: dọn ngắt đoạn khi nhập, dịch đủ tên chương, sửa tên. AI giả lập, truyện giả.
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const fs=require('node:fs');
 const D=JSON.parse(fs.readFileSync('data.json','utf8'));
 // tra(danh sách tên, lần gọi) trả về các dòng tên. Nội dung truyện được "dịch" bằng cách thêm chữ Dịch vào mỗi đoạn

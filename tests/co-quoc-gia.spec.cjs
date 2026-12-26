@@ -1,5 +1,5 @@
 // Lá cờ cạnh tên nước: đầu trang truyện, phần thông tin, bộ lọc ở danh sách và ở trang Tìm
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const S=D.novels.find(s=>(s.chapters||[]).length&&!+s.age&&!(s.genres||[]).includes('18+'));
 const open=async(page,hash,country,width)=>{

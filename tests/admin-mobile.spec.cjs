@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const BASE='http://127.0.0.1:8080/admin.html';
 for(const width of [320,390,768]){
  test('mobile admin menu and permissions '+width+'px',async({page})=>{

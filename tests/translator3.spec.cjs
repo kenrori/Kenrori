@@ -1,4 +1,4 @@
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 async function start(page,width) {
   await page.setViewportSize({width,height:844});
   await page.goto("/");

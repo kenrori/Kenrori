@@ -1,5 +1,5 @@
 // Chặn mọi web khác: phần đăng nhập vẫn phải nạp được từ chính web Kenrori
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 async function open(page,url){
  const out=[],errs=[];page.on('pageerror',e=>{if(!/^ResizeObserver loop/.test(e.message))errs.push(e.message)});

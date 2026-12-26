@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 /* Kho Kenrori-Upscaler được thay bằng bản giả: ở đây chỉ kiểm tra phần gắn vào web */
 const STUB=`window.KUpscaler={mount(el,o){window.__up=[];el.innerHTML='<p id="upok">'+o.base+'</p><button id="upsend">'+o.sendLabel+'</button>';el.querySelector('button').onclick=()=>o.onSend(window.__up[0],'gui-2x.png');return{open(f){window.__up.push(f);el.querySelector('p').dataset.f=f.name},dispose(){window.__gone=(window.__gone||0)+1}}}}`;

@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 /* Truyện mẫu tự viết. Dịch vụ AI được giả lập, không gọi ra ngoài */
 const RAW=['Truyện được convert bởi Ai Đó tại trang-mau.example.com','Quyển 1 : Thanh Phong trấn','Chương 1: Tỉnh giấc','Chương 1: Tỉnh giấc','Lâm Dạ thì thào tự nói , mở ra hai mắt nhìn hướng bốn phía .','“ Nơi này là địa phương nào ? ”','PS: Cầu hoa tươi, cầu cất giữ!','Thứ 2 chương Khiêu khích','Triệu Khôn đích trên mặt mang theo vẻ trào phúng nhìn xem Lâm Dạ .','“ Ngươi cái phế vật này còn dám ra đây ? ”','Chương 3: Lôi đài','Lâm Dạ gắt gao nắm lấy chuôi kiếm , không nói một lời .'].join('\n');

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./khung.cjs');
 
 // Practical layout checks use the real reader, CSS and TTS UI. The catalog and
 // unavailable local speech service are fixtures; no account or production writes.

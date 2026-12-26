@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./khung.cjs');
 
 const BASE = process.env.KENRORI_TEST_URL || 'http://127.0.0.1:8080/';
 const ORIGIN = new URL(BASE).origin;

@@ -1,5 +1,5 @@
 // Chèn chữ vào ảnh: phông cọ bút, chữ kim loại, tia sáng, canh giữa theo nét chữ, xóa chữ mà giữ quầng và viền băng.
-const {test,expect:E}=require('@playwright/test');
+const {test,expect:E}=require('./khung.cjs');
 // Chrome chỉ nén ảnh (canvas.toBlob) khi rảnh, máy kiểm thử bận có lúc mất gần 7 giây mới gửi ảnh cho AI: chờ lâu hơn mức chung
 const expect=E.configure({timeout:20000});test.describe.configure({timeout:90000});
 const fs=require('node:fs');

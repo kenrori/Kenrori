@@ -1,5 +1,5 @@
 // Nhập tiểu thuyết từ EPUB chuyển từ PDF: dọn ngắt đoạn, dịch tên chương có tên riêng, chặn đăng nhầm bản chưa dịch
-const {test,expect}=require("@playwright/test");
+const {test,expect}=require("./khung.cjs");
 const {crc32}=require("node:zlib");
 function zip(files){
   const out=[],dir=[];let at=0;

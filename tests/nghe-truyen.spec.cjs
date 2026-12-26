@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./khung.cjs');
 // Trang đọc thật, thanh phát thật. Giả: danh mục truyện, giọng trong máy, máy chủ giọng đọc và loa
 const text = ['Mưa rơi ngoài hiên. Cô gái khép cửa lại.', 'Anh chờ ở bến xe từ sớm.', 'Hai người im lặng rất lâu.'].join('\n\n');
 const DATA = { site: { tcap: false, seirin: { on: false }, game: false, cmt: 'off', noEpub: true, sb: { url: 'https://thu.supabase.co', key: 'sb_publishable_thu' }, tts: { cloud: true } }, manga: [], videos: [],

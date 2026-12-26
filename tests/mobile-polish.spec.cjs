@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 const D=JSON.parse(require('node:fs').readFileSync('data.json','utf8'));
 const vols=s=>[...new Set(s.chapters.map(c=>(c.vol||'').trim()).filter(Boolean))];
 const S=D.novels.find(s=>vols(s).length>4&&s.chapters.every(c=>(c.vol||'').trim()));

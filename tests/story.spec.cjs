@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 test('Hai máy · khôi phục, giữ khóa và chặn ghi đè phiên cũ',async({page})=>{
  await page.goto('/');
  await page.setContent('<main></main>');

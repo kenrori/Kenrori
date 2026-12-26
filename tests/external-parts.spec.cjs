@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 test('Phần giữa bị lỗi · giữ hai đầu, xác minh ảnh, mã, ghép và khóa',async({page})=>{
  page.on('dialog',d=>d.accept());
  await page.goto('/admin.html?cafe=1');

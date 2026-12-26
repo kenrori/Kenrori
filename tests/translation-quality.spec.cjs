@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect}=require('./khung.cjs');
 test("2.5.0 · dịch, soát AI và định vị trên màn hình nhỏ",async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');

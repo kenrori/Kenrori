@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./khung.cjs');
 
 // These are browser tests of the real app/CSS with a small, deterministic catalog.
 // They never connect to Supabase or use a signed-in account. External requests and
