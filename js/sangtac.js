@@ -824,7 +824,8 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
     $("#c_pvx").onclick = () => { $("#c_pvw").hidden = true; E.focus() };
     $("#c_pvc").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.RIMG || []; lbShow(+im.dataset.z) } });
     $("#c_save").onclick = async e => {
-      const b = e.currentTarget, err = m => { $("#c_err").textContent = m }, title = $("#c_t").value.trim(), content = E.get().normalize("NFC");
+      const b = e.currentTarget, err = m => { const x = $("#c_err"); if (x) x.textContent = m }; busy(b, true); const ok = await E.ready(err); busy(b, false); if (!ok) return;
+      const title = $("#c_t").value.trim(), content = E.get().normalize("NFC");
       if (!title) { $("#c_t").focus(); return err("Hãy nhập tên chương.") } if (!content) { E.focus(); return err("Chương chưa có nội dung.") }
       if (content.length > MAXK) return err(`Chương quá dài (${content.length.toLocaleString("vi-VN")} ký tự kể cả định dạng, tối đa ${MAXK.toLocaleString("vi-VN")}). Hãy tách thành hai chương.`);
       busy(b, true); err("");
@@ -1013,7 +1014,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
   const kUnadapt = root => { const c = root.cloneNode(true); c.querySelectorAll("[data-kc],[data-kb]").forEach(el => { if (el.dataset.kc && el.style.color === el.dataset.ka) el.style.color = el.dataset.kc; if (el.dataset.kb && el.style.backgroundColor === el.dataset.kab) el.style.backgroundColor = el.dataset.kb; ["kc", "ka", "kb", "kab"].forEach(k => delete el.dataset[k]) }); return c.innerHTML };
   // Các khung soạn thảo đang mở. Cả web chỉ nghe "đổi vùng chọn" và "nhấn chuột" một lần, khung đã rời trang thì bỏ khỏi danh sách để trả lại bộ nhớ
   const EDS = new Map(), edLive = () => { for (const e of EDS.keys()) if (!e.isConnected) EDS.delete(e) };
-  for (const [ev, k] of [["selectionchange", "sel"], ["mousedown", "down"]]) document.addEventListener(ev, x => { for (const [e, h] of EDS) e.isConnected ? h[k]?.(x) : EDS.delete(e) });
+  for (const [ev, k] of [["selectionchange", "sel"], ["mousedown", "down"], ["paste", "paste"]]) document.addEventListener(ev, x => { for (const [e, h] of EDS) e.isConnected ? h[k]?.(x) : EDS.delete(e) });
   { let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => document.querySelectorAll(".kadp").forEach(kAdapt), 60) }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin", "class", "style"] }) }
   // Bài theo Google Docs: dấu <!--gd:ID--> nằm ngay sau KHTML
   const gdOf = t => (/^<!--kr1--><!--gd:([\w-]{20,})-->/.exec(String(t || "")) || [])[1] || "";
@@ -1068,9 +1069,9 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
 <button type="button" data-k="hr" title="Đường kẻ ngang" aria-label="Đường kẻ ngang">${kic("hr")}</button><button type="button" data-k="clear" title="Xóa định dạng (Ctrl+\\)" aria-label="Xóa định dạng">${kic("clr")}</button><span class="kfill"></span><button type="button" data-k="full" title="Toàn màn hình (Esc để thoát)" aria-label="Toàn màn hình" aria-pressed="false">${kic("full")}</button>
 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-kf></div>
 <div class="kpop" hidden role="dialog"></div>
-<div class="kpage"><div class="kwrite kdx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(o.label || "Nội dung")}" data-ph="${esc(o.ph || "Bắt đầu viết...")}" spellcheck="true"></div><div class="kimgbar" hidden role="toolbar" aria-label="Ảnh"><button type="button" data-im="s">Nhỏ</button><button type="button" data-im="m">Vừa</button><button type="button" data-im="">Toàn khổ</button><button type="button" data-im="cap">Chú thích</button><button type="button" data-im="del" class="dng">Xóa ảnh</button></div></div>
-<div class="kfoot"><span class="kedwc"></span><span class="kedst">${esc(o.hint || "Gõ # rồi dấu cách để tạo tiêu đề, - để tạo danh sách, > để trích dẫn. Dán từ Google Docs, Word giữ nguyên chữ đậm, màu chữ.")}</span></div></div>`;
-    const W = host.querySelector(".ked"), ed = W.querySelector(".kwrite"), tb = W.querySelector(".ktb"), pop = W.querySelector(".kpop"), ib = W.querySelector(".kimgbar"); let R = null, imSel = null;
+<div class="kpage"><div class="kwrite kdx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(o.label || "Nội dung")}" data-ph="${esc(o.ph || "Bắt đầu viết...")}" spellcheck="true"></div><div class="kimgbar" hidden role="toolbar" aria-label="Ảnh"><button type="button" data-im="s">Nhỏ</button><button type="button" data-im="m">Vừa</button><button type="button" data-im="">Toàn khổ</button><button type="button" data-im="cap">Chú thích</button><button type="button" data-im="re">Tải lại ảnh</button><button type="button" data-im="del" class="dng">Xóa ảnh</button></div></div>
+<div class="kfoot"><span class="kedwc"></span><span class="kedst">${esc(o.hint || "Ctrl+V để dán ảnh vào chỗ con trỏ. Gõ # rồi dấu cách để tạo tiêu đề, - để tạo danh sách, > để trích dẫn. Dán từ Google Docs, Word giữ nguyên chữ đậm, màu chữ.")}</span></div></div>`;
+    const W = host.querySelector(".ked"), ed = W.querySelector(".kwrite"), tb = W.querySelector(".ktb"), pop = W.querySelector(".kpop"), ib = W.querySelector(".kimgbar"); let R = null, imSel = null; const JOB = new Set(), UP = new Map(); // JOB: ảnh đang tải lên; UP: địa chỉ tạm trên máy → tệp ảnh, hoặc địa chỉ trên web khi đã tải xong
     ed.innerHTML = html0 || "<p><br></p>"; kPrep(ed); setTimeout(() => kAdapt(ed), 0); try { document.execCommand("defaultParagraphSeparator", false, "p") } catch (e) {}
     const norm = () => { // Chrome hay lồng danh sách vào trong <p> và tạo <div> cho dòng mới: dọn lại, giữ nguyên chỗ con trỏ
       const s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = r && inEd(r.startContainer) ? [r.startContainer, r.startOffset, r.endContainer, r.endOffset] : null, MAP = new Map(); let moved = false;
@@ -1082,10 +1083,12 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
     const inEd = n => n && (n === ed || ed.contains(n));
     const save = () => { const s = getSelection(); if (s.rangeCount && inEd(s.anchorNode)) R = s.getRangeAt(0).cloneRange() };
     const restore = () => { const s = getSelection(); if (s.rangeCount && inEd(s.anchorNode)) { if (document.activeElement !== ed) ed.focus({ preventScroll: true }); return } ed.focus({ preventScroll: true }); if (R && R.startContainer.isConnected) { s.removeAllRanges(); s.addRange(R) } };
+    // Chưa bấm vào khung lần nào thì chèn ở cuối bài; đang chọn một ảnh thì chèn ngay sau ảnh đó
+    const stand = () => { const s = getSelection(), r = document.createRange(); if (imSel && imSel.isConnected) { r.setStartAfter(imSel); imSel.classList.remove("sel"); imSel = null; ib.hidden = true } else if (s.rangeCount && inEd(s.anchorNode) || R && R.startContainer.isConnected) return restore(); else { r.selectNodeContents(ed); r.collapse(false) } ed.focus({ preventScroll: true }); s.removeAllRanges(); s.addRange(r); save() };
     const exec = (c, v = null) => { restore(); document.execCommand("styleWithCSS", false, /^(foreColor|hiliteColor|backColor)$/.test(c)); const r = document.execCommand(c, false, v); document.execCommand("styleWithCSS", false, false); norm(); changed(); return r };
     const blockAt = () => { const s = getSelection(); let n = s.anchorNode; while (n && n !== ed) { if (n.nodeType === 1 && /^(P|H2|H3|H4|BLOCKQUOTE|LI|DIV|FIGURE)$/.test(n.tagName) && n.parentNode === ed || n.nodeType === 1 && n.tagName === "LI") return n; n = n.parentNode } return null };
     const topBlocks = () => { const s = getSelection(); if (!s.rangeCount) return []; const r = s.getRangeAt(0); return [...ed.children].filter(c => r.intersectsNode(c)) };
-    let tmr = null; const changed = () => { clearTimeout(tmr); tmr = setTimeout(() => { wc(); kAdapt(ed); o.onChange && o.onChange() }, 250) };
+    let tmr = null; const changed = () => { clearTimeout(tmr); tmr = setTimeout(() => { settle(); wc(); kAdapt(ed); o.onChange && o.onChange() }, 250) };
     const wc = () => { const t = ed.innerText.replace(/\s+/g, " ").trim(), n = t ? t.split(" ").length : 0; W.querySelector(".kedwc").textContent = `${n.toLocaleString("vi-VN")} chữ, khoảng ${Math.max(1, Math.round(n / 230))} phút đọc`; ed.classList.toggle("kempty", !t && !ed.querySelector("img,.kemb,hr,li")) };
     const state = () => { const s = getSelection(); if (!s.rangeCount || !inEd(s.anchorNode)) return; save();
       for (const k of ["bold", "italic", "underline", "strikeThrough", "insertUnorderedList", "insertOrderedList"]) { const b = tb.querySelector(`[data-k="${k}"]`); let on = false; try { on = document.queryCommandState(k) } catch (e) {} b.classList.toggle("on", on); b.setAttribute("aria-pressed", on) }
@@ -1116,13 +1119,25 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
       inp.oninput = () => { const u = inp.value.trim(), e = bEmbed(u); p.querySelector(".kph").textContent = !/^https?:\/\/\S+\.\S+/.test(u) ? "Link cần bắt đầu bằng https://" : e ? (e.img ? "Sẽ hiện thành ảnh." : `Sẽ hiện trình phát ${e.n}.`) : `Sẽ hiện thành thẻ link tới ${SITEN[bHost(u)] || bHost(u)}.` };
       const ok = () => { const u = inp.value.trim(); if (!/^https?:\/\/\S+\.\S+/.test(u)) return; closePop(); insertBlock(`<div class="kemb" data-url="${esc(u)}"></div>`) };
       p.onclick = e => { if (e.target.closest('[data-l="ok"]')) ok() }; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok() } if (e.key === "Escape") { closePop(); restore() } } };
-    const upImgs = async files => { files = [...files].filter(IMGOK); if (!files.length) return; if (files.length > 20) return toast("Mỗi lần chèn tối đa 20 ảnh"); const st = W.querySelector(".kedst"), old = st.textContent; let html = "";
-      try { for (let k = 0; k < files.length; k++) { st.textContent = `Đang tải ảnh ${k + 1}/${files.length}...`; const u = await upImg(await fitImg(files[k], 1600, 2400), o.folder || "blog"); o.onUpload && o.onUpload(u); html += `<figure class="kimg"><img src="${esc(u)}" alt=""></figure>` } insertBlock(html) } catch (x) { toast(viMsg(x)) } st.textContent = old };
+    /* Ảnh chèn vào hiện ngay ở chỗ con trỏ bằng địa chỉ tạm (blob:), tải lên ở nền rồi mới đổi sang địa chỉ trên web.
+       kClean bỏ mọi địa chỉ tạm nên bản nháp và bài lưu không bao giờ dính địa chỉ chết; nút Lưu gọi ready() để chờ tải xong. */
+    const pics = u => [...ed.querySelectorAll("img")].filter(x => x.getAttribute("src") === u);
+    const mark = (u, c) => pics(u).forEach(x => { const f = x.closest("figure"); if (f) { f.classList.remove("kup", "kerr"); if (c) f.classList.add(c) } });
+    const settle = () => { for (const [u, v] of UP) if (typeof v === "string") pics(u).forEach(x => { mark(u, ""); x.src = v }) }; // cả ảnh vừa được Làm lại (Ctrl+Y) đưa về
+    const sendUp = u => { const f = UP.get(u); if (!f || typeof f === "string") return; mark(u, "kup");
+      const job = (async () => { try { const w = await upImg(await fitImg(f, 1600, 2400), o.folder || "blog"); o.onUpload && o.onUpload(w); UP.set(u, w); settle(); URL.revokeObjectURL(u) } catch (x) { mark(u, "kerr"); if (pics(u).length) toast("Chưa tải được ảnh lên: " + viMsg(x)) } })();
+      JOB.add(job); return job.then(() => { JOB.delete(job); changed() }) };
+    const upImgs = async files => { files = [...files].filter(IMGOK); if (!files.length) return toast("Hãy chọn ảnh JPG, PNG, WebP hoặc GIF"); if (files.length > 20) return toast("Mỗi lần chèn tối đa 20 ảnh");
+      const L = files.map(f => { const u = URL.createObjectURL(f); UP.set(u, f); return u }), st = W.querySelector(".kedst"), old = st.dataset.t ??= st.textContent;
+      stand(); insertBlock(L.map(u => `<figure class="kimg kup"><img src="${u}" alt=""></figure>`).join(""));
+      for (let k = 0; k < L.length; k++) { st.textContent = `Đang tải ảnh ${k + 1}/${L.length} lên...`; await sendUp(L[k]) } if (!JOB.size) st.textContent = old };
+    // Trước khi lưu: chờ ảnh tải xong. Còn ảnh hỏng thì không lưu thiếu, báo để người viết tải lại hoặc xóa
+    const ready = async err => { if (JOB.size) err("Đang tải nốt ảnh lên, xong sẽ lưu ngay..."); while (JOB.size) await Promise.all(JOB); if (!ed.isConnected) return false; settle(); const n = ed.querySelectorAll("figure.kerr").length; err(n ? `Có ${n} ảnh chưa tải lên được. Bấm vào ảnh rồi chọn Tải lại ảnh hoặc Xóa ảnh, sau đó lưu lại.` : ""); return !n };
     const rehost = async () => { // ảnh dán từ ngoài: chép về kho của web
-      const L = [...ed.querySelectorAll("img")].filter(im => !/\/storage\/v1\/object\/public\/covers\//.test(im.src)); if (!L.length) return; const st = W.querySelector(".kedst"), old = st.textContent; let k = 0;
+      const L = [...ed.querySelectorAll("img")].filter(im => !/^blob:|\/storage\/v1\/object\/public\/covers\//.test(im.src)); if (!L.length) return; const st = W.querySelector(".kedst"), old = st.textContent; let k = 0;
       for (const im of L) { k++; st.textContent = `Đang chép ảnh ${k}/${L.length} về kho của web...`; let u = null; try { u = await gdImg(im.getAttribute("src")) } catch (e) {} if (u && /\/storage\/v1\/object\/public\/covers\//.test(u)) { o.onUpload && o.onUpload(u); im.src = u } else if (/^data:/.test(im.getAttribute("src"))) (im.closest("figure") || im).remove() }
       st.textContent = old; changed() };
-    const pasteHtml = (html, ext = true) => { const c = kClean(html, { ext, data: true }); if (!c.trim()) return; restore(); document.execCommand("insertHTML", false, c); kPrep(ed); changed(); rehost() };
+    const pasteHtml = (html, ext = true) => { const c = kClean(html, { ext, data: true }); if (!c.trim()) return false; restore(); document.execCommand("insertHTML", false, c); kPrep(ed); changed(); rehost(); return true };
     tb.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k;
       if (k === "undo" || k === "redo") return exec(k);
       if (/^justify/.test(k)) { const want = { justifyLeft: "", justifyCenter: "center", justifyRight: "right", justifyFull: "justify" }[k]; exec(k); const sel = getSelection(); if (sel.rangeCount) { const r = sel.getRangeAt(0), C = [...ed.querySelectorAll("p,h2,h3,h4,li,blockquote,figure")].filter(x => r.intersectsNode(x) && !x.querySelector("li,p")); C.forEach(x => { const cur = (x.style.textAlign || "").replace(/^(left|start)$/, ""); if (cur !== want) { if (want) x.style.textAlign = want; else x.style.removeProperty("text-align"); if (!x.getAttribute("style")) x.removeAttribute("style") } }); changed() } return state() }
@@ -1137,6 +1152,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
     tb.addEventListener("change", e => { const s = e.target.closest("select"); if (!s) return; if (s.dataset.k === "blk") { exec("formatBlock", "<" + s.value + ">"); state() } else if (s.dataset.k === "fs") fsApply(s.value); ed.focus({ preventScroll: true }); if (R && R.startContainer.isConnected) { const g = getSelection(); g.removeAllRanges(); g.addRange(R) } });
     tb.querySelector("[data-kf]").onchange = e => { const f = [...e.target.files]; e.target.value = ""; upImgs(f) };
     hear.down = e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".ktb")) closePop(); if (!ib.hidden && !ib.contains(e.target) && !(e.target.closest && e.target.closest("figure.kimg"))) { ib.hidden = true; imSel && imSel.classList.remove("sel"); imSel = null } };
+    hear.paste = e => { const t = e.target; if (e.defaultPrevented || inEd(t) || t.closest && t.closest("input,textarea,select,[contenteditable=true]") || !e.clipboardData) return; const f = clip(e.clipboardData); if (f.length) { e.preventDefault(); upImgs(f) } };
     W.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { closePop(); restore(); return } if (e.key === "Escape" && W.classList.contains("kfull") && pop.hidden) { W.classList.remove("kfull"); document.body.classList.remove("stfoc"); tb.querySelector('[data-k="full"]').setAttribute("aria-pressed", "false") } });
     ed.addEventListener("keydown", e => {
       const mod = e.ctrlKey || e.metaKey;
@@ -1150,15 +1166,19 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
     });
     ["keyup", "mouseup", "input"].forEach(ev => ed.addEventListener(ev, save));
     ed.addEventListener("input", () => { norm(); changed(); if (!ed.firstElementChild) ed.innerHTML = "<p><br></p>" });
-    ed.addEventListener("paste", e => { const cd = e.clipboardData; if (!cd) return; const f = [...(cd.files || [])]; e.preventDefault();
-      if (f.some(IMGOK) && !cd.getData("text/html")) return upImgs(f);
-      const h = cd.getData("text/html"); if (h) return pasteHtml(h);
+    // Chép ảnh từ trang web, Discord: bộ nhớ tạm có tệp ảnh kèm một đoạn HTML chỉ gồm thẻ <img>, dùng tệp ảnh. HTML có chữ (Word, Excel gửi kèm ảnh chụp vùng chọn) thì giữ chữ.
+    const clip = cd => { const F = [...(cd.files || [])]; return (F.length ? F : [...(cd.items || [])].filter(x => x.kind === "file").map(x => x.getAsFile()).filter(Boolean)).filter(IMGOK) };
+    const look = h => { const d = new DOMParser().parseFromString(h, "text/html"); d.querySelectorAll("style,script,title").forEach(x => x.remove()); return { t: d.body.textContent.trim(), n: d.images.length, bad: [...d.images].filter(x => !/^(https:|data:image\/)/i.test(x.getAttribute("src") || "")).length } };
+    ed.addEventListener("paste", e => { const cd = e.clipboardData; if (!cd) return; const f = clip(cd), h = cd.getData("text/html"), H = h ? look(h) : null; e.preventDefault();
+      if (f.length && (!H || !H.t && H.n <= f.length)) return upImgs(f);
+      if (h) { const ok = pasteHtml(h); if (!ok && f.length) return upImgs(f); if (H.bad) toast(`${H.bad} ảnh trong phần vừa dán nằm trên máy nên web không lấy được. Hãy chép riêng từng ảnh rồi dán.`); if (ok || H.bad) return }
       const t = cd.getData("text/plain"); if (!t) return; const L = t.replace(/\r/g, "").split(/\n/); if (L.length === 1 && !/^https?:\/\/\S+$/.test(t.trim())) { document.execCommand("insertText", false, t); return }
       pasteHtml(L.map(l => l.trim() ? (/^https?:\/\/\S+$/.test(l.trim()) ? `<p><a href="${esc(l.trim())}">${esc(l.trim())}</a></p>` : `<p>${esc(l)}</p>`) : "").join(""), false) });
     ed.addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); ed.classList.add("drop") } }); ed.addEventListener("dragleave", () => ed.classList.remove("drop"));
-    ed.addEventListener("drop", e => { ed.classList.remove("drop"); const f = [...e.dataTransfer.files]; if (!f.some(IMGOK)) return; e.preventDefault(); const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (r) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); save() } upImgs(f) });
-    ed.addEventListener("click", e => { const f = e.target.closest("figure.kimg"); if (!f || e.target.closest("figcaption")) return; imSel && imSel.classList.remove("sel"); imSel = f; f.classList.add("sel"); const r = f.getBoundingClientRect(), pr = W.querySelector(".kpage").getBoundingClientRect(); ib.hidden = false; ib.style.top = (r.top - pr.top + 8) + "px"; ib.style.left = Math.max(8, r.left - pr.left + r.width / 2 - ib.offsetWidth / 2) + "px" });
+    ed.addEventListener("drop", e => { ed.classList.remove("drop"); const f = [...e.dataTransfer.files]; if (!f.some(IMGOK)) return; e.preventDefault(); let r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (!r && document.caretPositionFromPoint) { const q = document.caretPositionFromPoint(e.clientX, e.clientY); if (q) { r = document.createRange(); r.setStart(q.offsetNode, q.offset) } } if (r && inEd(r.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); save() } upImgs(f) });
+    ed.addEventListener("click", e => { const f = e.target.closest("figure.kimg"); if (!f || e.target.closest("figcaption")) return; imSel && imSel.classList.remove("sel"); imSel = f; f.classList.add("sel"); ib.querySelector('[data-im="re"]').hidden = !f.classList.contains("kerr"); const r = f.getBoundingClientRect(), pr = W.querySelector(".kpage").getBoundingClientRect(); ib.hidden = false; ib.style.top = (r.top - pr.top + 8) + "px"; ib.style.left = Math.max(8, r.left - pr.left + r.width / 2 - ib.offsetWidth / 2) + "px" });
     ib.onclick = e => { const b = e.target.closest("[data-im]"); if (!b || !imSel) return; const v = b.dataset.im, im = imSel.querySelector("img");
+      if (v === "re") { ib.hidden = true; return im && sendUp(im.getAttribute("src")) }
       if (v === "del") { const nx = imSel.nextElementSibling; imSel.remove(); imSel = null; ib.hidden = true; if (nx) { const r = document.createRange(); r.setStart(nx, 0); const s = getSelection(); s.removeAllRanges(); s.addRange(r) } return changed() }
       if (v === "cap") { let c = imSel.querySelector("figcaption"); if (!c) { c = document.createElement("figcaption"); c.contentEditable = "true"; c.textContent = "Chú thích ảnh"; imSel.appendChild(c) } ib.hidden = true; c.focus(); const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return changed() }
       imSel.classList.remove("w-s", "w-m"); if (v) imSel.classList.add("w-" + v); if (im) im.className = ""; changed() };
@@ -1168,7 +1188,7 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
       get: () => { const c = kClean(kUnadapt(ed)); return c.trim() ? KHTML + c : "" },
       set: h => { ed.innerHTML = h || "<p><br></p>"; kPrep(ed); wc(); kAdapt(ed) },
       insert: h => { pasteHtml(h) }, insertClean: h => { restore(); if (!ed.textContent.trim() && !ed.querySelector("img,.kemb")) { ed.innerHTML = h; kPrep(ed) } else { document.execCommand("insertHTML", false, h); kPrep(ed) } changed() },
-      text: () => ed.innerText, words: () => (ed.innerText.match(/\S+/g) || []).length, save, rehost
+      text: () => ed.innerText, words: () => (ed.innerText.match(/\S+/g) || []).length, save, rehost, ready
     };
   }
 
@@ -1482,7 +1502,8 @@ ${hasDr ? `<p class="stwarn" id="b_dr">Có bản nháp chưa lưu trên máy nà
     $("#b_pv").onclick = show; $("#b_pvx").onclick = () => { $("#b_pvw").hidden = true; E.focus() };
     $("#b_pvc").addEventListener("click", e => { const im = e.target.closest("img.kz"); if (im) { LBL = window.BLI || []; lbShow(+im.dataset.z) } });
     $("#b_save").onclick = async e => {
-      const bt = e.currentTarget, err = m => { $("#b_err").textContent = m }, title = $("#b_t").value.trim(), content = E.get().normalize("NFC");
+      const bt = e.currentTarget, err = m => { const x = $("#b_err"); if (x) x.textContent = m }; busy(bt, true); const ok = await E.ready(err); busy(bt, false); if (!ok) return;
+      const title = $("#b_t").value.trim(), content = E.get().normalize("NFC");
       if ($("#b_tg").value.trim()) addTag();
       if (!title) { $("#b_t").focus(); return err("Hãy nhập tiêu đề.") } if (!content && !cover) { E.focus(); return err("Bài chưa có nội dung.") }
       if (content.length > BMAX) return err(`Bài quá dài (${content.length.toLocaleString("vi-VN")} ký tự, tối đa ${BMAX.toLocaleString("vi-VN")}). Hãy tách thành nhiều bài.`);
@@ -2335,6 +2356,9 @@ a.adcv{width:56px;height:75px;border-radius:8px;overflow:hidden;display:grid;pla
 .kemb{display:block;margin:0 0 1em;padding:12px 14px;border:1px dashed color-mix(in srgb,var(--ac) 50%,var(--bd));border-radius:10px;background:var(--s1);user-select:none}
 .kemt{display:flex;align-items:center;gap:10px;min-width:0}.kemt .i{width:22px;height:22px;stroke:var(--ac);fill:none;stroke-width:2;flex:none}.kemt b{flex:none}.kemt small{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .kwrite figure.kimg{cursor:pointer}.kwrite figure.kimg.sel img{outline:3px solid var(--ac);outline-offset:2px}
+.kwrite figure:is(.kup,.kerr){position:relative}.kwrite figure:is(.kup,.kerr) img{opacity:.55}
+.kwrite figure:is(.kup,.kerr)::after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 16px);padding:6px 14px;border-radius:999px;background:#15131fe6;color:#fff;font-size:.86rem;font-weight:600;line-height:1.4;text-align:center}
+.kwrite figure.kup::after{content:"Đang tải ảnh lên..."}.kwrite figure.kerr::after{content:"Chưa tải lên được, bấm để tải lại";background:#b3261e}
 .kimgbar{position:absolute;z-index:7;display:flex;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 20px rgb(0 0 0/.2)}
 .kimgbar button{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;font-size:.84rem;font-weight:600}.kimgbar button:hover{background:var(--s2)}.kimgbar .dng{color:var(--err,#d93636)}
 .ked.kfull{position:fixed;inset:0;z-index:96;margin:0;border-radius:0;display:flex;flex-direction:column}.ked.kfull .ktb{position:static;border-radius:0}.ked.kfull .kpage{flex:1;overflow:auto}.ked.kfull .kfoot{border-radius:0}
