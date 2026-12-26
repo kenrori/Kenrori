@@ -511,13 +511,14 @@ VIỆC CỦA BẠN BÂY GIỜ: bạn là biên tập viên. Bạn nhận BẢN G
 - Tên riêng đúng theo bảng tên. Giữ đúng số đoạn.${sys.includes("Bản gốc là bản convert") ? "\n- BẢN GỐC là bản convert, không phải văn mẫu. Chỗ nào bản nháp còn giữ trật tự hoặc từ ngữ convert thì viết lại cho hết.\n- Đọc lại bản nháp như một độc giả tiểu thuyết: câu nào vấp, khô, lặp từ hoặc lặp nhịp thì viết lại cho hay, vẫn giữ nguyên nội dung." : ""}
 Chỉ trả về bản dịch đã sửa, không giải thích, không đánh dấu chỗ sửa.`;
   const needVNC = () => window.VNC ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"), me = document.querySelector('script[src*="dich.js"]'); sc.src = "js/vncheck.js" + (me && me.src.includes("?") ? me.src.slice(me.src.indexOf("?")) : ""); sc.onload = ok; sc.onerror = no; document.head.appendChild(sc) });
+  const CTXN = 1500; // số ký tự bản gốc và bản dịch của phần trước gửi kèm phần sau để nối mạch và giữ xưng hô
   // Chia văn bản dài thành nhiều phần theo đoạn (mỗi phần khoảng 2.500 ký tự)
   const chunks = (t, max = 2500) => { const P = t.replace(/\r/g, "").split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean), out = []; let cur = ""; for (const p of P) { if (cur && (cur + "\n\n" + p).length > max) { out.push(cur); cur = "" } cur = cur ? cur + "\n\n" + p : p; if (cur.length > max * 1.6) { out.push(cur); cur = "" } } if (cur) out.push(cur); return out };
 
   // Đếm token cho một đoạn văn: mỗi phần gửi kèm lời dặn + đoạn nối của phần trước; biên tập lần 2 gửi thêm bản gốc + bản nháp
   const estTok = (text, src, sys, rev, think) => { const C = chunks(text), r = VRAT[src] || 1.4, sT = viTok(sys.length), s2 = rev ? viTok(revOf(sys).length) : 0; let i = 0, o = 0;
     const tk = src === CV ? x => viTok(x.length) : tokOf;
-    C.forEach((c, k) => { const ot = viTok(c.length * r); i += sT + tk(c) + 30 + (k ? tk(C[k - 1].slice(-500)) + viTok(700) : 0); o += ot; if (rev) { i += s2 + tk(c) + ot + 20; o += ot } });
+    C.forEach((c, k) => { const ot = viTok(c.length * r); i += sT + tk(c) + 30 + (k ? tk(C[k - 1].slice(-CTXN)) + viTok(CTXN) + 60 : 0); o += ot; if (rev) { i += s2 + tk(c) + ot + 20; o += ot } });
     if (think) o = Math.round(o * 1.15); return { i, o, n: C.length } };
   /* ----- Dịch nhanh trên máy (Translator API của Chrome/Edge bản mới) ----- */
   const fastOk = () => typeof self.Translator === "function" || (self.Translator && typeof self.Translator.create === "function");
@@ -709,10 +710,10 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
         const started=Date.now();let completed=0;
         await (window.K26?.pool||sequential)(jobs.map((_,i)=>i),()=>story?.mode(),()=>STOP,async(q,slow)=>{
           if (STOP) return; const { at, n, c } = jobs[q]; prog(pre + (jobs.length > 1 ? `đang dịch phần ${q + 1}/${jobs.length}${rs}...` : `đang dịch${rs}...`)); pbar((PBN + q / jobs.length) / PBT);
-          const pv = (at&&V[at-1]==null?[]:V.slice(0, at)).filter(x => x != null).join("\n\n"), ps = P.slice(0, at).join("\n\n");
+          const pv = (at&&V[at-1]==null?[]:V.slice(0, at)).filter(Boolean).join("\n\n"), ps = P.slice(0, at).join("\n\n");
           const next = P[at+n]?.slice(0,320);
           const after = next ? "Câu tiếp theo chỉ để xác định người nói, không dịch và không chép vào kết quả: "+JSON.stringify(next)+"\n" : "";
-          const ctx = after + (at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-500)}\n[Đã dịch] …${pv.slice(-700)}\n\n=== PHẦN CẦN DỊCH ===\n` : after ? "=== PHẦN CẦN DỊCH ===\n" : "");
+          const ctx = after + (at ? `PHẦN NGAY TRƯỚC, chỉ để nắm mạch truyện, người nói và cách xưng hô. Người kể chuyện và mỗi cặp nhân vật xưng hô y như trong phần Đã dịch, trừ khi truyện cho thấy quan hệ đã đổi. KHÔNG dịch lại phần này:\n[Bản gốc] …${ps.slice(-CTXN)}\n[Đã dịch] …${pv.slice(-CTXN)}\n\n=== PHẦN CẦN DỊCH ===\n` : after ? "=== PHẦN CẦN DỊCH ===\n" : "");
           let t;
           try {
             const ask=async part=>{const result=await ai(ctx+part,{onRate:slow,sys:sys+memory,onDelta:d=>show(at,d)});addU();return result};
@@ -729,6 +730,7 @@ ${admin ? "" : `<label>Cách dịch<select id="kd_eng"><option value="ai">AI (kh
           }
           if (rev && !STOP) { prog(pre + (jobs.length > 1 ? `Đang biên tập lại phần ${q + 1}/${jobs.length}...` : "Đang biên tập lại...")); let l2 = "";
             try { const t2 = clean(await ai(`BẢN GỐC:\n${c}\n\nBẢN DỊCH NHÁP:\n${t}`, { sys: sys2+memory, onDelta: d => { l2 = d; show(at, l2) } })); addU(); if (t2.length > t.length * .6) t = quality?quality.choose(c,t,t2):t2 } catch (e) { if (e.st === 0) throw e } }
+          if (window.KQuality && !STOP) t = await KQuality.repair(c, t, async msg => { prog(pre + `đang dịch lại đoạn lẫn chữ lạ ở phần ${q + 1}/${jobs.length}...`); const r = clean(await ai(msg, { sys: sys + memory })); addU(); return r }, () => STOP);
           // Bản dịch đủ số đoạn thì ghi từng đoạn vào bộ nhớ; lệch số đoạn thì giữ nguyên cả phần, không ghi nhớ
           const tp = paras(t); if (tp.length === n) tp.forEach((x, i) => { V[at + i] = x; if(!quality || !quality.inspect(P[at+i],x).some(([,level])=>level==="Cao")) tmSet(K[at + i], x) }); else { V[at] = t; for (let i = 1; i < n; i++) V[at + i] = "" }
           show();completed++;

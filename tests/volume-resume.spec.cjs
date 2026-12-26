@@ -37,12 +37,13 @@ test('Admin · đổi máy giữa chương và tiếp tục từ phần còn thi
   };
   const first=await machine(null);
   expect(first.done).toBe(false);
-  expect(first.calls).toHaveLength(2);
+  expect(first.calls).toHaveLength(1); // dịch lần lượt nên dừng ngay sau phần đầu
   expect(first.record.payload).not.toContain('MOCK_PRIVATE');
   expect(first.local).toEqual([]);
   const second=await machine(first.record);
   expect(second.done).toBe(true);
-  expect(second.calls).toHaveLength(1);
-  expect(second.calls[0]).toContain('CCCC');
+  expect(second.calls).toHaveLength(2);
+  expect(second.calls[0]).toContain('BBBB');
+  expect(second.calls[1]).toContain('CCCC');
   expect(second.body).toEqual(['Bản dịch','Bản dịch','Bản dịch']);
 });

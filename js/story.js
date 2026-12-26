@@ -6,7 +6,8 @@
     get length(){return ram.size},key:i=>[...ram.keys()][i]
   }:null;
   const size=mode=>({careful:6000,balanced:7500,fast:9000})[mode]||7500;
-  const width=mode=>({careful:1,balanced:2,fast:3})[mode]||2;
+  // Mọi tốc độ đều dịch lần lượt: phần sau phải thấy bản dịch của phần trước thì xưng hô mới không lệch. Tốc độ chỉ đổi độ dài mỗi phần.
+  const width=()=>1;
   async function pool(tasks,mode,stop,work){
     let limit=3,err,at=0;
     while(at<tasks.length&&!stop()&&!err){
@@ -43,7 +44,7 @@
       }
     }
   }
-  const modes='<option value="careful">Chất lượng cao · 1 phần</option><option selected value="balanced">Cân bằng · 2 phần</option><option value="fast">Tốc độ cao · 3 phần</option>';
+  const modes='<option value="careful">Chất lượng cao · phần ngắn</option><option selected value="balanced">Cân bằng · phần vừa</option><option value="fast">Tốc độ cao · phần dài</option>';
   // Reader indices refer to the open volume. Admin imports may follow a different volume.
   function selectNotes(mem,text,title,index,chapters) {
     const current=Number.isInteger(index) ? index :
