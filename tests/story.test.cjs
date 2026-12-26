@@ -2,8 +2,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const window={};
 vm.runInNewContext(fs.readFileSync('js/story.js','utf8'),{window,URLSearchParams,location:{search:''}});
 const k=window.K26;
-test('Tốc độ · giới hạn đồng thời và thứ tự khi xong ngược',async()=>{
- for(const [mode,n] of [['balanced',2],['fast',3],['careful',1]]){
+test('Tốc độ · luôn dịch lần lượt để phần sau thấy bản dịch phần trước',async()=>{
+ for(const [mode,n] of [['balanced',1],['fast',1],['careful',1]]){
+  assert.equal(k.width(mode),n);
   let running=0,peak=0;const result=[];
   await k.pool([0,1,2,3,4],()=>mode,()=>false,async i=>{
     peak=Math.max(peak,++running);await new Promise(r=>setTimeout(r,7-i));result[i]=i;running--;

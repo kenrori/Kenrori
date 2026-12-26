@@ -1253,7 +1253,7 @@ async function impTrOne(x, n, N, t0) {
     const eta=count>initial?Math.round((Date.now()-started)/1000/(count-initial)*(cs.length-count)):null;
     x.trp = `Đang dịch ${k + 1}/${cs.length}`; impRender();
     iProg(`${name}: phần ${k + 1}/${cs.length}${eta!=null?", còn khoảng "+eta+" giây":""}, đã chạy ${trSec(t0)}${trLastBy ? ". Dịch vụ: " + trLastBy : ""}`);
-    const ctx = C.external?.[k-1]?"":C.parts[k - 1] ? trParas(C.parts[k - 1]).slice(-3).join("\n").slice(-900) : (cs[k-1]||"").slice(-900);
+    const ctx = C.external?.[k-1]?"":C.parts[k - 1] ? trTail(C.parts[k - 1]) : (cs[k-1]||"").slice(-900);
     let t;
     try { t = await K26.translate(cs[k],part=>gem(trUser(part,ctx),{sys,onRate:slow}),slow) }
     catch (e) {
@@ -1266,6 +1266,7 @@ async function impTrOne(x, n, N, t0) {
       throw e;
     }
     if (pol && !trStop && (import26.mode()==="careful"||Q25.inspect(cs[k],t).length)) { try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys })) } catch (e) {} }
+    if (!trStop) t = await Q25.repair(cs[k], trClean(t), async q => trClean(await gem(q, { sys })), () => trStop);
     C.parts[k] = trClean(t); if (!C.external && !lsTry(key, JSON.stringify(C)) && !impTrOne.warn) { impTrOne.warn = 1; log("Bộ nhớ trình duyệt đã đầy, phần đã dịch chỉ giữ tới khi đóng trang. Nhớ đăng trước khi đóng.") }
     import26.soon();
   });
@@ -1657,7 +1658,8 @@ THỂ LOẠI VÀ VĂN PHONG: ${g[1]}${st ? "\nYÊU CẦU THÊM VỀ VĂN PHONG: 
 ${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}${nt ? "\nGHI CHÚ CỦA NGƯỜI DỊCH CHO BỘ NÀY, BẮT BUỘC THEO:\n" + nt + "\n" : ""}${br ? "\nPHÂN TÍCH CHƯƠNG NÀY (nhân vật và xưng hô đã chốt, dùng thống nhất cho mọi phần):\n" + br + "\n" : ""}
 Chỉ trả về bản dịch. Không giải thích, không ghi chú, không tự thêm tiêu đề mới, không lặp lại bản gốc, không bọc trong dấu \`\`\`.`;
 }
-const trUser = (txt, ctx) => `${ctx ? `Ngữ cảnh ngay trước (chỉ để giữ mạch văn và xưng hô, KHÔNG dịch lại, KHÔNG đưa vào kết quả):\n"""\n${ctx}\n"""\n\n` : ""}Dịch đoạn sau. Đoạn gốc có ${trParas(txt).length} đoạn văn, bản dịch phải có đúng ${trParas(txt).length} đoạn:\n"""\n${txt}\n"""`;
+const trTail = t => trParas(t).slice(-8).join("\n").slice(-1500); // đuôi bản dịch phần trước, gửi kèm phần sau để giữ xưng hô
+const trUser = (txt, ctx) => `${ctx ? `Ngữ cảnh ngay trước (chỉ để giữ mạch văn và xưng hô, KHÔNG dịch lại, KHÔNG đưa vào kết quả). Nếu là bản dịch thì người kể chuyện và mỗi cặp nhân vật xưng hô y như vậy, trừ khi truyện cho thấy quan hệ đã đổi:\n"""\n${ctx}\n"""\n\n` : ""}Dịch đoạn sau. Đoạn gốc có ${trParas(txt).length} đoạn văn, bản dịch phải có đúng ${trParas(txt).length} đoạn:\n"""\n${txt}\n"""`;
 const trPolishUser = (src, draft) => `Dưới đây là bản gốc và bản dịch nháp. Hãy biên tập bản dịch như một biên tập viên truyện: sửa chỗ sai nghĩa hoặc sót ý so với bản gốc, sửa câu còn mùi văn dịch, thống nhất xưng hô và tên riêng, làm câu mượt, tự nhiên hơn. Giữ đúng số đoạn của bản nháp. Chỉ trả về bản dịch đã biên tập.\n\nBẢN GỐC:\n"""\n${src}\n"""\n\nBẢN DỊCH NHÁP:\n"""\n${draft}\n"""`;
 /* Làm sạch bản gốc và kết quả */
 const trPre = t => String(t).replace(/\r/g, "").replace(/^[\u3000 \t]+/gm, "").replace(/[|｜](?=[^\n|｜《]{1,20}《)/g, "");
@@ -1718,10 +1720,11 @@ async function trRun(fresh) {
   out.readOnly = true; status();
   const worker = async () => {
     while (todo.length && !trStop && !err) {
-      const k = todo.shift(), ctx = fast ? (cs[k - 1] ? trParas(cs[k - 1]).slice(-2).join("\n").slice(-600) : "") : (TRP.parts[k - 1] ? trParas(TRP.parts[k - 1]).slice(-3).join("\n").slice(-900) : "");
+      const k = todo.shift(), ctx = TRP.parts[k - 1] ? trTail(TRP.parts[k - 1]) : (cs[k - 1] || "").slice(-900);
       try {
         let t = await K26.translate(cs[k],part=>gem(trUser(part,ctx),{sys,onDelta:s=>{live[k]=s;paintSoon()}}),()=>{});
         if (polish && !trStop) { prog(`Đang trau chuốt phần ${k + 1}/${cs.length}...`); try { t = Q25.choose(cs[k],t,await gem(trPolishUser(cs[k], trClean(t)), { sys, onDelta: s => { live[k] = s; paintSoon() } })) } catch (e) {} }
+        if (!trStop) t = await Q25.repair(cs[k], trClean(t), async q => { prog(`Đang dịch lại đoạn lẫn chữ lạ ở phần ${k + 1}/${cs.length}...`); return trClean(await gem(q, { sys })) }, () => trStop);
         TRP.parts[k] = trClean(t); single26.soon(); delete live[k]; paintSoon(); trDraft(); status();
       } catch (e) { delete live[k]; if (e.needsManual) e.message += " Cần dịch thủ công phần này. Bản gốc vẫn ở ô nhập.";
         err = err || Object.assign(new Error(`Lỗi ở phần ${k + 1}/${cs.length}: ${e.message}`), { needsManual: e.needsManual }); paintSoon() }
