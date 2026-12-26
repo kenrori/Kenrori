@@ -210,13 +210,14 @@
 <div class="full"><label for="j_why">Vì sao nên dùng <small>(cảm nhận của bạn, không bắt buộc)</small></label><textarea id="j_why" placeholder="Mình dùng để đổi file EPUB sang định dạng đọc trên Kindle, chỉ mất vài giây."></textarea></div>
 <div class="full"><label for="j_links">Nút liên kết <small>(mỗi dòng: Tên nút | https://link)</small></label><textarea id="j_links" placeholder="Trang chủ | https://calibre-ebook.com&#10;Tải về | https://calibre-ebook.com/download"></textarea></div>
 <div class="full"><button class="sec" id="j_read" type="button" hidden>Đọc website từ liên kết đầu tiên</button></div>
-<div class="full"><label for="j_how">Hướng dẫn sử dụng <small>(không bắt buộc; dán thẳng từ Gemini hay ChatGPT được: các bước 1, 2, 3, gạch đầu dòng, **chữ đậm** và link đều tự hiện gọn trong khung hướng dẫn)</small></label><textarea id="j_how"></textarea></div>
+<div class="full"><label for="j_how">Hướng dẫn sử dụng <small>(không bắt buộc; dán thẳng từ Gemini hay ChatGPT được: các bước 1, 2, 3, gạch đầu dòng, **chữ đậm** và link đều tự hiện gọn. Dòng "1. Tên bước | https://link" thành một bước có nút mở link)</small></label><textarea id="j_how" placeholder="1. Tải Tampermonkey | https://www.tampermonkey.net&#10;2. Bật quyền chạy tập lệnh&#10;3. Cài đặt | https://greasyfork.org/..."></textarea></div>
 <div><label for="j_icon">Biểu tượng <small>(ảnh vuông, không bắt buộc)</small></label><input id="j_icon" type="file" accept="image/*"></div>
 <div><label for="j_img">Ảnh minh họa <small>(ảnh ngang, không bắt buộc)</small></label><input id="j_img" type="file" accept="image/*"></div>
 <div class="full"><label class="ck"><input type="checkbox" id="j_own"> Đây là thứ tôi tự làm (hiện nhãn "Kenrori làm", phiên bản và tình trạng)</label></div>
 <div class="jown"><label for="j_status">Tình trạng</label><select id="j_status"><option>Đang phát triển</option><option>Ổn định</option><option>Tạm dừng</option></select></div>
 <div class="jown"><label for="j_ver">Phiên bản</label><input id="j_ver" placeholder="1.0.0"></div>
-<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div></div>
+<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div>
+<div class="jown"><label for="j_art">Cảnh minh họa <small>(dùng khi không có ảnh minh họa)</small></label><select id="j_art"><option value="">Tự chọn theo mô tả</option><option value="copy">Copy chữ</option><option value="sach">Sách, tải truyện</option><option value="dich">Dịch</option><option value="anh">Hình ảnh</option><option value="game">Game</option><option value="khac">Công cụ chung</option></select></div></div>
 </div><div class="ku-preview"><div class="ku-bar"><strong>Xem trước</strong><button class="sec sm" type="button" id="ku-mobile">Điện thoại</button></div><div id="ku-card"></div><label class="ck"><input id="ku-visible" type="checkbox" checked> Hiển thị công khai</label><small>Ẩn khỏi danh sách và tìm kiếm. Dữ liệu vẫn lưu trong kho công khai.</small></div></div>
 <div class="acts"><button>Lưu tiện ích</button><button type="button" class="sec" id="j_new" hidden>Thêm mục mới thay vì sửa</button></div></div></form>
 
@@ -349,7 +350,7 @@
 <script src="js/vncheck.js?v=20261209d"></script>
 <script src="js/doan-van.js?v=20261224dv1"></script>
 <script src="js/thong-bao.js?v=20261226tb2"></script>
-<script src="js/admin.js?v=20261227da1"></script>
+<script src="js/admin.js?v=20261227ti1"></script>
 <script src="js/admin-thong-bao.js?v=20261226tb2"></script>
 <script src="js/admin-sao-luu.js?v=20261226bk1"></script>
 <script src="js/external-parts.js?v=261"></script>

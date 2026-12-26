@@ -301,42 +301,10 @@ function heroHtml() {
 }
 function heroTo(n) { const ss = document.querySelectorAll(".hs"), ds = document.querySelectorAll(".hdot"); if (ss.length < 2) return; ss[HI].classList.remove("on"); HI = (n + ss.length) % ss.length; ss[HI].classList.add("on"); ds.forEach((d, i) => { d.classList.toggle("on", i === HI); d.setAttribute("aria-selected", i === HI) }); clearInterval(HT); HT = setInterval(() => heroGo(1), 8000) }
 function heroGo(d) { heroTo(HI + d) }
-/* ===== Tiện ích: công cụ, trang web, phần mềm hay ho muốn giới thiệu (dữ liệu vẫn nằm ở DATA.projects) ===== */
-// Chữ có định dạng kiểu Markdown (dán từ Gemini, ChatGPT): đoạn, danh sách số và gạch đầu dòng, tiêu đề, **đậm**, *nghiêng*, `mã`, [chữ](link), link trần
-const mdInl = t => esc(t)
-  .replace(/`([^`]+)`/g, "<code>$1</code>")
-  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`)
-  .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, (_, a, u) => `${a}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//, "").slice(0, 48)}${u.length > 56 ? "…" : ""}</a>`)
-  .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, "$1<i>$2</i>");
-function mdl(src) {
-  let t = String(src || "").replace(/\r/g, "").replace(/ /g, " ");
-  // chữ chép mất xuống dòng hoặc mất dấu cách: "...cài đặt.2.Thiết lập", "phần mềm:Windows", "thông thường.Verification"
-  t = t.replace(/([.!?:)])\s*(\d{1,2})[.)]\s*(?=\p{Lu})/gu, "$1\n$2. ").replace(/([\p{Ll})])([.:;])(?=\p{Lu})/gu, "$1$2 ").replace(/(\p{L}):(?=\d)/gu, "$1: ");
-  const out = []; let step = null, list = null; // step: bước đánh số, gom cả đoạn và gạch đầu dòng theo sau vào trong bước đó
-  const sink = () => step ? step.body : out;
-  const closeList = () => { if (list) { sink().push(`<ul>${list.map(x => `<li>${x}</li>`).join("")}</ul>`); list = null } };
-  const closeStep = () => { closeList(); if (step) { out.push(step); step = null } };
-  for (const raw of t.split("\n")) {
-    const l = raw.trim(); if (!l) { closeList(); continue }
-    let m;
-    if ((m = /^#{1,6}\s*(.+)$/.exec(l))) { closeStep(); out.push(`<h4>${mdInl(m[1].replace(/\*\*/g, ""))}</h4>`); continue }
-    if ((m = /^(?:bước\s*)?(\d{1,2})[.):]\s*(.+)$/i.exec(l))) { closeStep(); const sp = /^(.{8,}?[.!?])\s+(?=\S)(.+)$/.exec(m[2]); step = { n: +m[1], head: mdInl(sp && m[2].length > 70 ? sp[1] : m[2]), body: sp && m[2].length > 70 ? [`<p>${mdInl(sp[2])}</p>`] : [] }; continue } // bước dài: câu đầu làm tiêu đề
-    if ((m = /^[-*•+]\s+(.+)$/.exec(l))) { (list ||= []).push(mdInl(m[1])); continue }
-    closeList(); sink().push(`<p>${mdInl(l)}</p>`);
-  }
-  closeStep();
-  // các bước liền nhau gộp thành một danh sách có số
-  const html = []; let run = [];
-  const flushRun = () => { if (run.length) { html.push(`<ol class="steps" start="${run[0].n}">${run.map(x => `<li value="${x.n}"><div class="sh4">${x.head}</div>${x.body.join("")}</li>`).join("")}</ol>`); run = [] } };
-  for (const x of out) { if (typeof x === "object") run.push(x); else { flushRun(); html.push(x) } }
-  flushRun(); return html.join("");
-}
-function tiHow(i) {
-  const d = DATA.projects[i]; if (!d || !d.howto) return;
-  let g = $("#tidlg"); if (!g) { g = document.createElement("dialog"); g.id = "tidlg"; g.className = "tidlg"; document.body.appendChild(g); g.addEventListener("click", e => { if (e.target === g) g.close() }) }
-  g.innerHTML = `<div class="tidh"><h3>Hướng dẫn: ${esc(d.title)}</h3><button type="button" class="tidx" aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></div><div class="tidb md">${mdl(d.howto)}</div>`;
-  g.showModal(); g.querySelector(".tidb").scrollTop = 0;
-}
+/* ===== Tiện ích: js/tien-ich.js và css/tien-ich.css, chỉ tải khi mở trang này hoặc khi ô tìm kiếm ra tiện ích ===== */
+let tiP = null;
+const loadTi = () => tiP ??= Promise.all([loadJs("js/tien-ich.js"), new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/tien-ich.css" + (VER ? "?v=" + VER : ""); l.onload = ok; l.onerror = () => { l.remove(); no(new Error("css")) }; document.head.appendChild(l) })]).then(() => { KTI.ok = true }, e => { tiP = null; throw e });
+const tiPage = () => window.KTI?.ok ? KTI.page() : `<section class="sec" id="ktien"><div class="sh"><h2>Tiện ích</h2></div><p class="empty">Đang mở tiện ích...</p></section>`;
 // Nhóm thực hiện: "Tên - Nhóm (1 - 189)" thành tên, nhóm và khoảng chương; vai trò "Thành viên" thì không hiện
 const teamOf = t => {
   let n = String(t.n || "").trim(), rng = "", grp = ""; const m = /\s*[([]([^()[\]]*\d[^()[\]]*)[)\]]\s*$/.exec(n); if (m) { rng = m[1].trim(); n = n.slice(0, m.index).trim() }
@@ -347,75 +315,6 @@ const teamOf = t => {
   return { n, grp, role, r, now };
 };
 const teamHtml = (team, kind) => `<ol class="team${team.length > 1 ? " tl" : ""}">${team.map(teamOf).map(x => `<li class="tm${x.now ? " now" : ""}"><span class="tma" style="--h:${hue(x.n)}" aria-hidden="true">${esc([...x.n][0] || "?")}</span><div class="tmb"><b>${esc(x.n)}</b>${x.role || x.grp ? `<small>${esc([x.role, x.grp].filter(Boolean).join(", "))}</small>` : ""}${x.r || x.now ? `<span class="tmr">${esc(kind === "manga" ? x.r : x.r)}${x.now ? `<i>Đang thực hiện</i>` : ""}</span>` : ""}</div></li>`).join("")}</ol>`;
-const tiOwn = d => d.own ?? !d.cat; // mục cũ (thời còn là "Dự án") là đồ Kenrori tự làm
-const tiCat = d => d.cat || d.type || "Khác";
-function tiIcon(d) {
-  const initial = esc([...d.title][0] || "?");
-  return d.icon ? `<img src="${esc(d.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling.hidden=false;this.remove()"><span hidden>${initial}</span>` : initial;
-}
-const tiCard = (d, i) => {
-  const links = (d.links || []).filter(l => /^https?:\/\//.test(l.url)), own = tiOwn(d), plat = d.plat || [];
-  const icon = tiIcon(d);
-  return `<article class="ti" data-c="${esc(tiCat(d))}" data-o="${own ? 1 : 0}" data-q="${esc([d.title, tiCat(d), d.desc, d.why, ...plat].join(" ").toLowerCase())}">
-${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
-<div class="tih"><span class="tiic" style="--h:${hue(d.title)}">${icon}</span><div class="tin"><h3>${esc(d.title)}</h3><div class="tim"><span class="ticat">${esc(tiCat(d))}</span>${d.price ? `<span class="tipr${/miễn phí/i.test(d.price) && !/có bản/i.test(d.price) ? " free" : ""}">${esc(d.price)}</span>` : ""}${own ? `<span class="tiown">Kenrori làm</span>` : ""}</div></div></div>
-${plat.length ? `<p class="tipl">${plat.map(x => `<span>${esc(x)}</span>`).join("")}</p>` : ""}
-${d.desc ? `<div class="tid md">${mdl(d.desc)}</div><button type="button" class="lnk timore" hidden>Xem thêm</button>` : ""}
-${d.why ? `<div class="tiw md"><b>Vì sao nên dùng:</b> ${mdl(d.why)}</div>` : ""}
-${own && (d.status || d.version || d.date) ? `<p class="tiv">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.version ? `<span>Bản ${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</p>` : ""}
-${links.length || d.howto ? `<div class="acts">${links.map((l, j) => `<a class="btn${j ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}${d.howto ? `<button type="button" class="btn tihow" onclick="tiHow(${DATA.projects.indexOf(d)})">${ic(I.info)}Hướng dẫn sử dụng</button>` : ""}</div>` : ""}</article>`;
-};
-const tiWeb = d => d.kind === "website" || (!d.kind && /^(trang web|website)$/i.test(tiCat(d)));
-const tiFold = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
-function tiSite(d) {
-  const links = (d.links || []).filter(l => {
-    try { return /^https?:\/\//i.test(l.url) && !!new URL(l.url).hostname } catch { return false }
-  });
-  if (!links.length) return tiCard(d);
-  const host = new URL(links[0].url).hostname.replace(/^www\./, "");
-  const query = [d.title, host, tiCat(d), d.desc, d.why, ...(d.tags || []), ...links.map(l => l.label)].join(" ");
-  return `<article class="ti ti-site" data-c="${esc(tiCat(d))}" data-q="${esc(query)}" data-o="${+tiOwn(d)}">
-    <a class="ti-visit" href="${esc(links[0].url)}" target="_blank" rel="noopener noreferrer">
-      <span class="tiic" style="--h:${hue(d.title)}">${tiIcon(d)}</span>
-      <span class="ti-name"><strong>${esc(d.title)}</strong><small>${esc(host)}</small></span><span aria-hidden="true">↗</span>
-    </a>
-    ${d.desc ? `<div class="tid md">${mdl(d.desc)}</div><button type="button" class="lnk timore" hidden>Xem thêm</button>` : ""}
-    ${d.why ? `<div class="tiw md">${mdl(d.why)}</div>` : ""}
-    ${d.tags?.length ? `<p class="tipl">${d.tags.map(tag => `<span>${esc(tag)}</span>`).join("")}</p>` : ""}
-    <div class="ti-extra">${d.price ? `<span>${esc(d.price)}</span>` : ""}${links.slice(1).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}
-    ${d.howto ? `<button class="lnk" type="button" onclick="tiHow(${DATA.projects.indexOf(d)})">Hướng dẫn</button>` : ""}</div>
-  </article>`;
-}
-function tiPage() {
-  const web = routeHash().split("/")[1] === "website";
-  const sites = DATA.projects.filter(tiWeb), tools = DATA.projects.filter(d => !tiWeb(d));
-  const list = web ? sites : tools, groups = new Map();
-  for (const d of list) {
-    const cat = tiCat(d);
-    if (!groups.has(cat)) groups.set(cat, []);
-    groups.get(cat).push(d);
-  }
-  const layouts = DATA.projectGroups || [];
-  const own = list.filter(tiOwn).length;
-  const tab = (href, title, count, active) => `<a href="#tien-ich${href}" ${active ? 'aria-current="page"' : ""}>${title} <small>${count}</small></a>`;
-  return sec("Tiện ích", null, `<nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", "Công cụ", tools.length, !web)}${tab("/website", "Website", sites.length, web)}</nav>
-  <div class="tibar" id="tibar"><label class="tis">${ic(I.search)}<input id="tiq" type="search" aria-label="Tìm tiện ích" placeholder="${web ? "Tìm website, tên miền hoặc chủ đề" : "Tìm theo tên hoặc công dụng"}"></label>
-  <div class="tich" role="group" aria-label="Lọc theo loại"><button type="button" class="fpc on" aria-pressed="true" data-tc="">Tất cả <span>${list.length}</span></button>
-  ${[...groups].map(([cat, items]) => `<button type="button" class="fpc" aria-pressed="false" data-tc="${esc(cat)}">${esc(cat)} <span>${items.length}</span></button>`).join("")}
-  ${own && own < list.length ? `<button type="button" class="fpc" aria-pressed="false" data-to="1">Kenrori làm <span>${own}</span></button>` : ""}</div></div>
-  <div id="tig" class="${web ? "ti-groups" : "tig"}">${web ? [...groups].map(([cat, items]) => `<section class="ti-group" data-layout="${esc(layouts.find(g=>g.name===cat)?.layout || 'card')}"><h3>${esc(cat)} <small>${items.length}</small></h3><div class="tig">${items.map(tiSite).join("")}</div></section>`).join("") : list.map(tiCard).join("")}</div>
-  <p class="empty" id="ti0" role="status" ${list.length ? "hidden" : ""}>${list.length ? "Không có kết quả phù hợp. Thử đổi từ khóa hoặc chọn Tất cả." : "Chưa có mục nào trong nhóm này."}</p>`);
-}
-function tiMore() { // tóm tắt dài: thu gọn 5 dòng, có nút Xem thêm
-  document.querySelectorAll(".ti .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = !el.classList.contains("open") && el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } });
-}
-function tiInit() {
-  let c = "", o = false; const q = $("#tiq");
-  const go = () => { const t = tiFold(q.value.trim()); let n = 0; document.querySelectorAll("#tig .ti").forEach(x => { const v = (!c || x.dataset.c === c) && (!o || x.dataset.o === "1") && (!t || tiFold(x.dataset.q).includes(t)); x.hidden = !v; if (v) n++ }); $("#ti0").hidden = n > 0; document.querySelectorAll("#tig .ti-group").forEach(group => { const count = group.querySelectorAll(".ti:not([hidden])").length; group.hidden = !count; group.querySelector("h3 small").textContent = count }); tiMore() };
-  q.oninput = go; tiMore();
-  $("#tibar").onclick = e => { const b = e.target.closest(".fpc"); if (!b) return; c = b.dataset.tc || ""; o = !!b.dataset.to; document.querySelectorAll("#tibar .fpc").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)) }); go() };
-}
-const projCard = d => `<div class="card pj">${d.img ? `<img class="pi" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<h3>${esc(d.title)}</h3><div class="meta">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.type ? `<span class="pill">${esc(d.type)}</span>` : ""}${d.version ? `<span>v${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</div><p>${esc(d.desc)}</p><div class="acts">${(d.links || []).filter(l => /^https?:\/\//.test(l.url)).map((l, i) => `<a class="btn${i ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>${d.howto ? `<details><summary>Hướng dẫn sử dụng</summary><p class="sum">${esc(d.howto)}</p></details>` : ""}</div>`;
 const reading = (n = 8) => { const a = []; for (const { k, s } of allS()) { const l = ls.get(k + ":" + s.slug); if (l != null && s.chapters[+l]) a.push({ k, s, l: +l, t: +(ls.get("t:" + k + ":" + s.slug) || 0) }) } return a.sort((x, y) => y.t - x.t).slice(0, n) };
 const rdCard = r => { const n = r.s.chapters.length, nw = n - 1 - r.l, pct = Math.round(rdSet(r.k, r.s).length / n * 100); return `<div class="rcs"><a class="sc" href="#${r.k}/${r.s.slug}/${r.l}"><div class="cover" style="--h:${hue(r.s.title)}">${covTag(r.s.cover)}<b>${esc(r.s.title)}</b>${nw > 0 ? `<i class="obi"><span>Chương mới</span><em>+${nw}</em></i>` : ""}</div><div class="ct">${esc(r.s.title)}</div><small><span>${esc(r.s.chapters[r.l].t)}</span></small><i class="pb"><i style="width:${pct}%"></i></i></a><button class="fg" title="Bỏ khỏi danh sách đang đọc" onclick="forget('${r.k}','${esc(r.s.slug)}')">✕</button></div>` };
 function forget(k, slug) { ["", "t:", "r:"].forEach(p => ls.del(p + k + ":" + slug)); route() }
@@ -1256,7 +1155,7 @@ function route() {
   else if (a === "tac-gia") app.innerHTML = P.author(b || "");
   else if (s) { if (!ageOk(ageOf(s).a)) { app.innerHTML = ageGate(a, s); document.title = s.title + " | Kenrori" } else c !== undefined ? read(a, s, +c) : detail(a, s) }
   else app.innerHTML = (P[k] || P.home)();
-  scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) tiInit(); if ($("#cdw")) cdInit(b); if ($("#kdw")) (window.KDICH ? Promise.resolve() : loadJs("js/dich.js")).then(() => { const w = $("#kdw"); if (w && window.KDICH) KDICH.mount(w) }).catch(() => { const w = $("#kdw"); if (w) w.innerHTML = '<p class="empty">Chưa tải được công cụ dịch. Kiểm tra mạng rồi tải lại trang.</p>' });
+  scrollTo(0, 0); setClear(); shArrows(); setTitle(a, b, c, s); gcCount(); if ($("#fpg")) fpInit(); if ($("#tibar")) KTI.init(); if ($("#ktien")) loadTi().then(() => { const w = $("#ktien"); if (w) { w.outerHTML = KTI.page(); KTI.init() } }).catch(() => { const w = $("#ktien .empty"); if (w) w.textContent = "Chưa mở được trang Tiện ích. Kiểm tra mạng rồi tải lại trang." }); if ($("#cdw")) cdInit(b); if ($("#kdw")) (window.KDICH ? Promise.resolve() : loadJs("js/dich.js")).then(() => { const w = $("#kdw"); if (w && window.KDICH) KDICH.mount(w) }).catch(() => { const w = $("#kdw"); if (w) w.innerHTML = '<p class="empty">Chưa tải được công cụ dịch. Kiểm tra mạng rồi tải lại trang.</p>' });
   if ($("#ktools")) (window.KTOOLS ? Promise.resolve() : loadJs("js/cong-cu.js")).then(() => { const w = $("#ktools"); if (w && renderHash === location.hash) KTOOLS.mount(w, b || "") }).catch(() => { const w = $("#ktools"); if (w) w.innerHTML = '<p class="empty">Chưa mở được bộ công cụ. Kiểm tra mạng rồi tải lại trang.</p>' });
   if ($("#st_home") && window.ST) ST.homeShelf();
   if ($("#bl_home") && window.ST && ST.homeBlog) ST.homeBlog();
@@ -1275,10 +1174,10 @@ $("#q").addEventListener("input", e => {
   document.body.classList.remove("rdg", "mrx", "mobile-reader-tools", "reader-focus");
   clearInterval(HT); reading_ = false; sideMode();
   const m = d => JSON.stringify(d).toLowerCase().includes(f);
-  const ss = allS().filter(x => m(x.s)).map(({ k, s }) => card(k, s)), pj = DATA.projects.filter(m).map(tiCard), oth = [...DATA.links.filter(m).map(R.links), ...(DATA.site.vid ? DATA.videos.filter(m).map(R.videos) : [])];
+  const ss = allS().filter(x => m(x.s)).map(({ k, s }) => card(k, s)), pj = DATA.projects.filter(m), oth = [...DATA.links.filter(m).map(R.links), ...(DATA.site.vid ? DATA.videos.filter(m).map(R.videos) : [])];
   const tl = DATA.site.tips === true ? DATA.tips.filter(m).map(R.tips).join("") : "";
-  const body = (ss.length ? sec("Truyện", null, `<div class="series">${ss.join("")}</div>`) : "") + (pj.length ? sec("Tiện ích", null, `<div class="tig">${pj.join("")}</div>`) : "") + (tl ? sec("Mẹo game", null, tl) : "") + (oth.length ? sec("Liên kết và video", null, `<div class="grid">${oth.join("")}</div>`) : "");
-  app.innerHTML = `<section class="sec"><div class="sh"><h2>Kết quả cho “${esc(e.target.value)}”</h2><a class="lnk" href="#tim-kiem" onclick="FS = { ...FS0, k: [], st: [], g: [], q: $('#q').value }; ls.set('fs', JSON.stringify(FS))">Lọc nâng cao</a></div></section>` + (body || '<p class="empty">Không tìm thấy kết quả. Thử từ khóa ngắn hơn hoặc tên khác của bộ truyện.</p>'); if (!body) SEI.flash("confused", 6000); tiMore();
+  const body = (ss.length ? sec("Truyện", null, `<div class="series">${ss.join("")}</div>`) : "") + (pj.length ? sec("Tiện ích", null, '<div class="tig" id="tisr"><p class="empty">Đang mở tiện ích...</p></div>') : "") + (tl ? sec("Mẹo game", null, tl) : "") + (oth.length ? sec("Liên kết và video", null, `<div class="grid">${oth.join("")}</div>`) : "");
+  app.innerHTML = `<section class="sec"><div class="sh"><h2>Kết quả cho “${esc(e.target.value)}”</h2><a class="lnk" href="#tim-kiem" onclick="FS = { ...FS0, k: [], st: [], g: [], q: $('#q').value }; ls.set('fs', JSON.stringify(FS))">Lọc nâng cao</a></div></section>` + (body || '<p class="empty">Không tìm thấy kết quả. Thử từ khóa ngắn hơn hoặc tên khác của bộ truyện.</p>'); if (!body) SEI.flash("confused", 6000); const tr = $("#tisr"); if (tr) loadTi().then(() => { if (tr.isConnected) { tr.innerHTML = pj.map(KTI.card).join(""); KTI.init() } }).catch(() => tr.closest(".sec")?.remove());
   setClear();
 });
 let LBL = [], LBI = 0;

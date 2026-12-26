@@ -26,10 +26,3 @@
 #ku-card span{background:var(--s2);margin:2px}
 #ku-editor textarea{min-height:92px}
 @media(max-width:940px){.ku-columns{grid-template-columns:minmax(0,1fr)}.ku-preview{position:static}.ku-row small{display:none}.ku-row{padding:9px 5px;gap:6px}.ku-row button{padding:5px}.ku-bar.ku-group strong{flex-basis:100%}#p-proj .ku-tabs{gap:10px}}
-.ti-group:is([data-layout=list],[data-layout=compact]) .tig{grid-template-columns:1fr;gap:6px}
-.ti-group:is([data-layout=list],[data-layout=compact]) .ti-site{display:grid;grid-template-columns:minmax(170px,1fr) 2fr;align-items:center;padding:10px 14px}
-.ti-group[data-layout=compact] .ti-site{display:flex;align-items:stretch}
-.ti-group[data-layout=compact] .ti-site .tiic{width:30px;height:30px}
-.ti-group[data-layout=compact] .ti-site :is(.tid,.timore,.tiw,.tipl){display:none}
-.ti-group[data-layout=compact] .ti-name{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-@media(max-width:640px){.ti-group[data-layout=list] .ti-site{grid-template-columns:1fr}}
