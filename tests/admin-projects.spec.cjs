@@ -37,5 +37,18 @@ for(const width of [390,1366]) test('Quản lý tiện ích '+width, async ({pag
   await expect(page.locator('#ku-list')).toContainText('Database');
   await page.selectOption('[data-layout="0"]','compact');
   await expect(page.locator('[data-layout="0"]')).toHaveValue('compact');
+  // công cụ tự làm: chọn cảnh minh họa, lưu rồi mở lại vẫn đúng; bỏ dấu tự làm thì ô này ẩn
+  await page.click('[data-ku="tool"]');
+  await page.click('#ku-add');
+  await expect(page.locator('#j_art')).toBeHidden();
+  await page.fill('#j_title','Công cụ mới');
+  await page.check('#j_own');
+  await expect(page.locator('#j_art')).toBeVisible();
+  await page.selectOption('#j_art','game');
+  await page.click('#ku-editor .acts button:first-child');
+  await expect(page.locator('#ku-list')).toContainText('Công cụ mới');
+  expect(await page.evaluate(()=>data.projects.find(d=>d.title==='Công cụ mới').art)).toBe('game');
+  await page.evaluate(()=>{document.querySelector('#manage button').dataset.p=data.projects.findIndex(d=>d.title==='Công cụ mới');document.querySelector('#manage button').click()});
+  await expect(page.locator('#j_art')).toHaveValue('game');
   expect(errors).toEqual([]);
 });

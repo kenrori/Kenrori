@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261226tb2">
+<link rel="stylesheet" href="css/admin.css?v=20261227da1">
 <link rel="stylesheet" href="css/thong-bao.css?v=20261226tb2">
 <link rel="stylesheet" href="css/admin-bulk.css?v=20261218web">
 <link rel="stylesheet" href="css/admin-projects.css?v=20261218ku">
@@ -117,7 +117,7 @@
 <div class="full"><label for="c_title">Tên chương</label><input id="c_title" placeholder="Chương 12: ..."></div>
 <div><label for="c_vol">Tập <small>(để trống nếu không chia tập)</small></label><input id="c_vol" list="c_vols" placeholder="Tập 1"><datalist id="c_vols"></datalist></div>
 <div><label for="c_date">Ngày đăng</label><input id="c_date" type="date"></div></div>
-<div id="c_novel"><label for="c_text">Nội dung <small>(dán vào, hoặc chọn file .txt bên dưới)</small></label><textarea id="c_text" style="min-height:260px"></textarea><div class="insw"><button type="button" class="sec sm" data-insimg="c_text">Chèn ảnh minh họa vào đoạn này</button><small class="mu">Đặt con trỏ ở chỗ muốn chèn rồi bấm nút. Ảnh hiện thành dòng [img:...], thêm chú thích bằng [img:...|chú thích].</small></div><input id="c_file" type="file" accept=".txt" style="margin-top:8px"></div>
+<div id="c_novel"><label for="c_text">Nội dung <small>(dán vào, hoặc chọn file .txt bên dưới)</small></label><textarea id="c_text" style="min-height:260px"></textarea><div class="insw"><button type="button" class="sec sm" data-insimg="c_text">Chèn ảnh minh họa vào đoạn này</button><small class="mu">Đặt con trỏ ở chỗ muốn chèn rồi bấm nút, hoặc Ctrl+V để dán ảnh vừa chép. Ảnh hiện thành dòng [img:...], thêm chú thích bằng [img:...|chú thích].</small></div><input id="c_file" type="file" accept=".txt" style="margin-top:8px"></div>
 <div id="c_manga"><label for="c_imgs"><span id="c_imgl">Ảnh các trang</span> <small>(chọn nhiều ảnh, tự xếp theo tên file)</small></label><input id="c_imgs" type="file" accept="image/*" multiple><label class="ck" id="c_firstw"><input type="checkbox" id="c_first" checked> Đặt ở đầu tập <small>(trước các chương chữ của tập đó)</small></label><label class="ck"><input type="checkbox" id="c_cz" checked> Nén ảnh trước khi đăng <small>(WebP, rộng tối đa 1400px; ảnh nào nén không nhỏ hơn thì giữ nguyên)</small></label></div>
 <div class="acts"><button>Đăng chương</button><button type="button" class="sec" id="c_pv">Xem trước</button></div></form>
 
@@ -210,13 +210,14 @@
 <div class="full"><label for="j_why">Vì sao nên dùng <small>(cảm nhận của bạn, không bắt buộc)</small></label><textarea id="j_why" placeholder="Mình dùng để đổi file EPUB sang định dạng đọc trên Kindle, chỉ mất vài giây."></textarea></div>
 <div class="full"><label for="j_links">Nút liên kết <small>(mỗi dòng: Tên nút | https://link)</small></label><textarea id="j_links" placeholder="Trang chủ | https://calibre-ebook.com&#10;Tải về | https://calibre-ebook.com/download"></textarea></div>
 <div class="full"><button class="sec" id="j_read" type="button" hidden>Đọc website từ liên kết đầu tiên</button></div>
-<div class="full"><label for="j_how">Hướng dẫn sử dụng <small>(không bắt buộc; dán thẳng từ Gemini hay ChatGPT được: các bước 1, 2, 3, gạch đầu dòng, **chữ đậm** và link đều tự hiện gọn trong khung hướng dẫn)</small></label><textarea id="j_how"></textarea></div>
+<div class="full"><label for="j_how">Hướng dẫn sử dụng <small>(không bắt buộc; dán thẳng từ Gemini hay ChatGPT được: các bước 1, 2, 3, gạch đầu dòng, **chữ đậm** và link đều tự hiện gọn. Dòng "1. Tên bước | https://link" thành một bước có nút mở link)</small></label><textarea id="j_how" placeholder="1. Tải Tampermonkey | https://www.tampermonkey.net&#10;2. Bật quyền chạy tập lệnh&#10;3. Cài đặt | https://greasyfork.org/..."></textarea></div>
 <div><label for="j_icon">Biểu tượng <small>(ảnh vuông, không bắt buộc)</small></label><input id="j_icon" type="file" accept="image/*"></div>
 <div><label for="j_img">Ảnh minh họa <small>(ảnh ngang, không bắt buộc)</small></label><input id="j_img" type="file" accept="image/*"></div>
 <div class="full"><label class="ck"><input type="checkbox" id="j_own"> Đây là thứ tôi tự làm (hiện nhãn "Kenrori làm", phiên bản và tình trạng)</label></div>
 <div class="jown"><label for="j_status">Tình trạng</label><select id="j_status"><option>Đang phát triển</option><option>Ổn định</option><option>Tạm dừng</option></select></div>
 <div class="jown"><label for="j_ver">Phiên bản</label><input id="j_ver" placeholder="1.0.0"></div>
-<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div></div>
+<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div>
+<div class="jown"><label for="j_art">Cảnh minh họa <small>(dùng khi không có ảnh minh họa)</small></label><select id="j_art"><option value="">Tự chọn theo mô tả</option><option value="copy">Copy chữ</option><option value="sach">Sách, tải truyện</option><option value="dich">Dịch</option><option value="anh">Hình ảnh</option><option value="game">Game</option><option value="khac">Công cụ chung</option></select></div></div>
 </div><div class="ku-preview"><div class="ku-bar"><strong>Xem trước</strong><button class="sec sm" type="button" id="ku-mobile">Điện thoại</button></div><div id="ku-card"></div><label class="ck"><input id="ku-visible" type="checkbox" checked> Hiển thị công khai</label><small>Ẩn khỏi danh sách và tìm kiếm. Dữ liệu vẫn lưu trong kho công khai.</small></div></div>
 <div class="acts"><button>Lưu tiện ích</button><button type="button" class="sec" id="j_new" hidden>Thêm mục mới thay vì sửa</button></div></div></form>
 
@@ -302,7 +303,7 @@
 
 <form class="panel" id="p-edit"><h3>Sửa chương</h3><p class="mu" id="e_info"></p>
 <div class="g2"><div class="full"><label for="e_title">Tên chương</label><input id="e_title"></div><div><label for="e_vol">Tập <small>(để trống nếu không chia tập)</small></label><input id="e_vol"></div><div><label for="e_date">Ngày đăng</label><input id="e_date" type="date"></div></div>
-<div id="e_novel"><label for="e_text">Nội dung</label><textarea id="e_text" style="min-height:360px"></textarea><div class="insw"><button type="button" class="sec sm" data-insimg="e_text">Chèn ảnh minh họa vào đoạn này</button><small class="mu">Đặt con trỏ ở chỗ muốn chèn rồi bấm nút. Muốn bỏ ảnh, xóa dòng [img:...] đó.</small></div></div>
+<div id="e_novel"><label for="e_text">Nội dung</label><textarea id="e_text" style="min-height:360px"></textarea><div class="insw"><button type="button" class="sec sm" data-insimg="e_text">Chèn ảnh minh họa vào đoạn này</button><small class="mu">Đặt con trỏ ở chỗ muốn chèn rồi bấm nút, hoặc Ctrl+V để dán ảnh vừa chép. Muốn bỏ ảnh, xóa dòng [img:...] đó.</small></div></div>
 <div id="e_imgw" hidden><label>Ảnh trong chương <small>(dùng ← → để đổi thứ tự, ✕ để bỏ ảnh; ảnh mới được thêm vào cuối)</small></label><div id="e_imgs" class="eimgs"></div>
 <label for="e_add">Thêm ảnh</label><input id="e_add" type="file" accept="image/*" multiple><label class="ck"><input type="checkbox" id="e_cz" checked> Nén ảnh mới trước khi đăng</label></div>
 <p class="mu" id="e_mn" hidden>Ảnh bị bỏ chỉ không hiện trên web nữa, file vẫn còn trong repo.</p>
@@ -349,7 +350,7 @@
 <script src="js/vncheck.js?v=20261209d"></script>
 <script src="js/doan-van.js?v=20261224dv1"></script>
 <script src="js/thong-bao.js?v=20261226tb2"></script>
-<script src="js/admin.js?v=20261226lm1"></script>
+<script src="js/admin.js?v=20261227ti1"></script>
 <script src="js/admin-thong-bao.js?v=20261226tb2"></script>
 <script src="js/admin-sao-luu.js?v=20261226bk1"></script>
 <script src="js/external-parts.js?v=261"></script>

@@ -975,7 +975,7 @@ $("#p-proj").onsubmit = e => { e.preventDefault(); run(async () => {
   }
   const tags = $("#j_tags").value.split(",").map(t => t.trim()).filter(Boolean);
   const d = { title, kind, tags, cat: $("#j_type").value.trim() || "Khác", price: $("#j_price").value, plat: PLAT.filter(x => JPL.has(x)), desc: $("#j_desc").value.trim(), why: $("#j_why").value.trim(), links, howto: $("#j_how").value.trim(), own, img: old.img || "", icon: old.icon || "" };
-  if (own) Object.assign(d, { status: $("#j_status").value, version: $("#j_ver").value.trim(), date: $("#j_date").value });
+  if (own) Object.assign(d, { status: $("#j_status").value, version: $("#j_ver").value.trim(), date: $("#j_date").value, art: $("#j_art").value });
   for (const k of Object.keys(d)) if (d[k] === "" || (Array.isArray(d[k]) && !d[k].length)) delete d[k];
   const up = async (f, kind) => { const p = `images/projects/${slugify(title)}-${kind}-${rid()}.${(f.name.split(".").pop() || "jpg").toLowerCase()}`; log("Đang tải ảnh..."); await put(p, await fileB64(f), "Ảnh tiện ích: " + title); return p };
   const fi = $("#j_icon").files[0], fm = $("#j_img").files[0];
@@ -994,7 +994,7 @@ $("#manage").addEventListener("click", e => {
   $("#j_tags").value = (d.tags || []).join(", ");
   $("#j_title").value = d.title; $("#j_type").value = d.cat || d.type || ""; $("#j_price").value = d.price || ""; JPL = new Set(d.plat || []); jPlat();
   $("#j_desc").value = d.desc || ""; $("#j_why").value = d.why || ""; $("#j_links").value = (d.links || []).map(l => l.label + " | " + l.url).join("\n"); $("#j_how").value = d.howto || "";
-  $("#j_own").checked = own; jOwn(); $("#j_status").value = d.status || "Đang phát triển"; $("#j_ver").value = d.version || ""; $("#j_date").value = d.date || new Date().toISOString().slice(0, 10);
+  $("#j_own").checked = own; jOwn(); $("#j_status").value = d.status || "Đang phát triển"; $("#j_ver").value = d.version || ""; $("#j_art").value = d.art || ""; $("#j_date").value = d.date || new Date().toISOString().slice(0, 10);
   $("#j_icon").value = ""; $("#j_img").value = ""; $("#j_new").hidden = false;
   tab("proj"); $("#p-proj").dispatchEvent(new Event("ku-edit")); log("Đang sửa tiện ích: " + d.title + " (chọn ảnh mới nếu muốn đổi)");
 });
@@ -2006,17 +2006,37 @@ $("#e_add").onchange = e => { [...e.target.files].sort((a, b) => a.name.localeCo
 /* ===== Chèn ảnh minh họa vào giữa chương chữ ===== */
 const IMGC = {}; // ảnh vừa tải lên, để xem trước ngay khi GitHub Pages chưa cập nhật
 function insSlug(id) { if (id === "t_out") return trSlug; if (id === "e_text") return ed ? data[ed.k][ed.i].slug : null; const [k, i] = $("#c_ser").value.split("|"); return data[KEYS[k]]?.[i]?.slug }
+// Giữ chỗ con trỏ trong lúc ảnh đang tải lên: người dịch gõ tiếp ở chỗ khác thì chỗ chèn dời theo chữ
+const holdPos = (ta, p = ta.selectionStart ?? ta.value.length) => { let v = ta.value; const f = () => { const n = ta.value, m = Math.min(n.length, v.length); let i = 0; while (i < m && n[i] === v[i]) i++; if (i < p) p = Math.max(i, p + n.length - v.length); v = n }; ta.addEventListener("input", f); return () => { f(); ta.removeEventListener("input", f); return Math.min(p, ta.value.length) } };
+async function insFiles(ta, slug, fs) {
+  const at = holdPos(ta), here = (a => !a || a === ta || !a.matches("input,textarea,select,[contenteditable=true]"))(document.activeElement), L = []; let pos;
+  try {
+    for (let j = 0; j < fs.length; j++) { log(`Đang tải ảnh ${j + 1}/${fs.length}...`); const f = fs[j]; let b64 = null, ext = (/\.(\w+)$/.exec(f.name || "")?.[1] || f.type.split("/")[1] || "jpg").toLowerCase().replace("jpeg", "jpg"); const r = await squeeze(f); if (r) { b64 = r.b64; ext = r.ext } if (!b64) b64 = await fileB64(f); const p = `novels/${slug}/img/${rid()}.${ext}`; await put(p, b64, "Ảnh minh họa trong chương"); L.push([p, f]) }
+    await flush("Ảnh minh họa trong chương"); // ảnh vào kho rồi mới chèn dòng [img:...], tải hỏng thì chương không dính ảnh chết
+  } finally { pos = at() }
+  L.forEach(([p, f]) => { IMGC[p] = URL.createObjectURL(f) });
+  const v = ta.value, pre = v.slice(0, pos), post = v.slice(pos), s0 = ta.selectionStart ?? pos, ins = (pre && !/\n$/.test(pre) ? "\n" : "") + L.map(x => `[img:${x[0]}]`).join("\n") + (post && !/^\n/.test(post) ? "\n" : ""), to = s0 >= pos ? s0 + ins.length : s0;
+  if (here) ta.focus({ preventScroll: true });
+  ta.setSelectionRange(pos, pos);
+  if (document.activeElement !== ta || !document.execCommand("insertText", false, ins) || ta.value !== pre + ins + post) { ta.value = pre + ins + post; ta.dispatchEvent(new Event("input", { bubbles: true })) } // execCommand để Ctrl+Z hoàn tác được
+  ta.setSelectionRange(to, to);
+  log(`✅ Đã chèn ${L.length} ảnh. Bấm Xem trước để xem, nhớ lưu hoặc đăng chương để giữ thay đổi.`);
+}
+// Dán (Ctrl+V) hoặc kéo thả ảnh thẳng vào ô nội dung chương. Bộ nhớ tạm có chữ (Word, Excel gửi kèm ảnh chụp vùng chọn) thì vẫn dán chữ như thường
+const PICOK = f => /^image\/(jpeg|png|webp|gif|avif)$/.test(f.type);
+const clipPics = cd => { if (!cd) return []; const F = [...(cd.files || [])], L = (F.length ? F : [...(cd.items || [])].filter(x => x.kind === "file").map(x => x.getAsFile()).filter(Boolean)).filter(PICOK), h = cd.getData("text/html"); if (!L.length || !h) return L; const d = new DOMParser().parseFromString(h, "text/html"); d.querySelectorAll("style,script,title").forEach(x => x.remove()); return d.body.textContent.trim() ? [] : L };
+function insDrop(ta, fs) { const slug = insSlug(ta.id); if (!slug) return log("❌ Hãy chọn bộ truyện trước rồi dán ảnh"); if (RUND) return log("❌ Đang xử lý việc khác, chờ xong rồi dán lại"); if (fs.length > 20) return log("❌ Mỗi lần chèn tối đa 20 ảnh"); run(() => insFiles(ta, slug, fs)) }
+document.querySelectorAll("[data-insimg]").forEach(b => { const ta = $("#" + b.dataset.insimg);
+  ta.addEventListener("paste", e => { const f = clipPics(e.clipboardData); if (f.length) { e.preventDefault(); insDrop(ta, f) } });
+  ta.addEventListener("dragover", e => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); ta.classList.add("drop") } });
+  ta.addEventListener("dragleave", () => ta.classList.remove("drop"));
+  ta.addEventListener("drop", e => { ta.classList.remove("drop"); const f = [...(e.dataTransfer?.files || [])].filter(PICOK); if (f.length) { e.preventDefault(); insDrop(ta, f) } });
+});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-insimg]"); if (!b) return; const ta = $("#" + b.dataset.insimg), slug = insSlug(b.dataset.insimg);
-  if (!slug) return log("❌ Hãy chọn bộ truyện trước"); const pos = ta.selectionStart ?? ta.value.length;
+  if (!slug) return log("❌ Hãy chọn bộ truyện trước");
   const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.multiple = true;
-  inp.onchange = () => { const fs = [...inp.files].sort((a, c) => a.name.localeCompare(c.name, undefined, { numeric: true })); if (!fs.length) return; run(async () => {
-    const lines = [];
-    for (let j = 0; j < fs.length; j++) { log(`Đang tải ảnh ${j + 1}/${fs.length}...`); const f = fs[j]; let b64 = null, ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace("jpeg", "jpg"); const r = await squeeze(f); if (r) { b64 = r.b64; ext = r.ext } if (!b64) b64 = await fileB64(f); const p = `novels/${slug}/img/${rid()}.${ext}`; await put(p, b64, "Ảnh minh họa trong chương"); IMGC[p] = URL.createObjectURL(f); lines.push(`[img:${p}]`) }
-    const pre = ta.value.slice(0, pos), post = ta.value.slice(pos), ins = (pre && !/\n$/.test(pre) ? "\n" : "") + lines.join("\n") + (post && !/^\n/.test(post) ? "\n" : "");
-    ta.value = pre + ins + post; ta.dispatchEvent(new Event("input", { bubbles: true })); ta.focus(); ta.setSelectionRange(pos + ins.length, pos + ins.length);
-    log(`✅ Đã chèn ${lines.length} ảnh. Bấm Xem trước để xem, nhớ lưu hoặc đăng chương để giữ thay đổi.`);
-  }) };
+  inp.onchange = () => { const fs = [...inp.files].sort((a, c) => a.name.localeCompare(c.name, undefined, { numeric: true })); if (fs.length) run(() => insFiles(ta, slug, fs)) };
   inp.click();
 });
 function preview({ title, vol, text, imgs }) {
