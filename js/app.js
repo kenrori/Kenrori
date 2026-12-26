@@ -461,13 +461,6 @@ function libFilter(f) { try { sessionStorage.setItem("libf", f) } catch (e) { } 
 const follows = () => [...favList().map(x => ({ n: newOf(x.k, x.s), u: latest(x.s), h: flwCard(x) })), ...stFavs().map(x => ({ n: Math.max(0, (x.m.n || 0) - (x.m.s || 0)), u: lday(x.m.u), h: stCard(x) }))].sort((a, b) => (b.n > 0) - (a.n > 0) || b.u.localeCompare(a.u));
 const favList = () => favs().map(id => { const [k, slug] = id.split(":"); const s = (DATA[KEY[k]] || []).find(x => x.slug === slug); return s && { k, s } }).filter(Boolean);
 const favGrid = a => `<div class="series">${a.map(({ k, s }) => card(k, s)).join("")}</div>`;
-function renderAnn() {
-  const a = DATA.site.announce, el = $("#ann"); if (!a || !a.text) { el.hidden = true; return }
-  const key = "ann:" + a.text; if (ls.get(key)) { el.hidden = true; return }
-  el.hidden = false; el.innerHTML = `${esc(a.text)}${/^https?:\/\//.test(a.url || "") ? ` <a href="${esc(a.url)}" target="_blank" rel="noopener">Xem thêm</a>` : ""}<button title="Đóng thông báo">✕</button>`;
-  el.querySelector("button").onclick = e => { e.stopPropagation(); ls.set(key, "1"); el.hidden = true };
-  el.onclick = e => { if (!e.target.closest("a,button")) el.classList.toggle("open") };
-}
 const R = {
   tips: d => `<details class="it"><summary>${esc(d.title)} <span class="pill">${esc(d.game)}</span></summary><p>${esc(d.text)}</p>${imgTag(d.img)}</details>`,
   links: d => `<div class="card"><h3><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a></h3><p>${esc(d.desc)}</p><div class="acts">${(d.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div></div>`,
@@ -1367,7 +1360,7 @@ if (ls.get("kx")) loadExtras();
   try { const r = await fetch("data.json", { cache: "no-cache" }); if (r.ok) Object.assign(DATA, await r.json()) } catch (e) {}
   DATA.site ??= {}; DATA.projects = (DATA.projects || []).filter(d => !d.hidden); applyTcap(); if (window.KG && KG.addFonts) KG.addFonts(DATA.site.fonts);
   if (sbOn()) { ls.set("kx", "1"); await loadExtras() } else ls.del("kx");
-  gcInit(); renderSide(); renderAnn(); if (window.ST) ST.initBtn();
+  gcInit(); renderSide(); if (window.KTB) KTB.start(DATA.site); if (window.ST) ST.initBtn();
   route(); muaPaint();
   if (seiOn() && ls.get("kk_hide") !== "1") setTimeout(() => loadJs("js/seirin.js").catch(() => {}), 500); // Seirin, đã ẩn thì không tải gì
 })();

@@ -43,8 +43,6 @@ body.ov.so #side{transform:none;box-shadow:0 0 40px #0005}body.ov.so #scrim{disp
 #q:focus{box-shadow:0 0 0 2px var(--ac)}
 body.clear #top{background:transparent;border-color:transparent;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
 body.clear #q{background:#ffffff26;color:#fff}body.clear #q::placeholder{color:#ffffffb0}body.clear .srch svg{color:#fffc}
-#ann{background:var(--ac);color:var(--aci);text-align:center;padding:7px 44px 7px 14px;position:relative;font-size:.9rem;font-weight:500}
-#ann a{text-decoration:underline}#ann button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--aci);font-size:1.1rem}
 
 /* ---------- Layout ---------- */
 #app{flex:1;padding:0 24px 56px;width:100%;max-width:1440px;margin:0 auto}
@@ -438,7 +436,7 @@ button,input,select,textarea{font-family:inherit}
 
 /* ===== Trình đọc manga (khung toàn màn hình + bảng điều khiển bên phải) ===== */
 body.mrx{overflow:hidden}
-body.mrx .kk,body.mrx #up,body.mrx #ann{display:none!important}
+body.mrx .kk,body.mrx #up{display:none!important}
 .mr{--pw:320px;--hh:52px;--qh:10px;--vh:calc(100vh - var(--hh) - var(--qh));position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);outline:0}
 .mr[data-head=off]{--hh:0px}
 @supports (height:100dvh){.mr{--vh:calc(100dvh - var(--hh) - var(--qh))}}
@@ -1056,8 +1054,6 @@ body.reader-focus #top,body.reader-focus .rbar{display:none}
 @media(max-width:760px){.mobile-reader-nav button[data-focus],.mobile-reader-nav button[data-settings]{flex:0 0 44px}.reader-floating-time{display:none}}
 /* Mới cập nhật: tên tập ghi một lần dưới tên truyện */
 .luv{font-size:.8rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:-2px 0 2px}
-/* Thông báo đầu trang: một dòng trên điện thoại, bấm để xem đủ */
-@media(max-width:760px){#ann{font-size:.82rem;padding:6px 40px 6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#ann.open{white-space:normal;cursor:default}}
 /* Trang đọc trên điện thoại: cuộn xuống ẩn hai thanh trên, cuộn lên hiện lại */
 @media(max-width:760px){
  #top,.rbar{transition:transform .22s ease}
@@ -1213,4 +1209,3 @@ body.rft-on .reader-floating-time{opacity:1}
   .shelf>.rcs:only-child .fg{top:10px;right:10px}
 }
 @media(max-width:480px){#fres .series:not(.few),.fpg .series:not(.few){grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}}
-@media(max-width:760px){#ann:not(.open){white-space:normal;line-height:1.4}}

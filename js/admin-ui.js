@@ -195,7 +195,6 @@
     }
     // Gộp các mục nhỏ cùng chủ đề vào một thẻ; tiêu đề cũ thành tiêu đề khối nhỏ bên trong (ô tìm vẫn tìm được)
     const MERGE = [
-      ["Thông báo đầu trang", "Chung", [/^Thông báo đầu trang/]],
       ["Thông tin nhóm", "Chung", [/^Giới thiệu và liên hệ/, /^Địa chỉ web/]],
       ["Hiển thị trên web", "Chung", [/^Mục trên menu/, /^Cách hiện tên/, /^Phông chữ cho danh hiệu/]],
       ["Bình luận", "Cộng đồng", [/^Bình luận/, /^Kiểm duyệt bình luận/, /^Emote cho bình luận/]],
@@ -218,14 +217,9 @@
     const wrap = document.createElement("div"); wrap.className = "sset";
     const nav = document.createElement("nav"); nav.className = "ssnav"; nav.setAttribute("aria-label", "Các mục cài đặt");
     const body = document.createElement("div"); body.className = "ssbody";
-    (secs[0]?.els[0] || save).before(wrap); wrap.append(nav, body);
+    (secs[0]?.els.find(x => x.isConnected) || save).before(wrap); wrap.append(nav, body); // mục gộp có tiêu đề mới chưa nằm trong trang, phải bám vào phần tử đang có
     secs.forEach(x => { const sec = document.createElement("section"); sec.className = "sgrp"; sec.dataset.i = x.i; x.els.forEach(el => sec.append(el)); body.append(sec); x.el = sec });
     body.append(save); save.classList.add("ssave"); save.insertAdjacentHTML("afterbegin", '<span class="sshint">Thay đổi chỉ có hiệu lực sau khi bấm Lưu cài đặt.</span>');
-    // Xem trước thông báo đầu trang ngay dưới ô nhập
-    const at = q("#a_text"), au = q("#a_url");
-    if (at) { const pv = document.createElement("div"); pv.className = "sspv"; pv.innerHTML = '<small>Xem trước trên web</small><div class="sspvb" aria-live="polite"></div>'; at.closest(".g2").after(pv);
-      const draw = () => { const t = at.value.trim(), b = pv.querySelector(".sspvb"); b.classList.toggle("off", !t); b.innerHTML = t ? (au && au.value.trim() ? `<u>${E(t)}</u>` : E(t)) + '<i aria-hidden="true">✕</i>' : "Đang tắt: để trống nội dung thì web không hiện thông báo."; };
-      at.addEventListener("input", draw); if (au) au.addEventListener("input", draw); draw(); new MutationObserver(draw).observe(at, { attributes: true }); setTimeout(draw, 800); document.addEventListener("click", e => { if (e.target.closest("#tabs")) setTimeout(draw, 50) }) }
     const groups = [...new Set([...GRP.map(g => g[0]), "Khác"])].filter(g => secs.some(x => x.g === g));
     nav.innerHTML = `<input type="search" id="ss_q" placeholder="Tìm cài đặt, ví dụ: Discord" aria-label="Tìm cài đặt">` + groups.map(g => `<p class="ssg">${g}</p>` + secs.filter(x => x.g === g).map(x => `<button type="button" data-ss="${x.i}">${E(x.t.replace(/\s*\(.*\)$/, ""))}</button>`).join("")).join("") + '<p class="ssnone mu" hidden>Không có mục nào khớp.</p>';
     const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();

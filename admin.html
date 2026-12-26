@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261226bk1">
+<link rel="stylesheet" href="css/admin.css?v=20261226tb2">
+<link rel="stylesheet" href="css/thong-bao.css?v=20261226tb2">
 <link rel="stylesheet" href="css/admin-bulk.css?v=20261218web">
 <link rel="stylesheet" href="css/admin-projects.css?v=20261218ku">
 </head>
@@ -225,6 +226,7 @@
 <div class="full"><label for="tp_img">Ảnh minh họa <small>(không bắt buộc)</small></label><input id="tp_img" type="file" accept="image/*"></div></div>
 <div class="acts"><button>Thêm mẹo</button></div></form>
 
+<div class="panel" id="p-tb"></div>
 <form class="panel" id="p-link"><h3>Liên kết</h3>
 <div class="g2"><div><label for="l_title">Tên</label><input id="l_title"></div><div><label for="l_url">Địa chỉ</label><input id="l_url" placeholder="https://..."></div>
 <div class="full"><label for="l_desc">Mô tả</label><input id="l_desc"></div><div class="full"><label for="l_tags">Nhãn <small>(cách nhau bằng dấu phẩy)</small></label><input id="l_tags"></div></div>
@@ -242,8 +244,6 @@
 <form class="panel" id="p-site"><h3>Cài đặt trang web</h3>
 <div class="upk"><h4 style="margin-top:0">Cập nhật web bằng gói .zip</h4><p class="mu">Khi nhận được gói cập nhật (file .zip gồm code và ảnh), chọn file đó ở đây. Trang quản trị tự đặt từng file vào đúng thư mục trên GitHub, không cần giải nén. Không bao giờ ghi đè data.json, nên truyện và cài đặt của bạn giữ nguyên.</p>
 <div class="g2"><div><label for="up_zip">Gói cập nhật (.zip)</label><input id="up_zip" type="file" accept=".zip,application/zip"></div><div class="acts" style="align-self:end"><button type="button" id="up_go">Tải lên web</button></div></div></div>
-<h4>Thông báo đầu trang</h4><p class="mu">Để trống nội dung để tắt thông báo.</p>
-<div class="g2"><div class="full"><label for="a_text">Nội dung</label><input id="a_text" maxlength="200" placeholder="Ví dụ: Đã ra Tập 3!"></div><div class="full"><label for="a_url">Link khi bấm vào thông báo <small>(không bắt buộc)</small></label><input id="a_url" placeholder="https://..."></div></div>
 <h4>Giới thiệu và liên hệ</h4>
 <div class="g2"><div><label for="b_name">Tên nhóm dịch</label><input id="b_name"></div><div><label for="b_dc">Link Discord</label><input id="b_dc" placeholder="https://discord.gg/..."></div>
 <div class="full"><label for="b_rep">Link báo lỗi chương <small>(hiện ở cuối mỗi chương; để trống sẽ dùng link Discord)</small></label><input id="b_rep" placeholder="https://discord.gg/... hoặc link một kênh, một form"></div>
@@ -348,13 +348,15 @@
 <script src="js/dich.js?v=20261226sg1"></script>
 <script src="js/vncheck.js?v=20261209d"></script>
 <script src="js/doan-van.js?v=20261224dv1"></script>
-<script src="js/admin.js?v=20261226bk1"></script>
+<script src="js/thong-bao.js?v=20261226tb2"></script>
+<script src="js/admin.js?v=20261226tb2"></script>
+<script src="js/admin-thong-bao.js?v=20261226tb2"></script>
 <script src="js/admin-sao-luu.js?v=20261226bk1"></script>
 <script src="js/external-parts.js?v=261"></script>
 <script src="js/admin-bulk.js?v=20261218ku"></script>
 <script defer src="js/admin-desktop.js?v=20261213a3"></script>
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>
-<script defer src="js/admin-ui.js?v=20261223tap1"></script>
+<script defer src="js/admin-ui.js?v=20261226tb2"></script>
 <script defer src="js/admin-projects.js?v=20261218ku"></script>
 <script src="js/game.js?v=20261209d"></script>
 <script src="js/admin-game.js?v=20261215j1"></script>
