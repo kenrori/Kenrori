@@ -2412,13 +2412,23 @@ async function impCovers(s) {
   for (const x of IMP) { const v = (x.vol || "").trim(), first = v && !seen.has(v); seen.add(v); if (first && x.pre && x.type === "img" && x.imgs.length === 1 && await covOk(x.imgs[0])) { covOn(x, s); n++ } }
   return n;
 }
+function impAuditRefresh() {
+  const audit = KImportAudit.audit(IMP), note = $("#i_audit");
+  note.hidden = !audit.messages.length;
+  note.textContent = audit.messages.length ? "⚠ Kiểm tra số chương (không tự sửa): " + audit.messages.join(" · ") + ". Chương dài chỉ là gợi ý, cần đối chiếu nguồn." : "";
+  $("#i_list").querySelectorAll("[data-iaudit]").forEach(el => {
+    const warnings = audit.rows[+el.dataset.iaudit] || [];
+    el.textContent = warnings.join(" · "); el.hidden = !warnings.length;
+  });
+}
 function impRender() {
   window.parts261?.refresh();
   const sel = IMP.filter(x => x.on), lost = IMP.filter(x => x.type === "text" && x.imgs.length).reduce((a, x) => a + x.imgs.length, 0);
   const cvs = IMP.filter(x => x.cov).length;
   $("#i_sum").textContent = cvs ? `Tìm thấy ${IMP.length - cvs} chương và ${cvs} ảnh bìa tập, đã chọn ${sel.length} mục để đăng` : `Tìm thấy ${IMP.length} phần, đã chọn ${sel.length} để đăng`;
   $("#i_note").textContent = [IMPINFO, lost ? `Có ${lost} ảnh nằm giữa các chương chữ, sẽ được đăng kèm ngay tại vị trí đó trong chương. Ảnh nằm riêng trong phần "Minh họa" được đăng thành chương minh họa.` : ""].filter(Boolean).join(" ");
-  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"${x.cov ? " readonly" : ""}><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.titleIssue ? `<em class="itg scw">Tên: ${esc(x.titleIssue)}</em>` : ""}${x.manual ? `<em class="itg scw">Cần dịch thủ công · ${esc(x.manual)}</em>` : x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${Number(x.vc)} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button>${x.cov ? "" : `<button type="button" class="sec sm" data-ied="${i}">Sửa</button>`}${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}${x.type === "img" && x.imgs.length === 1 && (x.cov || (x.vol || "").trim()) ? `<button type="button" class="sec sm" data-icv="${i}">${x.cov ? "Để thành chương" : "Dùng làm bìa"}</button>` : ""}</span><span class="sn">${esc(x.cov ? (x.covHas ? "Tập này đã có bìa. Tích vào nếu muốn thay bằng ảnh này." : "Sẽ đặt làm ảnh bìa của tập, không tạo chương.") : x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span></div>`).join("");
+  $("#i_list").innerHTML = IMP.map((x, i) => `<div class="irow${x.on ? "" : " off"}"><input type="checkbox" data-ion="${i}" ${x.on ? "checked" : ""} aria-label="Chọn"><span class="n">${i + 1}</span><input type="text" class="vi" data-ivol="${i}" value="${esc(x.vol)}" placeholder="Tập"><input type="text" data-it="${i}" value="${esc(x.t)}"${x.cov ? " readonly" : ""}><small>${x.type === "img" ? x.imgs.length + " ảnh" : x.w.toLocaleString("vi-VN") + " chữ"}${x.titleIssue ? `<em class="itg scw">Tên: ${esc(x.titleIssue)}</em>` : ""}${x.manual ? `<em class="itg scw">Cần dịch thủ công · ${esc(x.manual)}</em>` : x.trp ? `<em class="itg run">${esc(x.trp)}</em>` : x.tr ? '<em class="itg">Đã dịch</em>' : ""}${x.ed && !x.trp ? '<em class="itg ed">Đã sửa</em>' : ""}${x.vc && !x.trp ? `<em class="itg scw">${Number(x.vc)} lỗi chính tả</em>` : ""}</small><span class="ibt"><button type="button" class="sec sm" data-ipv="${i}">Xem</button>${x.cov ? "" : `<button type="button" class="sec sm" data-ied="${i}">Sửa</button>`}${i && x.type !== "img" && IMP[i - 1].type !== "img" ? `<button type="button" class="sec sm" data-imu="${i}" title="Nối phần này vào cuối phần ngay phía trên, thành một chương">Gộp lên</button>` : ""}${x.type === "img" && x.imgs.length === 1 && (x.cov || (x.vol || "").trim()) ? `<button type="button" class="sec sm" data-icv="${i}">${x.cov ? "Để thành chương" : "Dùng làm bìa"}</button>` : ""}</span><span class="sn">${esc(x.cov ? (x.covHas ? "Tập này đã có bìa. Tích vào nếu muốn thay bằng ảnh này." : "Sẽ đặt làm ảnh bìa của tập, không tạo chương.") : x.type === "img" ? "Chương minh họa" : (x.body[0] || "").slice(0, 140))}</span><span class="iaudit" data-iaudit="${i}" hidden></span></div>`).join("");
+  impAuditRefresh();
 }
 $("#i_go").onclick = () => run(async () => {
   if (!data.novels[+$("#i_ser").value]) throw new Error("Hãy tạo bộ truyện (novel) trước ở mục Bộ truyện");
@@ -2467,7 +2477,7 @@ $("#i_para2").onclick = () => {
   if (!confirm(`Dọn ${r.n} chương: ${t}?\n\nChỉ đổi chỗ xuống dòng${r.pages ? " và bỏ số trang" : ""}, chữ trong truyện giữ nguyên.${sk}`)) return;
   impPara(); impRender(); impTrSync(); import26?.soon(); log(`✅ Đã ${t}.${sk}`);
 };
-$("#i_list").addEventListener("input", e => { const t = e.target; if (t.dataset.it != null) { const x = IMP[+t.dataset.it]; x.t = t.value; x.titleDone = true; delete x.titleIssue } if (t.dataset.ivol != null) IMP[+t.dataset.ivol].vol = t.value });
+$("#i_list").addEventListener("input", e => { const t = e.target; if (t.dataset.it != null) { const x = IMP[+t.dataset.it]; x.t = t.value; x.titleDone = true; delete x.titleIssue } if (t.dataset.ivol != null) IMP[+t.dataset.ivol].vol = t.value; if (t.dataset.it != null || t.dataset.ivol != null) impAuditRefresh() });
 $("#i_list").addEventListener("change", e => { const t = e.target; if (t.dataset.ion != null) { IMP[+t.dataset.ion].on = t.checked; t.closest(".irow").classList.toggle("off", !t.checked); $("#i_sum").textContent = `Tìm thấy ${IMP.length} phần, đã chọn ${IMP.filter(x => x.on).length} để đăng` } });
 $("#i_list").addEventListener("click", e => { const bm = e.target.closest("button[data-imu]"); if (bm) { const i = +bm.dataset.imu; impMerge(i - 1, i); impRender(); return log(`✅ Đã gộp vào "${IMP[i - 1].t}"`) } const bc = e.target.closest("button[data-icv]"); if (bc) { const x = IMP[+bc.dataset.icv]; if (x.cov) { delete x.cov; delete x.covHas; x.t = "Minh họa"; x.on = true } else covOn(x, data.novels[+$("#i_ser").value]); import26?.soon(); return impRender() } const be = e.target.closest("button[data-ied]"); if (be) return ieOpen(+be.dataset.ied); const b = e.target.closest("button[data-ipv]"); if (!b) return; const x = IMP[+b.dataset.ipv]; x.type === "img" ? preview({ title: x.t, vol: x.vol, imgs: x.imgs }) : preview({ title: x.t, vol: x.vol, text: x.body.map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) });
 // Gộp phần b vào cuối phần a (khi web chia nhầm một chương thành nhiều phần). Dòng bị lấy làm tên phần b được trả lại vào nội dung.
@@ -2494,6 +2504,8 @@ $("#i_pub").onclick = () => {
   if (!L.length) return log(skip ? "❌ Tất cả chương đã chọn đều đã có trong bộ" : "❌ Chưa chọn chương nào");
   const list3 = A => A.slice(0, 3).map(x => `"${x.t.slice(0, 40)}"`).join(", ") + (A.length > 3 ? "…" : ""), T0 = L.filter(x => x.type === "text"), raw = T0.filter(x => KDOAN.foreign(x.body)), un = L.filter(x => !x.cov && (x.titleIssue || /^chapter\s*\d/i.test(x.t.trim()))), warn = [raw.length ? `${raw.length} chương CHƯA DỊCH NỘI DUNG: ${list3(raw)}` : "", un.length ? `${un.length} chương chưa dịch tên: ${list3(un)}` : ""].filter(Boolean);
   if (warn.length && !confirm(`Khoan đã:\n\n${warn.join("\n")}\n\nBấm Hủy để quay lại dịch nốt, hoặc OK để vẫn đăng.`)) return log("Chưa đăng. " + (raw.length ? "Bấm Dịch các chương đã chọn để dịch nốt." : "Bấm Chỉ dịch tên chương, hoặc sửa tên ngay trong danh sách."));
+  const audit = KImportAudit.audit(IMP);
+  if (audit.messages.length && !confirm("Danh sách nhập còn cảnh báo số chương:\n\n" + audit.messages.join("\n") + "\n\nHủy để sửa, hoặc OK để tiếp tục (không tự đổi số).")) return log("Chưa đăng. Kiểm tra các cảnh báo số chương trước.");
   if (!confirm(`Đăng ${what} vào "${s.title}"?${skip ? `\n(Bỏ qua ${skip} chương trùng tên đã có.)` : ""}`)) return;
   run(async () => {
     const date = $("#i_date").value, cz = $("#i_cz").checked, nv = {}; let n = 0, added = 0;
@@ -3300,7 +3312,7 @@ function ieOpen(i) {
   const x = IMP[i]; if (!x) return; const img = x.type === "img";
   IE = { i, imgs: img ? x.body.filter(l => l[0] === "\u0000").map(l => +l.slice(4)) : [] };
   if (img && !IE.imgs.length) IE.imgs = x.imgs.map((_, k) => k);
-  $("#ie_vol").value = x.vol || ""; $("#ie_t").value = x.t; $("#ie_txw").hidden = img; $("#ie_imw").hidden = !img;
+  $("#ie_vol").value = x.vol || ""; $("#ie_t").value = x.t; $("#ie_txw").hidden = img; $("#ie_imw").hidden = !img; $("#ie_split").hidden = !KImportAudit.canSplit(x);
   if (img) ieImgs(); else { $("#ie_text").value = ieBody(x); $("#ie_hint").hidden = !x.imgs.length; $("#ie_text").dataset.v0 = $("#ie_text").value }
   $("#iew").hidden = false; (img ? $("#ie_t") : $("#ie_text")).focus(); $("#ie_text").scrollTop = 0; if (!img) vcSync("ie_text", x.vc > 0);
 }
@@ -3318,6 +3330,21 @@ $("#ie_imgs").addEventListener("click", e => {
   IE.dirty = true; ieImgs();
 });
 $("#ie_pv").onclick = () => { if (!IE) return; const x = IMP[IE.i], t = $("#ie_t").value.trim(), vol = $("#ie_vol").value.trim(); if (x.type === "img") preview({ title: t, vol, imgs: IE.imgs.map(k => x.imgs[k]) }); else preview({ title: t, vol, text: ieParse(x, $("#ie_text").value).map(l => l[0] === "\u0000" ? `[img:${x.imgs[+l.slice(4)]}]` : l).join("\n") }) };
+$("#ie_split").onclick = () => {
+  if (!IE || impTrOn) return;
+  const x = IMP[IE.i], area = $("#ie_text");
+  if (!KImportAudit.canSplit(x)) return log("Chỉ tách chương chữ chưa dịch, không có ảnh; giữ nguyên bản dịch và các phần đang xử lý.");
+  if (ieDirty()) return alert("Hãy lưu thay đổi rồi mở lại chương trước khi tách.");
+  if (area.selectionStart !== area.selectionEnd) return alert("Đặt con trỏ ở đầu đoạn muốn bắt đầu chương mới, không bôi đen văn bản.");
+  const index = KImportAudit.splitIndex(x.body, area.selectionStart);
+  if (index < 0) return alert("Đặt con trỏ ở đầu một đoạn sau đoạn đầu tiên (hoặc dòng trống ngay trước đoạn), rồi bấm Tách chương.");
+  const title = prompt("Tên chương mới (nội dung từ đoạn " + (index + 1) + " trở đi). Chỉ điền số đã xác minh:", "");
+  if (title === null) return;
+  const parts = KImportAudit.split(x, index, title);
+  if (!parts) return alert("Tên chương không hợp lệ (1–200 ký tự).");
+  if (!confirm("Tách thành hai chương, lần lượt " + parts[0].w + " và " + parts[1].w + " từ? Nội dung và thứ tự đoạn giữ nguyên.")) return;
+  IMP.splice(IE.i, 1, ...parts); ieClose(false); impRender(); impTrSync(); import26?.soon(); log("Đã tách thành hai chương. Kiểm tra tên và số trước khi đăng.");
+};
 $("#ie_x").onclick = () => ieClose(true);
 $("#iew").addEventListener("mousedown", e => { if (e.target.id === "iew") ieClose(true) });
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("#iew").hidden && $("#pvw").hidden) ieClose(true); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("#iew").hidden) { e.preventDefault(); $("#ie_ok").click() } });
