@@ -38,7 +38,7 @@ test('AI streaming and chapter persistence', async ({browser}) => {
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
  const errors=[];let calls=0;
  page.on('pageerror',e=>{ if (!/^ResizeObserver loop completed with undelivered notifications\.$/.test(e.message)) errors.push(e.message) });
- await page.addInitScript(()=>localStorage.setItem('kd_prov', JSON.stringify({type:'gemini',model:'gemini-2.5-flash',key:'fixture-key'})));
+ await page.addInitScript(()=>{localStorage.setItem('kd_set','{"rev":false}');localStorage.setItem('kd_prov', JSON.stringify({type:'gemini',model:'gemini-2.5-flash',key:'fixture-key'}))});
  await page.route('**/*',route=>{
   const req=route.request(), u=new URL(req.url());
   if(u.hostname==='generativelanguage.googleapis.com'&&req.method()==='POST'){

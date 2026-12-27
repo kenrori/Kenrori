@@ -5,6 +5,7 @@ test('Gián đoạn Gemini · báo lỗi an toàn và chỉ dịch tiếp phần
   await page.addScriptTag({path:'js/dich.js'});
   await page.evaluate(()=>{
     localStorage.setItem('kd_prov',JSON.stringify({type:'gemini',key:'mock',model:'gemini-3.5-flash-lite'}));
+    localStorage.setItem('kd_set','{"rev":false}'); // bài này kiểm tra dịch tiếp, không kiểm tra Dịch kỹ
     window.requests=0;
     const normal=text=>({candidates:[{content:{parts:[{text}]},finishReason:"STOP"}]});
     const original=window.fetch;

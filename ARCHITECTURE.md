@@ -38,6 +38,8 @@
 
 Trang `#dich` tạo `#kdw`. Bộ định tuyến nạp `js/dich.js` rồi gọi `KDICH.mount`. Công cụ công khai gắn `KTranslator` khi module có mặt. Cả ba chế độ đọc cùng `#kd_in` và `#kd_out`. Khi ghi từ chế độ Kiểm duyệt, phát sự kiện input để cập nhật lưu bản dịch. Dấu duyệt theo phiên khác với nội dung dự án đã lưu.
 
+Dịch kỹ (`#kd_rev`, bật sẵn) chạy trong `runTr`: `readAhead` đọc cả chương, dịch từng phần, `KQuality.align` khi lệch đoạn, lượt biên tập qua `KQuality.choose` xét từng đoạn, rồi `repair` và `mend` sửa riêng đoạn nghi sai. Hồ sơ AI ghi nằm ở ô thứ sáu của bảng Chất lượng, lưu cùng `kt25:<dự án>`. Người dùng sửa hồ sơ thì dấu ở ô thứ bảy đổi, khóa bộ nhớ đoạn đổi theo và chương được dịch lại. AI tự thêm hồ sơ thì khóa giữ nguyên.
+
 Biên tập dùng `rvMount` và `rvRun` chung với Sáng tác và quản trị. Sửa bộ phân tích phản hồi cần thử cả ba nơi. Kiểm tra các đường dẫn nạp trực tiếp và nạp động trước khi đổi tham số phiên bản.
 
 ## Kiểm thử theo phạm vi
