@@ -18059,6 +18059,7 @@
   },
   {
    "title": "Copy Mọi Web – Bỏ chặn copy",
+   "icon": "images/projects/copy-moi-web.svg",
    "kind": "tool",
    "cat": "Userscript",
    "plat": [
@@ -18083,6 +18084,7 @@
   },
   {
    "title": "Ken NovelFetch",
+   "icon": "images/projects/ken-novelfetch.svg",
    "cat": "Userscript",
    "desc": "Tải light novel, web novel về thành file sách.\n- Bật được cho trang bất kỳ, kể cả trang Trung Quốc\nXuất ra: EPUB, Word, TXT, PDF\nTải từ: Novest, Hako/DocLN, Baka-Tsuki, Syosetu, Kakuyomu",
    "links": [
