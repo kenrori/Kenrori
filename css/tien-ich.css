@@ -27,7 +27,6 @@
 .ti-extra:not(:has(*)){display:none}
 .md a{color:var(--ac);word-break:break-word}
 .md code{padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--tx) 10%,transparent);font-size:.9em}
-.md kbd{padding:1px 6px;border-radius:5px;background:var(--s2);border:1px solid var(--bd);border-bottom-width:2px;font:600 .82em/1.4 var(--fb);white-space:nowrap}
 .ti-group:is([data-layout=list],[data-layout=compact]) .tig{grid-template-columns:1fr;gap:6px}
 .ti-group:is([data-layout=list],[data-layout=compact]) .ti-site{display:grid;grid-template-columns:minmax(170px,1fr) 2fr;align-items:center;padding:10px 14px}
 .ti-group[data-layout=compact] .ti-site{display:flex;align-items:stretch}
@@ -50,40 +49,26 @@
 .tid{margin:0;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.tix .tid{-webkit-line-clamp:3}.tid.open{display:block;-webkit-line-clamp:unset}
 .timore{align-self:flex-start;margin-top:-6px;font-size:.88rem}
 .tiv{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0;color:var(--mu);font-size:.82rem}
-.ti .acts{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;gap:8px}
+.ti .acts{display:flex;flex-wrap:wrap;gap:8px}
 .ti .acts .btn{min-height:42px;padding:9px 16px;border-radius:9px;text-align:center}
 .ti .acts .btn:not(.pri){background:var(--s2)}.ti .acts .btn:not(.pri):hover{background:color-mix(in srgb,var(--ac) 22%,var(--s2))}
 .tix .acts .btn.pri{background:color-mix(in srgb,var(--ac) 16%,transparent);color:color-mix(in srgb,var(--ac) 82%,var(--tx))}.tix .acts .btn.pri:hover{background:var(--ac);color:var(--aci)}
 .tinq{margin:0;font-size:.88rem;color:var(--mu)}.tinq a{color:var(--tx);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ac)}
-/* ----- Công cụ Kenrori làm: cảnh minh họa ở trên, nội dung ở dưới ----- */
-.tik{padding:0;gap:0;overflow:hidden}
-.tikb{display:flex;flex-direction:column;gap:10px;padding:16px 18px 18px;flex:1}
-.tik .tiimg{display:block;width:100%;aspect-ratio:480/150;object-fit:cover}.tix .tiimg{width:calc(100% + 32px);margin:-16px -16px 2px;aspect-ratio:16/9;object-fit:cover;border-radius:13px 13px 0 0}
-.tisc{--a:hsl(var(--h) 88% 72%);--b:hsl(calc(var(--h) + 34) 72% 82%);--k:hsl(var(--h) 45% 24%);aspect-ratio:480/150;overflow:hidden;background:radial-gradient(120% 160% at 78% 0,hsl(calc(var(--h) + var(--g,40)) 62% 40%),transparent 62%),linear-gradient(120deg,hsl(var(--h) 46% 30%),hsl(calc(var(--h) - 26) 50% 17%))}
-.tisc svg{display:block;width:100%;height:100%}
-.tisc .v-pp{fill:#fdfaff}.tisc .v-pq{fill:#efe8f6}.tisc .v-sh{fill:#0000003d}.tisc .v-ln{fill:hsl(var(--h) 26% 80%)}.tisc .v-ac{fill:var(--a)}.tisc .v-kt{fill:var(--b)}.tisc .v-kd{fill:var(--k)}.tisc .v-dk{fill:var(--k)}.tisc .v-yl{fill:#ffd84d}.tisc .v-cv{fill:hsl(var(--h) 60% 45%)}
-.tisc .v-d1{fill:#ff7b7b}.tisc .v-d2{fill:#ffd05c}.tisc .v-d3{fill:#6fd58b}
-.tisc .v-hr{fill:none;stroke:hsl(var(--h) 26% 84%);stroke-width:2}.tisc .v-wl{fill:none;stroke:hsl(var(--h) 26% 74%);stroke-width:3;stroke-linecap:round}.tisc .v-sk{fill:none;stroke:var(--b);stroke-width:5;stroke-linecap:round}.tisc .v-wk{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.tisc .v-wk.v-wl2{stroke-width:5}.tisc .v-wf{fill:#fff;stroke:#fff;stroke-width:4;stroke-linejoin:round}.tisc .v-cr{fill:#1b1630;stroke:#fff;stroke-width:2;stroke-linejoin:round}
-.tisc text{font:700 13px var(--fb)}.tisc .v-tx{fill:var(--k)}.tisc .v-big{font-size:44px;fill:hsl(var(--h) 30% 34%)}.tisc .v-bi{fill:hsl(var(--h) 70% 42%)}
-.tisc g[class]{transform-box:fill-box;transform-origin:center}
-.tisc .v-lk .v-sk{transform-box:fill-box;transform-origin:100% 100%}.tisc .v-hp,.tisc .v-sel{transform-box:fill-box;transform-origin:0 50%}.tisc .v-flip{transform-box:fill-box;transform-origin:0 50%}
-/* Bản vẽ đứng yên đã là hình hoàn chỉnh; chuyển động bắt đầu và kết thúc đúng ở hình đó nên dừng lúc nào cũng không giật */
-.tisc.live .v-sel{animation:tiSel 4s infinite}.tisc.live .v-cu{animation:tiCu 4s infinite}.tisc.live .v-lk .v-sk{animation:tiLk 4s infinite}.tisc.live .v-fl{animation:tiFl 4s infinite}.tisc.live .v-ky{animation:tiKy 4s infinite}
-.tisc.live .v-sheet{animation:tiSh 4s calc(var(--n)*.22s) infinite}.tisc.live .v-flip{animation:tiFp 4s infinite}.tisc.live .v-tag{animation:tiTg 4s calc(var(--n)*.12s) infinite}
-.tisc.live .v-sw{animation:tiSw 4s infinite}.tisc.live .v-sw2{animation:tiCuR 2s infinite}.tisc.live .v-spk{animation:tiSp 2s infinite}.tisc.live .v-gear{animation:tiGr 4s cubic-bezier(.5,0,.3,1) infinite}.tisc.live .v-dm{animation:tiTg 4s calc(var(--n)*.18s) infinite}.tisc.live .v-hp{animation:tiHp 4s infinite}
-@keyframes tiSel{0%,8%{transform:scaleX(1)}9%{transform:scaleX(0)}38%,100%{transform:scaleX(1)}}
-@keyframes tiCu{0%,8%{transform:none}14%{transform:translate(-128px,-10px)}38%{transform:translate(4px,6px)}46%,100%{transform:none}}
-@keyframes tiLk{0%,8%{transform:rotate(0)}40%{transform:rotate(0)}50%,86%{transform:rotate(38deg)}96%,100%{transform:rotate(0)}}
-@keyframes tiKy{0%,46%{transform:none}52%,58%{transform:translateY(4px)}66%,100%{transform:none}}
-@keyframes tiFl{0%,8%{transform:none;opacity:1}10%,56%{transform:translate(-34px,10px) scale(.86);opacity:0}70%{transform:translate(3px,-3px);opacity:1}78%,100%{transform:none;opacity:1}}
-@keyframes tiSh{0%,6%{transform:none;opacity:1}34%{transform:translate(120px,4px) rotate(14deg) scale(.7);opacity:1}38%,60%{transform:translate(132px,6px) rotate(16deg) scale(.6);opacity:0}61%{transform:translate(-30px,0);opacity:0}80%,100%{transform:none;opacity:1}}
-@keyframes tiFp{0%,30%{transform:scaleX(1)}38%{transform:scaleX(-1)}39%{transform:scaleX(1)}47%{transform:scaleX(-1)}48%{transform:scaleX(1)}56%{transform:scaleX(-1)}57%,100%{transform:scaleX(1)}}
-@keyframes tiTg{0%,48%{transform:none}54%{transform:translateY(-7px) scale(1.06)}64%,100%{transform:none}}
-@keyframes tiSw{0%,30%{transform:none}50%{transform:rotate(180deg) scale(1.12)}70%,100%{transform:rotate(360deg)}}
-@keyframes tiCuR{0%,100%{transform:none}50%{transform:translateX(9px)}}
-@keyframes tiSp{0%,100%{transform:none}50%{transform:scale(1.35) rotate(45deg)}}
-@keyframes tiGr{0%,10%{transform:rotate(0)}90%,100%{transform:rotate(360deg)}}
-@keyframes tiHp{0%,8%{transform:scaleX(1)}60%{transform:scaleX(.24)}80%,100%{transform:scaleX(1)}}
+/* Thẻ gồm ba phần: tia (tên, câu mở đầu), tie (việc làm được, phím tắt, định dạng), tif (nút bấm). Đồ Kenrori làm trải ngang hai cột */
+.tia,.tie,.tif{display:flex;flex-direction:column;gap:12px;min-width:0}.tif{margin-top:auto}.tif:empty{display:none}
+.tiig{background:color-mix(in srgb,var(--ac) 15%,var(--s2));color:var(--ac)}.tiig .i{width:26px;height:26px}
+.tik{padding:22px 24px;gap:18px}.tik .tid{font-size:1.06rem}.tik h4{font-size:1.26rem}
+.til{list-style:none;margin:0;padding:0;display:grid;gap:8px}.til li{display:flex;gap:10px;margin:0;line-height:1.5}.til .i{flex:none;width:18px;height:18px;margin-top:.18em;color:var(--on);stroke-width:2.6}
+.tik-k{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:baseline;margin:0}.tik-k>div{display:contents}.tik-k dt{color:var(--mu);font-size:.86rem;white-space:nowrap}.tik-k dd{margin:0;line-height:1.5}
+.ti kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--s2);border:1px solid var(--bd);border-bottom-width:2px;color:var(--tx);font:600 .86rem/1.45 var(--fb);margin:0 3px}.ti dt kbd:first-child{margin-left:0}
+.tit{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;align-items:baseline}.tit b{font-weight:400;font-size:.9rem;color:var(--mu)}.tit ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}.tit li{margin:0;padding:3px 10px;border-radius:7px;background:var(--s2);font-size:.9rem;line-height:1.5}
+.tiimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+@media(min-width:900px){
+  .ti-group[data-own] .tig{grid-template-columns:minmax(0,1fr)}
+  .ti-group[data-own] .tik{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 40px}.ti-group[data-own] .tik[hidden]{display:none}
+  .ti-group[data-own] .tie{grid-column:2;grid-row:1/3;padding-left:40px;border-left:1px solid var(--bd);align-self:stretch;gap:16px;padding-top:4px}.ti-group[data-own] .tik .tif{margin:0;align-self:end}
+  .ti-group[data-own] .tio .tia,.ti-group[data-own] .tio .tif{grid-column:1/-1}.ti-group[data-own] .tik .tiimg{grid-column:1/-1;aspect-ratio:3/1}
+}
 /* ----- Hộp hướng dẫn ----- */
 .tidlg{width:min(620px,calc(100vw - 32px));max-height:min(84vh,780px);padding:0;border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);box-shadow:0 20px 60px #0008;overflow:hidden}
 .tidlg[open]{display:flex;flex-direction:column;animation:thIn .22s cubic-bezier(.2,.8,.2,1)}.tidlg::backdrop{background:#0009}
@@ -112,5 +97,5 @@
 @media(max-width:640px){
   .tidlg{width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border-width:1px 0 0;border-radius:20px 20px 0 0}@keyframes thIn{from{transform:translateY(40px);opacity:.4}}
   .thh{padding:14px 10px 12px 18px}.thb{padding:18px 18px 18px 14px}.thf{padding:8px 18px calc(8px + env(safe-area-inset-bottom))}
-  #tig .ti-group:not([data-layout]) .tig{gap:12px}.tikb{padding:14px 16px 16px}
+  #tig .ti-group:not([data-layout]) .tig{gap:12px}.tik{padding:18px 16px;gap:16px}
 }

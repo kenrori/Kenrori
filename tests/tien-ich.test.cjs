@@ -1,4 +1,4 @@
-// Phần đọc hướng dẫn của trang Tiện ích (guide trong js/tien-ich.js): chữ gõ tay hoặc dán từ chat AI thành các bước
+// Phần đọc chữ của trang Tiện ích (js/tien-ich.js): guide() đọc ô Hướng dẫn thành các bước, intro() đọc ô Giới thiệu
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const window={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','js/tien-ich.js'),'utf8'),{window,URL});
 const g=s=>JSON.parse(JSON.stringify(window.KTI.guide(s))),heads=G=>G.steps.map(s=>s.head);
@@ -32,7 +32,22 @@ test('kiểu "Bước 1:", xuống dòng Windows, Kết quả: và link không p
   assert.deepEqual(G.steps[0].acts,[{t:'',u:'https://github.com/a/b'}]);assert.equal(G.steps[1].check,'thấy cửa sổ chính');
   assert.deepEqual(G.steps[1].acts,[]);
 });
-test('không mất chữ: mọi từ trong hướng dẫn đều còn sau khi đọc',()=>{
-  const D=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data.json'),'utf8')),w=s=>s.normalize('NFC').toLowerCase().match(/[\p{L}\d]+/gu)||[];
-  for(const p of D.projects.filter(p=>p.howto)){const G=window.KTI.guide(p.howto),out=new Set(w(JSON.stringify(G))),miss=w(p.howto).filter(x=>!out.has(x)&&!/^(\d{1,2}|verification|bước)$/.test(x));assert.deepEqual(miss,[],p.title)}
+const t=s=>JSON.parse(JSON.stringify(window.KTI.intro(s)));
+test('giới thiệu mỗi ý một dòng',()=>{
+  assert.deepEqual(t('Mở khóa copy.\r\n- lọc chữ rác.\nAlt+C: copy phần bôi đen.\nF2: mở bảng\nXuất ra: EPUB, Word; PDF'),{lead:'Mở khóa copy.',list:['Lọc chữ rác'],keys:[{k:'Alt+C',t:'Copy phần bôi đen'},{k:'F2',t:'Mở bảng'}],tags:[{h:'Xuất ra',t:['EPUB','Word','PDF']}],rest:[]});
+});
+test('giới thiệu viết liền một khối: tách câu, phím tắt; số thập phân và tên có dấu chấm không bị cắt',()=>{
+  const D=t('Bỏ chặn bôi đen, chuột phải, Ctrl+C trên mọi trang. Lọc chữ rác ẩn khi copy. Alt+C: copy phần bôi đen. Alt+Shift+C: copy cả chương.');
+  assert.equal(D.lead,'Bỏ chặn bôi đen, chuột phải, Ctrl+C trên mọi trang.');assert.deepEqual(D.list,['Lọc chữ rác ẩn khi copy']);assert.deepEqual(D.keys.map(x=>x.k),['Alt+C','Alt+Shift+C']);
+  assert.equal(t('Cần Node.js bản 2.5 trở lên').lead,'Cần Node.js bản 2.5 trở lên');
+});
+test('văn dài giữ nguyên đoạn, câu có dấu hai chấm và link không bị hiểu nhầm thành nhóm; trống thì không lỗi',()=>{
+  const D=t('Mở đầu. Câu một. Câu hai. Câu ba. Câu bốn. Câu năm.');assert.deepEqual(D.list,[]);assert.equal(D.rest.length,5);
+  assert.deepEqual(t('Mở đầu.\nLưu ý: phần mềm này chỉ chạy được trên máy có Windows, không chạy trên điện thoại').tags,[]);
+  assert.deepEqual(t('Mở đầu.\nXem: https://vi-du.org/a,b').tags,[]);
+  for(const x of ['',null,undefined,' \n '])assert.deepEqual(t(x),{lead:'',list:[],keys:[],tags:[],rest:[]});
+});
+test('không mất chữ: mọi từ trong giới thiệu và hướng dẫn đều còn sau khi đọc',()=>{
+  const D=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data.json'),'utf8')),w=s=>s.normalize('NFC').toLowerCase().match(/[\p{L}\d]+/gu)||[],thieu=(src,ra)=>{const out=new Set(w(JSON.stringify(ra)));return w(src).filter(x=>!out.has(x)&&!/^(\d{1,2}|verification|bước)$/.test(x))};
+  for(const p of D.projects){if(p.howto)assert.deepEqual(thieu(p.howto,window.KTI.guide(p.howto)),[],p.title);if(p.desc)assert.deepEqual(thieu(p.desc,window.KTI.intro(p.desc)),[],p.title)}
 });

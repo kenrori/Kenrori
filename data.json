@@ -18065,7 +18065,7 @@
     "Windows",
     "Web"
    ],
-   "desc": "Bỏ chặn bôi đen, chuột phải, Ctrl+C trên mọi trang. Lọc chữ rác ẩn khi copy. Alt+C: copy phần bôi đen. Alt+Shift+C: copy cả chương.",
+   "desc": "Mở khóa copy trên mọi trang web đang chặn.\n- Bôi đen, chuột phải và Ctrl+C dùng lại như bình thường\n- Lọc bỏ chữ rác ẩn khi copy\nAlt+C: Copy phần đang bôi đen\nAlt+Shift+C: Copy cả chương",
    "links": [
     {
      "label": "Tampermonkey",
@@ -18084,7 +18084,7 @@
   {
    "title": "Ken NovelFetch",
    "cat": "Userscript",
-   "desc": "Tải light novel / web novel về EPUB, Word, TXT, PDF. Hỗ trợ Novest, Hako/DocLN, Baka-Tsuki, Syosetu, Kakuyomu và bật được cho trang bất kỳ (trang Trung Quốc…).",
+   "desc": "Tải light novel, web novel về thành file sách.\n- Bật được cho trang bất kỳ, kể cả trang Trung Quốc\nXuất ra: EPUB, Word, TXT, PDF\nTải từ: Novest, Hako/DocLN, Baka-Tsuki, Syosetu, Kakuyomu",
    "links": [
     {
      "label": "Tampermonkey",
@@ -18107,7 +18107,7 @@
     "Windows",
     "Linux"
    ],
-   "desc": "LightNovel-Crawler (thường được viết tắt là lncrawl) là một công cụ mã nguồn mở miễn phí viết bằng ngôn ngữ Python, chuyên dùng để tải tự động (cào dữ liệu) tiểu thuyết chữ (light novel, web novel) từ các trang web đọc truyện trực tuyến và đóng gói thành các định dạng sách điện tử hoàn chỉnh để đọc ngoại tuyến (offline).",
+   "desc": "Tải light novel, web novel từ hơn 300 trang và đóng thành file sách để đọc ngoại tuyến.\n- Miễn phí, mã nguồn mở\n- PDF, MOBI, DOCX cần cài thêm Calibre\nXuất ra: EPUB, TXT, PDF, MOBI, DOCX",
    "links": [
     {
      "label": "Tải Về",
@@ -18128,7 +18128,7 @@
     "Linux",
     "Web"
    ],
-   "desc": "là một phần mềm mã nguồn mở (open-source), đa nền tảng (Windows, macOS, Linux) dùng để tải xuống và đọc truyện tranh (manga, manhwa, manhua, comic) cũng như tiểu thuyết (light novel) trực tiếp từ hàng trăm trang web đọc truyện trực tuyến về máy tính để xem ngoại tuyến (offline)",
+   "desc": "Tải và đọc truyện tranh, light novel từ hàng trăm trang web ngay trên máy tính.\n- Mã nguồn mở, bản kế nhiệm của HakuNeko\n- Dán link bộ truyện hoặc tìm theo tên\nLưu thành: Thư mục ảnh, CBZ, EPUB",
    "links": [
     {
      "label": "Trang chủ",

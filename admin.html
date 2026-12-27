@@ -206,7 +206,7 @@
 <div><label for="j_price">Giá</label><select id="j_price"><option value="">Không ghi</option><option>Miễn phí</option><option>Có bản miễn phí</option><option>Trả phí</option></select></div>
 <div class="full"><label>Dùng được trên</label><div class="chips" id="j_plat" role="group" aria-label="Nền tảng"></div></div>
 <div class="full"><label for="j_tags">Tags (cách nhau bằng dấu phẩy)</label><input id="j_tags" placeholder="Anime, Manga"></div>
-<div class="full"><label for="j_desc">Nó là gì <small>(một hai câu)</small></label><textarea id="j_desc" placeholder="Phần mềm quản lý và chuyển đổi sách điện tử, đọc được EPUB, MOBI, PDF."></textarea></div>
+<div class="full"><label for="j_desc">Giới thiệu <small>(dòng đầu: một câu nói nó làm gì. Mỗi dòng sau là một ý; dòng "Alt+C: ..." thành phím tắt, dòng "Xuất ra: EPUB, PDF" thành nhóm)</small></label><textarea id="j_desc" placeholder="Tải light novel về thành file sách.&#10;- Bật được cho trang bất kỳ&#10;Alt+C: Copy phần đang bôi đen&#10;Xuất ra: EPUB, Word, PDF"></textarea></div>
 <div class="full"><label for="j_why">Vì sao nên dùng <small>(cảm nhận của bạn, không bắt buộc)</small></label><textarea id="j_why" placeholder="Mình dùng để đổi file EPUB sang định dạng đọc trên Kindle, chỉ mất vài giây."></textarea></div>
 <div class="full"><label for="j_links">Nút liên kết <small>(mỗi dòng: Tên nút | https://link)</small></label><textarea id="j_links" placeholder="Trang chủ | https://calibre-ebook.com&#10;Tải về | https://calibre-ebook.com/download"></textarea></div>
 <div class="full"><button class="sec" id="j_read" type="button" hidden>Đọc website từ liên kết đầu tiên</button></div>
@@ -216,8 +216,7 @@
 <div class="full"><label class="ck"><input type="checkbox" id="j_own"> Đây là thứ tôi tự làm (hiện nhãn "Kenrori làm", phiên bản và tình trạng)</label></div>
 <div class="jown"><label for="j_status">Tình trạng</label><select id="j_status"><option>Đang phát triển</option><option>Ổn định</option><option>Tạm dừng</option></select></div>
 <div class="jown"><label for="j_ver">Phiên bản</label><input id="j_ver" placeholder="1.0.0"></div>
-<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div>
-<div class="jown"><label for="j_art">Cảnh minh họa <small>(dùng khi không có ảnh minh họa)</small></label><select id="j_art"><option value="">Tự chọn theo mô tả</option><option value="copy">Copy chữ</option><option value="sach">Sách, tải truyện</option><option value="dich">Dịch</option><option value="anh">Hình ảnh</option><option value="game">Game</option><option value="khac">Công cụ chung</option></select></div></div>
+<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div></div>
 </div><div class="ku-preview"><div class="ku-bar"><strong>Xem trước</strong><button class="sec sm" type="button" id="ku-mobile">Điện thoại</button></div><div id="ku-card"></div><label class="ck"><input id="ku-visible" type="checkbox" checked> Hiển thị công khai</label><small>Ẩn khỏi danh sách và tìm kiếm. Dữ liệu vẫn lưu trong kho công khai.</small></div></div>
 <div class="acts"><button>Lưu tiện ích</button><button type="button" class="sec" id="j_new" hidden>Thêm mục mới thay vì sửa</button></div></div></form>
 
