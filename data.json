@@ -18142,7 +18142,7 @@
  ],
  "site": {
   "announce": {
-   "text": "!! Giáng Sinh An Lành !!",
+   "text": "",
    "url": ""
   },
   "about": {
@@ -18601,9 +18601,10 @@
   "seirin": {
    "on": true,
    "ai": false
-  }
+  },
+  "notices": []
  },
- "rev": 1798317800300,
+ "rev": 1798327859216,
  "projectGroups": [
   {
    "name": "Torrent Site",
