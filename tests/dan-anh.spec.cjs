@@ -39,6 +39,13 @@ for(const [ten,hash,nut] of [['Sáng tác','#viet/c/w1/w1c1','#c_save'],['Blog',
   const nd=await page.evaluate(()=>LUU[0][1].content);expect(nd.match(/<img src="https:\/\/x\.supabase\.co\/storage/g)).toHaveLength(2);expect(nd).not.toContain('blob:');expect(nd).not.toMatch(/kup|kerr/);
  });
 }
+test('Xóa hết bài rồi gõ lại không mất chữ đầu, vẫn chia đoạn và dán ảnh đúng chỗ',async({page})=>{
+ await open(page,'#viet/c/w1/w1c1');const dong=()=>page.evaluate(()=>[...document.querySelector('.kwrite').childNodes].map(x=>[x.nodeName,x.textContent]));
+ await viet(page,['Mot hai.','Ba bon.']);expect(await dong()).toEqual([['P','Mot hai.'],['P','Ba bon.']]);
+ // khung rỗng không có đoạn nào, như Firefox để lại sau khi xóa hết: chạy ở cả ba trình duyệt
+ for(const rong of ['','<br>']){await page.evaluate(h=>{const e=document.querySelector('.kwrite');e.innerHTML=h;e.focus();getSelection().collapse(e,0)},rong);await page.keyboard.type('Nam sau.');await page.keyboard.press('Enter');await page.keyboard.type('Bay tam.');expect(await dong()).toEqual([['P','Nam sau.'],['P','Bay tam.']])}
+ await cuoiDong(page,'Nam sau.');await dan(page,'.kwrite');await expect(page.locator('.kwrite figure.kimg')).toHaveCount(1);expect(await khoi(page)).toEqual(['Nam sau.','ẢNH','Bay tam.']);expect(page.errs).toEqual([]);
+});
 test('Ảnh tải hỏng: không lưu thiếu, tải lại được ngay trên ảnh',async({page})=>{
  await open(page,'#viet/c/w1/w1c1');await viet(page,['Mở bài.']);await page.evaluate(()=>{window.__hong=true});await dan(page,'.kwrite');
  await expect(page.locator('.kwrite figure.kerr')).toHaveCount(1);await page.locator('#c_save').click();await expect(page.locator('#c_err')).toContainText('1 ảnh chưa tải lên được');expect(await page.evaluate(()=>LUU.length)).toBe(0);

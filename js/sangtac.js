@@ -1165,7 +1165,12 @@ ${wasTxt ? '<p class="mu stcen">Chương này viết trước khi có khung so�
       if (e.key === "Enter" && !e.shiftKey) { const bl = blockAt(); if (bl && /^(H2|H3|H4|BLOCKQUOTE)$/.test(bl.tagName)) { const s = getSelection(), r = document.createRange(); r.selectNodeContents(bl); r.setStart(s.anchorNode, s.anchorOffset); if (!r.toString().length) { e.preventDefault(); const p = document.createElement("p"); p.innerHTML = "<br>"; bl.after(p); const r2 = document.createRange(); r2.setStart(p, 0); s.removeAllRanges(); s.addRange(r2); changed() } } }
     });
     ["keyup", "mouseup", "input"].forEach(ev => ed.addEventListener(ev, save));
-    ed.addEventListener("input", () => { norm(); changed(); if (!ed.firstElementChild) ed.innerHTML = "<p><br></p>" });
+    // Xóa hết bài rồi gõ lại: Firefox để chữ nằm trần trong khung, không có đoạn. Gói chữ vào <p>, không được xóa chữ vừa gõ
+    const lone = e => { if (e.isComposing || [...ed.children].some(x => /^(P|H\d|DIV|BLOCKQUOTE|UL|OL|FIGURE|HR|TABLE|PRE)$/.test(x.tagName))) return;
+      if (!ed.textContent) { if (!ed.firstElementChild) ed.innerHTML = "<p><br></p>"; return }
+      const s = getSelection(), n = s.anchorNode, k = s.anchorOffset; try { document.execCommand("formatBlock", false, "<p>") } catch (x) {}
+      if (!ed.querySelector(":scope > p")) { const p = document.createElement("p"); p.append(...ed.childNodes); ed.append(p); if (n && n !== ed && ed.contains(n)) s.collapse(n, k); else { s.selectAllChildren(p); s.collapseToEnd() } } };
+    ed.addEventListener("input", e => { norm(); lone(e); changed() });
     // Chép ảnh từ trang web, Discord: bộ nhớ tạm có tệp ảnh kèm một đoạn HTML chỉ gồm thẻ <img>, dùng tệp ảnh. HTML có chữ (Word, Excel gửi kèm ảnh chụp vùng chọn) thì giữ chữ.
     const clip = cd => { const F = [...(cd.files || [])]; return (F.length ? F : [...(cd.items || [])].filter(x => x.kind === "file").map(x => x.getAsFile()).filter(Boolean)).filter(IMGOK) };
     const look = h => { const d = new DOMParser().parseFromString(h, "text/html"); d.querySelectorAll("style,script,title").forEach(x => x.remove()); return { t: d.body.textContent.trim(), n: d.images.length, bad: [...d.images].filter(x => !/^(https:|data:image\/)/i.test(x.getAttribute("src") || "")).length } };
