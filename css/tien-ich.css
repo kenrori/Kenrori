@@ -1,0 +1,94 @@
+/* Kenrori: trang Tiện ích (js/tien-ich.js). Chỉ tải khi mở trang này hoặc khi ô tìm kiếm ra tiện ích */
+.tibar{display:flex;flex-direction:column;gap:10px;margin:4px 0 18px}
+.tis{display:flex;align-items:center;gap:8px;max-width:440px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--s1)}
+.tis:focus-within{border-color:var(--ac)}.tis .i{width:18px;height:18px;color:var(--mu);flex:none}
+.tis input{flex:1;min-width:0;border:0;background:none;color:var(--tx);font:inherit;padding:10px 0;outline:none}
+.tich{display:flex;flex-wrap:wrap;gap:6px}
+.tipl{display:flex;flex-wrap:wrap;gap:5px;margin:0}.tipl span{font-size:.76rem;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);color:var(--mu)}
+.tiw{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ac) 7%,transparent);border-left:3px solid var(--ac);font-size:.92rem;line-height:1.55}
+.md>*{margin:0}.md>*+*{margin-top:.6em}.md ol,.md ul{padding-left:1.4em}.md li+li{margin-top:.35em}.md li::marker{color:var(--ac);font-weight:700}
+.tiw.md p{display:inline}.tiw.md p+p{display:block}
+.ti-tabs{display:flex;gap:24px;border-bottom:1px solid var(--bd);margin:0 0 20px}
+.ti-tabs a{display:flex;align-items:center;gap:8px;color:var(--mu);font-weight:700;padding:12px 2px;border-bottom:3px solid transparent;text-decoration:none}
+.ti-tabs [aria-current],.ti-tabs a:hover{color:var(--ac);border-color:currentColor}
+.ti-tabs small,.ti-group h3 small{background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:2px 8px;font-size:.8rem}
+.ti-group{margin:24px 0 32px}
+.ti-group h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.22rem}
+.ti-group h3:before{content:"";width:4px;height:1em;background:var(--ac);border-radius:4px}
+.ti-group h3 small,.ti-name small,.ti-extra{color:var(--mu)}
+.ti-group .tig{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.ti-site{position:relative;overflow-wrap:anywhere}
+.ti-site:hover,.ti-site:focus-within{border-color:var(--ac)}
+.ti-visit{display:flex;gap:12px;align-items:center;color:var(--tx);text-decoration:none}
+.ti-visit .tiic{width:42px;height:42px;font-size:1.25rem}
+.ti-name{flex:1;min-width:0}.ti-name strong,.ti-name small{display:block}
+.ti-visit>span:last-child{color:var(--ac);font-size:1.3rem}
+.ti-extra{display:flex;gap:10px;flex-wrap:wrap;font-size:.9rem}
+.ti-extra:not(:has(*)){display:none}
+.md a{color:var(--ac);word-break:break-word}
+.md code{padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--tx) 10%,transparent);font-size:.9em}
+.ti-group:is([data-layout=list],[data-layout=compact]) .tig{grid-template-columns:1fr;gap:6px}
+.ti-group:is([data-layout=list],[data-layout=compact]) .ti-site{display:grid;grid-template-columns:minmax(170px,1fr) 2fr;align-items:center;padding:10px 14px}
+.ti-group[data-layout=compact] .ti-site{display:flex;align-items:stretch}
+.ti-group[data-layout=compact] .ti-site .tiic{width:30px;height:30px}
+.ti-group[data-layout=compact] .ti-site :is(.tid,.timore,.tiw,.tipl){display:none}
+.ti-group[data-layout=compact] .ti-name{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+@media(max-width:640px){.ti-group[data-layout=list] .ti-site{grid-template-columns:1fr}}
+@media(max-width:520px){.ti-tabs{gap:16px}.ti-tabs a{flex:1;justify-content:center}.ti-group{margin:18px 0}}
+/* ----- Thẻ ----- */
+.tig{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+#tig>.tig,#tisr{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+#tisr{align-items:start}#tisr .empty{grid-column:1/-1}
+.ti{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:var(--s1);border:1px solid var(--bd);min-width:0}
+.ti[hidden]{display:none}
+.ti h3{margin:0;font-size:1.12rem;line-height:1.3;overflow-wrap:anywhere}
+.tim{margin:2px 0 0;color:var(--mu);font-size:.86rem;line-height:1.45}
+.tih{display:flex;gap:12px;align-items:center}.tin{min-width:0}
+.tiic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,hsl(var(--h) 70% 58%),hsl(calc(var(--h) + 40) 60% 40%));color:#fff;font-weight:800;font-size:1.4rem}
+.tiic img{width:100%;height:100%;object-fit:cover}
+.tid{margin:0;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.tid.open{display:block;-webkit-line-clamp:unset}
+.timore{align-self:flex-start;margin-top:-6px;font-size:.88rem}
+.tiv{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0;color:var(--mu);font-size:.82rem}
+.ti .acts{display:flex;flex-wrap:wrap;gap:8px}
+.ti .acts .btn{min-height:42px;padding:9px 16px;border-radius:9px;text-align:center}
+.ti .acts .btn:not(.pri){background:var(--s2)}.ti .acts .btn:not(.pri):hover{background:color-mix(in srgb,var(--ac) 22%,var(--s2))}
+.tinq{margin:0;font-size:.88rem;color:var(--mu)}.tinq a{color:var(--tx);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ac)}
+/* Thẻ công cụ gồm ba phần: tia (tên, câu mở đầu), tie (việc làm được, phím tắt, định dạng), tif (nút bấm, luôn nằm đáy thẻ) */
+#tig>.tig .ti,#tisr .ti:not(.ti-site){padding:20px;gap:16px}
+.tia,.tie,.tif{display:flex;flex-direction:column;gap:12px;min-width:0}.tif{margin-top:auto}.tif:empty{display:none}
+.tiig{background:color-mix(in srgb,var(--ac) 15%,var(--s2));color:var(--ac)}.tiig .i{width:26px;height:26px}
+.til{list-style:none;margin:0;padding:0;display:grid;gap:8px}.til li{display:flex;gap:10px;margin:0;line-height:1.5}.til .i{flex:none;width:18px;height:18px;margin-top:.18em;color:var(--on);stroke-width:2.6}
+.tip{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:baseline;margin:0}.tip>div{display:contents}.tip dt{color:var(--mu);font-size:.86rem;white-space:nowrap}.tip dd{margin:0;line-height:1.5}
+.ti kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--s2);border:1px solid var(--bd);border-bottom-width:2px;color:var(--tx);font:600 .86rem/1.45 var(--fb);margin:0 3px}.ti dt kbd:first-child{margin-left:0}
+.tit{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;align-items:baseline}.tit b{font-weight:400;font-size:.9rem;color:var(--mu)}.tit ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}.tit li{margin:0;padding:3px 10px;border-radius:7px;background:var(--s2);font-size:.9rem;line-height:1.5}
+.tiimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+/* ----- Hộp hướng dẫn ----- */
+.tidlg{width:min(620px,calc(100vw - 32px));max-height:min(84vh,780px);padding:0;border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);box-shadow:0 20px 60px #0008;overflow:hidden}
+.tidlg[open]{display:flex;flex-direction:column;animation:thIn .22s cubic-bezier(.2,.8,.2,1)}.tidlg::backdrop{background:#0009}
+@keyframes thIn{from{opacity:0;transform:translateY(14px)}}
+.thh{display:flex;align-items:center;gap:14px;padding:16px 18px 14px 22px}.thh>div{flex:1;min-width:0}.thh .tiic{width:44px;height:44px;border-radius:12px;font-size:1.2rem}
+.thh h2{margin:0;font-size:1.16rem;line-height:1.3;outline:none;overflow-wrap:anywhere}.thh p{margin:2px 0 0;color:var(--mu);font-size:.88rem}
+.thx{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--mu);cursor:pointer}.thx:hover{background:var(--s1);color:var(--tx)}
+.thp{height:4px;background:var(--s2);flex:none}.thp i{display:block;height:100%;width:0;background:var(--ac);transition:width .35s cubic-bezier(.2,.8,.2,1),background .3s}.all .thp i{background:var(--on)}
+.thb{padding:20px 22px;overflow:auto;overscroll-behavior:contain;line-height:1.65;flex:1 1 auto}
+.thb .ths{list-style:none;margin:0;padding:0}
+.thb .thi{position:relative;display:flex;gap:14px;margin:0;padding-bottom:22px}.thb .thi:last-child{padding-bottom:4px}
+.thi:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--bd);transition:background .3s}.thi.done:not(:last-child)::before{background:var(--on)}
+.thn{flex:none;position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mu);cursor:pointer}
+.thn::before{content:"";position:absolute;inset:5px;border-radius:50%;border:2px solid var(--bd);background:var(--bg);transition:background .2s,border-color .2s,transform .2s}
+.thn>*{position:relative}.thn b{font-weight:700;font-size:.95rem}.thn .i{position:absolute;width:20px;height:20px;stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .25s;color:var(--bg)}
+.thn:hover::before{border-color:var(--ac)}.thn:focus-visible{outline:2px solid var(--ac);outline-offset:-1px;border-radius:50%}
+.now .thn{color:var(--aci)}.now .thn::before{background:var(--ac);border-color:var(--ac)}
+.done .thn b{opacity:0}.done .thn::before{background:var(--on);border-color:var(--on)}.done .thn .i{stroke-dashoffset:0}
+.thc{flex:1;min-width:0;padding-top:9px;overflow-wrap:anywhere;transition:opacity .2s}.done .thc{opacity:.62}.done .thc:is(:hover,:focus-within){opacity:1}
+.thc h3{margin:0;font-size:1.02rem;line-height:1.5;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.thc h3 small{font-weight:400;font-size:.84rem;color:var(--mu)}
+.thc>*+*{margin:8px 0 0}.thc p{margin-bottom:0}.thc ul{padding-left:1.2em}
+.tha{display:flex;flex-wrap:wrap;gap:8px}.thb .tha .btn{min-height:42px;border-radius:9px;color:var(--tx);background:var(--s2);word-break:normal}.thb .now .tha .btn{background:var(--ac);color:var(--aci)}.thb .tha .btn:hover{background:var(--ach);color:var(--aci)}.tha .i{width:16px;height:16px}
+.thk{padding:9px 13px;border-radius:10px;background:color-mix(in srgb,var(--on) 12%,transparent);font-size:.94rem}.thk b{color:color-mix(in srgb,var(--on) 80%,var(--tx))}
+.the{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding-left:11px;font-weight:700}.the .i{width:22px;height:22px;color:var(--ac)}.all .the .i{color:var(--on)}
+.thf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:8px 22px;border-top:1px solid var(--bd);color:var(--mu);font-size:.9rem}.thf .lnk{padding:8px 0}.all .thf span{color:var(--on);font-weight:700}
+@media(max-width:640px){
+  .tidlg{width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border-width:1px 0 0;border-radius:20px 20px 0 0}@keyframes thIn{from{transform:translateY(40px);opacity:.4}}
+  .thh{padding:14px 10px 12px 18px}.thb{padding:18px 18px 18px 14px}.thf{padding:8px 18px calc(8px + env(safe-area-inset-bottom))}
+  #tig>.tig{gap:12px}#tig>.tig .ti{padding:18px 16px}
+}
