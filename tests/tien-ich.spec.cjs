@@ -46,6 +46,11 @@ test('Hướng dẫn đổi số bước thì không giữ dấu cũ; hướng d
  await page.locator('.ti').first().getByRole('button',{name:'Hướng dẫn'}).click();const g=page.locator('#tidlg');await expect(g.locator('.thi')).toHaveCount(3);await expect(g.locator('[aria-pressed=true]')).toHaveCount(0);await page.keyboard.press('Escape');
  await page.locator('.ti[data-o="0"]').getByRole('button',{name:'Hướng dẫn'}).click();await expect(g).toContainText('Mở lên là dùng được.');await expect(g.locator('.thi,.thf,.thp')).toHaveCount(0);
 });
+test('Tổng thời gian chỉ hiện khi bước nào cũng có ghi phút',async({page})=>{
+ await open(page);const dau=page.locator('#tidlg .thh p'),mo=async h=>{await page.evaluate(h=>{document.querySelector('#tidlg')?.close();DATA.projects[0].howto=h;KTI.how(0)},h)};
+ await mo('1. Tải về máy: 2 phút.\n2. Cài đặt vào máy: 1-3 phút.');await expect(dau).toHaveText('Hướng dẫn 2 bước, khoảng 5 phút');
+ await mo('1. Tải về máy: 2 phút.\n2. Đợi tải cho xong');await expect(dau).toHaveText('Hướng dẫn 2 bước');
+});
 test('Tìm, lọc, tab Website và Xem thêm vẫn chạy như trước',async({page})=>{
  await open(page);await page.fill('#tiq','EPUB');await expect(page.locator('.ti:visible')).toHaveCount(1);await page.fill('#tiq','khong co gi');await expect(page.locator('#ti0')).toBeVisible();await page.fill('#tiq','');
  await page.click('#tibar .fpc[data-to]');await expect(page.locator('.ti:visible')).toHaveCount(2);await page.click('#tibar .fpc[data-tc="Phần mềm"]');await expect(page.locator('.ti:visible')).toHaveCount(1);
