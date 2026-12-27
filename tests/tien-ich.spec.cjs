@@ -15,16 +15,18 @@ const open=async(page,hash='#tien-ich',{w=1280,h=900,init}={})=>{const d=structu
 const tran=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 
 test('Giới thiệu: câu mở đầu, việc làm được, phím tắt, định dạng tách riêng; nút nói rõ bấm vào sẽ được gì',async({page})=>{
- await open(page);const G=page.locator('.ti-group');await expect(G).toHaveCount(2);await expect(G.nth(0).locator('h3')).toContainText('Kenrori làm');await expect(G.nth(1).locator('h3')).toContainText('Phần mềm và công cụ khác');await expect(page.locator('.ti')).toHaveCount(3);
- const a=G.nth(0).locator('.ti').nth(0),b=G.nth(0).locator('.ti').nth(1),c=G.nth(1).locator('.ti');
+ await open(page);await expect(page.locator('.ti')).toHaveCount(3);
+ // tất cả chung một lưới, không chia nhóm, thứ tự như trong trang quản trị
+ await expect(page.locator('#tig > .tig > .ti h3')).toHaveText(['Copy Thử','Tải Sách <b>Thử</b>','Phần Mềm Ngoài']);await expect(page.locator('.ti-group')).toHaveCount(0);
+ const a=page.locator('.ti').nth(0),b=page.locator('.ti').nth(1),c=page.locator('.ti').nth(2);await expect(a.locator('.tim')).toHaveText('Userscript, Kenrori làm, chạy trên Windows');await expect(c.locator('.tim')).not.toContainText('Kenrori làm');
  // viết mỗi ý một dòng
- await expect(b.locator('.tid')).toHaveText('Tải light novel về <i>file</i> sách.');await expect(b.locator('.til li')).toHaveText(['Bật được cho trang bất kỳ']);await expect(b.locator('.tik-k dt')).toHaveText(['Alt+Shift+C']);await expect(b.locator('.tik-k kbd')).toHaveText(['Alt','Shift','C']);await expect(b.locator('.tik-k dd')).toHaveText(['Copy cả chương']);
+ await expect(b.locator('.tid')).toHaveText('Tải light novel về <i>file</i> sách.');await expect(b.locator('.til li')).toHaveText(['Bật được cho trang bất kỳ']);await expect(b.locator('.tip dt')).toHaveText(['Alt+Shift+C']);await expect(b.locator('.tip kbd')).toHaveText(['Alt','Shift','C']);await expect(b.locator('.tip dd')).toHaveText(['Copy cả chương']);
  await expect(b.locator('.tit b')).toHaveText('Xuất ra');await expect(b.locator('.tit li')).toHaveText(['EPUB','Word','PDF']);
  // viết liền một khối vẫn tách được
  await expect(a.locator('.tid')).toContainText('Bỏ chặn bôi đen');await expect(a.locator('.tid')).not.toContainText('Lọc chữ rác');await expect(a.locator('.til li').first()).toHaveText('Lọc chữ rác ẩn');
  await expect(a.locator('.acts a')).toHaveText(['Cài từ Greasy Fork']);await expect(a.locator('.tinq')).toHaveText('Cần cài trước: Tampermonkey');await expect(c.locator('.acts a')).toHaveText(['Trang chủ']);
  // chữ của người quản trị luôn là chữ, link lạ bị bỏ, phím tắt trong link không làm hỏng link
- await expect(b.locator('h4')).toHaveText('Tải Sách <b>Thử</b>');await expect(b.locator('.acts a')).toHaveCount(1);await expect(page.locator('a[href^="javascript"]')).toHaveCount(0);
+ await expect(b.locator('h3')).toHaveText('Tải Sách <b>Thử</b>');await expect(b.locator('.acts a')).toHaveCount(1);await expect(page.locator('a[href^="javascript"]')).toHaveCount(0);
  await expect(a.locator('.tid kbd').first()).toHaveText('Ctrl+C');await expect(a.locator('.til a')).toHaveAttribute('href','https://vi-du.org/?q=Ctrl+C');expect(page.errs).toEqual([]);
 });
 test('Hướng dẫn: đánh dấu từng bước, nhớ khi mở lại, làm lại từ đầu',async({page})=>{
@@ -42,16 +44,16 @@ test('Hướng dẫn: đánh dấu từng bước, nhớ khi mở lại, làm l�
 test('Hướng dẫn đổi số bước thì không giữ dấu cũ; hướng dẫn không có bước vẫn đọc được',async({page})=>{
  await open(page,'#tien-ich',{init:()=>localStorage.setItem('tih:Copy Thử','{"n":9,"d":[0,1]}')});
  await page.locator('.ti').first().getByRole('button',{name:'Hướng dẫn'}).click();const g=page.locator('#tidlg');await expect(g.locator('.thi')).toHaveCount(3);await expect(g.locator('[aria-pressed=true]')).toHaveCount(0);await page.keyboard.press('Escape');
- await page.locator('.tix').getByRole('button',{name:'Hướng dẫn'}).click();await expect(g).toContainText('Mở lên là dùng được.');await expect(g.locator('.thi,.thf,.thp')).toHaveCount(0);
+ await page.locator('.ti[data-o="0"]').getByRole('button',{name:'Hướng dẫn'}).click();await expect(g).toContainText('Mở lên là dùng được.');await expect(g.locator('.thi,.thf,.thp')).toHaveCount(0);
 });
 test('Tìm, lọc, tab Website và Xem thêm vẫn chạy như trước',async({page})=>{
- await open(page);await page.fill('#tiq','EPUB');await expect(page.locator('.ti:visible')).toHaveCount(1);await expect(page.locator('.ti-group:visible')).toHaveCount(1);await page.fill('#tiq','khong co gi');await expect(page.locator('#ti0')).toBeVisible();await page.fill('#tiq','');
+ await open(page);await page.fill('#tiq','EPUB');await expect(page.locator('.ti:visible')).toHaveCount(1);await page.fill('#tiq','khong co gi');await expect(page.locator('#ti0')).toBeVisible();await page.fill('#tiq','');
  await page.click('#tibar .fpc[data-to]');await expect(page.locator('.ti:visible')).toHaveCount(2);await page.click('#tibar .fpc[data-tc="Phần mềm"]');await expect(page.locator('.ti:visible')).toHaveCount(1);
- const m=page.locator('.tix .timore');await expect(m).toBeVisible();await m.click();await expect(m).toHaveText('Thu gọn');await expect(page.locator('.tix .tid')).toHaveClass(/open/);
+ const m=page.locator('.ti[data-o="0"] .timore');await expect(m).toBeVisible();await m.click();await expect(m).toHaveText('Thu gọn');await expect(page.locator('.ti[data-o="0"] .tid')).toHaveClass(/open/);
  await page.click('.ti-tabs a[href="#tien-ich/website"]');await expect(page.locator('.ti-site')).toHaveCount(1);await expect(page.locator('.ti-visit')).toHaveAttribute('href','https://vndb.org');
 });
 test('Ô tìm kiếm chung ra tiện ích dù chưa mở trang Tiện ích lần nào',async({page})=>{
- await open(page,'#about');await page.click('#q');await page.keyboard.type('copy thử');await expect(page.locator('#tisr .tik')).toHaveCount(1);await page.locator('#tisr').getByRole('button',{name:'Hướng dẫn'}).click();await expect(page.locator('#tidlg .thi')).toHaveCount(3);expect(page.errs).toEqual([]);
+ await open(page,'#about');await page.click('#q');await page.keyboard.type('copy thử');await expect(page.locator('#tisr .ti')).toHaveCount(1);await page.locator('#tisr').getByRole('button',{name:'Hướng dẫn'}).click();await expect(page.locator('#tidlg .thi')).toHaveCount(3);expect(page.errs).toEqual([]);
 });
 test('Mở trang Tiện ích chỉ tính một lượt xem',async({page})=>{
  await open(page,'#tien-ich',{init:()=>{window.LUOT=[];window.goatcounter={count:x=>LUOT.push(x.path)}}});await page.waitForTimeout(400);

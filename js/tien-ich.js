@@ -114,15 +114,15 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
   function card(d) {
     if (web(d) && okLinks(d).length) return siteCard(d);
     const o = own(d), P = d.plat || [], A = okLinks(d), need = A.length > 1 ? A.filter(isMonkey) : [], go = A.filter(l => !need.includes(l)), n = DATA.projects.indexOf(d), D = intro(d.desc);
-    const info = [cat(d), (d.price || "").toLowerCase()].filter(Boolean).join(", ") + (P.length ? `, chạy trên ${P.join(", ")}` : "");
-    const head = `<div class="tih">${tile(d)}<div class="tin"><h4>${esc(d.title)}</h4><p class="tim">${esc(info)}</p></div></div>${more(D.lead ? `<p>${inl(D.lead)}</p>${D.rest.length ? `<p>${inl(D.rest.join(" "))}</p>` : ""}` : "", d.why)}`;
+    const info = [cat(d), o ? "Kenrori làm" : "", (d.price || "").toLowerCase()].filter(Boolean).join(", ") + (P.length ? `, chạy trên ${P.join(", ")}` : "");
+    const head = `<div class="tih">${tile(d)}<div class="tin"><h3>${esc(d.title)}</h3><p class="tim">${esc(info)}</p></div></div>${more(D.lead ? `<p>${inl(D.lead)}</p>${D.rest.length ? `<p>${inl(D.rest.join(" "))}</p>` : ""}` : "", d.why)}`;
     const det = (D.list.length ? `<ul class="til">${D.list.map(x => `<li>${ic(I.check)}<span class="md">${inl(x)}</span></li>`).join("")}</ul>` : "")
-      + (D.keys.length ? `<dl class="tik-k">${D.keys.map(x => `<div><dt>${x.k.split("+").map(k => `<kbd>${esc(k)}</kbd>`).join("+")}</dt><dd>${inl(x.t)}</dd></div>`).join("")}</dl>` : "")
+      + (D.keys.length ? `<dl class="tip">${D.keys.map(x => `<div><dt>${x.k.split("+").map(k => `<kbd>${esc(k)}</kbd>`).join("+")}</dt><dd>${inl(x.t)}</dd></div>`).join("")}</dl>` : "")
       + D.tags.map(g => `<div class="tit"><b>${esc(g.h)}</b><ul>${g.t.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
     const foot = (go.length || d.howto ? `<div class="acts">${go.map((l, j) => `<a class="btn${j ? "" : " pri"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(label(l))}</a>`).join("")}${d.howto ? `<button type="button" class="btn tihow" onclick="KTI.how(${n})">Hướng dẫn</button>` : ""}</div>` : "")
       + (need.length ? `<p class="tinq">Cần cài trước: ${need.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(", ")}</p>` : "")
       + (o && (d.status || d.version || d.date) ? `<p class="tiv">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.version ? `<span>Bản ${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</p>` : "");
-    return `<article class="ti ${o ? "tik" : "tix"}${det ? "" : " tio"}" data-c="${esc(cat(d))}" data-o="${o ? 1 : 0}" data-q="${esc([d.title, cat(d), d.desc, d.why, ...P].join(" ").toLowerCase())}">${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<div class="tia">${head}</div>${det ? `<div class="tie">${det}</div>` : ""}<div class="tif">${foot}</div></article>`;
+    return `<article class="ti" data-c="${esc(cat(d))}" data-o="${o ? 1 : 0}" data-q="${esc([d.title, cat(d), d.desc, d.why, ...P].join(" ").toLowerCase())}">${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<div class="tia">${head}</div>${det ? `<div class="tie">${det}</div>` : ""}<div class="tif">${foot}</div></article>`;
   }
   function siteCard(d) {
     const A = okLinks(d), h = host(A[0].url);
@@ -136,11 +136,11 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
   function page() {
     const w = routeHash().split("/")[1] === "website", S = DATA.projects.filter(web), T = DATA.projects.filter(d => !web(d)), list = w ? S : T, C = new Map(); for (const d of list) C.set(cat(d), [...(C.get(cat(d)) || []), d]);
     const mine = list.filter(own), rest = list.filter(d => !own(d)), lay = DATA.projectGroups || [], tab = (h, t, n, on) => `<a href="#tien-ich${h}" ${on ? 'aria-current="page"' : ""}>${t} <small>${n}</small></a>`;
-    const grp = (t, L, x = "") => `<section class="ti-group"${x}><h3>${esc(t)} <small>${L.length}</small></h3><div class="tig">${L.map(card).join("")}</div></section>`;
+    const grp = (t, L, x) => `<section class="ti-group"${x}><h3>${esc(t)} <small>${L.length}</small></h3><div class="tig">${L.map(card).join("")}</div></section>`;
     return sec("Tiện ích", null, `<nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", "Công cụ", T.length, !w)}${tab("/website", "Website", S.length, w)}</nav>
   <div class="tibar" id="tibar"><label class="tis">${ic(I.search)}<input id="tiq" type="search" aria-label="Tìm tiện ích" placeholder="${w ? "Tìm website, tên miền hoặc chủ đề" : "Tìm theo tên hoặc công dụng"}"></label>
   <div class="tich" role="group" aria-label="Lọc theo loại"><button type="button" class="fpc on" aria-pressed="true" data-tc="">Tất cả <span>${list.length}</span></button>${[...C].map(([c, L]) => `<button type="button" class="fpc" aria-pressed="false" data-tc="${esc(c)}">${esc(c)} <span>${L.length}</span></button>`).join("")}${mine.length && rest.length ? `<button type="button" class="fpc" aria-pressed="false" data-to="1">Kenrori làm <span>${mine.length}</span></button>` : ""}</div></div>
-  <div id="tig" class="ti-groups">${w ? [...C].map(([c, L]) => grp(c, L, ` data-layout="${esc(lay.find(g => g.name === c)?.layout || "card")}"`)).join("") : (mine.length ? grp("Kenrori làm", mine, ' data-own="1"') : "") + (rest.length ? grp(mine.length ? "Phần mềm và công cụ khác" : "Công cụ", rest) : "")}</div>
+  <div id="tig" class="ti-groups">${w ? [...C].map(([c, L]) => grp(c, L, ` data-layout="${esc(lay.find(g => g.name === c)?.layout || "card")}"`)).join("") : `<div class="tig">${T.map(card).join("")}</div>`}</div>
   <p class="empty" id="ti0" role="status" ${list.length ? "hidden" : ""}>${list.length ? "Không có kết quả phù hợp. Thử đổi từ khóa hoặc chọn Tất cả." : "Chưa có mục nào trong nhóm này."}</p>`);
   }
   const clamp = () => document.querySelectorAll(".ti .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = !el.classList.contains("open") && el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } }); // mô tả dài: thu gọn, có nút Xem thêm
