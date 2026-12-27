@@ -45,6 +45,7 @@ for(const immediate of [true,false]) test("3.1 · hồ sơ đi vào yêu cầu d
  for(const path of ["js/story.js","js/translation-quality.js","js/translator.js","js/dich.js"])await page.addScriptTag({path});
  await page.evaluate(immediate=>{
    localStorage.setItem("kd_prov",JSON.stringify({type:"gemini",key:"mock",model:"gemini-3.5-flash-lite"}));
+   localStorage.setItem("kd_set",'{"rev":false}');
    window.prompts=[];
    window.fetch=async(url,init)=>{
      const body=JSON.parse(init.body);

@@ -1655,7 +1655,7 @@ NGUYÊN TẮC
 7. Giữ nguyên mức độ mơ hồ. Không thêm chú thích hay suy diễn chi tiết. Dòng có dạng [img:...] là ảnh minh họa: chép lại y nguyên thành một đoạn riêng, không dịch.
 ${TRL[src] ? "8. " + TRL[src] + "\n" : ""}${(/Nhật/.test(src)||q.jp()) ? "9. Hậu tố gọi tên tiếng Nhật: " + (TRH[$("#t_hon").value] || TRH.keep3) + ".\n" : ""}
 THỂ LOẠI VÀ VĂN PHONG: ${g[1]}${st ? "\nYÊU CẦU THÊM VỀ VĂN PHONG: " + st : ""}
-${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}${nt ? "\nGHI CHÚ CỦA NGƯỜI DỊCH CHO BỘ NÀY, BẮT BUỘC THEO:\n" + nt + "\n" : ""}${br ? "\nPHÂN TÍCH CHƯƠNG NÀY (nhân vật và xưng hô đã chốt, dùng thống nhất cho mọi phần):\n" + br + "\n" : ""}
+${window.KDICH?.exOf?.(src) || ""}${gl.length ? "\nBẢNG TÊN RIÊNG, BẮT BUỘC DÙNG ĐÚNG:\n" + gl.map(([x, y]) => x + " = " + y).join("\n") + "\n" : ""}${nt ? "\nGHI CHÚ CỦA NGƯỜI DỊCH CHO BỘ NÀY, BẮT BUỘC THEO:\n" + nt + "\n" : ""}${br ? "\nPHÂN TÍCH CHƯƠNG NÀY (nhân vật và xưng hô đã chốt, dùng thống nhất cho mọi phần):\n" + br + "\n" : ""}
 Chỉ trả về bản dịch. Không giải thích, không ghi chú, không tự thêm tiêu đề mới, không lặp lại bản gốc, không bọc trong dấu \`\`\`.`;
 }
 const trTail = t => trParas(t).slice(-8).join("\n").slice(-1500); // đuôi bản dịch phần trước, gửi kèm phần sau để giữ xưng hô
