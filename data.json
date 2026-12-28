@@ -18741,24 +18741,6 @@
    "img": "images/projects/vndb-the-visual-novel-database-anh-my7ojqjm.webp"
   },
   {
-   "title": "Debian",
-   "kind": "website",
-   "cat": "Torrent",
-   "desc": "Chọn bộ cài Debian theo kiến trúc máy và tải bằng BitTorrent.",
-   "own": false,
-   "links": [
-    {
-     "label": "Mở website",
-     "url": "https://www.debian.org/CD/torrent-cd/"
-    }
-   ],
-   "tags": [
-    "Linux"
-   ],
-   "lang": "Nhiều thứ tiếng",
-   "img": "img/bia/chip.webp"
-  },
-  {
    "title": "Copy Mọi Web – Bỏ chặn copy",
    "icon": "images/projects/copy-moi-web.svg",
    "kind": "tool",
@@ -19307,7 +19289,7 @@
   },
   "notices": []
  },
- "rev": 1798486726401,
+ "rev": 1798486740336,
  "projectGroups": [
   {
    "name": "Torrent",
