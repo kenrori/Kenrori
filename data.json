@@ -19207,14 +19207,16 @@
      "url": "https://sukebei.nyaa.si/"
     }
    ],
-   "desc": "Nhánh nội dung người lớn của Nyaa.",
+   "desc": "Sukebei Nyaa là website thuộc hệ sinh thái Nyaa, tập trung vào việc lập chỉ mục torrent chứa nội dung dành cho người trưởng thành. Website hỗ trợ tìm kiếm, phân loại và tra cứu thông tin torrent.",
    "tags": [
     "Anime",
-    "Manga"
+    "Manga",
+    "Game"
    ],
    "adult": true,
    "lang": "Tiếng Anh",
-   "img": "img/bia/tuoi-18.webp"
+   "img": "images/projects/sukebei-anh-my7t35kv.webp",
+   "icon": "images/projects/sukebei-icon-my7t35kz.jpg"
   },
   {
    "title": "1337xx",
@@ -19825,7 +19827,7 @@
   },
   "notices": []
  },
- "rev": 1798493997826,
+ "rev": 1798494329329,
  "projectGroups": [
   {
    "name": "Torrent",
