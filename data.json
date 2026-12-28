@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "WikiDich",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Tiểu thuyết Trung",
+    "Web Novel",
+    "Light Novel"
+   ],
+   "desc": "WikiDich là nền tảng đọc và tra cứu truyện convert từ tiếng Trung sang tiếng Việt. Cung cấp nhiều tác phẩm thuộc thể loại tiên hiệp, huyền huyễn, ngôn tình, đô thị, xuyên không và đồng nhân.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://wikicv.org/"
+    }
+   ],
+   "img": "images/projects/wikidich-anh-my7tqyg5.webp",
+   "icon": "https://wikicv.org/static/img/favicon.ico",
+   "lang": "Tiếng Việt",
+   "own": false
+  },
+  {
    "title": "Truyenfull",
    "kind": "website",
    "cat": "Novel",
@@ -19908,7 +19929,7 @@
   },
   "notices": []
  },
- "rev": 1798495322591,
+ "rev": 1798495440629,
  "projectGroups": [
   {
    "name": "Torrent",
