@@ -18605,6 +18605,29 @@
  "videos": [],
  "projects": [
   {
+   "title": "Anime-planet",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Manga",
+    "Anime",
+    "Light Novel",
+    "Manhua",
+    "Manhwa"
+   ],
+   "desc": "Anime-Planet cung cấp cơ sở dữ liệu anime, manga, manhwa, manhua và light novel. Hỗ trợ tìm kiếm theo thể loại, chủ đề, tag, đánh giá và đề xuất tác phẩm tương tự.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.anime-planet.com/"
+    }
+   ],
+   "img": "images/projects/anime-planet-anh-my7qyegu.webp",
+   "icon": "https://www.anime-planet.com/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "AniDB",
    "kind": "website",
    "cat": "Database",
@@ -19459,7 +19482,7 @@
   },
   "notices": []
  },
- "rev": 1798490675682,
+ "rev": 1798490748445,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19484,6 +19507,8 @@
   "Game",
   "Âm Nhạc",
   "Phần Mềm",
-  "Light Novel"
+  "Light Novel",
+  "Manhua",
+  "Manhwa"
  ]
 }
