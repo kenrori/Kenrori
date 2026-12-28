@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "LimeTorrents",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Anime",
+    "Game",
+    "Phần Mềm"
+   ],
+   "desc": "Công cụ tìm kiếm torrent đa thể loại với hệ thống phân loại nội dung.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.limetorrents.fun/"
+    }
+   ],
+   "img": "images/projects/limetorrents-anh-my7qc5m2.webp",
+   "icon": "https://www.limetorrents.fun/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "ACG.RIP",
    "kind": "website",
    "cat": "Torrent",
@@ -19359,7 +19380,7 @@
   },
   "notices": []
  },
- "rev": 1798489636995,
+ "rev": 1798489710598,
  "projectGroups": [
   {
    "name": "Torrent",
