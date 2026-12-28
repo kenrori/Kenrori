@@ -26,10 +26,17 @@
 .twf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:auto -18px 0;padding:10px 18px 11px;border-top:1px solid var(--bd);color:var(--mu);font-size:.88rem}
 .twf>*{display:inline-flex;align-items:center;gap:6px}.twf svg{width:16px;height:16px}.twf a{color:var(--tx);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ac)}
 .twf .twm{margin-left:auto;color:color-mix(in srgb,var(--ac) 72%,var(--tx));font-weight:700}.twm svg{width:15px;height:15px;stroke-width:2.6}
+/* Thẻ có ảnh bìa: logo như ảnh đại diện, nhô lên bìa; tên nằm dưới, thẳng mép trái với logo và mô tả. Kiểu gọn và thẻ ghim nằm ngang thì logo cùng hàng với tên */
+:not(.gon)>.tw:not(.to)>.twa+.twt .twn{flex-wrap:wrap;align-items:flex-start;gap:0}:not(.gon)>.tw:not(.to)>.twa+.twt .twn>div{order:2;flex:1 0 100%}
+:not(.gon)>.tw:not(.to)>.twa+.twt .twi{width:62px;height:62px;margin:-46px 0 10px;border-radius:18px;font-size:22px;box-shadow:0 0 0 4px var(--s1)}:not(.gon)>.tw:not(.to)>.twa+.twt .twi svg{width:34px;height:34px}:not(.gon)>.tw:not(.to)>.twa+.twt .twp{margin:-9px -11px 0 auto}
+@container (max-width:559.98px){
+  .to>.twa+.twt .twn{flex-wrap:wrap;align-items:flex-start;gap:0}.to>.twa+.twt .twn>div{order:2;flex:1 0 100%}
+  .twr .to>.twa+.twt .twi{width:62px;height:62px;margin:-46px 0 10px;border-radius:18px;font-size:22px;box-shadow:0 0 0 4px var(--s1)}.twr .to>.twa+.twt .twi svg{width:34px;height:34px}.tw.to>.twa+.twt .twp{margin:-9px -11px 0 auto}
+}
 /* Kiểu gọn: bỏ ảnh, mô tả ba dòng */
 .gon .twa,.gon .tiw{display:none}.gon .twt{padding-top:18px}.gon .twi{width:42px;height:42px}.gon .tw .tid:not(.open){-webkit-line-clamp:3}
 /* Thẻ ghim đứng đầu: nằm ngang khi đủ chỗ; điện thoại thì vẫn giữ ảnh kể cả ở kiểu gọn */
-.gon .to .twa{display:block}.gon .to .twt{padding-top:14px}.gon .to .twi{width:46px;height:46px}
+.gon .to .twa{display:block}.gon .to .twt{padding-top:14px}
 @container (min-width:560px){
   .twr{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   .twr:not(.gon) .to{grid-column:span 2;flex-direction:row}.twr:not(.gon) .to .twa{flex:0 0 48%;height:auto;min-height:220px;position:relative}.twr:not(.gon) .to .twa img{position:absolute;inset:0}.twr:not(.gon) .to .twt{padding-top:20px}
