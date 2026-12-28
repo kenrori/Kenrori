@@ -4,7 +4,7 @@
 #p-proj :is(input,select,textarea):not([type=checkbox],[type=radio],[type=file]){background:var(--bg);border:1px solid var(--s2);border-radius:11px;padding:11px 14px;font-size:1rem}
 #p-proj :is(input,select,textarea):not([type=checkbox],[type=radio],[type=file]):focus{border-color:var(--ac);outline:1px solid var(--ac)}
 #p-proj textarea{line-height:1.6;min-height:96px}#p-proj :is(#j_how,#ku-editor[data-kind=tool] #j_desc){min-height:190px}#p-proj,#ku-home{scroll-margin-top:12px}#p-proj select{min-height:49px}
-#p-proj .ku-an{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;border:0}
+#p-proj .ku-an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;padding:0;border:0} /* overflow: Safari vẫn tính bề rộng chữ bên trong ô chọn tệp */
 #p-proj button.ku-n1,#p-proj .ku-n2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:0;padding:0 21px;border-radius:11px;font-weight:700;cursor:pointer}
 #p-proj button.ku-n1{background:var(--ac);color:#23002a}#p-proj button.ku-n1:hover{background:color-mix(in srgb,var(--ac) 78%,#fff)}
 #p-proj .ku-n2{background:var(--s2);color:var(--tx)}#p-proj .ku-n2:hover{background:color-mix(in srgb,var(--tx) 16%,var(--s2))}
