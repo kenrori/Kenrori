@@ -45,5 +45,5 @@ test('Nghe truyện: khách chưa đăng nhập dùng giọng trong máy, không
 test('Nghe truyện: Cài đặt có cả hai giọng tự nhiên, máy chủ chưa cài thì tự ẩn đi', async ({ page }) => {
   await open(page); await page.evaluate(() => { location.hash = '#cai-dat/nghe' }); const s = page.locator('#cd_vo'); await expect(s.locator('option[value="web:hoaimy"],option[value="web:namminh"]')).toHaveCount(2);
   await s.selectOption('web:namminh'); await expect(page.locator('#cd-nghe')).toContainText('Đang dùng: NamMinh');
-  await page.evaluate(() => { ST.client = async () => ({ functions: { invoke: async () => ({ data: { error: 'setup' } }) } }) }); await page.locator('#cd_try').click(); await expect(page.locator('#cd_pst')).toContainText('chưa được cài xong');
+  await page.evaluate(() => { ST.client = async () => ({ functions: { invoke: async () => ({ data: { error: 'setup' } }) } }) }); await page.locator('#cd_try').press('Enter'); await expect(page.locator('#cd_pst')).toContainText('chưa được cài xong'); // bấm phím: trang vừa tự cuộn tới mục Nghe, bấm chuột có lúc trượt
 });
