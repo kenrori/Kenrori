@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/thong-bao.css?v=20261226tb2">
 <link rel="stylesheet" href="css/admin-bulk.css?v=20261218web">
 <link rel="stylesheet" href="css/the-web.css?v=20261229nh1">
-<link rel="stylesheet" href="css/admin-projects.css?v=20261229nh1">
+<link rel="stylesheet" href="css/admin-projects.css?v=20261229lg1">
 </head>
 <body>
 <div id="gate"><div class="gc">
@@ -208,11 +208,12 @@
 <div class="ku-dinh"><h4 id="ku-title" tabindex="-1"></h4><div class="ku-duoi"><button type="button" class="ku-n2" id="ku-back">Hủy</button><button class="ku-n1" id="ku-save">Đăng</button></div></div>
 <div class="ku-cols"><div class="ku-cot">
 <div data-chi="website"><label for="ku-url">Link</label><div class="ku-cap"><input type="url" id="ku-url" placeholder="https://" autocomplete="off"><button type="button" class="ku-n2" id="ku-ai">Lấy thông tin</button></div><p id="ku-state" role="status"></p></div>
-<div><span class="ku-l" id="ku-lb">Ảnh bìa</span><label class="ku-tha" id="ku-drop"><input type="file" id="j_img" accept="image/*" class="ku-an"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg><span><b id="ku-dropt">Kéo ảnh vào đây, hoặc dán Ctrl+V</b><small>Bấm để chọn ảnh từ máy</small></span></label>
-<p class="ku-rieng" id="ku-rieng" hidden>Đang dùng ảnh riêng. <button type="button" class="lnk" id="ku-imgx">Bỏ ảnh này</button></p>
-<div data-chi="website"><p class="mu ku-goi">Chưa có ảnh thì lấy một bìa có sẵn:</p><div id="ku-bia" role="group" aria-labelledby="ku-lb"></div></div></div>
+<div class="ku-haianh"><div><span class="ku-l">Logo</span><label class="ku-tha ku-vuong" data-anh="icon"><input id="j_icon" type="file" accept="image/*" class="ku-an" aria-label="Chọn logo"><span id="ku-ic" aria-hidden="true"></span><small>Dán Ctrl+V<br>hoặc bấm chọn</small></label><button type="button" class="lnk" id="ku-icx">Bỏ logo</button></div>
+<div><span class="ku-l" id="ku-lb">Ảnh bìa</span><label class="ku-tha" id="ku-drop" data-anh="img"><input type="file" id="j_img" accept="image/*" class="ku-an"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg><span><b id="ku-dropt">Kéo ảnh vào đây, hoặc dán Ctrl+V</b><small>Bấm để chọn ảnh từ máy</small></span></label>
+<p class="ku-rieng" id="ku-rieng" hidden>Đang dùng ảnh riêng. <button type="button" class="lnk" id="ku-sanglogo">Chuyển thành logo</button><button type="button" class="lnk" id="ku-imgx">Bỏ ảnh này</button></p></div></div>
+<p id="ku-anhb" role="status"></p>
+<div data-chi="website" class="ku-bias"><p class="mu ku-goi">Chưa có ảnh bìa thì lấy một bìa có sẵn:</p><div id="ku-bia" role="group" aria-labelledby="ku-lb"></div></div>
 <div class="ku-doi"><div><label for="j_title">Tên</label><input id="j_title" maxlength="120"></div><div data-chi="website"><label for="j_lang">Ngôn ngữ</label><select id="j_lang"></select></div><div data-chi="tool"><label for="j_price">Giá</label><select id="j_price"><option value="">Không ghi</option><option>Miễn phí</option><option>Có bản miễn phí</option><option>Trả phí</option></select></div></div>
-<div class="ku-logo"><span id="ku-ic" aria-hidden="true"></span><label class="ku-n2"><input id="j_icon" type="file" accept="image/*" class="ku-an">Đổi logo</label><button type="button" class="lnk" id="ku-icx">Bỏ logo</button></div>
 <div><div class="ku-hai"><label for="j_desc">Mô tả ngắn</label><small id="ku-dem"></small></div><textarea id="j_desc"></textarea><p class="mu" data-chi="tool">Dòng đầu: một câu nói nó làm gì. Mỗi dòng sau là một ý. Dòng "Alt+C: ..." thành phím tắt, dòng "Xuất ra: EPUB, PDF" thành nhóm.</p></div>
 <div><span class="ku-l" id="ku-lm">Nhãn chính <small></small></span><div id="ku-main" role="radiogroup" aria-labelledby="ku-lm"></div></div>
 <div data-chi="website"><span class="ku-l" id="ku-ls">Nhãn phụ <small>chọn bao nhiêu cũng được</small></span><div id="ku-sub" role="group" aria-labelledby="ku-ls"></div></div>
@@ -375,7 +376,7 @@
 <script defer src="js/admin-mobile.js?v=20261212mob1"></script>
 <script defer src="js/admin-ui.js?v=20261229ct1"></script>
 <script defer src="js/the-web.js?v=20261229nh1"></script>
-<script defer src="js/admin-projects.js?v=20261229nh1"></script>
+<script defer src="js/admin-projects.js?v=20261229lg1"></script>
 <script src="js/game.js?v=20261209d"></script>
 <script src="js/admin-game.js?v=20261215j1"></script>
 </body>

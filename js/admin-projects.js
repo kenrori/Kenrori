@@ -30,7 +30,7 @@
   const pill = n => `<b class="twk1" style="--k:${clr(n)}">${esc(n)}</b>`;
   function row(d, i) {
     const w = web(d), t = W.ten(d);
-    return `<div class="ku-row${d.hidden ? " an" : ""}" data-index="${i}" draggable="true"><span class="ku-grip" title="Kéo để đổi thứ tự">${GRIP}</span><span class="ku-anh${w ? "" : " vuong"}">${w ? `<img src="${esc(W.bia(seen(d)).src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : W.icon(seen(d))}</span>
+    return `<div class="ku-row${d.hidden ? " an" : ""}" data-index="${i}" draggable="true"><span class="ku-grip" title="Kéo để đổi thứ tự">${GRIP}</span><span class="ku-anh${w ? "" : " vuong"}">${w ? `<img src="${esc(W.bia(seen(d)).src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="ku-lg">${W.icon(seen(d))}</span></span>
 <span class="ku-ten"><strong>${esc(t)}</strong><small>${esc(w ? W.host(W.links(d)[0]?.url) : (d.plat || []).join(", "))}</small></span>
 <span class="ku-nhan">${w ? pill(cat(d)) : `<span>${esc(cat(d))}</span>`}${d.adult ? "<em>18+</em>" : ""}${w ? W.tags(d).map(x => `<span>${esc(x)}</span>`).join("") : d.own ?? !d.cat ? "<span>Kenrori làm</span>" : ""}${d.desc ? "" : "<u>Thiếu mô tả</u>"}${d.hidden ? "<u>Đang ẩn</u>" : ""}</span>
 <span class="ku-nutr"><input type="checkbox" role="switch" data-toggle="${i}" aria-label="Hiện ${esc(t)} trên web"${d.hidden ? "" : " checked"}><button type="button" class="ku-n2" data-sua="${i}" aria-label="Sửa ${esc(t)}">Sửa</button></span></div>`;
@@ -89,7 +89,7 @@
     const gia = $("#j_price"); if (d.price && ![...gia.options].some(o => o.value === d.price)) gia.add(new Option(d.price)); gia.value = $("#ku-gia").value = d.price || "";
     $("#j_why").value = d.why || ""; $("#j_how").value = d.howto || ""; $("#j_pin").checked = !!d.pin; $("#j_adult").checked = !!d.adult; $("#ku-visible").checked = !d.hidden;
     $("#j_own").checked = i == null ? false : d.own ?? !d.cat; $("#j_status").value = d.status || "Đang phát triển"; $("#j_ver").value = d.version || ""; $("#j_date").value = d.date || new Date().toISOString().slice(0, 10);
-    $("#j_img").value = $("#j_icon").value = ""; $("#ku-lb").textContent = w ? "Ảnh bìa" : "Ảnh minh họa"; $("#ku-dropt").textContent = w ? "Kéo ảnh chụp trang vào đây, hoặc dán Ctrl+V" : "Kéo ảnh vào đây, hoặc dán Ctrl+V";
+    $("#j_img").value = $("#j_icon").value = ""; baoAnh(); $("#ku-lb").textContent = w ? "Ảnh bìa" : "Ảnh minh họa"; $("#ku-dropt").textContent = w ? "Kéo ảnh chụp trang vào đây, hoặc dán Ctrl+V" : "Kéo ảnh vào đây, hoặc dán Ctrl+V";
     $("#ku-lm small").textContent = w ? "chọn một, trang nằm trong nhóm này" : "chọn một"; $("#ku-lm").firstChild.textContent = w ? "Nhãn chính " : "Loại ";
     $("#ku-bia").innerHTML = Object.entries(W.BIA).map(([k, [t]]) => `<button type="button" data-bia="${k}" aria-label="Bìa ${esc(t)}"><img src="${W.src(k)}" alt="" loading="lazy"><small>${esc(t)}</small></button>`).join("");
     $("#ku-them summary").textContent = w ? "Thêm nút phụ, giá, hướng dẫn" : "Nút bấm và hướng dẫn"; $("#ku-them").open = !w || L.length > 0 || !!(d.price || d.why || d.howto);
@@ -122,11 +122,20 @@
 
   /* ---------- Ảnh ---------- */
   function anh(file, key) { if (!file || !PICOK(file)) return log("❌ Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc AVIF."); if (file.size > 12e6) return log("❌ Ảnh quá nặng, chọn ảnh dưới 12 MB."); f[key + "F"] = file; f[key] = URL.createObjectURL(file); preview() }
-  const drop = $("#ku-drop"), co = e => [...(e.dataTransfer?.types || [])].includes("Files");
-  editor.addEventListener("dragover", e => { if (co(e)) { e.preventDefault(); drop.classList.toggle("vao", drop.contains(e.target)) } });
-  editor.addEventListener("dragleave", () => drop.classList.remove("vao"));
-  editor.addEventListener("drop", e => { if (!co(e)) return; e.preventDefault(); drop.classList.remove("vao"); anh([...e.dataTransfer.files].find(PICOK), e.target.closest?.(".ku-logo") ? "icon" : "img") });
-  document.addEventListener("paste", e => { if (!f || !form.classList.contains("on") || editor.hidden || e.defaultPrevented) return; const p = clipPics(e.clipboardData); if (!p.length || (e.clipboardData.getData("text/plain") && /^(input|textarea)$/i.test(e.target.tagName))) return; e.preventDefault(); anh(p[0], document.activeElement?.closest?.(".ku-logo") ? "icon" : "img") });
+  // Thả hoặc chọn vào ô nào thì vào ô đó. Dán Ctrl+V: vào ô chuột đang trỏ hoặc đang chọn; không trỏ ô nào thì ảnh vuông là logo, ảnh ngang là bìa
+  const baoAnh = (t = "", nut = "", id = "") => $("#ku-anhb").innerHTML = t ? `${esc(t)}${nut ? ` <button type="button" class="lnk" id="${id}">${esc(nut)}</button>` : ""}` : "";
+  const vuong = async file => { try { const b = await createImageBitmap(file), k = b.width / b.height; b.close?.(); return k > .8 && k < 1.25 } catch (e) { return false } };
+  async function nhan(file, key) {
+    if (!file) return; const g = f; baoAnh(); if (!PICOK(file)) return anh(file, key || "img"); const v = await vuong(file); if (g !== f || !f) return; // khung sửa đã đóng trong lúc đọc ảnh
+    const k = key || (v ? "icon" : "img"); anh(file, k); if (f[k + "F"] !== file) return;
+    if (!key && v) baoAnh("Ảnh vuông nên đã đặt làm logo.", "Dùng làm ảnh bìa", "ku-sangbia"); else if (k === "img" && v && !f.icon) baoAnh("Ảnh này vuông, giống logo hơn là ảnh bìa.", "Chuyển thành logo", "ku-sanglogo2"); else if (k === "icon" && !v) baoAnh("Ảnh này không vuông nên logo sẽ bị cắt hai bên.", "Dùng làm ảnh bìa", "ku-sangbia");
+  }
+  function chuyen(tu, den) { f[den] = f[tu]; f[den + "F"] = f[tu + "F"]; f[tu] = ""; f[tu + "F"] = null; preview(); baoAnh(den === "icon" ? "Đã chuyển thành logo." : "Đã chuyển thành ảnh bìa.") }
+  const co = e => [...(e.dataTransfer?.types || [])].includes("Files"), oAnh = x => x?.closest?.("[data-anh]"), het = () => editor.querySelectorAll(".vao").forEach(x => x.classList.remove("vao"));
+  editor.addEventListener("dragover", e => { if (co(e)) { e.preventDefault(); het(); oAnh(e.target)?.classList.add("vao") } });
+  editor.addEventListener("dragleave", het);
+  editor.addEventListener("drop", e => { if (!co(e)) return; e.preventDefault(); het(); const F = [...e.dataTransfer.files]; nhan(F.find(PICOK) || F[0], oAnh(e.target)?.dataset.anh) });
+  document.addEventListener("paste", e => { if (!f || !form.classList.contains("on") || editor.hidden || e.defaultPrevented) return; const p = clipPics(e.clipboardData); if (!p.length || (e.clipboardData.getData("text/plain") && /^(input|textarea)$/i.test(e.target.tagName))) return; e.preventDefault(); nhan(p[0], (editor.querySelector("[data-anh]:hover") || oAnh(editor.querySelector("[data-anh] :focus-visible")))?.dataset.anh) });
   async function tai(key, name, max) { // nén rồi đưa lên kho, trả về đường dẫn
     const file = f[key + "F"], z = await squeeze(file, max, .84), p = `images/projects/${slugify(name) || "tien-ich"}-${key === "icon" ? "icon" : "anh"}-${rid()}.${z ? z.ext : (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg"}`;
     await put(p, z ? z.b64 : await fileB64(file), "Ảnh tiện ích: " + name); return p;
@@ -153,14 +162,16 @@
     $("#ku-kiem").innerHTML = kiem(d).map(([t, ok]) => `<li class="${ok ? "ok" : ""}">${ok ? "Đã có" : "Thiếu"} ${t.toLowerCase()}</li>`).join("");
   }
   editor.addEventListener("input", e => { if (e.target === url) $("#ku-state").textContent = ""; if (e.target.name === "ku-m") { f.cat = e.target.value; f.tags = f.tags.filter(t => !same(t, f.cat)); vePhu() } if (e.target.id === "j_own") own(); if (!/^ku-(mm|sm)$/.test(e.target.id)) preview() });
-  editor.addEventListener("change", e => { const id = e.target.id; if (id === "j_img" || id === "j_icon") { const x = e.target.files[0]; e.target.value = ""; if (x) anh(x, id.slice(2)) } else if (id === "ku-mm") themChinh(e.target); else if (id === "ku-sm") themPhu(e.target.value); else if (e.target === url && chuan(url.value)) { url.value = chuan(url.value); preview() } });
+  editor.addEventListener("change", e => { const id = e.target.id; if (id === "j_img" || id === "j_icon") { const x = e.target.files[0]; e.target.value = ""; if (x) nhan(x, id.slice(2)) } else if (id === "ku-mm") themChinh(e.target); else if (id === "ku-sm") themPhu(e.target.value); else if (e.target === url && chuan(url.value)) { url.value = chuan(url.value); preview() } });
   editor.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing || e.target.tagName !== "INPUT" || /^(checkbox|file)$/.test(e.target.type)) return; e.preventDefault(); const id = e.target.id; // Enter trong ô nhập không đăng nhầm bài đang viết dở
     if (id === "ku-mm") { themChinh(e.target); $("#ku-main input:checked")?.focus() } else if (id === "ku-sm") { themPhu(e.target.value); $("#ku-sm").focus() } else if (e.target === url) layTin() });
   editor.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; const a = b.dataset, lai = q => $(q)?.focus();
-    if (a.bia) { f.img = W.src(a.bia); f.imgF = null; preview() }
-    else if (b.id === "ku-imgx") { f.img = ""; f.imgF = null; preview(); $("#j_img").focus() }
-    else if (b.id === "ku-icx") { f.icon = ""; f.iconF = null; preview(); $("#j_icon").focus() }
+    if (a.bia) { f.img = W.src(a.bia); f.imgF = null; baoAnh(); preview() }
+    else if (b.id === "ku-sanglogo" || b.id === "ku-sanglogo2") { chuyen("img", "icon"); $("#j_icon").focus() }
+    else if (b.id === "ku-sangbia") { chuyen("icon", "img"); $("#j_img").focus() }
+    else if (b.id === "ku-imgx") { f.img = ""; f.imgF = null; baoAnh(); preview(); $("#j_img").focus() }
+    else if (b.id === "ku-icx") { f.icon = ""; f.iconF = null; baoAnh(); preview(); $("#j_icon").focus() }
     else if (a.tag) { f.tags = f.tags.some(t => same(t, a.tag)) ? f.tags.filter(t => !same(t, a.tag)) : [...f.tags, a.tag]; if (!f.them.includes(a.tag)) f.them.push(a.tag); vePhu(); preview(); lai(`#ku-sub [data-tag="${CSS.escape(a.tag)}"]`) }
     else if (a.goi) { themPhu(a.goi); lai("#ku-sm") }
     else if (a.pl) { f.plat.has(a.pl) ? f.plat.delete(a.pl) : f.plat.add(a.pl); vePlat(); preview(); lai(`#j_plat [data-pl="${a.pl}"]`) }
