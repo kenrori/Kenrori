@@ -338,6 +338,15 @@ $("#g_go").onclick = async () => {
     if ($("#g_keep").checked) await keepSet(pin, "gh"); else keepDel();
   } catch (e) { log("❌ " + e.message) }
 };
+// Máy lạ: xóa hết những gì Kenrori để lại trong trình duyệt này (mã GitHub, khóa AI, khóa R2, đăng nhập web, bản nháp)
+$("#l_wipe").onclick = async () => {
+  if (!confirm("Xóa sạch dữ liệu Kenrori trên trình duyệt này?\n\nGồm mã GitHub, khóa AI, khóa R2, đăng nhập tài khoản web, bản nháp chưa đăng và lịch sử đọc lưu trên máy. Truyện đã đăng trên web không bị ảnh hưởng.")) return;
+  try { localStorage.clear(); sessionStorage.clear() } catch (e) {}
+  try { const D = indexedDB.databases ? await indexedDB.databases() : [{ name: "kadm" }]; await Promise.all(D.map(d => new Promise(z => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = z }))) } catch (e) {}
+  try { for (const k of await caches.keys()) await caches.delete(k) } catch (e) {}
+  location.replace(location.pathname + "?daxoa=1");
+};
+if (new URLSearchParams(location.search).has("daxoa")) { history.replaceState(null, "", location.pathname); log("✅ Đã xóa sạch dữ liệu Kenrori trên trình duyệt này.") }
 $("#l_out").onclick = () => { if(window.K26?.cafe)return K26.exit(); keepDel(); location.reload() };
 /* ----- Quản trị viên đăng nhập bằng tài khoản web: đi qua hàm "gh" trên Supabase, không cần mã GitHub ----- */
 let AUTO = false;
@@ -369,6 +378,7 @@ $("#a_go").onclick = async () => {
         if ($("#a_keep").checked) await keepSet(pin, mk); else keepDel();
       } catch (e) { if (AUTO) { AUTO = false; keepDel(); $("#a_pin").value = ""; say("Nhập mã PIN để vào trang quản trị.") } else say("❌ " + esc(e.message)) } };
     $("#a_pin").onkeydown = e => { if (e.key === "Enter") $("#a_ok").click() };
+    if (window.K26?.cafe) { $("#a_pinw").hidden = true; $("#a_pin").value = crypto.randomUUID(); return $("#a_ok").click() } // máy công cộng không lưu gì xuống máy nên không cần đặt PIN
     // Tải lại trang: đã nhớ đăng nhập cho tài khoản này thì vào thẳng
     if (M && keepKind() === mk) { const pin = await keepGet(mk); if (pin) { AUTO = true; $("#a_pin").value = pin; say("Đang đăng nhập lại..."); $("#a_ok").click() } }
   } catch (e) { say("❌ " + esc(e.message)); B.disabled = false }
@@ -620,7 +630,7 @@ $("#p-chap").onsubmit = e => { e.preventDefault(); run(async () => {
     text = fnTidy(text); const p = `novels/${s.slug}/${id}.txt`; log("Đang tải chương..."); await put(p, b64t(text), "Chương: " + t); ch.file = p; ch.words = trWords(text);
   } else {
     const fs = [...$("#c_imgs").files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); if (!fs.length) throw new Error(img ? "Hãy chọn ảnh minh họa" : "Hãy chọn ảnh các trang");
-    ch.pages = []; if (img) ch.type = "img"; const toR = r2On(); if (toR) ch.r2 = 1;
+    ch.pages = []; if (img) ch.type = "img"; const toR = await r2Way(); if (toR) ch.r2 = 1;
     const cz = $("#c_cz").checked; let szA = 0, szB = 0;
     for (let j = 0; j < fs.length; j++) {
       const f = fs[j]; let ext = (f.name.split(".").pop() || "jpg").toLowerCase(), b64 = null; szA += f.size;
@@ -2496,19 +2506,19 @@ $("#i_pub").onclick = () => {
   if (warn.length && !confirm(`Khoan đã:\n\n${warn.join("\n")}\n\nBấm Hủy để quay lại dịch nốt, hoặc OK để vẫn đăng.`)) return log("Chưa đăng. " + (raw.length ? "Bấm Dịch các chương đã chọn để dịch nốt." : "Bấm Chỉ dịch tên chương, hoặc sửa tên ngay trong danh sách."));
   if (!confirm(`Đăng ${what} vào "${s.title}"?${skip ? `\n(Bỏ qua ${skip} chương trùng tên đã có.)` : ""}`)) return;
   run(async () => {
-    const date = $("#i_date").value, cz = $("#i_cz").checked, nv = {}; let n = 0, added = 0;
+    const date = $("#i_date").value, cz = $("#i_cz").checked, nv = {}; let n = 0, added = 0; const toR = L.some(x => x.type === "img") && await r2Way();
     try {
       for (const x of L) {
         if (x.cov) { n++; const v = x.vol.trim(), p = `images/${s.slug}-${slugify(v).slice(0, 60) || "tap"}-${rid()}.jpg`; log(`Đang đăng ${n}/${L.length}: bìa ${v}...`); await putCov(p, await resize(await (await fetch(x.imgs[0])).blob()), "Bìa " + v + ": " + s.title); nv[v] = p; x.on = false; continue }
         n++; const id = `c${s.chapters.length + 1}_${rid()}`, ch = { t: x.t.trim(), date }; if (x.vol.trim()) ch.vol = x.vol.trim();
         if (x.type === "img") {
-          ch.type = "img"; ch.pages = [];
+          ch.type = "img"; ch.pages = []; if (toR) ch.r2 = 1;
           for (let j = 0; j < x.imgs.length; j++) {
             log(`Đang đăng ${n}/${L.length}: ${ch.t}, ảnh ${j + 1}/${x.imgs.length}...`);
             const blob = await (await fetch(x.imgs[j])).blob(); let b64 = null, ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
             if (cz) { const r = await squeeze(blob); if (r) { b64 = r.b64; ext = r.ext } }
             if (!b64) b64 = x.imgs[j].split(",")[1];
-            const p = `novels/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; await put(p, b64, `${s.title} ${ch.t} ảnh ${j + 1}`); ch.pages.push(p);
+            const p = `novels/${s.slug}/${id}/${String(j + 1).padStart(3, "0")}.${ext}`; await pagePut(p, b64, `${s.title} ${ch.t} ảnh ${j + 1}`, toR); ch.pages.push(p);
           }
         } else {
           const lines = [];
@@ -2583,9 +2593,10 @@ $("#mb_go").onclick = () => run(async () => {
   const cz = $("#mb_cz").checked, date = $("#mb_date").value; MBSTOP = false; DCHOLD = true; $("#mb_stop").hidden = false; $("#mb_stop").disabled = false; $("#mb_stop").removeAttribute("disabled");
   let nOk = 0, szA = 0, szB = 0;
   try {
+    const toR = await r2Way();
     for (const c of L) {
       if (MBSTOP) break;
-      const id = `c${s.chapters.length + 1}_${rid()}${nOk}`, ch = { t: c.t.trim(), date, pages: [] }; if (c.vol.trim()) ch.vol = c.vol.trim(); const toR = r2On(); if (toR) ch.r2 = 1;
+      const id = `c${s.chapters.length + 1}_${rid()}${nOk}`, ch = { t: c.t.trim(), date, pages: [] }; if (c.vol.trim()) ch.vol = c.vol.trim(); if (toR) ch.r2 = 1;
       for (let j = 0; j < c.pages.length; j++) {
         const f = c.pages[j].blob; let ext = (c.pages[j].path.split(".").pop() || "jpg").toLowerCase(), b64 = null; szA += f.size;
         log(`Chương ${nOk + 1}/${L.length} (${ch.t}): ${cz ? "nén và " : ""}tải trang ${j + 1}/${c.pages.length}...`);
@@ -2901,10 +2912,40 @@ function rzRun() {
 }
 
 /* ===== Kho ảnh Cloudflare R2: ảnh chương manga và chương ảnh minh họa ===== */
-// Khóa R2 chỉ nằm trên máy này, khóa lại bằng PIN như mã GitHub. Trang web chỉ biết địa chỉ công khai (data.site.r2).
-let R2 = null, MV = { run: false, stop: false, msg: "", pct: 0 };
+// Hai chỗ giữ khóa R2: trên máy chủ (hàm "r2" của Supabase cấp đường dẫn tạm cho từng ảnh, trình duyệt không thấy khóa),
+// hoặc trên máy này (khóa lại bằng PIN như mã GitHub). Trang web chỉ biết địa chỉ công khai (data.site.r2).
+// R2S: kết quả hỏi máy chủ { ready, missing, error }; R2P: lời hứa của lần hỏi đang chạy
+let R2 = null, R2S = null, R2P = null, MV = { run: false, stop: false, msg: "", pct: 0 };
 const r2Pub = () => (data.site.r2 || "").trim().replace(/\/?$/, "/");
-const r2On = () => !!(R2 && data.site.r2 && data.site.r2on !== false);
+const r2Have = () => !!(R2 || (R2S && R2S.ready));
+const r2On = () => !!(r2Have() && data.site.r2 && data.site.r2on !== false);
+// Gọi trước khi đăng ảnh chương: true = lên R2, false = lên GitHub. Web đã có kho R2 mà máy này chưa dùng được thì phải hỏi, không lẳng lặng đăng sang chỗ khác
+async function r2Way() {
+  await R2P; if (r2On()) return true; if (!data.site.r2 || data.site.r2on === false) return false;
+  if (confirm(`Chưa dùng được kho ảnh R2: ${r2Why()}\n\nBấm OK để đăng ảnh lên GitHub (sau này vẫn chuyển sang R2 được), hoặc Hủy để dừng lại.`)) return false;
+  throw new Error("Chưa đăng. " + r2Why());
+}
+const r2Why = () => { const e = R2S || {}; return e.missing && e.missing.length ? "máy chủ còn thiếu khóa " + e.missing.join(", ") + "." : e.error === "login" ? "trình duyệt này chưa đăng nhập tài khoản web." : e.error === "role" ? "tài khoản web đang đăng nhập không phải Quản trị viên." : e.error === "none" ? "máy này không có khóa, và máy chủ chưa cài hàm r2." : "không hỏi được máy chủ ảnh. Kiểm tra mạng rồi tải lại trang." };
+async function r2Call(body) { // gọi hàm "r2" bằng tài khoản web đang đăng nhập
+  const S = data.site.sb || {}, no = c => Object.assign(new Error(c), { code: c }); if (!/^https:\/\//.test(S.url || "") || !S.key) throw no("none");
+  const sb = await client26(), { data: { session } } = await sb.auth.getSession(); if (!session) throw no("login");
+  const r = await fetch(S.url.replace(/\/+$/, "") + "/functions/v1/r2", { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: S.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (r.ok && !j.error) return j;
+  throw Object.assign(no(r.status === 404 ? "none" : j.error || (r.status === 401 ? "login" : "server")), { missing: j.missing });
+}
+async function r2Srv(key, body) { // đăng một ảnh bằng đường dẫn tạm do máy chủ cấp
+  for (let t = 0; ; t++) {
+    let g; try { g = await r2Call({ a: "put", p: key, t: MIME(key) }) } catch (e) {
+      if ((!e.code || e.code === "server") && t < 3) { await zz(2000 * (t + 1)); continue }
+      throw new Error({ login: "Phiên đăng nhập tài khoản web đã hết. Đăng nhập lại trên web rồi tải lại trang này.", role: "Tài khoản này không có quyền đăng ảnh lên R2.", path: "Bạn không được đăng ảnh vào bộ này.", setup: "Máy chủ còn thiếu khóa R2: " + (e.missing || []).join(", ") }[e.code] || "Không gọi được máy chủ ảnh. Kiểm tra mạng rồi thử lại.") }
+    let r; try { r = await fetch(g.url, { method: "PUT", headers: g.headers, body }) }
+    catch (e) { if (t < 2) { await zz(2000 * (t + 1)); continue } throw new Error("Trình duyệt không kết nối được tới R2. Thường là do Chính sách CORS của kho ảnh chưa có địa chỉ " + location.origin + ", hoặc R2_ENDPOINT chép sai.") }
+    if (r.ok) return r;
+    if ((r.status >= 500 || r.status === 429) && t < 3) { await zz(3000 * (t + 1)); continue }
+    throw r2Err(r, await r.text().catch(() => ""));
+  }
+}
+const r2Err = (r, tx) => { const code = (/<Code>([^<]+)/.exec(tx) || [])[1] || ""; return new Error({ SignatureDoesNotMatch: "Sai Secret Access Key", InvalidAccessKeyId: "Sai Access Key ID", NoSuchBucket: "Không có kho ảnh tên này, kiểm tra lại tên kho", AccessDenied: "Khóa này không có quyền ghi vào kho ảnh này (cần quyền Object Read & Write cho đúng kho)", InvalidArgument: "Access Key ID hoặc Secret Access Key không đúng dạng" }[code] || `R2 báo lỗi ${r.status}${code ? " (" + code + ")" : ""}`) };
 const pgSrc = (c, p) => c && c.r2 && data.site.r2 ? r2Pub() + p : p;
 const zz = ms => new Promise(r => setTimeout(r, ms));
 const MIME = p => /\.webp$/i.test(p) ? "image/webp" : /\.png$/i.test(p) ? "image/png" : /\.gif$/i.test(p) ? "image/gif" : /\.avif$/i.test(p) ? "image/avif" : "image/jpeg";
@@ -2921,7 +2962,8 @@ async function r2Sign({ method, host, path, headers, payloadHash, kid, sec, amz 
   return `AWS4-HMAC-SHA256 Credential=${kid}/${scope}, SignedHeaders=${signed}, Signature=${r2hex(await r2mac(k, sts))}`;
 }
 async function r2Req(method, key, body, C = R2) {
-  if (!C) throw new Error("Chưa cài kho ảnh R2 trên máy này");
+  if (!C && method === "PUT") { await R2P; if (R2S && R2S.ready) return r2Srv(key, body) }
+  if (!C) throw new Error("Chưa dùng được kho ảnh R2: " + r2Why());
   const host = `${C.acc}.r2.cloudflarestorage.com`, path = "/" + r2uri(C.bucket) + "/" + key.split("/").map(r2uri).join("/");
   for (let t = 0; ; t++) {
     const amz = new Date().toISOString().replace(/[:-]|\.\d{3}/g, ""), ph = await r2sha(body || ""), h = { "x-amz-date": amz, "x-amz-content-sha256": ph };
@@ -2931,8 +2973,7 @@ async function r2Req(method, key, body, C = R2) {
     catch (e) { if (t < 2) { await zz(2000 * (t + 1)); continue } const x = new Error("Trình duyệt không kết nối được tới R2. Thường là do chưa dán Chính sách CORS cho kho ảnh (bước 3 trong Cách cài), hoặc sai Account ID."); x.cors = true; throw x }
     if (r.ok || (method === "DELETE" && r.status === 404)) return r;
     if ((r.status >= 500 || r.status === 429) && t < 3) { await zz(3000 * (t + 1)); continue }
-    const tx = await r.text().catch(() => ""), code = (/<Code>([^<]+)/.exec(tx) || [])[1] || "";
-    throw new Error({ SignatureDoesNotMatch: "Sai Secret Access Key", InvalidAccessKeyId: "Sai Access Key ID", NoSuchBucket: "Không có kho ảnh tên này, kiểm tra lại tên kho", AccessDenied: "Khóa này không có quyền ghi vào kho ảnh này (cần quyền Object Read & Write cho đúng kho)", InvalidArgument: "Access Key ID hoặc Secret Access Key không đúng dạng" }[code] || `R2 báo lỗi ${r.status}${code ? " (" + code + ")" : ""}`);
+    throw r2Err(r, await r.text().catch(() => ""));
   }
 }
 // Giữ mã bình luận và mã thông báo của chương khi đổi tên file ảnh (nén, chuyển kho, sửa ảnh)
@@ -2941,7 +2982,11 @@ const pagePut = (p, b64, msg, toR2) => toR2 ? r2Req("PUT", p, b64bytes(b64)) : p
 function r2Probe(url) { // ảnh có xem được qua địa chỉ công khai không
   return new Promise((ok, no) => { const i = new Image(), t = setTimeout(() => no(new Error("Không mở được ảnh qua địa chỉ công khai (quá lâu)")), 20000); i.onload = () => { clearTimeout(t); ok() }; i.onerror = () => { clearTimeout(t); no(new Error("Chưa xem được ảnh qua địa chỉ công khai. Kiểm tra bước 2 (bật R2.dev subdomain) và ô Địa chỉ công khai.")) }; i.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now() });
 }
-async function r2Load() { R2 = null; try { const o = JSON.parse(ls.get("r2k") || "null"); if (o && sessionPin) R2 = JSON.parse(await unseal(sessionPin, o)) } catch (e) {} r2UI() }
+async function r2Load() { R2 = null; try { const o = JSON.parse(ls.get("r2k") || "null"); if (o && sessionPin) R2 = JSON.parse(await unseal(sessionPin, o)) } catch (e) {} r2UI(); r2Ask() }
+function r2Ask() { // hỏi máy chủ đã có khóa chưa. Chưa đặt kho R2 thì không cần hỏi
+  R2S = null; if (!data.site.r2) return R2P = null;
+  return R2P = r2Call({ a: "info" }).then(j => { R2S = j }, e => { R2S = { ready: false, missing: e.missing, error: e.code || "net" } }).then(r2UI);
+}
 const r2Cors = () => JSON.stringify([{ AllowedOrigins: [...new Set([new URL(HOME).origin, location.origin])], AllowedMethods: ["GET", "PUT", "DELETE", "HEAD"], AllowedHeaders: ["*"], MaxAgeSeconds: 3600 }], null, 2);
 function r2Count() {
   let on = 0, off = 0; for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (k === "novels" && c.type !== "img") continue; if (!pagesOf(c).length) continue; c.r2 ? on++ : off++ }
@@ -2953,14 +2998,16 @@ function r2UI() {
   if (!$("#r2_pub").value) $("#r2_pub").value = data.site.r2 || "";
   if (R2) { if (!$("#r2_ep").value) $("#r2_ep").value = R2.acc; if (!$("#r2_bk").value) $("#r2_bk").value = R2.bucket; if (!$("#r2_kid").value) $("#r2_kid").value = R2.kid; $("#r2_sec").placeholder = "Đã lưu, để trống nếu không đổi" }
   $("#r2_on").checked = data.site.r2on !== false;
-  const st = $("#r2_st"); st.className = "r2st " + (r2On() ? "ok" : R2 || data.site.r2 ? "warn" : "");
-  st.textContent = r2On() ? "Đang dùng" : data.site.r2 && !R2 ? "Chưa có khóa trên máy này" : R2 && data.site.r2on === false ? "Đã tắt cho chương mới" : "Chưa cài";
-  $("#r2_del").hidden = !R2; $("#r2_how").open = !R2 && !data.site.r2;
+  const st = $("#r2_st"); st.className = "r2st " + (r2On() ? "ok" : R2 || (data.site.r2 && R2S) ? "warn" : "");
+  st.textContent = r2On() ? (R2 ? "Đang dùng khóa trên máy này" : "Đang dùng khóa trên máy chủ") : !data.site.r2 ? "Chưa cài" : !R2S && !R2 ? "Đang kiểm tra..." : r2Have() ? "Đã tắt cho chương mới" : "Chưa có khóa";
+  $("#r2_srvt").innerHTML = R2S && R2S.ready ? "Máy chủ đã có đủ khóa. Đăng ảnh được từ mọi máy, kể cả máy công cộng, mà không phải dán khóa." : !data.site.r2 ? "Điền Địa chỉ công khai ở trên rồi bấm Kiểm tra." : !R2S ? "Đang hỏi máy chủ..." : "Chưa dùng được: " + esc(r2Why());
+  const sbr = (/^https:\/\/([a-z0-9]+)\.supabase\.co/.exec((data.site.sb || {}).url || "") || [])[1], sl = $("#r2_seclink"); if (sbr) sl.href = `https://supabase.com/dashboard/project/${sbr}/functions/secrets`;
+  $("#r2_del").hidden = !R2; $("#r2_how").open = !r2Have() && !data.site.r2;
   r2MvRender();
 }
 function r2MvRender() {
   const box = $("#r2_mv"); if (!box) return;
-  if (!R2 || !data.site.r2) { box.innerHTML = ""; return }
+  if (!r2Have() || !data.site.r2) { box.innerHTML = ""; return }
   const { on, off } = r2Count(), sz = TREE ? new Map(TREE.files.map(f => [f.path, f.size])) : null;
   let by = 0; if (sz) for (const k of ["manga", "novels"]) for (const s of data[k]) for (const c of s.chapters) { if (c.r2 || (k === "novels" && c.type !== "img")) continue; for (const p of pagesOf(c)) by += sz.get(p) || 0 }
   box.innerHTML = `<div class="rzbox"><h4>Chuyển ảnh cũ sang R2</h4><p class="mu">${on ? `${on} chương đã ở R2. ` : ""}${off ? `Còn <b>${off} chương</b>${by ? ` (${fmtB(by)})` : ""} có ảnh đang nằm trên GitHub. Web chép từng ảnh sang R2, chép đủ cả chương rồi mới xóa bản trên GitHub, nên người đọc không bị mất ảnh lúc nào. Bạn dừng được bất cứ lúc nào, lần sau bấm lại thì làm tiếp.` : "Mọi ảnh chương đã nằm trên R2."}</p>
@@ -2971,21 +3018,31 @@ ${off ? `<label class="ck"><input type="checkbox" id="mv_cz"${MV.cz === false ? 
 }
 const mvSt = (m, pct) => { MV.msg = m; if (pct != null) MV.pct = pct; const e = $("#mv_st"); if (e) e.textContent = m; const b = $("#mv_pb"); if (b && pct != null) b.style.width = pct.toFixed(1) + "%"; const w = $("#mv_pw"); if (w) w.hidden = !MV.run };
 $("#r2_copy").onclick = () => run(async () => { await navigator.clipboard.writeText(r2Cors()); done("✅ Đã sao chép Chính sách CORS.") });
+const R2PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==";
+const r2PubIn = () => { const p = $("#r2_pub").value.trim().replace(/\/+$/, ""); if (!/^https:\/\/[^\s/]+(\/[^\s]*)?$/.test(p)) throw new Error("Địa chỉ công khai phải bắt đầu bằng https://, ví dụ https://pub-xxxx.r2.dev"); return p };
+async function r2Keep(pub) { const was = [data.site.r2, data.site.r2on]; data.site.r2 = pub; data.site.r2on = $("#r2_on").checked; if (was[0] !== data.site.r2 || was[1] !== data.site.r2on) await save("Cài kho ảnh R2") }
+$("#r2_test").onclick = () => run(async () => { // thử đúng đường mà ảnh chương sẽ đi: xin đường dẫn, ghi từ trình duyệt, mở qua địa chỉ công khai
+  const pub = r2PubIn(), key = "_kiemtra/kenrori-" + rid() + ".png"; log("Đang hỏi máy chủ...");
+  let j; try { j = await r2Call({ a: "info" }) } catch (e) { R2S = { ready: false, missing: e.missing, error: e.code || "net" }; r2UI(); throw new Error("Chưa dùng được: " + r2Why()) }
+  R2S = j; if (!j.ready) { r2UI(); throw new Error("Chưa dùng được: " + r2Why()) }
+  log("Đang thử ghi một ảnh nhỏ vào kho..."); await r2Srv(key, b64bytes(R2PNG));
+  log("Đang thử mở ảnh đó qua địa chỉ công khai..."); try { await r2Probe(pub + "/" + key) } finally { r2Call({ a: "clean", p: key }).catch(() => {}) }
+  await r2Keep(pub); r2UI(); done("✅ Khóa trên máy chủ hoạt động. " + (data.site.r2on ? "Từ giờ ảnh chương mới lên R2 từ mọi máy." : "Ảnh chương mới vẫn lên GitHub cho tới khi bạn bật lại."));
+});
 $("#r2_save").onclick = () => run(async () => {
-  const ep = $("#r2_ep").value.trim(), acc = (/([0-9a-f]{32})/i.exec(ep) || [])[1], bucket = $("#r2_bk").value.trim(), pub = $("#r2_pub").value.trim().replace(/\/+$/, ""), kid = $("#r2_kid").value.trim(), sec = $("#r2_sec").value.trim() || (R2 && R2.sec) || "";
+  const ep = $("#r2_ep").value.trim(), acc = (/([0-9a-f]{32})/i.exec(ep) || [])[1], bucket = $("#r2_bk").value.trim(), kid = $("#r2_kid").value.trim(), sec = $("#r2_sec").value.trim() || (R2 && R2.sec) || "";
   if (!acc) throw new Error("Ô Đường dẫn S3 cần có Account ID (32 ký tự chữ và số), ví dụ https://abc123….r2.cloudflarestorage.com");
   if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket)) throw new Error("Tên kho ảnh chỉ gồm chữ thường, số và dấu gạch ngang, đúng như tên bạn đặt trên Cloudflare");
-  if (!/^https:\/\/[^\s/]+(\/[^\s]*)?$/.test(pub)) throw new Error("Địa chỉ công khai phải bắt đầu bằng https://, ví dụ https://pub-xxxx.r2.dev");
+  const pub = r2PubIn();
   if (!kid || !sec) throw new Error("Hãy dán Access Key ID và Secret Access Key");
   if (!sessionPin) throw new Error("Hãy đăng nhập lại bằng PIN rồi lưu");
   const C = { acc, bucket, kid, sec }, key = "_kiemtra/kenrori-" + rid() + ".png";
   log("Đang thử ghi một ảnh nhỏ vào kho...");
-  await r2Req("PUT", key, b64bytes("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="), C);
+  await r2Req("PUT", key, b64bytes(R2PNG), C);
   log("Đang thử mở ảnh đó qua địa chỉ công khai...");
   try { await r2Probe(pub + "/" + key) } finally { r2Req("DELETE", key, null, C).catch(() => {}) }
   R2 = C; ls.set("r2k", JSON.stringify(await seal(sessionPin, JSON.stringify(C)))); $("#r2_sec").value = "";
-  const was = [data.site.r2, data.site.r2on]; data.site.r2 = pub; data.site.r2on = $("#r2_on").checked;
-  if (was[0] !== data.site.r2 || was[1] !== data.site.r2on) await save("Cài kho ảnh R2");
+  await r2Keep(pub);
   r2UI(); done("✅ Kho ảnh R2 hoạt động. " + (data.site.r2on ? "Từ giờ ảnh chương mới sẽ lên R2." : "Ảnh chương mới vẫn lên GitHub cho tới khi bạn bật lại."));
 });
 $("#r2_on").onchange = () => { if (!data.site.r2) return; run(async () => { data.site.r2on = $("#r2_on").checked; await save(data.site.r2on ? "Bật đăng ảnh lên R2" : "Tắt đăng ảnh lên R2"); r2UI(); done(data.site.r2on ? "✅ Ảnh chương mới sẽ lên R2." : "✅ Ảnh chương mới sẽ lên GitHub.") }) };
@@ -3503,7 +3560,7 @@ $("#fnb_res").addEventListener("click", e => {
 if(window.K26){
   if(K26.cafe){
     document.querySelectorAll(".keep input").forEach(x=>{x.checked=false;x.disabled=true});
-    $("#ktCafe").textContent="Đang dùng máy công cộng · đăng nhập web";
+    $("#cafe h3").textContent="Đang trong phiên máy công cộng";$("#ktCafe").textContent="Đăng nhập tài khoản web";$("#l_wipe").hidden=true;
   }
   function attach26(batch){
     const serie=()=>data?.novels?.[+$(batch?"#i_ser":"#t_ser").value];

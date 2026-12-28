@@ -771,3 +771,7 @@ body.insr #e_info{display:none}
 .tbpv .ntct-demo{margin:0 0 14px;border-radius:10px}.tbpv .ntct-demo button{margin:0;width:auto}.tblk{margin:6px 0 0}.tbh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tbh label{margin:0}.tbh select{width:auto;min-width:150px;margin:0}
 .tbi{flex-wrap:wrap}.tbi .lt{flex:1 1 220px;white-space:normal;overflow-wrap:anywhere}.tbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:3px}.tbs em{padding:1px 8px;border-radius:999px;background:var(--s2);font-size:.74rem;font-style:normal;font-weight:600}.tbs small{color:var(--mu)}.tbs .tbs-on{background:var(--okb);color:color-mix(in srgb,var(--ok) 70%,var(--tx))}.tbs .tbs-off{color:var(--mu)}
 textarea.drop{outline:3px solid var(--ac);outline-offset:2px}
+.r2how ol ul{margin:6px 0 0;padding-left:18px}.r2how ol a{color:var(--ac);text-decoration:underline}.r2s>.rzbox{margin-top:12px}.r2s>.rzbox .acts{margin-top:0}#r2_loc{margin-top:12px}
+.r2how .g2{margin-top:10px}.r2how input{background:var(--bg)}
+#cafe .btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:8px;background:var(--s1);color:var(--tx);font-weight:600;text-decoration:none}#cafe .btn:hover{background:var(--s2)}
+#cafe #l_wipe{margin-top:10px;padding:8px 0;font-size:.88rem;text-align:center}#cafe #l_wipe[hidden]{display:none}
