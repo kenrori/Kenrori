@@ -18605,6 +18605,28 @@
  "videos": [],
  "projects": [
   {
+   "title": "AniRena",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Raw",
+    "Anime",
+    "Manga",
+    "Âm Nhạc"
+   ],
+   "desc": "Nền tảng tìm kiếm torrent chuyên về anime, manga và nội dung văn hóa Nhật Bản.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.anirena.com/"
+    }
+   ],
+   "img": "images/projects/anirena-anh-my7p7f19.webp",
+   "icon": "images/projects/anirena-icon-my7p7f1h.png",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "The Pirate Bay",
    "kind": "website",
    "cat": "Torrent",
@@ -19314,7 +19336,7 @@
   },
   "notices": []
  },
- "rev": 1798487529572,
+ "rev": 1798487809775,
  "projectGroups": [
   {
    "name": "Torrent",
