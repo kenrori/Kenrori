@@ -18605,6 +18605,26 @@
  "videos": [],
  "projects": [
   {
+   "title": "Fanqie Novel (番茄小说)",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Tiểu thuyết Trung",
+    "Web Novel"
+   ],
+   "desc": "Fanqie Novel là nền tảng tiểu thuyết trực tuyến Trung Quốc thuộc hệ sinh thái ByteDance, cung cấp nhiều tác phẩm nguyên bản thuộc thể loại tu tiên, huyền huyễn, đô thị, hệ thống, xuyên không và ngôn tình.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://fanqienovel.com/"
+    }
+   ],
+   "img": "images/projects/fanqie-novel-anh-my7ttdys.webp",
+   "icon": "images/projects/fanqie-novel-icon-my7ttdyx.webp",
+   "lang": "Tiếng Trung",
+   "own": false
+  },
+  {
    "title": "MeTruyenChu",
    "kind": "website",
    "cat": "Novel",
@@ -19950,7 +19970,7 @@
   },
   "notices": []
  },
- "rev": 1798495494721,
+ "rev": 1798495553278,
  "projectGroups": [
   {
    "name": "Torrent",
