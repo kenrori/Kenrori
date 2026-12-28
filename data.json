@@ -18762,7 +18762,8 @@
     "Game"
    ],
    "lang": "Tiếng Anh",
-   "img": "images/projects/vndb-the-visual-novel-database-anh-my7ojqjm.webp"
+   "img": "images/projects/vndb-the-visual-novel-database-anh-my7p1euh.webp",
+   "icon": "images/projects/vndb-the-visual-novel-database-icon-my7p1eup.webp"
   },
   {
    "title": "Copy Mọi Web – Bỏ chặn copy",
@@ -19313,7 +19314,7 @@
   },
   "notices": []
  },
- "rev": 1798487490345,
+ "rev": 1798487529572,
  "projectGroups": [
   {
    "name": "Torrent",
