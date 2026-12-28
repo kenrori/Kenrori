@@ -129,11 +129,13 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
     more: d.howto ? `<button class="lnk" type="button" onclick="KTI.how(${DATA.projects.indexOf(d)})">Hướng dẫn</button>` : "", ...o });
 
   /* ---------- Trang ---------- */
+  const CAU = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>';
   const sites = () => DATA.projects.filter(d => web(d) && okLinks(d).length);
   function page() {
-    const w = routeHash().split("/")[1] === "website", tab = (h, t, on) => `<a href="#tien-ich${h}" ${on ? 'aria-current="page"' : ""}>${t}</a>`;
-    return `<section class="sec" id="tibar"><div class="tidau"><h2>Tiện ích</h2><nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", "Công cụ", !w)}${tab("/website", "Website", w)}</nav>
-  <label class="tis">${ic(I.search)}<input id="tiq" type="search" aria-label="${w ? "Tìm website" : "Tìm tiện ích"}" placeholder="${w ? "Tìm website hoặc chủ đề" : "Tìm theo tên hoặc công dụng"}"></label></div>${w ? webBody() : toolBody()}</section>`;
+    const w = routeHash().split("/")[1] === "website", n = DATA.projects.filter(d => !web(d)).length;
+    const tab = (h, d, t, mo, k, on) => `<a href="#tien-ich${h}" ${on ? 'aria-current="page"' : ""}><i>${ic(d)}</i><span><b>${t}</b><small>${mo}</small></span><em>${k}</em></a>`;
+    return `<section class="sec" id="tibar"><div class="tidau"><h2>Tiện ích</h2><label class="tis">${ic(I.search)}<input id="tiq" type="search" aria-label="${w ? "Tìm website" : "Tìm tiện ích"}" placeholder="${w ? "Tìm website hoặc chủ đề" : "Tìm theo tên hoặc công dụng"}"></label>
+  <nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", I.tool, "Công cụ", "Phần mềm và userscript để cài", n, !w)}${tab("/website", CAU, "Website", "Trang hay, lọc theo nhãn", sites().filter(d => !d.adult || tiLon()).length, w)}</nav></div>${w ? webBody() : toolBody()}</section>`;
   }
   function toolBody() {
     const list = DATA.projects.filter(d => !web(d)), C = new Map(); for (const d of list) C.set(cat(d), [...(C.get(cat(d)) || []), d]); const mine = list.filter(own), rest = list.filter(d => !own(d));
@@ -179,7 +181,7 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
       else if (b.classList.contains("twp")) { const d = S[+b.closest(".tw").dataset.i], v = !pinned(d, P); v === !!d.pin ? delete P[pkey(d)] : P[pkey(d)] = v; ls.set("tighim", JSON.stringify(P)); b.setAttribute("aria-pressed", String(v)); order(); go() } };
     $("#tibar").onchange = e => { const x = e.target;
       if (x.dataset.t) { x.checked ? pick.add(x.dataset.t) : pick.delete(x.dataset.t); go() }
-      else if (x.id === "tw8") { if (x.checked && !ageOk(18)) { if (!confirm("Phần này chỉ dành cho người từ 18 tuổi. Bạn đã đủ 18 tuổi chưa?")) { x.checked = false; return } const n = String(Date.now()); for (const k of ["age18", "age16"]) { ss2.set(k, "1"); ls.set(k, n) } } lon = x.checked; ls.set("ti18", lon ? "1" : "0"); side(); go() } };
+      else if (x.id === "tw8") { if (x.checked && !ageOk(18)) { if (!confirm("Phần này chỉ dành cho người từ 18 tuổi. Bạn đã đủ 18 tuổi chưa?")) { x.checked = false; return } const n = String(Date.now()); for (const k of ["age18", "age16"]) { ss2.set(k, "1"); ls.set(k, n) } } lon = x.checked; ls.set("ti18", lon ? "1" : "0"); $(".ti-tabs [aria-current] em").textContent = S.filter((_, i) => het(i)).length; side(); go() } };
     order(); side(); view(); go();
   }
   const clamp = () => document.querySelectorAll(".ti .tid,.tw .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = !el.classList.contains("open") && el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } }); // mô tả dài: thu gọn, có nút Xem thêm

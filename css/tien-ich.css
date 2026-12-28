@@ -1,8 +1,13 @@
 /* Kenrori: trang Tiện ích (js/tien-ich.js). Chỉ tải khi mở trang này hoặc khi ô tìm kiếm ra tiện ích */
-/* ----- Đầu trang: tên, hai tab, ô tìm ----- */
-.tidau{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:24px}.tidau h2{margin:0 auto 0 0;font-size:1.7rem;font-weight:800}
-.ti-tabs{display:flex;gap:3px;padding:4px;border-radius:13px;background:var(--s1)}
-.ti-tabs a{padding:9px 20px;border-radius:10px;color:var(--mu);font-weight:700;text-decoration:none}.ti-tabs a:hover{color:var(--tx)}.ti-tabs a[aria-current]{background:var(--ac);color:var(--aci)}
+/* ----- Đầu trang: tên, ô tìm, hai ô lớn chuyển Công cụ và Website ----- */
+.tidau{display:flex;flex-wrap:wrap;align-items:center;gap:18px 24px;margin-bottom:26px}.tidau h2{margin:0 auto 0 0;font-size:1.7rem;font-weight:800}
+.ti-tabs{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ti-tabs a{display:flex;align-items:center;gap:16px;min-width:0;padding:16px 22px 16px 16px;border:2px solid var(--bd);border-radius:18px;background:var(--s1);color:var(--tx);text-decoration:none;transition:border-color .15s,background .15s}
+.ti-tabs i{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--ac) 16%,var(--s2));color:color-mix(in srgb,var(--ac) 80%,var(--tx))}.ti-tabs i .i{width:27px;height:27px}
+.ti-tabs span{flex:1;min-width:0}.ti-tabs b{display:block;font-size:1.3rem;line-height:1.3;font-weight:800}.ti-tabs small{display:block;color:var(--mu);font-size:.95rem;line-height:1.4}
+.ti-tabs em{flex:none;font-style:normal;font-size:1.7rem;font-weight:800;line-height:1;color:var(--mu)}
+.ti-tabs a:hover{border-color:var(--ac)}.ti-tabs a:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.ti-tabs a[aria-current]{border-color:var(--ac);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 38%,var(--s1)),color-mix(in srgb,var(--ac) 13%,var(--s1)))}.ti-tabs a[aria-current] :is(small,em){color:var(--tx)}.ti-tabs a[aria-current] i{background:var(--ac);color:var(--aci)}
 .tis{display:flex;align-items:center;gap:10px;flex:0 1 330px;padding:0 16px;border-radius:13px;border:1px solid transparent;background:var(--s1)}
 .tis:focus-within{border-color:var(--ac)}.tis .i{width:18px;height:18px;color:var(--mu);flex:none}
 .tis input{flex:1;min-width:0;border:0;background:none;color:var(--tx);font:inherit;padding:12px 0;outline:none}
@@ -40,7 +45,9 @@
   .tw8{min-height:44px;margin:0;padding:0;border:0;color:var(--mu)}
 }
 @media(max-width:700px){.twx{--le:14px}}
-@media(max-width:640px){.tidau{gap:12px;margin-bottom:16px}.tidau h2{font-size:1.45rem}.ti-tabs a{padding:9px 15px}.tis{flex:1 0 100%}}
+@media(max-width:640px){.tidau{gap:12px;margin-bottom:16px}.tidau h2{flex:1 0 100%;font-size:1.45rem}.ti-tabs{order:1;gap:9px}.tis{order:2;flex:1 0 100%}
+  .ti-tabs a{gap:10px;padding:10px 13px 10px 10px;border-radius:15px}.ti-tabs i{width:40px;height:40px;border-radius:11px}.ti-tabs i .i{width:22px;height:22px}.ti-tabs b{font-size:1.06rem}.ti-tabs small{display:none}.ti-tabs em{font-size:1.15rem}}
+@media(max-width:350px){.ti-tabs i{display:none}.ti-tabs a{padding:13px 14px}}
 /* ----- Thẻ ----- */
 .tig{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
 #tig>.tig,#tisr{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
