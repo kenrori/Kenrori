@@ -152,18 +152,22 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
     return `<div class="twx"><aside class="twc" aria-label="Lọc theo nhãn"><h3>Nhãn chính</h3><div class="twm0" role="group" aria-label="Nhãn chính">${[{ name: "", color: "xam" }, ...G].map(g => `<button type="button" data-m="${esc(g.name)}" aria-pressed="${!g.name}" style="--k:${KTW.MAU[g.color][0]}"><i></i>${esc(g.name || "Tất cả")}<small></small></button>`).join("")}</div>
   <div class="twh" id="twh"><h3>Nhãn phụ</h3><button type="button" class="lnk" id="twb" hidden>Bỏ chọn</button></div><div class="tws" id="tws" role="group" aria-label="Nhãn phụ"></div>
   ${S.some(d => d.adult) ? '<label class="tw8"><input type="checkbox" id="tw8">Hiện trang 18+</label>' : ""}</aside>
-  <div class="twk"><div class="twd"><span id="twn" role="status"></span><div class="twv" role="group" aria-label="Kiểu xem">${Object.entries(XEM).map(([k, [t, d]]) => `<button type="button" data-x="${k}" aria-label="${t}" title="${t}">${ic(d)}</button>`).join("")}</div></div>
-  <div class="twr" id="tig">${S.map((d, i) => siteCard(d, { i, pin: true, on: pinned(d, P) })).join("")}</div><p class="empty" id="ti0" hidden>Không có trang nào khớp. Thử bỏ bớt nhãn hoặc đổi từ khóa.</p></div></div>`;
+  <div class="twk"><div class="twd"><span id="twn" role="status"></span>${new Set(S.map(d => fold(d.lang)).filter(Boolean)).size > 1 ? `<label class="twng">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')}<select id="twng" aria-label="Lọc theo ngôn ngữ"></select>${ic('<path d="m6 9 6 6 6-6"/>')}</label>` : ""}<div class="twv" role="group" aria-label="Kiểu xem">${Object.entries(XEM).map(([k, [t, d]]) => `<button type="button" data-x="${k}" aria-label="${t}" title="${t}">${ic(d)}</button>`).join("")}</div></div>
+  <div class="twr" id="tig">${S.map((d, i) => siteCard(d, { i, pin: true, on: pinned(d, P) })).join("")}</div><p class="empty" id="ti0" hidden>Không có trang nào khớp. Thử bỏ bớt nhãn, đổi ngôn ngữ hoặc từ khóa.</p></div></div>`;
   }
   function initWeb() {
-    const box = $("#tig"), S = sites(), P = pins(), el = [...box.children], T = S.map(d => new Set(KTW.tags(d).map(fold))), C = S.map(d => fold(KTW.cat(d))), Q = S.map(d => fold([d.title, KTW.ten(d), ...okLinks(d).map(l => l.label + " " + host(l.url)), d.cat, d.desc, d.why, ...(d.tags || [])].join(" ")));
-    const name = new Map(KTW.subs(DATA).map(t => [t.key, t.name])), e8 = $("#tw8"); let main = "", pick = new Set(), lon = tiLon(), xem = ls.get("tixem"); if (!XEM[xem]) xem = matchMedia("(max-width:640px)").matches ? "gon" : "anh";
-    const het = i => lon || !S[i].adult, trong = i => het(i) && (!main || C[i] === main);
+    const box = $("#tig"), S = sites(), P = pins(), el = [...box.children], T = S.map(d => new Set(KTW.tags(d).map(fold))), C = S.map(d => fold(KTW.cat(d))), N = S.map(d => fold(d.lang)), Q = S.map(d => fold([d.title, KTW.ten(d), ...okLinks(d).map(l => l.label + " " + host(l.url)), d.cat, d.desc, d.why, ...(d.tags || [])].join(" ")));
+    const name = new Map(KTW.subs(DATA).map(t => [t.key, t.name])), e8 = $("#tw8"), sl = $("#twng"); let main = "", ngu = "", pick = new Set(), lon = tiLon(), xem = ls.get("tixem"); if (!XEM[xem]) xem = matchMedia("(max-width:640px)").matches ? "gon" : "anh";
+    const mo = i => lon || !S[i].adult, het = i => mo(i) && (!ngu || N[i] === ngu), trong = i => het(i) && (!main || C[i] === main);
     const order = () => { const f = document.activeElement; S.map((d, i) => i).sort((a, b) => pinned(S[b], P) - pinned(S[a], P) || a - b).forEach(i => box.append(el[i])); if (f && box.contains(f)) f.focus({ preventScroll: true }) };
     const side = () => { // số trang của từng nhãn chính, rồi các nhãn phụ có trong nhóm đang chọn
       document.querySelectorAll(".twm0 button").forEach(b => { const k = fold(b.dataset.m), n = S.filter((_, i) => het(i) && (!k || C[i] === k)).length; b.lastElementChild.textContent = n; b.hidden = !!k && !n && k !== main; b.setAttribute("aria-pressed", String(k === main)) });
       const n = new Map(); S.forEach((_, i) => { if (trong(i)) T[i].forEach(t => n.set(t, (n.get(t) || 0) + 1)) }); for (const t of pick) if (!n.has(t)) pick.delete(t);
       $("#tws").innerHTML = [...n].sort((a, b) => b[1] - a[1]).map(([t, k]) => `<label><input type="checkbox" data-t="${esc(t)}"${pick.has(t) ? " checked" : ""}>${esc(name.get(t) || t)}<small>${k}</small></label>`).join(""); $("#twh").hidden = !n.size;
+      if (sl) { // ngôn ngữ có trong nhóm đang chọn, nhiều trang đứng trước; ngôn ngữ đang chọn thì luôn giữ lại
+        const m = new Map(); S.forEach((_, i) => { if (N[i] && mo(i) && (!main || C[i] === main)) m.set(N[i], (m.get(N[i]) || 0) + 1) }); if (ngu && !m.has(ngu)) m.set(ngu, 0);
+        sl.replaceChildren(new Option("Mọi ngôn ngữ", ""), ...[...m].sort((a, b) => b[1] - a[1]).map(([k, c]) => new Option(`${S[N.indexOf(k)].lang.trim()} (${c})`, k))); sl.value = ngu; sl.parentNode.classList.toggle("on", !!ngu);
+      }
     };
     const go = () => {
       const t = fold($("#tiq").value); let n = 0, dau = null;
@@ -181,7 +185,8 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
       else if (b.classList.contains("twp")) { const d = S[+b.closest(".tw").dataset.i], v = !pinned(d, P); v === !!d.pin ? delete P[pkey(d)] : P[pkey(d)] = v; ls.set("tighim", JSON.stringify(P)); b.setAttribute("aria-pressed", String(v)); order(); go() } };
     $("#tibar").onchange = e => { const x = e.target;
       if (x.dataset.t) { x.checked ? pick.add(x.dataset.t) : pick.delete(x.dataset.t); go() }
-      else if (x.id === "tw8") { if (x.checked && !ageOk(18)) { if (!confirm("Phần này chỉ dành cho người từ 18 tuổi. Bạn đã đủ 18 tuổi chưa?")) { x.checked = false; return } const n = String(Date.now()); for (const k of ["age18", "age16"]) { ss2.set(k, "1"); ls.set(k, n) } } lon = x.checked; ls.set("ti18", lon ? "1" : "0"); $(".ti-tabs [aria-current] em").textContent = S.filter((_, i) => het(i)).length; side(); go() } };
+      else if (x === sl) { ngu = sl.value; side(); go() }
+      else if (x.id === "tw8") { if (x.checked && !ageOk(18)) { if (!confirm("Phần này chỉ dành cho người từ 18 tuổi. Bạn đã đủ 18 tuổi chưa?")) { x.checked = false; return } const n = String(Date.now()); for (const k of ["age18", "age16"]) { ss2.set(k, "1"); ls.set(k, n) } } lon = x.checked; ls.set("ti18", lon ? "1" : "0"); $(".ti-tabs [aria-current] em").textContent = S.filter((_, i) => mo(i)).length; side(); go() } };
     order(); side(); view(); go();
   }
   const clamp = () => document.querySelectorAll(".ti .tid,.tw .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = !el.classList.contains("open") && el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } }); // mô tả dài: thu gọn, có nút Xem thêm

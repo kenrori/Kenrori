@@ -18,6 +18,11 @@ async function putCov(p, b64, msg) {
 }
 const NEWIMG = new Map(), imgSrc = p => NEWIMG.get(p) || p || ""; // ảnh vừa tải lên: hiện bản trên máy cho đến khi web cập nhật xong
 let cfg = {}, data = null;
+// Ảnh đã lưu vào kho mà web chưa đăng kịp (Cloudflare đăng chậm hoặc bị treo) thì Admin lấy thẳng từ kho GitHub công khai. Vẫn không có thì để phần xử lý lỗi riêng của ảnh chạy tiếp
+document.addEventListener("error", e => {
+  const im = e.target, p = im?.tagName === "IMG" && cfg.u && cfg.r && !im.srcset ? im.getAttribute("src") || "" : ""; if (!/^images\/[^?#]+\.(?:webp|png|jpe?g|gif|avif)$/i.test(p)) return;
+  e.stopPropagation(); im.src = `https://raw.githubusercontent.com/${cfg.u}/${cfg.r}/${encodeURIComponent(cfg.b || "main")}/${p.split("/").map(encodeURIComponent).join("/")}`;
+}, true);
 
 /* Mọi lần gọi GitHub đi qua đây. Chủ web dùng mã GitHub của mình; Quản trị viên (cfg.acct) đi qua hàm "gh" trên Supabase */
 async function ghFetch(path, o = {}) {
@@ -75,7 +80,7 @@ function watchLive(rev) {
   WATCH = setInterval(async () => {
     const s = Math.round((Date.now() - t0) / 1000); chip.textContent = `Đang đưa lên web... ${s}s`;
     try { const r = await fetch(url + "?v=" + Date.now(), { cache: "no-store" }); if (r.ok && (await r.json()).rev >= rev) { clearInterval(WATCH); chip.className = "lc ok"; chip.textContent = `Web đã cập nhật (${s}s)`; log(`✅ Người đọc đã thấy thay đổi trên web (sau ${s} giây).`); setTimeout(() => { if (chip.className === "lc ok") chip.hidden = true }, 15000) } } catch (e) {}
-    if (s > 300) { clearInterval(WATCH); chip.className = "lc"; chip.textContent = "Web cập nhật chậm, hãy kiểm tra lại sau" }
+    if (s > 300) { clearInterval(WATCH); chip.className = "lc"; chip.textContent = "Đã lưu, web đăng chậm"; log("⏳ Đã lưu đủ vào kho, nhưng web chưa đăng xong sau 5 phút. Bạn không cần lưu lại, web sẽ tự cập nhật khi Cloudflare đăng được.") }
   }, 4000);
 }
 // File trên 1 MB: GitHub không gửi kèm nội dung, phải tải riêng bản thô
