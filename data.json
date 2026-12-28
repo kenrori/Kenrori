@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "AniDB",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "Là cơ sở dữ liệu anime do cộng đồng đóng góp, cung cấp thông tin chi tiết về tác phẩm, tập phim, nhân vật, đội ngũ sản xuất, nhóm fansub và các phiên bản phát hành.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://anidb.net/"
+    }
+   ],
+   "img": "images/projects/anidb-anh-my7qwub8.webp",
+   "icon": "https://anidb.net/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "MyAnimeList",
    "kind": "website",
    "cat": "Database",
@@ -19440,7 +19459,7 @@
   },
   "notices": []
  },
- "rev": 1798490594491,
+ "rev": 1798490675682,
  "projectGroups": [
   {
    "name": "Torrent",
