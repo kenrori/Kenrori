@@ -18605,6 +18605,26 @@
  "videos": [],
  "projects": [
   {
+   "title": "UtaTen",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime",
+    "Lyric"
+   ],
+   "desc": "UtaTen là nền tảng tra cứu lời bài hát Nhật Bản, bao gồm J-Pop, nhạc anime, Vocaloid và nhiều thể loại khác. Cung cấp lời bài hát kèm furigana, thông tin nghệ sĩ, bảng xếp hạng và tin tức âm nhạc.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://utaten.com/"
+    }
+   ],
+   "img": "images/projects/utaten-anh-my7sl142.webp",
+   "icon": "https://utaten.com/favicon.ico",
+   "lang": "Tiếng Nhật",
+   "own": false
+  },
+  {
    "title": "KHInsider",
    "kind": "website",
    "cat": "Âm Nhạc",
@@ -19725,7 +19745,7 @@
   },
   "notices": []
  },
- "rev": 1798493422285,
+ "rev": 1798493484245,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19757,6 +19777,7 @@
   "Light Novel",
   "Manhua",
   "Manhwa",
-  "Phim Ảnh"
+  "Phim Ảnh",
+  "Lyric"
  ]
 }
