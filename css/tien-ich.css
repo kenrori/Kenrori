@@ -33,8 +33,12 @@
 .twc input:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .tws small{margin-left:auto;min-width:28px;padding:1px 7px;border-radius:99px;background:var(--s1);color:var(--mu);font-size:.84rem;text-align:center}
 .tw8{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd);border-radius:0}
-.twd{display:flex;align-items:center;min-height:44px;margin-bottom:12px;color:var(--mu)}
-.twv{display:flex;gap:3px;margin-left:auto;padding:3px;border-radius:11px;background:var(--s1)}
+.twd{display:flex;align-items:center;gap:0 10px;min-height:44px;margin-bottom:12px;color:var(--mu)}
+.twd>span{white-space:nowrap}.twng{position:relative;display:flex;align-items:center;min-width:0;margin-left:auto;border-radius:11px;background:var(--s1);color:var(--mu)}.twng .i{position:absolute;left:13px;width:18px;height:18px;pointer-events:none}.twng .i:last-child{left:auto;right:11px;width:16px;height:16px}
+.twng select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:44px;margin:0;padding:0 34px 0 39px;border:0;border-radius:11px;background:none;color:var(--tx);font:inherit;font-weight:600;text-overflow:ellipsis;cursor:pointer}.twng option{background:var(--s1);color:var(--tx)}
+.twng:hover{background:var(--s2)}.twng.on{background:color-mix(in srgb,var(--ac) 16%,var(--s1));color:var(--tx)}.twng select:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.twv{display:flex;flex:none;gap:3px;margin-left:auto;padding:3px;border-radius:11px;background:var(--s1)}
+.twng+.twv{margin-left:0}
 .twv button{display:grid;place-items:center;width:44px;height:38px;padding:0;border:0;border-radius:9px;background:none;color:var(--mu);cursor:pointer}.twv button:hover{color:var(--tx)}.twv button[aria-pressed=true]{background:var(--tx);color:var(--bg)}.twv .i{width:19px;height:19px}
 .twk .empty{margin:36px 0}
 @media(max-width:900px){
@@ -47,6 +51,8 @@
 @media(max-width:700px){.twx{--le:14px}}
 @media(max-width:640px){.tidau{gap:12px;margin-bottom:16px}.tidau h2{flex:1 0 100%;font-size:1.45rem}.ti-tabs{order:1;gap:9px}.tis{order:2;flex:1 0 100%}
   .ti-tabs a{gap:10px;padding:10px 13px 10px 10px;border-radius:15px}.ti-tabs i{width:40px;height:40px;border-radius:11px}.ti-tabs i .i{width:22px;height:22px}.ti-tabs b{font-size:1.06rem}.ti-tabs small{display:none}.ti-tabs em{font-size:1.15rem}}
+@media(max-width:640px){.twng .i:first-child{display:none}.twng select{padding-left:13px;padding-right:32px}}
+@media(max-width:380px){.twd>span:has(~.twng){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}} /* máy nhỏ: nhường chỗ cho tên ngôn ngữ, số trang đã có ở nhãn Tất cả */
 @media(max-width:350px){.ti-tabs i{display:none}.ti-tabs a{padding:13px 14px}}
 /* ----- Thẻ ----- */
 .tig{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
