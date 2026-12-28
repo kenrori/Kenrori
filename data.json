@@ -18605,6 +18605,29 @@
  "videos": [],
  "projects": [
   {
+   "title": "Hako (Cổng Light Novel)",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Light Novel",
+    "Web Novel",
+    "Tiểu thuyết Trung",
+    "Anime",
+    "Game"
+   ],
+   "desc": "Hako là nền tảng cộng đồng dành cho người yêu thích Light Novel và Web Novel tại Việt Nam. Cung cấp các tác phẩm dịch từ tiếng Nhật và những ngôn ngữ khác, cùng truyện sáng tác của tác giả Việt Nam.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://docln.sbs/"
+    }
+   ],
+   "img": "images/projects/hako-cong-light-novel-anh-my7txbpi.webp",
+   "icon": "images/projects/hako-cong-light-novel-icon-my7txbpm.png",
+   "lang": "Tiếng Việt",
+   "own": false
+  },
+  {
    "title": "Tàng Thư Viện",
    "kind": "website",
    "cat": "Novel",
@@ -20011,7 +20034,7 @@
   },
   "notices": []
  },
- "rev": 1798495659768,
+ "rev": 1798495736948,
  "projectGroups": [
   {
    "name": "Torrent",
