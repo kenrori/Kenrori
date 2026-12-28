@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261227da1">
+<link rel="stylesheet" href="css/admin.css?v=20261228r1">
 <link rel="stylesheet" href="css/thong-bao.css?v=20261226tb2">
 <link rel="stylesheet" href="css/admin-bulk.css?v=20261218web">
 <link rel="stylesheet" href="css/admin-projects.css?v=20261218ku">
@@ -28,7 +28,8 @@
 <label for="g_p">Đặt mã PIN <small>(ít nhất 6 ký tự, nên dài hơn)</small></label><input id="g_p" type="password" autocomplete="new-password">
 <label class="ck keep"><input type="checkbox" id="g_keep" checked> Nhớ đăng nhập trên máy này 7 ngày</label><small class="mu" style="display:block;margin:2px 0 8px 26px">Đừng bật trên máy dùng chung.</small>
 <button id="g_go">Lưu và đăng nhập</button></details>
-<a href="index.html?cafe=1#viet/dang-nhap" id="ktCafe">Máy công cộng · đăng nhập Kenrori trước</a><div class="gatecard" id="acct"><h3>Quản trị viên, người được giao truyện</h3><p class="mu">Dùng tài khoản web để sửa truyện, chương và dịch truyện. Quản trị viên sửa được mọi bộ; thành viên được giao chỉ sửa được bộ của mình. Không cần mã GitHub.</p>
+<div class="gatecard" id="cafe"><h3>Đang ngồi máy công cộng?</h3><p class="mu">Mở phiên riêng để không để lại mật khẩu hay khóa nào trên máy. Xong việc nhớ bấm <b>Thoát máy công cộng</b>, đừng chỉ đóng tab.</p><a class="btn" href="index.html?cafe=1#viet/dang-nhap" id="ktCafe">Mở phiên máy công cộng</a><button type="button" class="lnk" id="l_wipe">Đã lỡ đăng nhập ở máy này? Xóa sạch dữ liệu Kenrori</button></div>
+<div class="gatecard" id="acct"><h3>Quản trị viên, người được giao truyện</h3><p class="mu">Dùng tài khoản web để sửa truyện, chương và dịch truyện. Quản trị viên sửa được mọi bộ; thành viên được giao chỉ sửa được bộ của mình. Không cần mã GitHub.</p>
 <button type="button" id="a_go" class="sec">Đăng nhập bằng tài khoản web</button>
 <div id="a_pinw" hidden><label for="a_pin" id="a_pinl">Mã PIN trên máy này</label><input id="a_pin" type="password" autocomplete="off"> <small class="mu" id="a_pinh"></small><label class="ck keep"><input type="checkbox" id="a_keep" checked> Nhớ đăng nhập trên máy này 7 ngày</label><small class="mu" style="display:block;margin:2px 0 8px 26px">Đừng bật trên máy dùng chung.</small><button type="button" id="a_ok">Vào trang quản trị</button></div>
 <p class="mu" id="a_msg" role="status"></p></div>
@@ -318,19 +319,25 @@
 <li>Trong kho vừa tạo, vào thẻ <b>Settings</b>, tìm mục <b>Public Development URL</b> (có nơi ghi <b>R2.dev subdomain</b>), bấm <b>Enable</b> và gõ <code>allow</code> để xác nhận. Chép địa chỉ dạng <code>https://pub-….r2.dev</code> vào ô <b>Địa chỉ công khai</b> bên dưới.</li>
 <li>Vẫn trong <b>Settings</b>, tìm mục <b>CORS Policy</b>, bấm <b>Add</b> (hoặc Edit), xóa nội dung có sẵn, dán đoạn dưới đây rồi Save. Đoạn này cho phép trang quản trị ở <code id="r2_org"></code> ghi ảnh vào kho.
 <pre class="r2c" id="r2_cors"></pre><button type="button" class="sec sm" id="r2_copy">Sao chép</button></li>
-<li>Quay lại trang <b>R2 Object Storage</b>, bấm <b>Manage API tokens</b>, rồi <b>Create Account API token</b>. Chọn quyền <b>Object Read &amp; Write</b>, phạm vi <b>Apply to specific buckets only</b> và chọn đúng kho vừa tạo, rồi bấm Create. Cloudflare hiện <b>Access Key ID</b>, <b>Secret Access Key</b> và đường dẫn <b>S3 endpoint</b> (dạng <code>https://….r2.cloudflarestorage.com</code>). Chép cả ba vào các ô bên dưới. Secret chỉ hiện một lần, nên chép ngay.</li>
-<li>Bấm <b>Lưu và kiểm tra</b>. Web thử ghi một ảnh nhỏ vào kho, mở ảnh đó qua địa chỉ công khai, rồi xóa ảnh thử.</li>
+<li>Quay lại trang <b>R2 Object Storage</b>, bấm <b>Manage API tokens</b>, rồi <b>Create Account API token</b>. Chọn quyền <b>Object Read &amp; Write</b>, phạm vi <b>Apply to specific buckets only</b> và chọn đúng kho vừa tạo, rồi bấm Create. Cloudflare hiện <b>Access Key ID</b>, <b>Secret Access Key</b> và đường dẫn <b>S3 endpoint</b>. Secret chỉ hiện một lần, nên giữ trang đó mở để chép ở bước sau.</li>
+<li>Mở <a id="r2_seclink" href="https://supabase.com/dashboard" target="_blank" rel="noopener">trang Secrets của Supabase</a> (Edge Functions › Secrets), thêm bốn dòng:
+<ul><li><code>R2_ENDPOINT</code>: đường dẫn S3 endpoint</li><li><code>R2_BUCKET</code>: tên kho ảnh</li><li><code>R2_ACCESS_KEY_ID</code>: Access Key ID</li><li><code>R2_SECRET_ACCESS_KEY</code>: Secret Access Key</li></ul></li>
+<li>Quay lại đây, điền <b>Địa chỉ công khai</b> rồi bấm <b>Kiểm tra</b>. Web thử ghi một ảnh nhỏ vào kho, mở ảnh đó, rồi xóa.</li>
 </ol>
-<p class="mu">Khóa R2 chỉ lưu trên máy này và được khóa bằng PIN, giống mã GitHub. Đăng từ máy khác thì phải dán lại khóa. Địa chỉ r2.dev hợp với lượng người đọc nhỏ như web của bạn. Khi đông người đọc hơn thì nên nối tên miền riêng vào kho.</p></details>
+<p class="mu">Địa chỉ r2.dev hợp với lượng người đọc nhỏ như web của bạn. Khi đông người đọc hơn thì nên nối tên miền riêng vào kho.</p></details>
+<label for="r2_pub">Địa chỉ công khai</label><input id="r2_pub" autocomplete="off" spellcheck="false" placeholder="https://pub-….r2.dev">
+<label class="ck"><input type="checkbox" id="r2_on" checked> Ảnh chương mới đăng lên R2</label>
+<div class="rzbox"><h4>Khóa trên máy chủ</h4><p class="mu" id="r2_srvt" role="status"></p>
+<div class="acts"><button type="button" id="r2_test">Kiểm tra</button></div></div>
+<details class="r2how" id="r2_loc"><summary>Cách khác: lưu khóa trên máy này</summary>
+<p class="mu">Chỉ dùng trên máy riêng của bạn. Khóa được mã hóa bằng PIN, đổi máy thì phải dán lại.</p>
 <div class="g2">
 <div class="full"><label for="r2_ep">Đường dẫn S3 (S3 endpoint) <small>dạng https://….r2.cloudflarestorage.com, hoặc chỉ Account ID</small></label><input id="r2_ep" autocomplete="off" spellcheck="false"></div>
-<div><label for="r2_bk">Tên kho ảnh (bucket)</label><input id="r2_bk" autocomplete="off" spellcheck="false" placeholder="kenrori-anh"></div>
-<div><label for="r2_pub">Địa chỉ công khai</label><input id="r2_pub" autocomplete="off" spellcheck="false" placeholder="https://pub-….r2.dev"></div>
+<div class="full"><label for="r2_bk">Tên kho ảnh (bucket)</label><input id="r2_bk" autocomplete="off" spellcheck="false" placeholder="kenrori-anh"></div>
 <div><label for="r2_kid">Access Key ID</label><input id="r2_kid" autocomplete="off" spellcheck="false"></div>
 <div><label for="r2_sec">Secret Access Key</label><input id="r2_sec" type="password" autocomplete="new-password" spellcheck="false"></div>
 </div>
-<label class="ck"><input type="checkbox" id="r2_on" checked> Ảnh chương mới đăng lên R2</label>
-<div class="acts"><button type="button" id="r2_save">Lưu và kiểm tra</button><button type="button" class="sec" id="r2_del" hidden>Xóa khóa khỏi máy này</button></div>
+<div class="acts"><button type="button" id="r2_save">Lưu và kiểm tra</button><button type="button" class="sec" id="r2_del" hidden>Xóa khóa khỏi máy này</button></div></details>
 <div id="r2_mv"></div></section>
 <section class="hss"><h4>Lịch sử thay đổi</h4><p class="mu">Mỗi lần lưu trong trang quản trị là một mục ở đây. Bấm Xem thay đổi để biết lần đó đổi gì. Khôi phục về lúc này đưa danh sách truyện và cài đặt trang web về đúng lúc đó, và lấy lại file chương, ảnh đã bị dọn. Khôi phục cũng là một lần lưu mới, nên luôn quay lại được.</p>
 <div id="hs" class="hsl"></div><div class="acts"><button type="button" class="sec" id="hs_more" hidden>Xem thêm</button></div></section></div>
@@ -349,7 +356,7 @@
 <script src="js/vncheck.js?v=20261209d"></script>
 <script src="js/doan-van.js?v=20261224dv1"></script>
 <script src="js/thong-bao.js?v=20261226tb2"></script>
-<script src="js/admin.js?v=20261227dk1"></script>
+<script src="js/admin.js?v=20261228r1"></script>
 <script src="js/admin-thong-bao.js?v=20261226tb2"></script>
 <script src="js/admin-sao-luu.js?v=20261226bk1"></script>
 <script src="js/external-parts.js?v=261"></script>
