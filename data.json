@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "MyDramaList",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Phim Ảnh"
+   ],
+   "desc": "Nền tảng cơ sở dữ liệu và cộng đồng dành cho người yêu thích phim châu Á, đặc biệt là Trung Quốc, Hàn Quốc, Nhật Bản và Thái Lan. Cung cấp thông tin phim, diễn viên, lịch phát sóng, đánh giá, đề xuất.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://mydramalist.com/"
+    }
+   ],
+   "img": "images/projects/mydramalist-anh-my7rbbqm.webp",
+   "icon": "images/projects/mydramalist-icon-my7rbbqr.webp",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "IMDb",
    "kind": "website",
    "cat": "Database",
@@ -19620,7 +19639,7 @@
   },
   "notices": []
  },
- "rev": 1798491286622,
+ "rev": 1798491352145,
  "projectGroups": [
   {
    "name": "Torrent",
