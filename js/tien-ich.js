@@ -1,5 +1,6 @@
 /* Kenrori: trang Tiện ích (#tien-ich). Tải khi mở trang này hoặc khi ô tìm kiếm ra tiện ích (loadTi trong js/app.js).
    window.KTI = { page(), init(), card(d), how(i), guide(chữ), intro(chữ) }
+   - Tab Website: thẻ do js/the-web.js dựng (Admin dùng chung để xem trước). Lọc theo một nhãn chính và nhiều nhãn phụ; ghim, kiểu xem và Hiện trang 18+ nhớ trên máy.
    - Giới thiệu: intro() đọc ô Mô tả thành câu mở đầu, danh sách việc làm được, phím tắt và các nhóm như "Xuất ra: EPUB, PDF".
    - Hướng dẫn: guide() đọc chữ gõ tay hoặc dán từ Gemini, ChatGPT thành các bước; how() mở hộp có nút bấm, đánh dấu bước đã làm và nhớ trên máy. */
 (() => {
@@ -85,7 +86,7 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
   /* ---------- Loại mục và hình đại diện ---------- */
   const fold = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
   const own = d => d.own ?? !d.cat, cat = d => d.cat || d.type || "Khác"; // mục cũ (thời còn là "Dự án") là đồ Kenrori tự làm
-  const web = d => d.kind === "website" || (!d.kind && /^(trang web|website)$/i.test(cat(d)));
+  const web = d => KTW.web(d);
 
   /* ---------- Thẻ ---------- */
   const okLinks = d => (d.links || []).filter(l => /^https?:\/\//i.test(l.url) && host(l.url));
@@ -124,30 +125,68 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
       + (o && (d.status || d.version || d.date) ? `<p class="tiv">${d.status ? `<span class="st ${STC(d.status)}">${esc(d.status)}</span>` : ""}${d.version ? `<span>Bản ${esc(d.version)}</span>` : ""}${d.date ? `<span>Cập nhật ${fmtD(d.date)}</span>` : ""}</p>` : "");
     return `<article class="ti" data-c="${esc(cat(d))}" data-o="${o ? 1 : 0}" data-q="${esc([d.title, cat(d), d.desc, d.why, ...P].join(" ").toLowerCase())}">${d.img ? `<img class="tiimg" src="${esc(d.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<div class="tia">${head}</div>${det ? `<div class="tie">${det}</div>` : ""}<div class="tif">${foot}</div></article>`;
   }
-  function siteCard(d) {
-    const A = okLinks(d), h = host(A[0].url);
-    return `<article class="ti ti-site" data-c="${esc(cat(d))}" data-q="${esc([d.title, h, cat(d), d.desc, d.why, ...(d.tags || []), ...A.map(l => l.label)].join(" "))}" data-o="${+own(d)}">
-    <a class="ti-visit" href="${esc(A[0].url)}" target="_blank" rel="noopener noreferrer">${tile(d)}<span class="ti-name"><strong>${esc(d.title)}</strong><small>${esc(h)}</small></span><span aria-hidden="true">↗</span></a>
-    ${more(d.desc ? md(cap(d.desc)) : "", d.why)}${d.tags?.length ? `<p class="tipl">${d.tags.map(x => `<span>${esc(x)}</span>`).join("")}</p>` : ""}
-    <div class="ti-extra">${d.price ? `<span>${esc(d.price)}</span>` : ""}${A.slice(1).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}${d.howto ? `<button class="lnk" type="button" onclick="KTI.how(${DATA.projects.indexOf(d)})">Hướng dẫn</button>` : ""}</div></article>`;
-  }
+  const siteCard = (d, o = {}) => KTW.card(d, { color: KTW.groups(DATA).find(g => fold(g.name) === fold(KTW.cat(d)))?.color, desc: d.desc ? md(cap(d.desc)) : "", why: d.why ? `<div class="tiw md"><b>Vì sao nên dùng:</b> ${md(d.why)}</div>` : "",
+    more: d.howto ? `<button class="lnk" type="button" onclick="KTI.how(${DATA.projects.indexOf(d)})">Hướng dẫn</button>` : "", ...o });
 
   /* ---------- Trang ---------- */
+  const sites = () => DATA.projects.filter(d => web(d) && okLinks(d).length);
   function page() {
-    const w = routeHash().split("/")[1] === "website", S = DATA.projects.filter(web), T = DATA.projects.filter(d => !web(d)), list = w ? S : T, C = new Map(); for (const d of list) C.set(cat(d), [...(C.get(cat(d)) || []), d]);
-    const mine = list.filter(own), rest = list.filter(d => !own(d)), lay = DATA.projectGroups || [], tab = (h, t, n, on) => `<a href="#tien-ich${h}" ${on ? 'aria-current="page"' : ""}>${t} <small>${n}</small></a>`;
-    const grp = (t, L, x) => `<section class="ti-group"${x}><h3>${esc(t)} <small>${L.length}</small></h3><div class="tig">${L.map(card).join("")}</div></section>`;
-    return sec("Tiện ích", null, `<nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", "Công cụ", T.length, !w)}${tab("/website", "Website", S.length, w)}</nav>
-  <div class="tibar" id="tibar"><label class="tis">${ic(I.search)}<input id="tiq" type="search" aria-label="Tìm tiện ích" placeholder="${w ? "Tìm website, tên miền hoặc chủ đề" : "Tìm theo tên hoặc công dụng"}"></label>
-  <div class="tich" role="group" aria-label="Lọc theo loại"><button type="button" class="fpc on" aria-pressed="true" data-tc="">Tất cả <span>${list.length}</span></button>${[...C].map(([c, L]) => `<button type="button" class="fpc" aria-pressed="false" data-tc="${esc(c)}">${esc(c)} <span>${L.length}</span></button>`).join("")}${mine.length && rest.length ? `<button type="button" class="fpc" aria-pressed="false" data-to="1">Kenrori làm <span>${mine.length}</span></button>` : ""}</div></div>
-  <div id="tig" class="ti-groups">${w ? [...C].map(([c, L]) => grp(c, L, ` data-layout="${esc(lay.find(g => g.name === c)?.layout || "card")}"`)).join("") : `<div class="tig">${T.map(card).join("")}</div>`}</div>
-  <p class="empty" id="ti0" role="status" ${list.length ? "hidden" : ""}>${list.length ? "Không có kết quả phù hợp. Thử đổi từ khóa hoặc chọn Tất cả." : "Chưa có mục nào trong nhóm này."}</p>`);
+    const w = routeHash().split("/")[1] === "website", tab = (h, t, on) => `<a href="#tien-ich${h}" ${on ? 'aria-current="page"' : ""}>${t}</a>`;
+    return `<section class="sec" id="tibar"><div class="tidau"><h2>Tiện ích</h2><nav class="ti-tabs" aria-label="Thư viện tiện ích">${tab("", "Công cụ", !w)}${tab("/website", "Website", w)}</nav>
+  <label class="tis">${ic(I.search)}<input id="tiq" type="search" aria-label="${w ? "Tìm website" : "Tìm tiện ích"}" placeholder="${w ? "Tìm website hoặc chủ đề" : "Tìm theo tên hoặc công dụng"}"></label></div>${w ? webBody() : toolBody()}</section>`;
   }
-  const clamp = () => document.querySelectorAll(".ti .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = !el.classList.contains("open") && el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } }); // mô tả dài: thu gọn, có nút Xem thêm
+  function toolBody() {
+    const list = DATA.projects.filter(d => !web(d)), C = new Map(); for (const d of list) C.set(cat(d), [...(C.get(cat(d)) || []), d]); const mine = list.filter(own), rest = list.filter(d => !own(d));
+    return `<div class="tich" role="group" aria-label="Lọc theo loại"><button type="button" class="fpc on" aria-pressed="true" data-tc="">Tất cả <span>${list.length}</span></button>${[...C].map(([c, L]) => `<button type="button" class="fpc" aria-pressed="false" data-tc="${esc(c)}">${esc(c)} <span>${L.length}</span></button>`).join("")}${mine.length && rest.length ? `<button type="button" class="fpc" aria-pressed="false" data-to="1">Kenrori làm <span>${mine.length}</span></button>` : ""}</div>
+  <div id="tig"><div class="tig">${list.map(card).join("")}</div></div>
+  <p class="empty" id="ti0" role="status" ${list.length ? "hidden" : ""}>${list.length ? "Không có kết quả phù hợp. Thử đổi từ khóa hoặc chọn Tất cả." : "Chưa có mục nào trong nhóm này."}</p>`;
+  }
+
+  /* ---------- Tab Website ---------- */
+  const XEM = { anh: ["Có ảnh", '<rect x="4" y="4" width="16" height="10" rx="2"/><path d="M4 18h16"/>'], gon: ["Gọn", '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'] };
+  const pins = () => { try { return JSON.parse(ls.get("tighim") || "{}") || {} } catch (e) { return {} } }, pkey = d => okLinks(d)[0].url, pinned = (d, P) => P[pkey(d)] ?? !!d.pin; // người đọc bỏ ghim hay ghim thêm thì máy này nhớ, chưa động tới thì theo ý chủ web
+  function webBody() {
+    const S = sites(), G = KTW.groups(DATA), P = pins(); if (!S.length) return '<p class="empty" id="ti0">Chưa có website nào.</p>';
+    return `<div class="twx"><aside class="twc" aria-label="Lọc theo nhãn"><h3>Nhãn chính</h3><div class="twm0" role="group" aria-label="Nhãn chính">${[{ name: "", color: "xam" }, ...G].map(g => `<button type="button" data-m="${esc(g.name)}" aria-pressed="${!g.name}" style="--k:${KTW.MAU[g.color][0]}"><i></i>${esc(g.name || "Tất cả")}<small></small></button>`).join("")}</div>
+  <div class="twh" id="twh"><h3>Nhãn phụ</h3><button type="button" class="lnk" id="twb" hidden>Bỏ chọn</button></div><div class="tws" id="tws" role="group" aria-label="Nhãn phụ"></div>
+  ${S.some(d => d.adult) ? '<label class="tw8"><input type="checkbox" id="tw8">Hiện trang 18+</label>' : ""}</aside>
+  <div class="twk"><div class="twd"><span id="twn" role="status"></span><div class="twv" role="group" aria-label="Kiểu xem">${Object.entries(XEM).map(([k, [t, d]]) => `<button type="button" data-x="${k}" aria-label="${t}" title="${t}">${ic(d)}</button>`).join("")}</div></div>
+  <div class="twr" id="tig">${S.map((d, i) => siteCard(d, { i, pin: true, on: pinned(d, P) })).join("")}</div><p class="empty" id="ti0" hidden>Không có trang nào khớp. Thử bỏ bớt nhãn hoặc đổi từ khóa.</p></div></div>`;
+  }
+  function initWeb() {
+    const box = $("#tig"), S = sites(), P = pins(), el = [...box.children], T = S.map(d => new Set(KTW.tags(d).map(fold))), C = S.map(d => fold(KTW.cat(d))), Q = S.map(d => fold([d.title, KTW.ten(d), ...okLinks(d).map(l => l.label + " " + host(l.url)), d.cat, d.desc, d.why, ...(d.tags || [])].join(" ")));
+    const name = new Map(KTW.subs(DATA).map(t => [t.key, t.name])), e8 = $("#tw8"); let main = "", pick = new Set(), lon = tiLon(), xem = ls.get("tixem"); if (!XEM[xem]) xem = matchMedia("(max-width:640px)").matches ? "gon" : "anh";
+    const het = i => lon || !S[i].adult, trong = i => het(i) && (!main || C[i] === main);
+    const order = () => { const f = document.activeElement; S.map((d, i) => i).sort((a, b) => pinned(S[b], P) - pinned(S[a], P) || a - b).forEach(i => box.append(el[i])); if (f && box.contains(f)) f.focus({ preventScroll: true }) };
+    const side = () => { // số trang của từng nhãn chính, rồi các nhãn phụ có trong nhóm đang chọn
+      document.querySelectorAll(".twm0 button").forEach(b => { const k = fold(b.dataset.m), n = S.filter((_, i) => het(i) && (!k || C[i] === k)).length; b.lastElementChild.textContent = n; b.hidden = !!k && !n && k !== main; b.setAttribute("aria-pressed", String(k === main)) });
+      const n = new Map(); S.forEach((_, i) => { if (trong(i)) T[i].forEach(t => n.set(t, (n.get(t) || 0) + 1)) }); for (const t of pick) if (!n.has(t)) pick.delete(t);
+      $("#tws").innerHTML = [...n].sort((a, b) => b[1] - a[1]).map(([t, k]) => `<label><input type="checkbox" data-t="${esc(t)}"${pick.has(t) ? " checked" : ""}>${esc(name.get(t) || t)}<small>${k}</small></label>`).join(""); $("#twh").hidden = !n.size;
+    };
+    const go = () => {
+      const t = fold($("#tiq").value); let n = 0, dau = null;
+      for (const x of box.children) { const i = +x.dataset.i, v = trong(i) && (!pick.size || [...pick].some(k => T[i].has(k))) && (!t || Q[i].includes(t)); x.hidden = !v; if (v) { n++; dau ||= x } }
+      for (const x of el) x.classList.toggle("to", x === dau && pinned(S[+x.dataset.i], P)); // chỉ thẻ ghim đứng đầu mới to
+      $("#twn").textContent = n + " trang"; $("#ti0").hidden = n > 0; $("#twb").hidden = !pick.size; clamp();
+    };
+    const view = () => { box.classList.toggle("gon", xem === "gon"); document.querySelectorAll(".twv button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.x === xem))); clamp() };
+    if (e8) e8.checked = lon;
+    $("#tiq").oninput = go;
+    $("#tibar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.m != null) { main = fold(b.dataset.m); pick.clear(); side(); go() }
+      else if (b.dataset.x) { xem = b.dataset.x; ls.set("tixem", xem); view() }
+      else if (b.id === "twb") { pick.clear(); side(); go(); $("#tws input")?.focus() }
+      else if (b.classList.contains("twp")) { const d = S[+b.closest(".tw").dataset.i], v = !pinned(d, P); v === !!d.pin ? delete P[pkey(d)] : P[pkey(d)] = v; ls.set("tighim", JSON.stringify(P)); b.setAttribute("aria-pressed", String(v)); order(); go() } };
+    $("#tibar").onchange = e => { const x = e.target;
+      if (x.dataset.t) { x.checked ? pick.add(x.dataset.t) : pick.delete(x.dataset.t); go() }
+      else if (x.id === "tw8") { if (x.checked && !ageOk(18)) { if (!confirm("Phần này chỉ dành cho người từ 18 tuổi. Bạn đã đủ 18 tuổi chưa?")) { x.checked = false; return } const n = String(Date.now()); for (const k of ["age18", "age16"]) { ss2.set(k, "1"); ls.set(k, n) } } lon = x.checked; ls.set("ti18", lon ? "1" : "0"); side(); go() } };
+    order(); side(); view(); go();
+  }
+  const clamp = () => document.querySelectorAll(".ti .tid,.tw .tid").forEach(el => { const b = el.nextElementSibling; if (!b || !b.classList.contains("timore")) return; b.hidden = !el.classList.contains("open") && el.scrollHeight <= el.clientHeight + 2; b.onclick = () => { const o = el.classList.toggle("open"); b.textContent = o ? "Thu gọn" : "Xem thêm" } }); // mô tả dài: thu gọn, có nút Xem thêm
   function init() {
-    clamp();
+    clamp(); if ($("#tig.twr")) return initWeb();
     const q = $("#tiq"); if (!q) return; let c = "", o = false;
-    const go = () => { const t = fold(q.value.trim()); let n = 0; document.querySelectorAll("#tig .ti").forEach(x => { const v = (!c || x.dataset.c === c) && (!o || x.dataset.o === "1") && (!t || fold(x.dataset.q).includes(t)); x.hidden = !v; if (v) n++ }); $("#ti0").hidden = n > 0; document.querySelectorAll("#tig .ti-group").forEach(g => { const k = g.querySelectorAll(".ti:not([hidden])").length; g.hidden = !k; g.querySelector("h3 small").textContent = k }); clamp() };
+    const go = () => { const t = fold(q.value.trim()); let n = 0; document.querySelectorAll("#tig .ti").forEach(x => { const v = (!c || x.dataset.c === c) && (!o || x.dataset.o === "1") && (!t || fold(x.dataset.q).includes(t)); x.hidden = !v; if (v) n++ }); $("#ti0").hidden = n > 0; clamp() };
     q.oninput = go; $("#tibar").onclick = e => { const b = e.target.closest(".fpc"); if (!b) return; c = b.dataset.tc || ""; o = !!b.dataset.to; document.querySelectorAll("#tibar .fpc").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)) }); go() };
   }
   window.KTI = { page, init, card, how, guide, intro };

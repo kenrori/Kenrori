@@ -8,10 +8,10 @@ const P=[
  {title:'Phần Mềm Ngoài',cat:'Phần mềm',kind:'tool',price:'Miễn phí',plat:['Windows','Linux'],desc:'Mô tả rất dài. '.repeat(40),links:[{label:'Trang chủ',url:'https://vi-du.org'}],howto:'Mở lên là dùng được.'},
  {title:'VNDB Thử',kind:'website',cat:'Database',desc:'Tra cứu visual novel.',tags:['vn'],links:[{label:'Mở',url:'https://vndb.org'}]},
  {title:'Đang giấu',cat:'Phần mềm',hidden:true,links:[{label:'x',url:'https://vi-du.org'}]}];
-const open=async(page,hash='#tien-ich',{w=1280,h=900,init}={})=>{const d=structuredClone(D);d.projects=structuredClone(P);d.site.sb=null;d.site.notices=[];page.errs=[];page.on('pageerror',e=>page.errs.push(e.message));
+const open=async(page,hash='#tien-ich',{w=1280,h=900,init,them}={})=>{const d=structuredClone(D);d.projects=structuredClone(P);delete d.projectGroups;delete d.projectTags;them?.(d);d.site.sb=null;d.site.notices=[];page.errs=[];page.on('pageerror',e=>page.errs.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('kk_hide','1');localStorage.setItem('mua','0')});if(init)await page.addInitScript(init);
  await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.endsWith('/data.json'))return r.fulfill({json:d});return u.hostname==='127.0.0.1'?r.continue():r.abort()});
- await page.setViewportSize({width:w,height:h});await page.goto('/'+hash);if(hash.startsWith('#tien-ich'))await expect(page.locator('.ti').first()).toBeVisible({timeout:15000})};
+ await page.setViewportSize({width:w,height:h});await page.goto('/'+hash);if(hash.startsWith('#tien-ich'))await expect(page.locator('.ti,.tw').first()).toBeVisible({timeout:15000})};
 const tran=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 
 test('Giới thiệu: câu mở đầu, việc làm được, phím tắt, định dạng tách riêng; nút nói rõ bấm vào sẽ được gì',async({page})=>{
@@ -51,11 +51,11 @@ test('Tổng thời gian chỉ hiện khi bước nào cũng có ghi phút',asyn
  await mo('1. Tải về máy: 2 phút.\n2. Cài đặt vào máy: 1-3 phút.');await expect(dau).toHaveText('Hướng dẫn 2 bước, khoảng 5 phút');
  await mo('1. Tải về máy: 2 phút.\n2. Đợi tải cho xong');await expect(dau).toHaveText('Hướng dẫn 2 bước');
 });
-test('Tìm, lọc, tab Website và Xem thêm vẫn chạy như trước',async({page})=>{
+test('Tìm, lọc và Xem thêm vẫn chạy như trước, chuyển sang tab Website',async({page})=>{
  await open(page);await page.fill('#tiq','EPUB');await expect(page.locator('.ti:visible')).toHaveCount(1);await page.fill('#tiq','khong co gi');await expect(page.locator('#ti0')).toBeVisible();await page.fill('#tiq','');
  await page.click('#tibar .fpc[data-to]');await expect(page.locator('.ti:visible')).toHaveCount(2);await page.click('#tibar .fpc[data-tc="Phần mềm"]');await expect(page.locator('.ti:visible')).toHaveCount(1);
  const m=page.locator('.ti[data-o="0"] .timore');await expect(m).toBeVisible();await m.click();await expect(m).toHaveText('Thu gọn');await expect(page.locator('.ti[data-o="0"] .tid')).toHaveClass(/open/);
- await page.click('.ti-tabs a[href="#tien-ich/website"]');await expect(page.locator('.ti-site')).toHaveCount(1);await expect(page.locator('.ti-visit')).toHaveAttribute('href','https://vndb.org');
+ await page.click('.ti-tabs a[href="#tien-ich/website"]');await expect(page.locator('.tw')).toHaveCount(1);await expect(page.locator('.twl')).toHaveAttribute('href','https://vndb.org');
 });
 test('Ô tìm kiếm chung ra tiện ích dù chưa mở trang Tiện ích lần nào',async({page})=>{
  await open(page,'#about');await page.click('#q');await page.keyboard.type('copy thử');await expect(page.locator('#tisr .ti')).toHaveCount(1);await page.locator('#tisr').getByRole('button',{name:'Hướng dẫn'}).click();await expect(page.locator('#tidlg .thi')).toHaveCount(3);expect(page.errs).toEqual([]);
@@ -70,4 +70,37 @@ for(const [w,h] of [[320,568],[390,844],[768,1024]])test(`Không tràn ngang, h�
  expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(w+.5);expect(b.y).toBeGreaterThanOrEqual(0);expect(b.y+b.height).toBeLessThanOrEqual(h+.5);
  for(const x of await g.locator('.thn,.thx,.tha a').all()){const k=await x.boundingBox();expect(Math.min(k.width,k.height)).toBeGreaterThanOrEqual(42)}
  expect(await g.evaluate(x=>x.querySelector('.thb').scrollWidth-x.querySelector('.thb').clientWidth)).toBeLessThanOrEqual(0);
+});
+
+/* ----- Tab Website: nhãn chính, nhãn phụ, ghim, 18+, hai kiểu xem ----- */
+const wb=(title,cat,tags,o={})=>({title,kind:'website',cat,tags,desc:'Mô tả '+title+'.',lang:'Tiếng Anh',links:[{label:'Mở website',url:'https://'+title.toLowerCase().replace(/\W/g,'')+'.org/'}],...o});
+const WS=d=>{d.projects=[wb('Alpha','Torrent',['Anime','Manga']),wb('Beta','Database',['anime']),wb('Gamma','Novel',['Raw'],{pin:true,desc:'Tra cứu tiểu thuyết. '.repeat(30),links:[{label:'Mở website',url:'https://gamma.org/'},{label:'Tải về',url:'https://gamma.org/tai'}],howto:'1. Mở trang\n2. Bấm tải'}),wb('Delta','Torrent',['Linux']),wb('Kín','Torrent',['Anime'],{adult:true}),...P.filter(x=>x.kind!=='website')];d.projectGroups=[{name:'Torrent',color:'ngoc'},{name:'Database',color:'lam'}]};
+const web=(page,o={})=>open(page,'#tien-ich/website',{them:WS,...o}),ten=page=>page.locator('.tw:visible .twl').allTextContents(),phu=page=>page.locator('#tws label').allTextContents(),chinh=page=>page.locator('.twm0 button:visible').allTextContents();
+test('Website: một nhãn chính, nhiều nhãn phụ; nhãn phụ đổi theo nhóm đang chọn',async({page})=>{
+ await web(page);expect(await ten(page)).toEqual(['Gamma','Alpha','Beta','Delta']);expect(await chinh(page)).toEqual(['Tất cả4','Torrent2','Database1','Novel1']);expect(await phu(page)).toEqual(['Anime2','Manga1','Raw1','Linux1']);await expect(page.locator('#twn')).toHaveText('4 trang');
+ await expect(page.locator('.tw').first().locator('.twg')).toHaveText('NovelRaw');await expect(page.locator('.tw').first()).toHaveClass(/\bto\b/);
+ await page.locator('#tws label',{hasText:'Anime'}).click();expect(await ten(page)).toEqual(['Alpha','Beta']);await page.locator('#tws label',{hasText:'Linux'}).click();expect(await ten(page)).toEqual(['Alpha','Beta','Delta']);await page.click('#twb');expect(await ten(page)).toHaveLength(4);await expect(page.locator('#twb')).toBeHidden();
+ await page.locator('.twm0 button',{hasText:'Torrent'}).click();expect(await ten(page)).toEqual(['Alpha','Delta']);expect(await phu(page)).toEqual(['Anime1','Manga1','Linux1']);await expect(page.locator('.twm0 [aria-pressed=true]')).toHaveText('Torrent2');
+ await page.locator('#tws label',{hasText:'Linux'}).click();expect(await ten(page)).toEqual(['Delta']);await page.locator('.twm0 button',{hasText:'Novel'}).click();expect(await ten(page)).toEqual(['Gamma']); // đổi nhóm thì bỏ nhãn phụ cũ
+ await page.locator('.twm0 button',{hasText:'Tất cả'}).click();await page.fill('#tiq','mo ta beta');expect(await ten(page)).toEqual(['Beta']);await page.fill('#tiq','khong co');await expect(page.locator('#ti0')).toBeVisible();await expect(page.locator('#twn')).toHaveText('0 trang');expect(page.errs).toEqual([]);
+});
+test('Website: ghim nhớ trên máy, bỏ ghim được cả trang chủ web đã ghim, con trỏ không nhảy',async({page})=>{
+ await web(page);const g=t=>page.getByRole('button',{name:`Ghim ${t} lên đầu`});await expect(g('Gamma')).toHaveAttribute('aria-pressed','true');await g('Delta').click();expect(await ten(page)).toEqual(['Gamma','Delta','Alpha','Beta']);await expect(g('Delta')).toBeFocused();
+ await g('Gamma').click();expect(await ten(page)).toEqual(['Delta','Alpha','Beta','Gamma']);await expect(page.locator('.tw.to .twl')).toHaveText('Delta');await page.reload();await expect(page.locator('.tw').first()).toBeVisible();expect(await ten(page)).toEqual(['Delta','Alpha','Beta','Gamma']);
+ await g('Delta').click();await g('Gamma').click();expect(await page.evaluate(()=>localStorage.getItem('tighim'))).toBe('{}');expect(await ten(page)).toEqual(['Gamma','Alpha','Beta','Delta']);
+});
+test('Website 18+: ẩn sẵn, hỏi tuổi một lần, ô tìm chung cũng không hiện khi chưa bật',async({page})=>{
+ let hoi=0,ok=false;page.on('dialog',d=>{hoi++;ok?d.accept():d.dismiss()});await web(page);await expect(page.locator('.tw18')).toBeHidden();const o=page.getByLabel('Hiện trang 18+');await o.click();expect(hoi).toBe(1);await expect(o).not.toBeChecked();await expect(page.locator('.tw18')).toBeHidden();
+ await page.click('#q');await page.keyboard.type('kín');await page.waitForTimeout(150);await expect(page.locator('#tisr .tw')).toHaveCount(0);await page.goto('/#home');await page.goto('/#tien-ich/website');
+ ok=true;await o.click();expect(hoi).toBe(2);await expect(page.locator('.tw18')).toBeVisible();expect((await chinh(page))[1]).toBe('Torrent3');await page.reload();await expect(page.locator('.tw18')).toBeVisible();await expect(o).toBeChecked();expect(hoi).toBe(2);
+ await page.click('#q');await page.keyboard.type('kín');await expect(page.locator('#tisr .tw')).toHaveCount(1);await expect(page.locator('#tisr button.twp')).toHaveCount(0);await page.goto('/#home');await page.goto('/#tien-ich/website');await o.click();await expect(page.locator('.tw18')).toBeHidden();
+});
+test('Website: kiểu xem nhớ lại; nút phụ, Xem thêm, Hướng dẫn bấm được trên thẻ có link phủ kín',async({page})=>{
+ await web(page);await expect(page.locator('.tw').first().locator('.twa')).toBeVisible();await page.getByRole('button',{name:'Gọn'}).click();await expect(page.locator('.tw').first().locator('.twa')).toBeHidden();await page.reload();await expect(page.locator('#tig')).toHaveClass(/gon/);await page.getByRole('button',{name:'Có ảnh'}).click();
+ const a=page.locator('.tw').first();await a.locator('.timore').click();await expect(a.locator('.tid')).toHaveClass(/open/);await a.getByRole('button',{name:'Hướng dẫn'}).click();await expect(page.locator('#tidlg .thi')).toHaveCount(2);await page.keyboard.press('Escape');
+ expect(await a.getByRole('link',{name:'Tải về'}).evaluate(x=>{const b=x.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===x})).toBe(true);expect(await a.locator('.twm').evaluate(x=>{const b=x.getBoundingClientRect();return document.elementFromPoint(b.x+4,b.y+b.height/2)?.closest('a')?.href})).toBe('https://gamma.org/');expect(page.errs).toEqual([]);
+});
+for(const [w,h] of [[320,568],[390,844],[768,1024],[1360,800]])test(`Website không tràn ngang, nút đủ to ${w}px`,async({page})=>{
+ await web(page,{w,h});expect(await tran(page)).toBeLessThanOrEqual(0);if(w<=640)await expect(page.locator('#tig')).toHaveClass(/gon/);for(const x of await page.locator('.twm0 button:visible,.tw:visible .twp,.ti-tabs a').all()){const b=await x.boundingBox();expect(b.height).toBeGreaterThanOrEqual(38);expect(b.width).toBeGreaterThanOrEqual(42)}
+ const T=await page.locator('.tw:visible').evaluateAll(L=>L.map(x=>{const b=x.getBoundingClientRect();return [b.left,b.right,x.scrollWidth-x.clientWidth]}));for(const [l,p,d] of T){expect(l).toBeGreaterThanOrEqual(0);expect(p).toBeLessThanOrEqual(w+.5);expect(d).toBeLessThanOrEqual(0)}
 });

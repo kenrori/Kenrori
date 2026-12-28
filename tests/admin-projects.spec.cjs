@@ -1,41 +1,69 @@
+// Admin, trang Tiện ích: danh sách, dán link, khung sửa có xem trước, quản lý nhãn (js/admin-projects.js)
 const {test,expect}=require('./khung.cjs');
-const fs=require('node:fs'),path=require('node:path');
-const source=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const html=source('admin.html'), js=source('js/admin.js');
-for(const width of [390,1366]) test('Quản lý tiện ích '+width, async ({page})=>{
-  const errors=[];
-  page.on('pageerror',err=>errors.push(err.message));
-  await page.setViewportSize({width,height:900});
-  const form=html.match(/<form class="panel" id="p-proj">[\s\S]*?<\/form>/)[0];
-  await page.setContent('<div id="manage"><button data-p="0">Sửa</button></div>'+form);
-  await page.addStyleTag({content:source('css/admin-projects.css')});
-  await page.addScriptTag({content:`
-    const $=s=>document.querySelector(s),esc=String,log=()=>{},tab=()=>{},cfg={},RUND=0;
-    const data={projects:[{kind:"website",title:"VNDB",cat:"Database",links:[{url:"https://vndb.org",label:"Home"}]},{title:"Editor",cat:"Ứng dụng"}]};
-    const run=fn=>fn(),done=()=>{},save=async()=>{};
-    document.addEventListener("click",e=>{if(e.target.dataset.cp==="0")$("#manage button").click()});
-    ${js.slice(js.indexOf('let pe = null;'),js.indexOf('function siteLoad()'))}
-  `});
-  await page.addScriptTag({content:source('js/admin-projects.js')});
-  await expect(page.locator('#ku-editor')).toBeHidden();
-  await expect(page.locator('#ku-list')).toContainText('Editor');
-  await page.click('[data-ku="website"]');
-  await expect(page.locator('#ku-list')).toContainText('VNDB');
-  await expect(page.locator('#ku-list')).not.toContainText('Editor');
-  await page.click('[data-cp="0"]');
-  await expect(page.locator('#ku-url')).toHaveValue('https://vndb.org');
-  await page.fill('#j_title','Ví dụ');
-  await expect(page.locator('#ku-card')).toContainText('Ví dụ');
-  await page.click('#ku-back');
-  await page.click('#ku-add');
-  await page.fill('#j_title','Test');
-  await page.fill('#ku-url','https://test.org');
-  await page.fill('#j_type','Database');
-  await page.click('#ku-editor .acts button:first-child');
-  await expect(page.locator('#ku-list')).toContainText('Test');
-  await page.click('[data-ku="cats"]');
-  await expect(page.locator('#ku-list')).toContainText('Database');
-  await page.selectOption('[data-layout="0"]','compact');
-  await expect(page.locator('[data-layout="0"]')).toHaveValue('compact');
-  expect(errors).toEqual([]);
+const wb=(title,cat,tags,o={})=>({title,kind:'website',cat,tags,desc:'Mô tả '+title+'.',own:false,links:[{label:'Mở website',url:'https://'+title.toLowerCase()+'.org/'}],...o});
+const D=()=>({rev:1,site:{},novels:[],manga:[],tips:[],links:[],videos:[],projectGroups:[{name:'Torrent',color:'ngoc',layout:'list'},{name:'Database',color:'lam'}],projects:[wb('Alpha','Torrent',['anime','Manga']),{title:'Editor',cat:'Userscript',own:true,status:'Ổn định',version:'2.0',date:'2026-12-01',plat:['Windows'],desc:'Sửa chữ.',links:[{label:'Cài',url:'https://greasyfork.org/x'}],howto:'1. Cài'},wb('Beta','Database',['Anime'],{desc:'',rieng:'giữ lại'}),wb('Gamma','Torrent',['Linux'],{hidden:true})]});
+const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+async function vao(page,{ok=true,w=1366,h=900}={}){page.errs=[];page.hoi=[];page.ok=ok;page.on('pageerror',e=>page.errs.push(e.message));page.on('dialog',d=>{page.hoi.push(d.message());page.ok?d.accept():d.dismiss()});await page.setViewportSize({width:w,height:h});
+ await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());await page.goto('/admin.html',{waitUntil:'load'});
+ await page.evaluate(D=>{window.LUU=[];window.GIT=[];cfg={u:'a',r:'b',b:'main',t:'x'};sessionPin='123456';data=D;window.HONG=0;window.save=async m=>{if(HONG){data.rev=99;throw Error('mạng lỗi')}LUU.push(m)};window.put=async(p,b)=>{GIT.push([p,b.length])};window.flush=async()=>{};window.dcNotify=()=>{};document.querySelector('#gate').hidden=true;document.querySelector('#app').hidden=false;fillSel();dash();manage();tab('proj')},D())}
+const P=page=>page.evaluate(()=>data.projects),luu=page=>page.evaluate(()=>LUU),hang=page=>page.locator('.ku-row strong').allTextContents(),muc=(page,t)=>page.locator('#ku-home').getByRole('button',{name:new RegExp('^'+t+' \\d')}).first(),sua=(page,t)=>page.getByRole('button',{name:'Sửa '+t,exact:true}).click(),tran=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+const bam=(page,t)=>page.locator('#ku-main label',{hasText:t}).click(),dang=page=>page.click('#ku-save');
+
+for(const w of [390,1366])test('Danh sách: ba phần, lọc theo nhãn chính, tìm, bật tắt '+w,async({page})=>{
+ await vao(page,{w});expect(await hang(page)).toEqual(['Alpha','Beta','Gamma']);await expect(page.locator('#ku-home .ku-dau .ku-seg')).toHaveText(/Công cụ 1\s*Website 3\s*Nhãn 5/);await expect(page.locator('.ku-row').nth(0).locator('.ku-nhan')).toHaveText('TorrentAnimeManga');await expect(page.locator('.ku-row').nth(1)).toContainText('Thiếu mô tả');await expect(page.locator('.ku-row').nth(2)).toContainText('Đang ẩn');
+ await page.locator('#ku-chips button',{hasText:'Torrent'}).click();expect(await hang(page)).toEqual(['Alpha','Gamma']);await page.locator('#ku-chips button',{hasText:'Thiếu mô tả'}).click();expect(await hang(page)).toEqual(['Beta']);await page.locator('#ku-chips button',{hasText:'Tất cả'}).click();await page.fill('#ku-q','gamma.org');expect(await hang(page)).toEqual(['Gamma']);
+ const g=page.getByRole('switch',{name:'Hiện Gamma trên web'});await expect(g).not.toBeChecked();await g.click();await expect.poll(()=>luu(page)).toEqual(['Hiện Gamma']);expect((await P(page))[3].hidden).toBeUndefined();await expect(g).toBeFocused();await g.click();await expect.poll(async()=>(await P(page))[3].hidden).toBe(true);
+ await muc(page,'Công cụ').click();expect(await hang(page)).toEqual(['Editor']);expect(await tran(page)).toBeLessThanOrEqual(0);expect(page.errs).toEqual([]);
+});
+test('Kéo đổi thứ tự không đụng công cụ xen giữa; lưu lỗi thì trả lại như cũ',async({page})=>{
+ await vao(page);await page.locator('.ku-row').nth(2).dragTo(page.locator('.ku-row').nth(0));await expect.poll(()=>luu(page)).toEqual(['Sắp xếp tiện ích']);expect((await P(page)).map(x=>x.title)).toEqual(['Gamma','Alpha','Editor','Beta']);
+ await page.evaluate(()=>{HONG=1});await page.getByRole('switch',{name:'Hiện Alpha trên web'}).click();await expect(page.locator('#log')).toContainText('mạng lỗi');expect((await P(page))[1].hidden).toBeUndefined();expect(await page.evaluate(()=>data.rev)).toBe(1);await expect(page.getByRole('switch',{name:'Hiện Alpha trên web'})).toBeChecked();
+});
+for(const w of [390,1366])test('Thêm website: dán link, tự điền tay, xem trước đổi theo, đăng '+w,async({page})=>{
+ await vao(page,{w});await page.click('#ku-add');await expect(page.locator('#ku-moi')).toBeFocused();await page.click('#ku-lay');await expect(page.locator('#ku-moit')).toContainText('link đầy đủ');await page.fill('#ku-moi','https://alpha.org');await page.click('#ku-tay');await expect(page.locator('#ku-moit')).toContainText('đã có: Alpha');
+ await page.fill('#ku-moi','moi.org/a');await page.click('#ku-tay');await expect(page.locator('#ku-url')).toHaveValue('https://moi.org/a');await expect(page.locator('#ku-title')).toHaveText('Thêm website');await dang(page);await expect(page.locator('#log')).toContainText('nhập tên');await expect(page.locator('#j_title')).toBeFocused();
+ await page.fill('#j_title','Trang Mới');await page.fill('#j_desc','Một câu giới thiệu.');await dang(page);await expect(page.locator('#log')).toContainText('chọn một nhãn chính');expect(await luu(page)).toEqual([]);
+ await bam(page,'Torrent');await page.locator('#ku-sub').getByRole('button',{name:'Anime'}).click();await page.fill('#ku-sm','  phụ đề ');await page.press('#ku-sm','Enter');await page.selectOption('#j_lang','Tiếng Nhật');await page.getByLabel('Bìa Nam châm').click();await page.getByLabel(/Ghim lên đầu/).click();
+ const c=page.locator('#ku-card');await expect(c).toContainText('Trang Mới');await expect(c).toContainText('moi.org');await expect(c.locator('.twg')).toHaveText('TorrentAnimePhụ đề');await expect(c).toContainText('Tiếng Nhật');await expect(c.locator('.twa img')).toHaveAttribute('src','img/bia/nam-cham.webp');await expect(c.locator('.twp')).toBeVisible();await expect(page.locator('#ku-kiem li.ok')).toHaveCount(4);expect(await tran(page)).toBeLessThanOrEqual(0);
+ await dang(page);await expect(page.locator('#ku-home')).toBeVisible();expect(await luu(page)).toEqual(['Thêm website Trang Mới']);const d=await page.evaluate(()=>data);expect(d.projects[0]).toEqual({title:'Trang Mới',kind:'website',cat:'Torrent',tags:['Anime','Phụ đề'],desc:'Một câu giới thiệu.',links:[{label:'Mở website',url:'https://moi.org/a'}],img:'img/bia/nam-cham.webp',lang:'Tiếng Nhật',pin:true,own:false});
+ expect(d.projectTags).toEqual(['Anime','Phụ đề','Manga','Linux']);expect(d.projectGroups).toEqual([{name:'Torrent',color:'ngoc',layout:'list'},{name:'Database',color:'lam'}]);expect(await hang(page)).toEqual(['Trang Mới','Alpha','Beta','Gamma']);expect(page.errs).toEqual([]);
+});
+test('Sửa: giữ ô lạ, gõ nhãn mới quên Enter vẫn lưu, nút phụ, giá; đổi nhóm thì bỏ nhãn trùng',async({page})=>{
+ await vao(page);await sua(page,'Beta');await expect(page.locator('#ku-title')).toHaveText('Sửa Beta');await expect(page.locator('#ku-save')).toHaveText('Lưu');await page.fill('#j_desc','Đã có mô tả.');await page.fill('#ku-mm','anime');await page.press('#ku-mm','Enter');await expect(page.locator('#ku-card .twg')).toHaveText('Anime');
+ await page.click('#ku-them summary');await page.click('#ku-nutt');await page.locator('#ku-nut input').nth(0).fill('Tải về');await page.locator('#ku-nut input').nth(1).fill('beta.org/tai');await page.fill('#ku-gia','Miễn phí');await expect(page.locator('#ku-card .twf')).toContainText('Miễn phí');await expect(page.locator('#ku-card .twf')).toContainText('Tải về');
+ await page.evaluate(()=>{document.querySelector('#ku-sm').value='Tra cứu'});await dang(page);await expect.poll(()=>luu(page)).toEqual(['Sửa website Beta']);const b=(await P(page))[2];expect(b).toEqual({title:'Beta',kind:'website',cat:'Anime',tags:['Tra cứu'],desc:'Đã có mô tả.',own:false,links:[{label:'Mở website',url:'https://beta.org/'},{label:'Tải về',url:'https://beta.org/tai'}],rieng:'giữ lại',price:'Miễn phí'});
+ expect((await page.evaluate(()=>data.projectGroups)).map(g=>g.name+':'+g.color)).toEqual(['Torrent:ngoc','Database:lam','Anime:hong']);
+});
+test('Hủy: chưa sửa thì đóng luôn, đang sửa thì hỏi; lưu lỗi thì khung sửa còn nguyên',async({page})=>{
+ await vao(page,{ok:false});await sua(page,'Alpha');await page.click('#ku-back');await expect(page.locator('#ku-home')).toBeVisible();expect(page.hoi).toEqual([]);await sua(page,'Alpha');await page.fill('#j_title','Khác');await page.click('#ku-back');expect(page.hoi).toEqual(['Bỏ các thay đổi chưa lưu?']);await expect(page.locator('#ku-editor')).toBeVisible();
+ await page.evaluate(()=>{HONG=1});await dang(page);await expect(page.locator('#log')).toContainText('mạng lỗi');await expect(page.locator('#j_title')).toHaveValue('Khác');expect((await P(page))[0].title).toBe('Alpha');await page.evaluate(()=>{HONG=0});await dang(page);await expect.poll(async()=>(await P(page))[0].title).toBe('Khác');expect(await P(page)).toHaveLength(4);
+});
+test('Ảnh: chọn tệp, dán Ctrl+V, thả vào khung; bỏ ảnh; logo riêng',async({page})=>{
+ await vao(page);await sua(page,'Alpha');await page.setInputFiles('#j_img',{name:'a.png',mimeType:'image/png',buffer:PNG});await expect(page.locator('#ku-card .twa img')).toHaveAttribute('src',/^blob:/);await page.click('#ku-imgx');await expect(page.locator('#ku-card .twa img')).toHaveAttribute('src',/img\/bia/);
+ const day=(kieu,noi)=>page.evaluate(({b,kieu,noi})=>{const dt=new DataTransfer();dt.items.add(new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],'dan.png',{type:'image/png'}));const e=kieu==='paste'?new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}):new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true});if(kieu==='paste'&&!e.clipboardData?.files.length)Object.defineProperty(e,'clipboardData',{value:dt});document.querySelector(noi).dispatchEvent(e);return e.defaultPrevented},{b:PNG.toString('base64'),kieu,noi});
+ expect(await day('paste','#j_title')).toBe(true);await expect(page.locator('#ku-card .twa img')).toHaveAttribute('src',/^blob:/);await page.click('#ku-imgx');expect(await day('drop','#ku-drop')).toBe(true);await expect(page.locator('#ku-rieng')).toBeVisible();expect(await day('drop','.ku-logo')).toBe(true);await expect(page.locator('#ku-ic img')).toHaveAttribute('src',/^blob:/);
+ await dang(page);await expect.poll(()=>page.evaluate(()=>GIT.map(x=>x[0]))).toEqual([expect.stringMatching(/^images\/projects\/alpha-anh-\w+\.png$/),expect.stringMatching(/^images\/projects\/alpha-icon-\w+\.png$/)]);const a=(await P(page))[0];expect(a.img).toMatch(/^images\/projects\/alpha-anh/);expect(a.icon).toMatch(/^images\/projects\/alpha-icon/);await expect(page.locator('.ku-row').first().locator('.ku-anh img')).toHaveAttribute('src',/^blob:/);
+ expect(await day('paste','#ku-list')).toBe(false);expect(page.errs).toEqual([]); // đã đóng khung sửa thì dán ảnh không làm gì
+});
+test('Công cụ: sửa giữ đủ phiên bản, hướng dẫn, nút; thêm mới; gỡ có hỏi',async({page})=>{
+ await vao(page);await muc(page,'Công cụ').click();await sua(page,'Editor');await expect(page.locator('#ku-url')).toBeHidden();await expect(page.locator('#j_how')).toHaveValue('1. Cài');await expect(page.locator('#ku-card')).toContainText('Userscript, Kenrori làm, chạy trên Windows');await page.locator('#j_plat').getByRole('button',{name:'Linux'}).click();await dang(page);await expect.poll(()=>luu(page)).toEqual(['Sửa công cụ Editor']);
+ expect((await P(page))[1]).toEqual({...D().projects[1],kind:'tool',plat:['Windows','Linux']});await page.click('#ku-add');await page.fill('#j_title','Mới');await bam(page,'Phần mềm');await page.locator('#ku-nut input').nth(0).fill('Trang chủ');await page.locator('#ku-nut input').nth(1).fill('https://moi.org');await dang(page);
+ await expect.poll(async()=>(await P(page))[0]).toEqual({title:'Mới',kind:'tool',cat:'Phần mềm',links:[{label:'Trang chủ',url:'https://moi.org/'}],own:false});await sua(page,'Mới');await page.click('#ku-del');await expect.poll(async()=>(await P(page)).map(x=>x.title)).toEqual(['Alpha','Editor','Beta','Gamma']);expect(page.hoi).toEqual(['Gỡ "Mới" khỏi web?']);
+ await page.evaluate(()=>document.querySelector('#manage [data-p="0"]').click());await expect(page.locator('#ku-title')).toHaveText('Sửa Alpha');
+});
+test('Nhãn: đổi tên áp dụng mọi trang, trùng tên thì báo, gộp, xóa, thêm',async({page})=>{
+ await vao(page);await muc(page,'Nhãn').click();const nb=page.locator('#ku-nb'),chon=t=>page.locator('.ku-nhom button',{hasText:t}).click(),T=async()=>(await P(page)).filter(x=>x.kind).map(x=>[x.cat,...x.tags||[]].join('/'));await expect(page.locator('#ku-nt')).toHaveValue('Torrent');await expect(page.locator('.ku-dungo')).toContainText('Đang dùng ở 2 trang');
+ await page.fill('#ku-nt','database');await page.click('#ku-nl');await expect(nb).toContainText('dùng Gộp');expect(await luu(page)).toEqual([]);await page.fill('#ku-nt','Tải về');await page.getByRole('button',{name:'Cam',exact:true}).click();await expect(page.locator('#ku-nt')).toHaveValue('Tải về');await page.click('#ku-nl');await expect(nb).toHaveText('Đã lưu.');expect(await T()).toEqual(['Tải về/anime/Manga','Database/Anime','Tải về/Linux']);expect((await page.evaluate(()=>data.projectGroups))[0]).toEqual({name:'Tải về',color:'cam',layout:'list'});
+ await page.click('#ku-nx');await expect(nb).toContainText('gộp vào nhãn khác trước');await chon('Manga');await page.selectOption('#ku-ng','Anime');await page.click('#ku-ngo');await expect(nb).toContainText('Đã gộp Manga vào Anime');expect(await T()).toEqual(['Tải về/Anime','Database/Anime','Tải về/Linux']);
+ await chon('Linux');await page.click('#ku-nx');await expect.poll(T).toEqual(['Tải về/Anime','Database/Anime','Tải về']);expect(page.hoi).toEqual(['Xóa nhãn "Linux" khỏi 1 trang?']);await page.fill('[data-moi="1"]','công cụ dịch');await page.press('[data-moi="1"]','Enter');await expect(page.locator('#ku-nt')).toHaveValue('Công cụ dịch');await expect(page.locator('[data-moi="1"]')).toBeFocused();
+ await page.fill('[data-moi=""]','Miễn phí');await page.press('[data-moi=""]','Enter');await expect(page.locator('#ku-nt')).toHaveValue('Miễn phí');const d=await page.evaluate(()=>[data.projectGroups,data.projectTags]);expect(d[0].map(g=>g.name)).toEqual(['Tải về','Database','Công cụ dịch']);expect(new Set(d[0].map(g=>g.color)).size).toBe(3);expect(d[1]).toEqual(['Anime','Miễn phí']);
+ await page.selectOption('#ku-ng','Anime');await page.click('#ku-ngo');await expect.poll(()=>page.evaluate(()=>data.projectTags)).toEqual(['Anime']);await chon('Tải về');await page.selectOption('#ku-ng','Database');await page.click('#ku-ngo');await expect.poll(T).toEqual(['Database/Anime','Database/Anime','Database']);expect(page.errs).toEqual([]);
+});
+test('Lấy thông tin: đọc trang không cần AI, có AI thì chọn đúng nhãn đang có, trang chặn đọc vẫn đi tiếp được',async({page})=>{
+ await vao(page);await page.route('https://site.org/**',r=>r.request().url().endsWith('.png')?r.fulfill({contentType:'image/png',body:PNG}):r.fulfill({contentType:'text/html',headers:{'access-control-allow-origin':'*'},body:'<html lang="ja"><title>Site A</title><meta name="description" content="Kho dữ liệu."><link rel="icon" href="/i.png"><p>Chữ trên trang</p></html>'}));await page.route('https://chan.org/**',r=>r.abort());
+ const lay=async u=>{await page.click('#ku-add');await page.fill('#ku-moi',u);await page.press('#ku-moi','Enter');await expect(page.locator('#ku-ai')).toBeEnabled({timeout:15000})},st=page.locator('#ku-state');
+ await lay('site.org');await expect(st).toContainText('Đã lấy tên, logo, mô tả');await expect(st).toContainText('Chưa bật AI');await expect(page.locator('#j_title')).toHaveValue('Site A');await expect(page.locator('#j_desc')).toHaveValue('Kho dữ liệu.');await expect(page.locator('#j_lang')).toHaveValue('Tiếng Nhật');await expect(page.locator('#ku-ic img')).toHaveAttribute('src','https://site.org/i.png');await page.click('#ku-back');
+ await lay('chan.org');await expect(st).toContainText('không cho đọc tự động');await expect(page.locator('#j_title')).toHaveValue('Chan');await page.click('#ku-back');
+ await page.evaluate(()=>{PROV.push({id:'t',type:'openai',model:'t',on:true});window.callOne=async(p,raw)=>{window.GUI=JSON.parse(raw);return JSON.stringify([{id:0,title:'Site',cat:'database',desc:'Tra cứu.',tags:'manga, mới lạ',lang:'Tiếng Nhật'}])}});await lay('site.org');await expect(page.locator('#j_title')).toHaveValue('Site');await expect(page.locator('#ku-main input:checked')).toHaveValue('Database');await expect(page.locator('#ku-sub [aria-pressed=true]')).toHaveText(['Manga']);expect(await page.evaluate(()=>[GUI.categories,GUI.tags])).toEqual([['Torrent','Database'],['Anime','Manga','Linux']]);
+ await page.locator('[data-goi="Mới lạ"]').click();await expect(page.locator('#ku-card .twg')).toHaveText('DatabaseMangaMới lạ');await page.fill('#j_desc','Tự viết.');await page.click('#ku-ai');await expect(page.locator('#ku-ai')).toBeEnabled();await expect(page.locator('#j_desc')).toHaveValue('Tự viết.');expect(page.errs).toEqual([]);
 });
