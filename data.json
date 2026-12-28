@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "The Pirate Bay",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Game",
+    "Âm Nhạc",
+    "Phần Mềm"
+   ],
+   "desc": "The Pirate Bay là nền tảng lập chỉ mục torrent đa thể loại, bao gồm phim, âm nhạc, trò chơi, phần mềm và sách điện tử. Hỗ trợ tìm kiếm theo từ khóa, duyệt danh mục và tra cứu thông tin seeder, leecher.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://thepiratebay.org/"
+    }
+   ],
+   "img": "images/projects/the-pirate-bay-anh-my7oundl.webp",
+   "icon": "https://thepiratebay.org/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "DaoSearch",
    "kind": "website",
    "tags": [
@@ -18661,7 +18682,8 @@
     "Manga"
    ],
    "lang": "Tiếng Anh",
-   "img": "images/projects/nyaa-anh-my7nxjcy.webp"
+   "img": "images/projects/nyaa-anh-my7owne0.webp",
+   "icon": "images/projects/nyaa-icon-my7owne7.webp"
   },
   {
    "title": "Sukebei",
@@ -18694,15 +18716,19 @@
      "url": "https://www.1337xx.to/"
     }
    ],
-   "desc": "Trang tìm torrent tổng hợp.",
+   "desc": "Công cụ tìm kiếm và lập chỉ mục torrent đa thể loại, bao gồm phim, chương trình truyền hình, trò chơi, phần mềm và âm nhạc.",
    "lang": "Tiếng Anh",
-   "img": "img/bia/nam-cham.webp"
+   "img": "images/projects/1337xx-anh-my7o0x3e.webp",
+   "tags": [
+    "Game",
+    "Âm Nhạc"
+   ]
   },
   {
    "title": "AniList",
    "kind": "website",
    "cat": "Database",
-   "desc": "Tra cứu anime, manga, nhân vật và theo dõi tiến độ đọc.",
+   "desc": "Cơ sở dữ liệu anime và manga, hỗ trợ tìm kiếm, đánh giá, khám phá tác phẩm và quản lý tiến độ xem, đọc.",
    "own": false,
    "links": [
     {
@@ -18715,13 +18741,13 @@
     "Manga"
    ],
    "lang": "Tiếng Anh",
-   "img": "img/bia/the-anime.webp"
+   "img": "images/projects/anilist-anh-my7o29nv.webp"
   },
   {
-   "title": "VNDB",
+   "title": "VNDB – The Visual Novel Database",
    "kind": "website",
    "cat": "Database",
-   "desc": "Tra cứu visual novel theo nhà phát triển, nhân vật và bản phát hành.",
+   "desc": "Cơ sở dữ liệu chuyên về Visual Novel, hỗ trợ tra cứu trò chơi, nhân vật, bản phát hành, bản dịch và đánh giá từ cộng đồng.",
    "own": false,
    "links": [
     {
@@ -18730,46 +18756,11 @@
     }
    ],
    "tags": [
-    "Visual novel"
+    "Visual novel",
+    "Game"
    ],
    "lang": "Tiếng Anh",
-   "img": "img/bia/pho-dem.webp"
-  },
-  {
-   "title": "Ubuntu",
-   "kind": "website",
-   "cat": "Torrent",
-   "desc": "Tải bộ cài Ubuntu bằng BitTorrent từ trang chính thức.",
-   "own": false,
-   "links": [
-    {
-     "label": "Mở website",
-     "url": "https://ubuntu.com/download/alternative-downloads"
-    }
-   ],
-   "tags": [
-    "Linux"
-   ],
-   "lang": "Tiếng Anh",
-   "img": "img/bia/dia-cai.webp"
-  },
-  {
-   "title": "Debian",
-   "kind": "website",
-   "cat": "Torrent",
-   "desc": "Chọn bộ cài Debian theo kiến trúc máy và tải bằng BitTorrent.",
-   "own": false,
-   "links": [
-    {
-     "label": "Mở website",
-     "url": "https://www.debian.org/CD/torrent-cd/"
-    }
-   ],
-   "tags": [
-    "Linux"
-   ],
-   "lang": "Nhiều thứ tiếng",
-   "img": "img/bia/chip.webp"
+   "img": "images/projects/vndb-the-visual-novel-database-anh-my7ojqjm.webp"
   },
   {
    "title": "Copy Mọi Web – Bỏ chặn copy",
@@ -19320,7 +19311,7 @@
   },
   "notices": []
  },
- "rev": 1798485669480,
+ "rev": 1798487307493,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19341,6 +19332,9 @@
   "Linux",
   "Visual novel",
   "Raw",
-  "Tiểu thuyết Trung"
+  "Tiểu thuyết Trung",
+  "Game",
+  "Âm Nhạc",
+  "Phần Mềm"
  ]
 }

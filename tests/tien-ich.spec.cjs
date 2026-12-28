@@ -92,7 +92,7 @@ test('Website: ghim nhớ trên máy, bỏ ghim được cả trang chủ web đ
 test('Website 18+: ẩn sẵn, hỏi tuổi một lần, ô tìm chung cũng không hiện khi chưa bật',async({page})=>{
  let hoi=0,ok=false;page.on('dialog',d=>{hoi++;ok?d.accept():d.dismiss()});await web(page);await expect(page.locator('.tw18')).toBeHidden();const o=page.getByLabel('Hiện trang 18+');await o.click();expect(hoi).toBe(1);await expect(o).not.toBeChecked();await expect(page.locator('.tw18')).toBeHidden();
  await page.click('#q');await page.keyboard.type('kín');await page.waitForTimeout(150);await expect(page.locator('#tisr .tw')).toHaveCount(0);await page.goto('/#home');await page.goto('/#tien-ich/website');
- ok=true;await o.click();expect(hoi).toBe(2);await expect(page.locator('.tw18')).toBeVisible();expect((await chinh(page))[1]).toBe('Torrent3');await page.reload();await expect(page.locator('.tw18')).toBeVisible();await expect(o).toBeChecked();expect(hoi).toBe(2);
+ ok=true;await o.click();expect(hoi).toBe(2);await expect(page.locator('.tw18')).toBeVisible();expect((await chinh(page))[1]).toBe('Torrent3');await expect(page.locator('.ti-tabs [aria-current] em')).toHaveText('5');await page.reload();await expect(page.locator('.tw18')).toBeVisible();await expect(o).toBeChecked();expect(hoi).toBe(2);
  await page.click('#q');await page.keyboard.type('kín');await expect(page.locator('#tisr .tw')).toHaveCount(1);await expect(page.locator('#tisr button.twp')).toHaveCount(0);await page.goto('/#home');await page.goto('/#tien-ich/website');await o.click();await expect(page.locator('.tw18')).toBeHidden();
 });
 test('Website: kiểu xem nhớ lại; nút phụ, Xem thêm, Hướng dẫn bấm được trên thẻ có link phủ kín',async({page})=>{
@@ -100,6 +100,11 @@ test('Website: kiểu xem nhớ lại; nút phụ, Xem thêm, Hướng dẫn b�
  const a=page.locator('.tw').first();await a.locator('.timore').click();await expect(a.locator('.tid')).toHaveClass(/open/);await a.getByRole('button',{name:'Hướng dẫn'}).click();await expect(page.locator('#tidlg .thi')).toHaveCount(2);await page.keyboard.press('Escape');await expect(page.locator('#tidlg')).toBeHidden();
  await a.getByRole('link',{name:'Tải về'}).click({trial:true});await a.locator('.twp').click({trial:true}); // bấm thử: Playwright báo lỗi nếu có thứ khác che nút
  expect(await a.locator('.twm').evaluate(x=>{x.scrollIntoView({block:'center',behavior:'instant'});const b=x.getBoundingClientRect();return document.elementFromPoint(b.x+4,b.y+b.height/2)?.closest('a')?.href})).toBe('https://gamma.org/');expect(page.errs).toEqual([]);
+});
+for(const [w,h] of [[320,568],[390,844],[1360,800]])test(`Hai ô Công cụ và Website: to, bằng nhau, đủ chữ, có số lượng ${w}px`,async({page})=>{
+ await web(page,{w,h});const T=page.locator('.ti-tabs a');await expect(T.locator('b')).toHaveText(['Công cụ','Website']);await expect(T.locator('em')).toHaveText(['3','4']);await expect(T.nth(1)).toHaveAttribute('aria-current','page');
+ const [a,b]=[await T.nth(0).boundingBox(),await T.nth(1).boundingBox()];expect(Math.abs(a.width-b.width)).toBeLessThan(1);expect(a.y).toBe(b.y);expect(a.height).toBeGreaterThanOrEqual(w>640?80:48);expect(a.width+b.width).toBeGreaterThan((await page.locator('#tibar').boundingBox()).width*.94);
+ for(const x of await T.locator('b').all())expect(await x.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(0);await T.nth(0).click();await expect(T.nth(0)).toHaveAttribute('aria-current','page');await expect(page.locator('.ti')).toHaveCount(3);expect(page.errs).toEqual([]);
 });
 for(const [w,h] of [[320,568],[390,844],[768,1024],[1360,800]])test(`Website không tràn ngang, nút đủ to ${w}px`,async({page})=>{
  await web(page,{w,h});expect(await tran(page)).toBeLessThanOrEqual(0);if(w<=640)await expect(page.locator('#tig')).toHaveClass(/gon/);for(const x of await page.locator('.twm0 button:visible,.tw:visible .twp,.ti-tabs a').all()){const b=await x.boundingBox();expect(b.height).toBeGreaterThanOrEqual(38);expect(b.width).toBeGreaterThanOrEqual(42)}
