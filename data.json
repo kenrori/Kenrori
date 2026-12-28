@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "IGDB",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Game"
+   ],
+   "desc": "Là cơ sở dữ liệu trò chơi điện tử thuộc Twitch, cung cấp thông tin về game, thể loại, nền tảng, ngày phát hành, nhà phát triển, nhà phát hành và hình ảnh. Cung cấp API phục vụ các ứng dụng quản lý thư viện và tra cứu game.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.igdb.com/"
+    }
+   ],
+   "img": "images/projects/igdb-anh-my7r43bo.webp",
+   "icon": "https://www.igdb.com/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "Bangumi",
    "kind": "website",
    "cat": "Database",
@@ -19525,7 +19544,7 @@
   },
   "notices": []
  },
- "rev": 1798490954494,
+ "rev": 1798491013840,
  "projectGroups": [
   {
    "name": "Torrent",
