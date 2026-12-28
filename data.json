@@ -18694,9 +18694,13 @@
      "url": "https://www.1337xx.to/"
     }
    ],
-   "desc": "Trang tìm torrent tổng hợp.",
+   "desc": "Công cụ tìm kiếm và lập chỉ mục torrent đa thể loại, bao gồm phim, chương trình truyền hình, trò chơi, phần mềm và âm nhạc.",
    "lang": "Tiếng Anh",
-   "img": "img/bia/nam-cham.webp"
+   "img": "images/projects/1337xx-anh-my7o0x3e.webp",
+   "tags": [
+    "Game",
+    "Âm Nhạc"
+   ]
   },
   {
    "title": "AniList",
@@ -19320,7 +19324,7 @@
   },
   "notices": []
  },
- "rev": 1798485720658,
+ "rev": 1798485826939,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19341,6 +19345,8 @@
   "Linux",
   "Visual novel",
   "Raw",
-  "Tiểu thuyết Trung"
+  "Tiểu thuyết Trung",
+  "Game",
+  "Âm Nhạc"
  ]
 }
