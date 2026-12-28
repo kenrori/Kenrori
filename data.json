@@ -18718,11 +18718,12 @@
    ],
    "desc": "Công cụ tìm kiếm và lập chỉ mục torrent đa thể loại, bao gồm phim, chương trình truyền hình, trò chơi, phần mềm và âm nhạc.",
    "lang": "Tiếng Anh",
-   "img": "images/projects/1337xx-anh-my7o0x3e.webp",
+   "img": "images/projects/1337xx-anh-my7p010w.webp",
    "tags": [
     "Game",
     "Âm Nhạc"
-   ]
+   ],
+   "icon": "images/projects/1337xx-icon-my7p0112.webp"
   },
   {
    "title": "AniList",
@@ -19311,7 +19312,7 @@
   },
   "notices": []
  },
- "rev": 1798487307493,
+ "rev": 1798487465145,
  "projectGroups": [
   {
    "name": "Torrent",
