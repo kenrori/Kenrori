@@ -40,11 +40,11 @@ test('Đổi tài khoản trên một máy không lẫn Thư viện',async({brow
  await p.evaluate(v=>__login(v),V);await expect(p.locator('.tvr')).toHaveCount(0);await p.evaluate(()=>KLIB.sync());expect(Object.keys(sv.R[V]||{})).toEqual([]);
  await p.evaluate(u=>__login(u),U);await expect(p.locator('.tvr')).toHaveCount(1);
 });
-// Nút trong dòng trạng thái bấm bằng b.click(): dòng này vẽ lại sau mỗi lần đồng bộ, bấm bằng chuột đúng lúc đó thì trượt
+// Bấm bằng b.click(): trang Cài đặt cuộn mượt tới mục và vẽ lại khi danh sách giọng đọc hay trạng thái đồng bộ đổi, bấm bằng chuột đúng lúc đó thì trượt
 test('Xóa lịch sử đọc xóa cả trong tài khoản; tắt đồng bộ thì không gửi nữa',async({browser})=>{
  const sv=server(),p=await device(browser,sv,{hash:'#cai-dat/du-lieu',pre:{favs:'["novel:bo-mot"]','novel:bo-mot':'3','r:novel:bo-mot':'[0,1,2,3]','bmm:novel/bo-mot':'{"c":"3","p":2,"n":30,"t":5,"title":"x","href":"#novel/bo-mot/3"}'}});
  const sec=p.locator('#cd-du-lieu');await expect(sec.locator('[data-lbs]')).toContainText('Đang đồng bộ theo tài khoản');expect(sv.R[U]['novel:bo-mot'].v).toMatchObject({f:1,r:'0-3',p:{l:3}});
- await sec.locator('#cd_clr').click();await expect.poll(()=>Object.keys(sv.R[U]['novel:bo-mot'].v)).toEqual(['f']);
+ await sec.locator('#cd_clr').evaluate(b=>b.click());await expect.poll(()=>Object.keys(sv.R[U]['novel:bo-mot'].v)).toEqual(['f']);
  await p.locator('#cd_lbs').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}))});await expect(sec.locator('[data-lbs]')).toContainText('Đồng bộ đang tắt');const n=sv.calls;await p.evaluate(()=>{ls.set('novel:bo-hai','1');return KLIB.sync()});expect(sv.calls).toBe(n);
  await sec.locator('[data-lbs] button').evaluate(b=>b.click());await expect.poll(()=>!!sv.R[U]['novel:bo-hai']).toBe(true);expect(p.errs).toEqual([]);
 });
