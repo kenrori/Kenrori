@@ -18605,6 +18605,28 @@
  "videos": [],
  "projects": [
   {
+   "title": "AniRena",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Raw",
+    "Anime",
+    "Manga",
+    "Âm Nhạc"
+   ],
+   "desc": "Nền tảng tìm kiếm torrent chuyên về anime, manga và nội dung văn hóa Nhật Bản.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.anirena.com/"
+    }
+   ],
+   "img": "images/projects/anirena-anh-my7p7f19.webp",
+   "icon": "images/projects/anirena-icon-my7p7f1h.png",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "The Pirate Bay",
    "kind": "website",
    "cat": "Torrent",
@@ -18621,7 +18643,7 @@
     }
    ],
    "img": "images/projects/the-pirate-bay-anh-my7oundl.webp",
-   "icon": "https://thepiratebay.org/favicon.ico",
+   "icon": "images/projects/the-pirate-bay-icon-my7p7pjo.webp",
    "lang": "Tiếng Anh",
    "own": false
   },
@@ -18718,11 +18740,12 @@
    ],
    "desc": "Công cụ tìm kiếm và lập chỉ mục torrent đa thể loại, bao gồm phim, chương trình truyền hình, trò chơi, phần mềm và âm nhạc.",
    "lang": "Tiếng Anh",
-   "img": "images/projects/1337xx-anh-my7o0x3e.webp",
+   "img": "images/projects/1337xx-anh-my7p010w.webp",
    "tags": [
     "Game",
     "Âm Nhạc"
-   ]
+   ],
+   "icon": "images/projects/1337xx-icon-my7p0112.webp"
   },
   {
    "title": "AniList",
@@ -18741,7 +18764,8 @@
     "Manga"
    ],
    "lang": "Tiếng Anh",
-   "img": "images/projects/anilist-anh-my7o29nv.webp"
+   "img": "images/projects/anilist-anh-my7p0klh.webp",
+   "icon": "images/projects/anilist-icon-my7p0kls.webp"
   },
   {
    "title": "VNDB – The Visual Novel Database",
@@ -18760,7 +18784,8 @@
     "Game"
    ],
    "lang": "Tiếng Anh",
-   "img": "images/projects/vndb-the-visual-novel-database-anh-my7ojqjm.webp"
+   "img": "images/projects/vndb-the-visual-novel-database-anh-my7p1euh.webp",
+   "icon": "images/projects/vndb-the-visual-novel-database-icon-my7p1eup.webp"
   },
   {
    "title": "Copy Mọi Web – Bỏ chặn copy",
@@ -19311,7 +19336,7 @@
   },
   "notices": []
  },
- "rev": 1798487307493,
+ "rev": 1798488367438,
  "projectGroups": [
   {
    "name": "Torrent",
