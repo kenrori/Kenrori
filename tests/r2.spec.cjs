@@ -16,7 +16,7 @@ async function vao(page,{may={ready:true,missing:[]},st=200,phien=true,r2=PUB,on
   window.save=async m=>{LUU.push(m)};window.put=async p=>{GIT.push(p)};window.flush=async()=>{};window.dcNotify=()=>{};
   document.querySelector('#gate').hidden=true;document.querySelector('#app').hidden=false;fillSel();await r2Load();await R2P},{phien,r2,on});
 }
-const nhap=page=>page.evaluate(async b=>{const u='data:image/png;base64,'+b;document.querySelector('#i_ser').value='0';document.querySelector('#i_cz').checked=false;document.querySelector('#i_dup').checked=false;
+const nhap=page=>page.evaluate(async b=>{const u='data:image/png;base64,'+b;document.querySelector('#i_ser').value='0';document.querySelector('#i_cz').checked=false;document.querySelector('#i_dup').value='them';
  IMP=[{type:'img',t:'Minh họa',vol:'Tập 1',imgs:[u,u],body:[],w:0,on:true},{type:'text',t:'Chương 1',vol:'Tập 1',imgs:[],body:['Nội dung chương một.'],w:4,on:true}];document.querySelector('#i_pub').onclick()},PNG.toString('base64'));
 const chuong=page=>page.evaluate(()=>data.novels[0].chapters);
 

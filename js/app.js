@@ -324,7 +324,7 @@ const isFav = (k, slug) => favs().includes(k + ":" + slug);
 const favLabel = on => on ? `${ic(I.check)}<span>Đang theo dõi</span>` : `${ic(I.bmark)}<span>Theo dõi</span>`;
 /* Theo dõi: ai cũng dùng được, lưu trên trình duyệt. "seen" = số chương lúc người đọc ghé trang bộ đó lần cuối */
 const seenK = (k, slug) => `seen:${k}:${slug}`;
-const newOf = (k, s) => { const v = ls.get(seenK(k, s.slug)); return v == null ? 0 : Math.max(0, s.chapters.length - +v) };
+const newOf = (k, s) => { const v = ls.get(seenK(k, s.slug)), n = s.chapters.length; if (v == null) return 0; if (+v > n) { ls.set(seenK(k, s.slug), n); return 0 } return n - +v }; // bộ vừa gỡ bớt chương: đếm lại từ số hiện có
 const markSeen = (k, s) => { if (isFav(k, s.slug)) ls.set(seenK(k, s.slug), s.chapters.length) };
 const lday = t => { if (!t) return ""; const d = new Date(t); if (isNaN(d) || /^\d{4}-\d\d-\d\d$/.test(t)) return String(t).slice(0, 10); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; // ngày theo giờ máy người đọc
 const stMeta = id => { try { return JSON.parse(ls.get("stm:" + id) || "null") } catch (e) { return null } };
@@ -699,7 +699,7 @@ ${relHtml(kind, s)}<div class="tpc"><div class="tpl"><div class="sh"><h2>Danh s�
 <aside class="tpx">${infoHtml(info)}</aside></div></div>`;
   const dsc = $("#dsc"); if (dsc.scrollHeight > dsc.clientHeight + 2) { $("#dmore").hidden = false; $("#dmore").onclick = e => { const c = dsc.classList.toggle("clamp"); e.target.textContent = c ? "Xem thêm" : "Thu gọn" } }
   const volOf = c => (c.vol || "").trim();
-  const rowHtml = ({ c, i }) => { const w = isImgCh(c) ? c.pages.length + " ảnh" : kind === "novel" ? fmtN(c.words || (c.text ? W(c.text) : 0)) : (c.pages ? c.pages.length : c.n) + " trang"; return `<div class="chr"><a class="ch${rs.includes(i) ? " done" : ""}${i == last ? " cur" : ""}" href="#${kind}/${s.slug}/${i}" title="${rs.includes(i) ? "Đã đọc" : "Chưa đọc"}"><span class="eye"></span><span class="cht">${isImgCh(c) ? `<span class="ill">${ic(I.img)}</span>` : ""}${esc(c.t)}</span><small class="cw">${w || ""}</small><small>${ago(c.date)}</small></a>${ADM ? `<a class="ed" href="admin.html#editchap/${kind}/${s.slug}/${i}" title="Sửa chương">${ic(I.edit)}</a>` : ""}</div>` };
+  const rowHtml = ({ c, i }) => { const w = isImgCh(c) ? c.pages.length + " ảnh" : kind === "novel" ? fmtN(c.words || (c.text ? W(c.text) : 0)) : (c.pages ? c.pages.length : c.n) + " trang"; return `<div class="chr"><a class="ch${rs.includes(i) ? " done" : ""}${i == last ? " cur" : ""}" href="#${kind}/${s.slug}/${i}" title="${rs.includes(i) ? "Đã đọc" : "Chưa đọc"}"><span class="eye"></span><span class="cht">${isImgCh(c) ? `<span class="ill">${ic(I.img)}</span>` : ""}${esc(c.t)}</span><small class="cw">${w || ""}</small><small>${ago(c.date)}</small></a>${ADM ? `<a class="ed" href="admin.html#editchap/${kind}/${s.slug}/${c._i ?? i}" title="Sửa chương">${ic(I.edit)}</a>` : ""}</div>` };
   const draw = () => {
     const mob = isMob();
     const q = $("#cq").value.trim().toLowerCase(), M = chMatch(q); let L = s.chapters.map((c, i) => ({ c, i })).filter(({ c }) => M(c.t, volOf(c)));
@@ -776,7 +776,7 @@ ${cmtMode() === "anon" || (cmtMode() === "giscus" && (DATA.site.giscus || {}).re
 ${team.length ? `<div class="mrg"><small>Nhóm thực hiện</small>${team.map(t => { const x = teamOf(t); return `<div class="mrl">${mri(/nhóm|team/i.test(t.r || "") ? "team" : "user")}<span>${esc(x.n)}${x.role || x.grp || x.r ? `<em>${esc([x.role, x.grp, x.r].filter(Boolean).join(", "))}</em>` : ""}</span></div>` }).join("")}</div>` : ""}
 <hr>
 <div class="mrset">${Object.keys(MRO).map(cyc).join("")}</div>
-${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${i}">${mri("edit")}Sửa chương</a>` : ""}
+${canEdS(s) ? `<a class="mrbtn" href="admin.html#editchap/${kind}/${s.slug}/${c._i ?? i}">${mri("edit")}Sửa chương</a>` : ""}
 <p class="mrhint">${mri("key")}<span>Phím ← → để lật trang, M để mở hoặc đóng bảng này. Bấm nửa trái hoặc nửa phải ảnh để lật.</span></p>
 </aside>
 <aside class="mrc" id="mrc" hidden aria-label="Bình luận"><div class="mrc0"><b>Bình luận</b><button type="button" class="mri" id="mrcx" aria-label="Đóng bình luận">${mri("x")}</button></div><div class="mrcb" id="mrcb"></div></aside>
@@ -914,7 +914,7 @@ async function read(kind, s, i) {
   const nx = s.chapters[i + 1], repU = DATA.site.report || (DATA.site.about || {}).discord, isU = u => /^https?:\/\//.test(u || "");
   const endc = `<section class="endc"><div class="endr">${i > 0 ? `<a class="btn" href="${base}/${i - 1}">${ic(I.prev)}Chương trước</a>` : ""}${nx ? `<a class="nxc" href="${base}/${i + 1}"><span>Chương tiếp theo${nx.vol && nx.vol !== c.vol ? ", " + esc(nx.vol) : ""}</span><b>${esc(nx.t)}</b>${ic(I.next)}</a>` : `<div class="nxc last"><span>Bạn đã đọc đến chương mới nhất</span><b>Chương mới sẽ hiện ở đây khi được đăng</b>${isFav(kind, s.slug) ? "" : `<button class="btn pri" id="fve" onclick="toggleFav('${kind}','${esc(s.slug)}')">${ic(I.bmark)}Theo dõi bộ này</button>`}</div>`}</div><div class="endf"><a href="${base}">Danh sách chương</a>${kind === "novel" && !isImgCh(c) ? TDLNK : ""}${isU(repU) ? `<a href="${esc(repU)}" target="_blank" rel="noopener">Báo lỗi chương này</a>` : ""}</div></section>`;
   const opts = (() => { const o = j => `<option value="${j}" ${j == i ? "selected" : ""}>${esc(s.chapters[j].t)}</option>`; if (!s.chapters.some(x => (x.vol || "").trim())) return s.chapters.map((_, j) => o(j)).join(""); const g = new Map(); s.chapters.forEach((x, j) => { const v = (x.vol || "").trim() || "Chương lẻ"; if (!g.has(v)) g.set(v, []); g.get(v).push(j) }); return [...g].map(([v, a]) => `<optgroup label="${esc(v)}">${a.map(o).join("")}</optgroup>`).join("") })();
-  app.innerHTML = `<div class="rbar"><a class="t" href="${base}" title="Về trang truyện">${esc(s.title)}</a><select aria-label="Chọn chương" onchange="location.hash='${base}/'+this.value">${opts}</select>${canEdS(s) ? `<a class="btn" href="admin.html#editchap/${kind}/${s.slug}/${i}">${ic(I.edit)}Sửa</a>` : ""}</div>
+  app.innerHTML = `<div class="rbar"><a class="t" href="${base}" title="Về trang truyện">${esc(s.title)}</a><select aria-label="Chọn chương" onchange="location.hash='${base}/'+this.value">${opts}</select>${canEdS(s) ? `<a class="btn" href="admin.html#editchap/${kind}/${s.slug}/${c._i ?? i}">${ic(I.edit)}Sửa</a>` : ""}</div>
 <header class="rh"><a class="rs" href="${base}">${esc(s.title)}</a>${c.vol ? `<div class="rv">${esc(c.vol)}</div>` : ""}<h1>${esc(c.t)}</h1><p id="meta">${fmtD(c.date)}</p></header>${nav}<article id="rd" class="rd ${isImgCh(c) ? "gal" : kind} ${kind === "novel" && !isImgCh(c) ? RS.ff + " " + RS.bg : ""}"></article>${endc}
 ${isImgCh(c) ? "" : `<button class="fab" id="rsb" title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-expanded="false" onclick="rsToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
 <div class="rsp" id="rsp" hidden data-kind="${kind}"></div>`}`;
@@ -1275,6 +1275,7 @@ if (ls.get("kx")) loadExtras(); // lần sau ghé lại thì tải song song v�
   // index.html đã xin data.json ngay từ dòng đầu; lượt đó hỏng thì xin lại một lần
   for (const get of [() => window.D0, () => fetch("data.json", { cache: "no-cache" })]) try { const r = await get(); if (r && r.ok) { Object.assign(DATA, await r.json()); break } } catch (e) {}
   window.D0 = null;
+  if (window.KCT) for (const s of DATA.novels || []) s.chapters = KCT.loc(s.chapters); // chương đăng hai lần chỉ hiện và chỉ đếm một lần
   DATA.site ??= {}; DATA.projects = (DATA.projects || []).filter(d => !d.hidden); applyTcap(); const had = extrasOk;
   const user = () => { if (window.KG && KG.addFonts) KG.addFonts(DATA.site.fonts); if (window.ST) ST.initBtn() };
   if (sbOn()) {

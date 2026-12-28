@@ -95,7 +95,7 @@
     if (sgl.classList.contains("on") && main.querySelector(":scope > .panel.on:not(#p-sgl)")) sgl.classList.remove("on");
     document.body.classList.toggle("insr", on); if (crumb.hidden === on) crumb.hidden = !on;
     if (!on) { if (!sb.hidden) sb.hidden = true; if (ph.dataset.sr) { delete ph.dataset.sr } sig = ""; return }
-    const nov = WS.k === "novels", ch = s.chapters, vols = new Set(ch.map(x => (x.vol || "").trim()).filter(Boolean)).size;
+    const nov = WS.k === "novels", ch = KCT.loc(s.chapters), vols = new Set(ch.map(x => (x.vol || "").trim()).filter(Boolean)).size;
     const words = nov ? ch.reduce((a, x) => a + (+x.words || 0), 0) : 0, last = ch.reduce((a, x) => (x.date || "") > a ? x.date : a, "");
     let draft = false; try { const d = JSON.parse(localStorage.getItem("dr:" + s.slug) || "null"); draft = !!(d && ((d.i || "").trim() || (d.o || "").trim())) } catch (e) {}
     const act = c === "ws" ? (q("#p-chap").classList.contains("inws") ? "add" : "ws") : c === "edit" ? "ws" : c;
