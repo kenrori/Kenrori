@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "KHInsider",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Game"
+   ],
+   "desc": "KHInsider Game Music là thư viện nhạc chuyên về soundtrack trò chơi điện tử, từ các tựa game cổ điển đến hiện đại. Hỗ trợ tìm kiếm album, nghe thử và tải các bản nhạc ở định dạng MP3 hoặc FLAC tùy album.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://downloads.khinsider.com/"
+    }
+   ],
+   "img": "images/projects/khinsider-anh-my7sj3t1.webp",
+   "icon": "images/projects/khinsider-icon-my7sj3ta.webp",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "TorrentGalaxy",
    "kind": "website",
    "cat": "Torrent",
@@ -19706,7 +19725,7 @@
   },
   "notices": []
  },
- "rev": 1798492110580,
+ "rev": 1798493394037,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19719,6 +19738,10 @@
   {
    "name": "Novel",
    "color": "hong"
+  },
+  {
+   "name": "Âm Nhạc",
+   "color": "vang"
   }
  ],
  "projectTags": [
