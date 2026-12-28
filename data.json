@@ -18605,6 +18605,18 @@
  "videos": [],
  "projects": [
   {
+   "title": "DaoSearch",
+   "kind": "website",
+   "cat": "Novel",
+   "links": [
+    {
+     "label": "Truy cập",
+     "url": "https://daosearch.io/"
+    }
+   ],
+   "own": false
+  },
+  {
    "title": "https://tokyo-tosho.net/",
    "cat": "Torrent Site",
    "kind": "website",
@@ -19292,7 +19304,7 @@
   },
   "notices": []
  },
- "rev": 1798467307447,
+ "rev": 1798474105023,
  "projectGroups": [
   {
    "name": "Torrent Site",
