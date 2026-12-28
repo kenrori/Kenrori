@@ -18605,6 +18605,29 @@
  "videos": [],
  "projects": [
   {
+   "title": "Bangumi",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime",
+    "Manga",
+    "Game",
+    "Visual novel",
+    "Âm Nhạc"
+   ],
+   "desc": "Là nền tảng cơ sở dữ liệu và cộng đồng ACG, cung cấp thông tin anime, manga, sách, trò chơi, âm nhạc và chương trình truyền hình. Hỗ trợ tra cứu nhân vật, lịch phát hành, đánh giá và quản lý danh sách tác phẩm cá nhân.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://bgm.tv/"
+    }
+   ],
+   "img": "images/projects/bangumi-anh-my7r2t4e.webp",
+   "icon": "images/projects/bangumi-icon-my7r2t4m.webp",
+   "lang": "Tiếng Trung",
+   "own": false
+  },
+  {
    "title": "Kitsu",
    "kind": "website",
    "cat": "Database",
@@ -19502,7 +19525,7 @@
   },
   "notices": []
  },
- "rev": 1798490788317,
+ "rev": 1798490954494,
  "projectGroups": [
   {
    "name": "Torrent",
