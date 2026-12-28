@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "AniPlaylist",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "AniPlaylist là nền tảng khám phá và tra cứu âm nhạc anime, giúp người dùng tìm kiếm opening, ending, insert song và soundtrack theo tên tác phẩm hoặc nghệ sĩ.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://aniplaylist.com/"
+    }
+   ],
+   "img": "images/projects/aniplaylist-anh-my7squux.webp",
+   "icon": "images/projects/aniplaylist-icon-my7squv3.webp",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "Gensokyo Radio",
    "kind": "website",
    "cat": "Âm Nhạc",
@@ -19766,7 +19785,7 @@
   },
   "notices": []
  },
- "rev": 1798493675158,
+ "rev": 1798493755847,
  "projectGroups": [
   {
    "name": "Torrent",
