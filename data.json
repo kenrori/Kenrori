@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "VGMdb",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime",
+    "Game",
+    "Âm Nhạc"
+   ],
+   "desc": "Cơ sở dữ liệu chuyên sâu về âm nhạc game, anime và các album soundtrack. Cung cấp thông tin album, danh sách bài hát, nhà soạn nhạc, nghệ sĩ, hãng phát hành, mã sản phẩm và các phiên bản phát hành.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://vgmdb.net/"
+    }
+   ],
+   "img": "images/projects/vgmdb-anh-my7rcvbd.webp",
+   "icon": "images/projects/vgmdb-icon-my7rcvbh.png",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "MyDramaList",
    "kind": "website",
    "cat": "Database",
@@ -19639,7 +19660,7 @@
   },
   "notices": []
  },
- "rev": 1798491352145,
+ "rev": 1798491423432,
  "projectGroups": [
   {
    "name": "Torrent",
