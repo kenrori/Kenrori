@@ -18643,7 +18643,7 @@
     }
    ],
    "img": "images/projects/the-pirate-bay-anh-my7oundl.webp",
-   "icon": "https://thepiratebay.org/favicon.ico",
+   "icon": "images/projects/the-pirate-bay-icon-my7p7pjo.webp",
    "lang": "Tiếng Anh",
    "own": false
   },
@@ -19336,7 +19336,7 @@
   },
   "notices": []
  },
- "rev": 1798487809775,
+ "rev": 1798487823312,
  "projectGroups": [
   {
    "name": "Torrent",
