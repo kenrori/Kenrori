@@ -301,9 +301,10 @@ function heroHtml() {
 }
 function heroTo(n) { const ss = document.querySelectorAll(".hs"), ds = document.querySelectorAll(".hdot"); if (ss.length < 2) return; ss[HI].classList.remove("on"); HI = (n + ss.length) % ss.length; ss[HI].classList.add("on"); ds.forEach((d, i) => { d.classList.toggle("on", i === HI); d.setAttribute("aria-selected", i === HI) }); clearInterval(HT); HT = setInterval(() => heroGo(1), 8000) }
 function heroGo(d) { heroTo(HI + d) }
-/* ===== Tiện ích: js/tien-ich.js và css/tien-ich.css, chỉ tải khi mở trang này hoặc khi ô tìm kiếm ra tiện ích ===== */
+/* ===== Tiện ích: js/tien-ich.js, js/the-web.js (thẻ website) và css cùng tên, chỉ tải khi mở trang này hoặc khi ô tìm kiếm ra tiện ích ===== */
 let tiP = null;
-const loadTi = () => tiP ??= Promise.all([loadJs("js/tien-ich.js"), new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/tien-ich.css" + (VER ? "?v=" + VER : ""); l.onload = ok; l.onerror = () => { l.remove(); no(new Error("css")) }; document.head.appendChild(l) })]).then(() => { KTI.ok = true }, e => { tiP = null; throw e });
+const loadTi = () => tiP ??= Promise.all([loadJs("js/the-web.js"), loadJs("js/tien-ich.js"), ...["the-web", "tien-ich"].map(f => new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `css/${f}.css` + (VER ? "?v=" + VER : ""); l.onload = ok; l.onerror = () => { l.remove(); no(new Error("css")) }; document.head.appendChild(l) }))]).then(() => { KTI.ok = true }, e => { tiP = null; throw e });
+const tiLon = () => ls.get("ti18") === "1" && ageOk(18); // người đọc đã bật "Hiện trang 18+" ở tab Website
 const tiPage = () => window.KTI?.ok ? KTI.page() : `<section class="sec" id="ktien"><div class="sh"><h2>Tiện ích</h2></div><p class="empty">Đang mở tiện ích...</p></section>`;
 // Nhóm thực hiện: "Tên - Nhóm (1 - 189)" thành tên, nhóm và khoảng chương; vai trò "Thành viên" thì không hiện
 const teamOf = t => {
@@ -1174,7 +1175,7 @@ $("#q").addEventListener("input", e => {
   document.body.classList.remove("rdg", "mrx", "mobile-reader-tools", "reader-focus");
   clearInterval(HT); reading_ = false; sideMode();
   const m = d => JSON.stringify(d).toLowerCase().includes(f);
-  const ss = allS().filter(x => m(x.s)).map(({ k, s }) => card(k, s)), pj = DATA.projects.filter(m), oth = [...DATA.links.filter(m).map(R.links), ...(DATA.site.vid ? DATA.videos.filter(m).map(R.videos) : [])];
+  const ss = allS().filter(x => m(x.s)).map(({ k, s }) => card(k, s)), pj = DATA.projects.filter(d => m(d) && (!d.adult || tiLon())), oth = [...DATA.links.filter(m).map(R.links), ...(DATA.site.vid ? DATA.videos.filter(m).map(R.videos) : [])];
   const tl = DATA.site.tips === true ? DATA.tips.filter(m).map(R.tips).join("") : "";
   const body = (ss.length ? sec("Truyện", null, `<div class="series">${ss.join("")}</div>`) : "") + (pj.length ? sec("Tiện ích", null, '<div class="tig" id="tisr"><p class="empty">Đang mở tiện ích...</p></div>') : "") + (tl ? sec("Mẹo game", null, tl) : "") + (oth.length ? sec("Liên kết và video", null, `<div class="grid">${oth.join("")}</div>`) : "");
   app.innerHTML = `<section class="sec"><div class="sh"><h2>Kết quả cho “${esc(e.target.value)}”</h2><a class="lnk" href="#tim-kiem" onclick="FS = { ...FS0, k: [], st: [], g: [], q: $('#q').value }; ls.set('fs', JSON.stringify(FS))">Lọc nâng cao</a></div></section>` + (body || '<p class="empty">Không tìm thấy kết quả. Thử từ khóa ngắn hơn hoặc tên khác của bộ truyện.</p>'); if (!body) SEI.flash("confused", 6000); const tr = $("#tisr"); if (tr) loadTi().then(() => { if (tr.isConnected) { tr.innerHTML = pj.map(KTI.card).join(""); KTI.init() } }).catch(() => tr.closest(".sec")?.remove());

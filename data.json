@@ -18608,10 +18608,8 @@
    "title": "DaoSearch",
    "kind": "website",
    "tags": [
-    "Novel",
-    "Database",
     "Raw",
-    "Tiểu Thuyết Trung"
+    "Tiểu thuyết Trung"
    ],
    "cat": "Novel",
    "desc": "DaoSearch là cơ sở dữ liệu tiểu thuyết mạng Trung Quốc với giao diện tiếng Anh, tổng hợp thông tin tác phẩm từ các nền tảng như Qidian, Fanqie, Faloo, Qimao và Zongheng. Người dùng có thể tìm kiếm truyện theo thể loại, tag, đánh giá và bảng xếp hạng, đồng thời tra cứu nguồn xuất bản gốc. Phù hợp với độc giả, dịch giả và những người muốn tìm nguyên tác của các tác phẩm chuyển thể.",
@@ -18623,34 +18621,32 @@
    ],
    "own": false,
    "icon": "images/projects/daosearch-icon-my7h59is.png",
-   "img": "images/projects/daosearch-anh-my7h59iw.png"
+   "img": "images/projects/daosearch-anh-my7h59iw.webp",
+   "pin": true,
+   "lang": "Tiếng Anh"
   },
   {
-   "title": "https://tokyo-tosho.net/",
-   "cat": "Torrent Site",
+   "title": "Tokyo Toshokan",
+   "cat": "Torrent",
    "kind": "website",
    "own": false,
-   "icon": "https://www.tokyotosho.info/favicon.ico",
    "links": [
     {
      "label": "Mở website",
      "url": "https://www.tokyotosho.info/"
     }
    ],
-   "desc": "",
+   "desc": "Danh mục torrent cho nội dung từ Nhật Bản.",
    "tags": [
-    "torrent",
-    "anime",
-    "manga",
-    "download",
-    "p2p"
+    "Anime",
+    "Manga"
    ],
-   "why": "",
-   "howto": ""
+   "lang": "Tiếng Anh",
+   "img": "img/bia/ke-sach.webp"
   },
   {
-   "title": "nyaa.land",
-   "cat": "Torrent Site",
+   "title": "Nyaa.land",
+   "cat": "Torrent",
    "kind": "website",
    "own": false,
    "links": [
@@ -18661,18 +18657,15 @@
    ],
    "desc": "Trang web chia sẻ torrent chuyên về nội dung anime, manga và văn hóa phẩm châu Á.",
    "tags": [
-    "torrent",
-    "anime",
-    "manga",
-    "download",
-    "p2p"
+    "Anime",
+    "Manga"
    ],
-   "why": "",
-   "howto": ""
+   "lang": "Tiếng Anh",
+   "img": "img/bia/mang-luoi.webp"
   },
   {
-   "title": "sukebei.nyaa.si",
-   "cat": "Torrent Site",
+   "title": "Sukebei",
+   "cat": "Torrent",
    "kind": "website",
    "own": false,
    "links": [
@@ -18681,20 +18674,18 @@
      "url": "https://sukebei.nyaa.si/"
     }
    ],
-   "desc": "",
+   "desc": "Nhánh nội dung người lớn của Nyaa.",
    "tags": [
-    "torrent",
-    "anime",
-    "manga",
-    "download",
-    "p2p"
+    "Anime",
+    "Manga"
    ],
-   "why": "",
-   "howto": ""
+   "adult": true,
+   "lang": "Tiếng Anh",
+   "img": "img/bia/tuoi-18.webp"
   },
   {
-   "title": "www.1337xx.to",
-   "cat": "Torrent Site",
+   "title": "1337xx",
+   "cat": "Torrent",
    "kind": "website",
    "own": false,
    "links": [
@@ -18703,14 +18694,9 @@
      "url": "https://www.1337xx.to/"
     }
    ],
-   "desc": "",
-   "tags": [
-    "torrent",
-    "download",
-    "p2p"
-   ],
-   "why": "",
-   "howto": ""
+   "desc": "Trang tìm torrent tổng hợp.",
+   "lang": "Tiếng Anh",
+   "img": "img/bia/nam-cham.webp"
   },
   {
    "title": "AniList",
@@ -18723,7 +18709,13 @@
      "label": "Mở website",
      "url": "https://anilist.co/"
     }
-   ]
+   ],
+   "tags": [
+    "Anime",
+    "Manga"
+   ],
+   "lang": "Tiếng Anh",
+   "img": "img/bia/the-anime.webp"
   },
   {
    "title": "VNDB",
@@ -18736,12 +18728,17 @@
      "label": "Mở website",
      "url": "https://vndb.org/"
     }
-   ]
+   ],
+   "tags": [
+    "Visual novel"
+   ],
+   "lang": "Tiếng Anh",
+   "img": "img/bia/pho-dem.webp"
   },
   {
    "title": "Ubuntu",
    "kind": "website",
-   "cat": "Torrent Site",
+   "cat": "Torrent",
    "desc": "Tải bộ cài Ubuntu bằng BitTorrent từ trang chính thức.",
    "own": false,
    "links": [
@@ -18749,12 +18746,17 @@
      "label": "Mở website",
      "url": "https://ubuntu.com/download/alternative-downloads"
     }
-   ]
+   ],
+   "tags": [
+    "Linux"
+   ],
+   "lang": "Tiếng Anh",
+   "img": "img/bia/dia-cai.webp"
   },
   {
    "title": "Debian",
    "kind": "website",
-   "cat": "Torrent Site",
+   "cat": "Torrent",
    "desc": "Chọn bộ cài Debian theo kiến trúc máy và tải bằng BitTorrent.",
    "own": false,
    "links": [
@@ -18762,7 +18764,12 @@
      "label": "Mở website",
      "url": "https://www.debian.org/CD/torrent-cd/"
     }
-   ]
+   ],
+   "tags": [
+    "Linux"
+   ],
+   "lang": "Nhiều thứ tiếng",
+   "img": "img/bia/chip.webp"
   },
   {
    "title": "Copy Mọi Web – Bỏ chặn copy",
@@ -19316,8 +19323,24 @@
  "rev": 1798474272495,
  "projectGroups": [
   {
-   "name": "Torrent Site",
-   "layout": "card"
+   "name": "Torrent",
+   "color": "ngoc"
+  },
+  {
+   "name": "Database",
+   "color": "lam"
+  },
+  {
+   "name": "Novel",
+   "color": "hong"
   }
+ ],
+ "projectTags": [
+  "Anime",
+  "Manga",
+  "Linux",
+  "Visual novel",
+  "Raw",
+  "Tiểu thuyết Trung"
  ]
 }
