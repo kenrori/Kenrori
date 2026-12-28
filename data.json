@@ -18607,14 +18607,23 @@
   {
    "title": "DaoSearch",
    "kind": "website",
+   "tags": [
+    "Novel",
+    "Database",
+    "Raw",
+    "Tiểu Thuyết Trung"
+   ],
    "cat": "Novel",
+   "desc": "DaoSearch là cơ sở dữ liệu tiểu thuyết mạng Trung Quốc với giao diện tiếng Anh, tổng hợp thông tin tác phẩm từ các nền tảng như Qidian, Fanqie, Faloo, Qimao và Zongheng. Người dùng có thể tìm kiếm truyện theo thể loại, tag, đánh giá và bảng xếp hạng, đồng thời tra cứu nguồn xuất bản gốc. Phù hợp với độc giả, dịch giả và những người muốn tìm nguyên tác của các tác phẩm chuyển thể.",
    "links": [
     {
      "label": "Truy cập",
      "url": "https://daosearch.io/"
     }
    ],
-   "own": false
+   "own": false,
+   "icon": "images/projects/daosearch-icon-my7h59is.png",
+   "img": "images/projects/daosearch-anh-my7h59iw.png"
   },
   {
    "title": "https://tokyo-tosho.net/",
@@ -19304,7 +19313,7 @@
   },
   "notices": []
  },
- "rev": 1798474105023,
+ "rev": 1798474272495,
  "projectGroups": [
   {
    "name": "Torrent Site",
