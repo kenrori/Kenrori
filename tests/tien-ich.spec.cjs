@@ -114,6 +114,10 @@ for(const [w,xem] of [[390,'gon'],[390,'anh'],[1360,'anh'],[1360,'gon']])test(`�
  expect(nho).toBe({'390gon':1,'390anh':4,'1360anh':4,'1360gon':0}[w+xem]);
  if(w===1360&&xem==='anh'){const o=q=>page.locator('.tw.to'+q).boundingBox(),K=await o(''),B=await o(' .twa'),C=await o(' .twt');expect(B.width).toBeGreaterThan(K.width-4);expect(B.height).toBeGreaterThanOrEqual(219);expect(Math.abs(K.height-B.height-C.height)).toBeLessThanOrEqual(3)} // thẻ ghim: bìa trải hết bề ngang và kín thẻ
 });
+for(const [w,xem] of [[320,'anh'],[390,'gon'],[1360,'anh'],[1360,'gon']])test(`Nhãn 18+ nằm ngay sau tên, không lẫn vào hàng nhãn ${w}px ${xem}`,async({page})=>{
+ page.on('dialog',d=>d.accept());await web(page,{w,h:900});await page.locator(`[data-x="${xem}"]`).click();await expect(page.locator('.tw8n:visible')).toHaveCount(0);const o=page.getByLabel('Hiện trang 18+');await o.evaluate(e=>e.click());const t=page.locator('.tw18');await expect(t).toBeVisible();await expect(page.locator('.tw8n:visible')).toHaveCount(1);await expect(t.locator('.twg')).toHaveText('TorrentAnime');
+ const a=await t.locator('.twl').boundingBox(),b=await t.locator('.tw8n').boundingBox();expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);expect(b.x-a.x-a.width).toBeLessThan(12);expect(Math.abs(b.y+b.height/2-a.y-a.height/2)).toBeLessThanOrEqual(3);expect(await tran(page)).toBeLessThanOrEqual(0);expect(page.errs).toEqual([]);
+});
 for(const [w,h] of [[320,568],[390,844],[768,1024],[1360,800]])test(`Website không tràn ngang, nút đủ to ${w}px`,async({page})=>{
  await web(page,{w,h});expect(await tran(page)).toBeLessThanOrEqual(0);if(w<=640)await expect(page.locator('#tig')).toHaveClass(/gon/);for(const x of await page.locator('.twm0 button:visible,.tw:visible .twp,.ti-tabs a').all()){const b=await x.boundingBox();expect(b.height).toBeGreaterThanOrEqual(38);expect(b.width).toBeGreaterThanOrEqual(42)}
  const T=await page.locator('.tw:visible').evaluateAll(L=>L.map(x=>{const b=x.getBoundingClientRect();return [b.left,b.right,x.scrollWidth-x.clientWidth]}));for(const [l,p,d] of T){expect(l).toBeGreaterThanOrEqual(0);expect(p).toBeLessThanOrEqual(w+.5);expect(d).toBeLessThanOrEqual(0)}
