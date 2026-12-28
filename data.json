@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "Osanime",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "OSAnime tập trung vào nội dung âm nhạc liên quan đến anime và văn hóa Nhật Bản. Phù hợp với người dùng muốn tìm kiếm nhạc anime, soundtrack và các album liên quan.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://osanime.com/"
+    }
+   ],
+   "img": "images/projects/osanime-anh-my7supsc.webp",
+   "icon": "images/projects/osanime-icon-my7supsk.webp",
+   "lang": "Nhiều thứ tiếng",
+   "own": false
+  },
+  {
    "title": "AniPlaylist",
    "kind": "website",
    "cat": "Âm Nhạc",
@@ -19785,7 +19804,7 @@
   },
   "notices": []
  },
- "rev": 1798493755847,
+ "rev": 1798493935818,
  "projectGroups": [
   {
    "name": "Torrent",
