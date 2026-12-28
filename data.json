@@ -18706,7 +18706,7 @@
    "title": "AniList",
    "kind": "website",
    "cat": "Database",
-   "desc": "Tra cứu anime, manga, nhân vật và theo dõi tiến độ đọc.",
+   "desc": "Cơ sở dữ liệu anime và manga, hỗ trợ tìm kiếm, đánh giá, khám phá tác phẩm và quản lý tiến độ xem, đọc.",
    "own": false,
    "links": [
     {
@@ -18719,7 +18719,7 @@
     "Manga"
    ],
    "lang": "Tiếng Anh",
-   "img": "img/bia/the-anime.webp"
+   "img": "images/projects/anilist-anh-my7o29nv.webp"
   },
   {
    "title": "VNDB",
@@ -19324,7 +19324,7 @@
   },
   "notices": []
  },
- "rev": 1798485826939,
+ "rev": 1798485889896,
  "projectGroups": [
   {
    "name": "Torrent",
