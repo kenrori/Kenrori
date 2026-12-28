@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "Mikan Project",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "Mikan Project (蜜柑计划) là nền tảng tổng hợp thông tin phát hành anime theo mùa, hỗ trợ theo dõi lịch phát sóng, nhóm fansub và các bản phát hành mới. Cung cấp RSS để tự động theo dõi những bộ anime yêu thích.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://mikanani.me/"
+    }
+   ],
+   "img": "images/projects/mikan-project-anh-my7qgbwc.webp",
+   "icon": "https://mikanani.me/favicon.ico",
+   "lang": "Tiếng Trung",
+   "own": false
+  },
+  {
    "title": "LimeTorrents",
    "kind": "website",
    "cat": "Torrent",
@@ -19380,7 +19399,7 @@
   },
   "notices": []
  },
- "rev": 1798489710598,
+ "rev": 1798489905218,
  "projectGroups": [
   {
    "name": "Torrent",
