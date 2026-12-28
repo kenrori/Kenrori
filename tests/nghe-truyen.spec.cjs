@@ -15,7 +15,7 @@ async function open(page, { login = true, viet = true, server = 'ok', voice = ''
     HTMLMediaElement.prototype.play = function () { const s = this.src; if (!/tts\/hm|tts\/nm/.test(s)) return Promise.resolve(); __loa.push(s); setTimeout(() => this.src === s && this.dispatchEvent(new Event('ended')), window.__cham || 60); return Promise.resolve() };
     if (!localStorage.getItem('tts')) localStorage.setItem('tts', JSON.stringify({ on: true, voice, next: false, follow: false, title: false }));
   }, { viet, voice });
-  await page.goto('http://127.0.0.1:8080/#novel/thu/0', { waitUntil: 'domcontentloaded' }); await expect(page.locator('#rd > p')).toHaveCount(3);
+  await page.goto('http://127.0.0.1:8080/#novel/thu/0', { waitUntil: 'domcontentloaded' }); await expect(page.locator('#rd > p')).toHaveCount(3); await page.waitForFunction(() => window.ST); // js/sangtac.js nạp sau nội dung chương
   await page.evaluate(({ login, server }) => {
     window.__goi = []; ST.me = () => login ? { id: 'u' } : null;
     ST.client = async () => ({ functions: { invoke: async (n, { body }) => { __goi.push(body); if (server === 'thieu') return { error: { context: { status: 404 } } }; if (server !== 'ok') return { data: { error: server } }; return { data: { url: 'https://kho.invalid/tts/' + (/HoaiMy/.test(body.voice) ? 'hm' : 'nm') + '/' + __goi.length + '.mp3' } } } } });
@@ -45,5 +45,5 @@ test('Nghe truyện: khách chưa đăng nhập dùng giọng trong máy, không
 test('Nghe truyện: Cài đặt có cả hai giọng tự nhiên, máy chủ chưa cài thì tự ẩn đi', async ({ page }) => {
   await open(page); await page.evaluate(() => { location.hash = '#cai-dat/nghe' }); const s = page.locator('#cd_vo'); await expect(s.locator('option[value="web:hoaimy"],option[value="web:namminh"]')).toHaveCount(2);
   await s.selectOption('web:namminh'); await expect(page.locator('#cd-nghe')).toContainText('Đang dùng: NamMinh');
-  await page.evaluate(() => { ST.client = async () => ({ functions: { invoke: async () => ({ data: { error: 'setup' } }) } }) }); await page.locator('#cd_try').click(); await expect(page.locator('#cd_pst')).toContainText('chưa được cài xong');
+  await page.evaluate(() => { ST.client = async () => ({ functions: { invoke: async () => ({ data: { error: 'setup' } }) } }) }); await page.locator('#cd_try').press('Enter'); await expect(page.locator('#cd_pst')).toContainText('chưa được cài xong'); // bấm phím: trang vừa tự cuộn tới mục Nghe, bấm chuột có lúc trượt
 });
