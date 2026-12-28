@@ -1,21 +1,21 @@
 /* Kenrori: thẻ website (js/the-web.js), dùng cho trang Tiện ích và khung xem trước trong Admin. Chỉ dùng biến màu của trang chứa; --k là màu nhãn chính */
 .twk{container-type:inline-size}
 .twr{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.tw{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:16px;overflow:hidden;background:var(--s1);border:1px solid var(--bd);transition:border-color .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.tw{--o:46px;--bo:13px;--len:0px;--can:center;--vien:0 0 #0000;--gp:relative;--gi:auto;--gn:none;--gb:11px;--gd:0px;--gl:-4px -11px -4px 0;position:relative;display:flex;flex-direction:column;min-width:0;border-radius:16px;overflow:hidden;background:var(--s1);border:1px solid var(--bd);transition:border-color .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
 .tw[hidden]{display:none}
 .tw:hover,.tw:focus-within{border-color:var(--ac)}
 .twa{height:146px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 55%,var(--s2)),var(--s2))}
 .twa img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .twt{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px 0}
-.twn{display:flex;gap:13px;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
+.twn{display:flex;gap:13px;align-items:var(--can);padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
 .twn>div{flex:1;min-width:0}.twn h3{margin:0;font-size:1.12rem;line-height:1.35;font-weight:700;overflow-wrap:anywhere}.twn small{display:block;color:var(--mu);font-size:.9rem;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.twi{flex:none;position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;overflow:hidden;color:#fff;font-weight:700;font-size:17px;line-height:1}
+.twi{flex:none;position:relative;display:grid;place-items:center;width:var(--o);height:var(--o);margin-top:var(--len);border-radius:var(--bo);box-shadow:var(--vien);overflow:hidden;color:#fff;font-weight:700;font-size:calc(var(--o)*.37);line-height:1}
 .twi[hidden]{display:none}
-.twi svg{width:26px;height:26px}.twl0{background:#fff}.twl0 img{width:100%;height:100%;object-fit:cover}.twl0.nho img{width:24px;height:24px}
+.twi svg{width:56%;height:56%}.twl0{background:#fff}.twl0 img{width:100%;height:100%;object-fit:cover}.twl0.nho img{width:24px;height:24px}
 .tw svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .twl{color:var(--tx);text-decoration:none}.twl::after{content:"";position:absolute;inset:0;border-radius:15px}.twl:focus-visible{outline:none}.twl:focus-visible::after{outline:3px solid var(--ac);outline-offset:-3px}
-.tw .twp{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-4px -11px -4px 0;padding:0;border:0;border-radius:11px;background:none;color:var(--mu);cursor:pointer}
-.tw .twp svg{width:20px;height:20px}.tw button.twp:hover{background:var(--s2);color:var(--tx)}
+.tw .twp{position:var(--gp);inset:var(--gi);z-index:1;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:var(--gl);padding:var(--gd);border:0;border-radius:var(--gb);background:var(--gn) content-box;color:var(--mu);cursor:pointer}
+.tw .twp svg{width:19px;height:19px}.tw button.twp:hover{background-color:var(--s2);color:var(--tx)}
 .tw .twp:is(.on,[aria-pressed=true]){color:color-mix(in srgb,#f0a000 62%,var(--tx))}.tw .twp:is(.on,[aria-pressed=true]) svg{fill:currentColor}
 .tw .tid{margin:0 0 14px;line-height:1.6;font-size:.97rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.tw .tid.open{display:block}
 .tw .tid>*{margin:0}.tw .tid a,.tw .timore,.tw .twf :is(a,button){position:relative;z-index:1}
@@ -26,21 +26,18 @@
 .twf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:auto -18px 0;padding:10px 18px 11px;border-top:1px solid var(--bd);color:var(--mu);font-size:.88rem}
 .twf>*{display:inline-flex;align-items:center;gap:6px}.twf svg{width:16px;height:16px}.twf a{color:var(--tx);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ac)}
 .twf .twm{margin-left:auto;color:color-mix(in srgb,var(--ac) 72%,var(--tx));font-weight:700}.twm svg{width:15px;height:15px;stroke-width:2.6}
-/* Thẻ có ảnh bìa: logo như ảnh đại diện, nhô lên bìa; tên nằm dưới, thẳng mép trái với logo và mô tả. Kiểu gọn và thẻ ghim nằm ngang thì logo cùng hàng với tên */
-:not(.gon)>.tw:not(.to)>.twa+.twt .twn{flex-wrap:wrap;align-items:flex-start;gap:0}:not(.gon)>.tw:not(.to)>.twa+.twt .twn>div{order:2;flex:1 0 100%}
-:not(.gon)>.tw:not(.to)>.twa+.twt .twi{width:62px;height:62px;margin:-46px 0 10px;border-radius:18px;font-size:22px;box-shadow:0 0 0 4px var(--s1)}:not(.gon)>.tw:not(.to)>.twa+.twt .twi svg{width:34px;height:34px}:not(.gon)>.tw:not(.to)>.twa+.twt .twp{margin:-9px -11px 0 auto}
-@container (max-width:559.98px){
-  .to>.twa+.twt .twn{flex-wrap:wrap;align-items:flex-start;gap:0}.to>.twa+.twt .twn>div{order:2;flex:1 0 100%}
-  .twr .to>.twa+.twt .twi{width:62px;height:62px;margin:-46px 0 10px;border-radius:18px;font-size:22px;box-shadow:0 0 0 4px var(--s1)}.twr .to>.twa+.twt .twi svg{width:34px;height:34px}.tw.to>.twa+.twt .twp{margin:-9px -11px 0 auto}
-}
+/* Thẻ có ảnh bìa: bố cục như trang cá nhân. Logo tròn đè lên bìa một phần ba, tên nằm bên cạnh ngay dưới bìa, nút ghim ở góc bìa để tên đủ chỗ.
+   Thẻ không có bìa thì logo vuông, cùng hàng với tên. Cả hai dùng chung các biến --o (cỡ logo), --len (nhô lên), --g* (nút ghim) ở .tw */
+:not(.gon)>.tw{--o:80px;--bo:50%;--len:-34px;--can:flex-start;--vien:0 0 0 4px var(--s1);--gp:absolute;--gi:6px 6px auto auto;--gd:4px;--gn:color-mix(in srgb,var(--s1) 86%,transparent);--gb:50%;--gl:0}:not(.gon)>.tw .twt{padding-top:8px}
+@container (max-width:559.98px){.gon>.tw.to{--o:80px;--bo:50%;--len:-34px;--can:flex-start;--vien:0 0 0 4px var(--s1);--gp:absolute;--gi:6px 6px auto auto;--gd:4px;--gn:color-mix(in srgb,var(--s1) 86%,transparent);--gb:50%;--gl:0}}
 /* Kiểu gọn: bỏ ảnh, mô tả ba dòng */
-.gon .twa,.gon .tiw{display:none}.gon .twt{padding-top:18px}.gon .twi{width:42px;height:42px}.gon .tw .tid:not(.open){-webkit-line-clamp:3}
-/* Thẻ ghim đứng đầu: nằm ngang khi đủ chỗ; điện thoại thì vẫn giữ ảnh kể cả ở kiểu gọn */
-.gon .to .twa{display:block}.gon .to .twt{padding-top:14px}
+.gon .twa,.gon .tiw{display:none}.gon .twt{padding-top:18px}.gon>.tw:not(.to){--o:42px}.gon .tw .tid:not(.open){-webkit-line-clamp:3}
+/* Thẻ ghim đứng đầu: rộng hai cột khi đủ chỗ, bìa cao thêm cho kín thẻ; điện thoại thì vẫn giữ ảnh kể cả ở kiểu gọn */
+.gon .to .twa{display:block}.gon .to .twt{padding-top:8px}
 @container (min-width:560px){
   .twr{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-  .twr:not(.gon) .to{grid-column:span 2;flex-direction:row}.twr:not(.gon) .to .twa{flex:0 0 48%;height:auto;min-height:220px;position:relative}.twr:not(.gon) .to .twa img{position:absolute;inset:0}.twr:not(.gon) .to .twt{padding-top:20px}
-  .gon .to .twa{display:none}.gon .to .twt{padding-top:18px}.gon .to .twi{width:42px;height:42px}
+  .twr:not(.gon) .to{grid-column:span 2}.twr:not(.gon) .to .twa{flex:1 0 220px;height:auto;position:relative}.twr:not(.gon) .to .twa img{position:absolute;inset:0}.twr:not(.gon) .to .twt{flex:none}.twr:not(.gon) .to{--o:112px;--len:-46px}.twr:not(.gon) .to .twn{gap:16px}.twr:not(.gon) .to h3{font-size:1.4rem}
+  .gon .to .twa{display:none}.gon .to .twt{padding-top:18px}.gon .to{--o:42px}
 }
 @container (min-width:820px){.twr{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container (min-width:1120px){.twr.gon{grid-template-columns:repeat(4,minmax(0,1fr))}}
