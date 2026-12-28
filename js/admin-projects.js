@@ -31,7 +31,7 @@
   const pill = n => `<b class="twk1" style="--k:${clr(n)}">${esc(n)}</b>`;
   function row(d, i) {
     const w = web(d), t = W.ten(d);
-    return `<div class="ku-row${d.hidden ? " an" : ""}" data-index="${i}" draggable="true"><span class="ku-grip" title="Kéo để đổi thứ tự">${GRIP}</span><span class="ku-anh${w ? "" : " vuong"}">${w ? `<img src="${esc(W.bia(seen(d)).src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="ku-lg">${W.icon(seen(d))}</span></span>
+    return `<div class="ku-row${d.hidden ? " an" : ""}" data-index="${i}" draggable="true"><span class="ku-grip" title="Kéo để đổi thứ tự">${GRIP}</span><span class="ku-anh${w ? "" : " vuong"}">${w ? `<img src="${esc(W.bia(seen(d)).src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : ""}<span class="ku-lg">${W.icon(seen(d))}</span></span>
 <span class="ku-ten"><strong>${esc(t)}${d.adult ? ' <em class="tw8n">18+</em>' : ""}</strong><small>${esc(w ? W.host(W.links(d)[0]?.url) : (d.plat || []).join(", "))}</small></span>
 <span class="ku-nhan">${w ? pill(cat(d)) : `<span>${esc(cat(d))}</span>`}${w ? W.tags(d).map(x => `<span>${esc(x)}</span>`).join("") : d.own ?? !d.cat ? "<span>Kenrori làm</span>" : ""}${d.desc ? "" : "<u>Thiếu mô tả</u>"}${d.hidden ? "<u>Đang ẩn</u>" : ""}</span>
 <span class="ku-nutr"><input type="checkbox" role="switch" data-toggle="${i}" aria-label="Hiện ${esc(t)} trên web"${d.hidden ? "" : " checked"}><button type="button" class="ku-n2" data-sua="${i}" aria-label="Sửa ${esc(t)}">Sửa</button></span></div>`;
