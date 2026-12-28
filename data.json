@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "Tàng Thư Viện",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Tiểu thuyết Trung",
+    "Light Novel",
+    "Web Novel"
+   ],
+   "desc": "Tàng Thư Viện cung cấp các tác phẩm truyện chữ thuộc nhiều thể loại như tiên hiệp, kiếm hiệp, huyền huyễn, tu luyện, đô thị và lịch sử.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://tangthuvien.org/"
+    }
+   ],
+   "img": "images/projects/tang-thu-vien-anh-my7tvnq0.webp",
+   "icon": "https://tangthuvien.org/favicon.ico",
+   "lang": "Tiếng Việt",
+   "own": false
+  },
+  {
    "title": "Qimao Novel (七猫小说)",
    "kind": "website",
    "cat": "Novel",
@@ -19990,7 +20011,7 @@
   },
   "notices": []
  },
- "rev": 1798495607521,
+ "rev": 1798495659768,
  "projectGroups": [
   {
    "name": "Torrent",
