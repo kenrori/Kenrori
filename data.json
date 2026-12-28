@@ -18605,6 +18605,152 @@
  "videos": [],
  "projects": [
   {
+   "title": "Anime-planet",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Manga",
+    "Anime",
+    "Light Novel",
+    "Manhua",
+    "Manhwa"
+   ],
+   "desc": "Anime-Planet cung cấp cơ sở dữ liệu anime, manga, manhwa, manhua và light novel. Hỗ trợ tìm kiếm theo thể loại, chủ đề, tag, đánh giá và đề xuất tác phẩm tương tự.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.anime-planet.com/"
+    }
+   ],
+   "img": "images/projects/anime-planet-anh-my7qyegu.webp",
+   "icon": "https://www.anime-planet.com/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "AniDB",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "Là cơ sở dữ liệu anime do cộng đồng đóng góp, cung cấp thông tin chi tiết về tác phẩm, tập phim, nhân vật, đội ngũ sản xuất, nhóm fansub và các phiên bản phát hành.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://anidb.net/"
+    }
+   ],
+   "img": "images/projects/anidb-anh-my7qwub8.webp",
+   "icon": "https://anidb.net/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "MyAnimeList",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime",
+    "Manga",
+    "Light Novel"
+   ],
+   "desc": "Là nền tảng cơ sở dữ liệu và cộng đồng dành cho người yêu thích anime, manga và light novel. Cung cấp thông tin tác phẩm, nhân vật, lịch phát sóng, bảng xếp hạng, đánh giá và đề xuất tác phẩm tương tự.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://myanimelist.net/"
+    }
+   ],
+   "img": "images/projects/myanimelist-anh-my7qv3po.webp",
+   "icon": "https://myanimelist.net/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "FOSS Torrents",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Linux",
+    "Phần Mềm"
+   ],
+   "desc": "FOSS Torrents là nền tảng phân phối các dự án phần mềm miễn phí và mã nguồn mở thông qua giao thức BitTorrent. Cung cấp nhiều bản phân phối Linux, hệ điều hành và phần mềm mã nguồn mở, giúp giảm tải máy chủ.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://fosstorrents.com/"
+    }
+   ],
+   "img": "images/projects/foss-torrents-anh-my7qhuh2.webp",
+   "icon": "https://fosstorrents.com/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "Mikan Project",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "Mikan Project (蜜柑计划) là nền tảng tổng hợp thông tin phát hành anime theo mùa, hỗ trợ theo dõi lịch phát sóng, nhóm fansub và các bản phát hành mới. Cung cấp RSS để tự động theo dõi những bộ anime yêu thích.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://mikanani.me/"
+    }
+   ],
+   "img": "images/projects/mikan-project-anh-my7qgbwc.webp",
+   "icon": "https://mikanani.me/favicon.ico",
+   "lang": "Tiếng Trung",
+   "own": false
+  },
+  {
+   "title": "LimeTorrents",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Anime",
+    "Game",
+    "Phần Mềm"
+   ],
+   "desc": "Công cụ tìm kiếm torrent đa thể loại với hệ thống phân loại nội dung.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.limetorrents.fun/"
+    }
+   ],
+   "img": "images/projects/limetorrents-anh-my7qc5m2.webp",
+   "icon": "https://www.limetorrents.fun/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "ACG.RIP",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Anime",
+    "Manga",
+    "Game",
+    "Âm Nhạc",
+    "Raw"
+   ],
+   "desc": "Website lập chỉ mục torrent chuyên về anime và các bản phát hành từ cộng đồng ACG.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://acg.rip/"
+    }
+   ],
+   "img": "images/projects/acg-rip-anh-my7q5a5m.webp",
+   "icon": "images/projects/acg-rip-icon-my7q5a5r.webp",
+   "lang": "Tiếng Trung",
+   "own": false
+  },
+  {
    "title": "AniRena",
    "kind": "website",
    "cat": "Torrent",
@@ -19336,7 +19482,7 @@
   },
   "notices": []
  },
- "rev": 1798488367438,
+ "rev": 1798490748445,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19360,6 +19506,9 @@
   "Tiểu thuyết Trung",
   "Game",
   "Âm Nhạc",
-  "Phần Mềm"
+  "Phần Mềm",
+  "Light Novel",
+  "Manhua",
+  "Manhwa"
  ]
 }
