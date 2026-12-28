@@ -18605,6 +18605,26 @@
  "videos": [],
  "projects": [
   {
+   "title": "Shosetsuka ni Narou",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Raw",
+    "Web Novel"
+   ],
+   "desc": "Shōsetsuka ni Narō (小説家になろう) là nền tảng đăng tải tiểu thuyết trực tuyến của Nhật Bản. Cung cấp nhiều tác phẩm nguyên bản thuộc thể loại dị giới, chuyển sinh, fantasy, tình cảm và phiêu lưu.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://syosetu.com/"
+    }
+   ],
+   "img": "images/projects/shosetsuka-ni-narou-anh-my7tmj1a.webp",
+   "icon": "https://syosetu.com/favicon.ico",
+   "lang": "Tiếng Nhật",
+   "own": false
+  },
+  {
    "title": "Novelupdates",
    "kind": "website",
    "cat": "Novel",
@@ -19846,7 +19866,7 @@
   },
   "notices": []
  },
- "rev": 1798494493343,
+ "rev": 1798495233642,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19881,6 +19901,7 @@
   "Phim Ảnh",
   "Lyric",
   "Touhou",
-  "Database"
+  "Database",
+  "Web Novel"
  ]
 }
