@@ -99,7 +99,9 @@
   }
   const ve = () => { show("home"); draw(); toi($("#ku-add")) };
   const doi = () => !!f && (!!f.imgF || !!f.iconF || JSON.stringify(read()) !== f.goc);
-  $("#ku-back").onclick = () => { if (doi() && !confirm("Bỏ các thay đổi chưa lưu?")) return; ve() };
+  const thoat = () => { if (doi() && !confirm("Bỏ các thay đổi chưa lưu?")) return; ve() };
+  $("#ku-back").onclick = thoat; for (const b of form.querySelectorAll("[data-ve]")) b.onclick = thoat;
+  document.addEventListener("click", e => { if (home.hidden && form.classList.contains("on") && e.target.closest?.('#tabs [data-k="proj"]')) thoat() }, true); // đang ở khung sửa mà bấm lại mục Tiện ích thì về danh sách; từ mục khác quay lại thì vẫn giữ bài đang sửa
   const own = () => $("#ku-own").hidden = f.kind === "website" || !$("#j_own").checked;
   const nut = (l = {}) => { const r = document.createElement("div"); r.className = "ku-nuth"; r.innerHTML = `<input aria-label="Tên nút" placeholder="Tải về" maxlength="60" value="${esc(l.label || "")}"><input type="url" aria-label="Link của nút" placeholder="https://" value="${esc(l.url || "")}"><button type="button" class="ku-n2" data-nutx aria-label="Bỏ nút này">✕</button>`; $("#ku-nut").append(r); return r };
 
