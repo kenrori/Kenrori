@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "MyAnimeList",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime",
+    "Manga",
+    "Light Novel"
+   ],
+   "desc": "Là nền tảng cơ sở dữ liệu và cộng đồng dành cho người yêu thích anime, manga và light novel. Cung cấp thông tin tác phẩm, nhân vật, lịch phát sóng, bảng xếp hạng, đánh giá và đề xuất tác phẩm tương tự.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://myanimelist.net/"
+    }
+   ],
+   "img": "images/projects/myanimelist-anh-my7qv3po.webp",
+   "icon": "https://myanimelist.net/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "FOSS Torrents",
    "kind": "website",
    "cat": "Torrent",
@@ -19419,7 +19440,7 @@
   },
   "notices": []
  },
- "rev": 1798489976086,
+ "rev": 1798490594491,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19443,6 +19464,7 @@
   "Tiểu thuyết Trung",
   "Game",
   "Âm Nhạc",
-  "Phần Mềm"
+  "Phần Mềm",
+  "Light Novel"
  ]
 }
