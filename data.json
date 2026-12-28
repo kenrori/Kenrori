@@ -18636,7 +18636,7 @@
      "url": "https://www.tokyotosho.info/"
     }
    ],
-   "desc": "Tokyo Toshokan là website lập chỉ mục torrent chuyên về nội dung truyền thông Nhật Bản, bao gồm anime, manga, nhạc, phim và các bản raw chưa dịch. Hỗ trợ tìm kiếm, lọc danh mục và theo dõi nội dung mới qua RSS. Website không trực tiếp lưu trữ các tệp nội dung.",
+   "desc": "Công cụ tìm kiếm torrent chuyên về anime, manga, nhạc Nhật Bản và các nội dung raw.",
    "tags": [
     "Anime",
     "Manga"
@@ -19320,7 +19320,7 @@
   },
   "notices": []
  },
- "rev": 1798485234397,
+ "rev": 1798485502258,
  "projectGroups": [
   {
    "name": "Torrent",
