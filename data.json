@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "Kakuyomu",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Light Novel",
+    "Web Novel",
+    "Raw"
+   ],
+   "desc": "Kakuyomu (カクヨム) là cộng đồng sáng tác và đọc Web Novel Nhật Bản, cung cấp nhiều tác phẩm nguyên bản thuộc các thể loại fantasy, dị giới, tình cảm, khoa học viễn tưởng và đời thường.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://kakuyomu.jp/"
+    }
+   ],
+   "img": "images/projects/kakuyomu-anh-my7tnm9b.webp",
+   "icon": "https://kakuyomu.jp/favicon.ico",
+   "lang": "Tiếng Nhật",
+   "own": false
+  },
+  {
    "title": "Shosetsuka ni Narou",
    "kind": "website",
    "cat": "Novel",
@@ -19866,7 +19887,7 @@
   },
   "notices": []
  },
- "rev": 1798495233642,
+ "rev": 1798495284226,
  "projectGroups": [
   {
    "name": "Torrent",
