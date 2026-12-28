@@ -18605,6 +18605,29 @@
  "videos": [],
  "projects": [
   {
+   "title": "ACG.RIP",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Anime",
+    "Manga",
+    "Game",
+    "Âm Nhạc",
+    "Raw"
+   ],
+   "desc": "Website lập chỉ mục torrent chuyên về anime và các bản phát hành từ cộng đồng ACG.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://acg.rip/"
+    }
+   ],
+   "img": "images/projects/acg-rip-anh-my7q5a5m.webp",
+   "icon": "images/projects/acg-rip-icon-my7q5a5r.webp",
+   "lang": "Tiếng Trung",
+   "own": false
+  },
+  {
    "title": "AniRena",
    "kind": "website",
    "cat": "Torrent",
@@ -19336,7 +19359,7 @@
   },
   "notices": []
  },
- "rev": 1798488367438,
+ "rev": 1798489390148,
  "projectGroups": [
   {
    "name": "Torrent",
