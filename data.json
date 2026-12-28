@@ -18605,6 +18605,26 @@
  "videos": [],
  "projects": [
   {
+   "title": "ErogameScape",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Visual novel",
+    "Game"
+   ],
+   "desc": "ErogameScape (エロゲー批評空間) là cơ sở dữ liệu và nền tảng đánh giá Visual Novel Nhật Bản. Cung cấp thông tin tác phẩm, hãng phát triển, nhân sự sản xuất, điểm số và bình luận từ cộng đồng.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://erogamescape.dyndns.org/"
+    }
+   ],
+   "img": "images/projects/erogamescape-anh-my7r7buu.webp",
+   "icon": "https://erogamescape.dyndns.org/favicon.ico",
+   "lang": "Tiếng Nhật",
+   "own": false
+  },
+  {
    "title": "SteamDB",
    "kind": "website",
    "cat": "Database",
@@ -19563,7 +19583,7 @@
   },
   "notices": []
  },
- "rev": 1798491098558,
+ "rev": 1798491165383,
  "projectGroups": [
   {
    "name": "Torrent",
