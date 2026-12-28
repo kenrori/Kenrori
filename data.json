@@ -18605,6 +18605,26 @@
  "videos": [],
  "projects": [
   {
+   "title": "Kitsu",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime",
+    "Manga"
+   ],
+   "desc": "Kitsu là nền tảng khám phá anime và manga kết hợp quản lý thư viện cá nhân và tương tác cộng đồng. Cung cấp thông tin tác phẩm, đánh giá, danh sách theo dõi và API phục vụ phát triển ứng dụng.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://kitsu.app/"
+    }
+   ],
+   "img": "images/projects/kitsu-anh-my7qz98u.webp",
+   "icon": "https://kitsu.app/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "Anime-planet",
    "kind": "website",
    "cat": "Database",
@@ -19482,7 +19502,7 @@
   },
   "notices": []
  },
- "rev": 1798490748445,
+ "rev": 1798490788317,
  "projectGroups": [
   {
    "name": "Torrent",
