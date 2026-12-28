@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "Novelupdates",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Database",
+    "Light Novel"
+   ],
+   "desc": "Novel Updates là nền tảng tra cứu truyện chữ của Châu Á. Website cung cấp thông tin tác phẩm, tác giả, thể loại, tag, đánh giá, lịch cập nhật chương dịch và liên kết đến các nhóm dịch.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.novelupdates.com/"
+    }
+   ],
+   "img": "images/projects/novelupdates-anh-my7t6nim.webp",
+   "icon": "https://www.novelupdates.com/favicon.ico",
+   "own": false
+  },
+  {
    "title": "Doujinstyle",
    "kind": "website",
    "cat": "Âm Nhạc",
@@ -19827,7 +19846,7 @@
   },
   "notices": []
  },
- "rev": 1798494329329,
+ "rev": 1798494493343,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19861,6 +19880,7 @@
   "Manhwa",
   "Phim Ảnh",
   "Lyric",
-  "Touhou"
+  "Touhou",
+  "Database"
  ]
 }
