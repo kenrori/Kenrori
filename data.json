@@ -18612,7 +18612,7 @@
     "Tiểu thuyết Trung"
    ],
    "cat": "Novel",
-   "desc": "DaoSearch là cơ sở dữ liệu tiểu thuyết mạng Trung Quốc với giao diện tiếng Anh, tổng hợp thông tin tác phẩm từ các nền tảng như Qidian, Fanqie, Faloo, Qimao và Zongheng. Người dùng có thể tìm kiếm truyện theo thể loại, tag, đánh giá và bảng xếp hạng, đồng thời tra cứu nguồn xuất bản gốc. Phù hợp với độc giả, dịch giả và những người muốn tìm nguyên tác của các tác phẩm chuyển thể.",
+   "desc": "Công cụ tìm kiếm và tổng hợp tiểu thuyết mạng Trung Quốc từ nhiều nền tảng, hỗ trợ lọc thể loại, đánh giá, bảng xếp hạng và tra cứu nguồn truyện gốc.",
    "links": [
     {
      "label": "Truy cập",
@@ -19320,7 +19320,7 @@
   },
   "notices": []
  },
- "rev": 1798485209399,
+ "rev": 1798485234397,
  "projectGroups": [
   {
    "name": "Torrent",
