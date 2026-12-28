@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "The Pirate Bay",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Game",
+    "Âm Nhạc",
+    "Phần Mềm"
+   ],
+   "desc": "The Pirate Bay là nền tảng lập chỉ mục torrent đa thể loại, bao gồm phim, âm nhạc, trò chơi, phần mềm và sách điện tử. Hỗ trợ tìm kiếm theo từ khóa, duyệt danh mục và tra cứu thông tin seeder, leecher.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://thepiratebay.org/"
+    }
+   ],
+   "img": "images/projects/the-pirate-bay-anh-my7oundl.webp",
+   "icon": "https://thepiratebay.org/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "DaoSearch",
    "kind": "website",
    "tags": [
@@ -19289,7 +19310,7 @@
   },
   "notices": []
  },
- "rev": 1798486740336,
+ "rev": 1798487214523,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19312,6 +19333,7 @@
   "Raw",
   "Tiểu thuyết Trung",
   "Game",
-  "Âm Nhạc"
+  "Âm Nhạc",
+  "Phần Mềm"
  ]
 }
