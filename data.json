@@ -18605,6 +18605,26 @@
  "videos": [],
  "projects": [
   {
+   "title": "FOSS Torrents",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Linux",
+    "Phần Mềm"
+   ],
+   "desc": "FOSS Torrents là nền tảng phân phối các dự án phần mềm miễn phí và mã nguồn mở thông qua giao thức BitTorrent. Cung cấp nhiều bản phân phối Linux, hệ điều hành và phần mềm mã nguồn mở, giúp giảm tải máy chủ.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://fosstorrents.com/"
+    }
+   ],
+   "img": "images/projects/foss-torrents-anh-my7qhuh2.webp",
+   "icon": "https://fosstorrents.com/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "Mikan Project",
    "kind": "website",
    "cat": "Torrent",
@@ -19399,7 +19419,7 @@
   },
   "notices": []
  },
- "rev": 1798489905218,
+ "rev": 1798489976086,
  "projectGroups": [
   {
    "name": "Torrent",
