@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "TMDB",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Phim Ảnh"
+   ],
+   "desc": "TMDB (The Movie Database) là cơ sở dữ liệu phim và chương trình truyền hình do cộng đồng đóng góp. Cung cấp thông tin tác phẩm, diễn viên, đoàn làm phim, poster, ảnh nền, trailer và dữ liệu đa ngôn ngữ.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.themoviedb.org/"
+    }
+   ],
+   "img": "images/projects/tmdb-anh-my7r8ock.webp",
+   "icon": "https://www.themoviedb.org/favicon.ico",
+   "lang": "Nhiều thứ tiếng",
+   "own": false
+  },
+  {
    "title": "ErogameScape",
    "kind": "website",
    "cat": "Database",
@@ -19583,7 +19602,7 @@
   },
   "notices": []
  },
- "rev": 1798491165383,
+ "rev": 1798491227936,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19610,6 +19629,7 @@
   "Phần Mềm",
   "Light Novel",
   "Manhua",
-  "Manhwa"
+  "Manhwa",
+  "Phim Ảnh"
  ]
 }
