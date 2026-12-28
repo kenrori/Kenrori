@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "Doujinstyle",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Touhou",
+    "Game",
+    "Anime"
+   ],
+   "desc": "DoujinStyle là nền tảng tập trung vào âm nhạc doujin và các sản phẩm âm nhạc độc lập của Nhật Bản. Cung cấp thông tin về album, nghệ sĩ, nhóm sáng tác, nhạc Touhou, Vocaloid và các bản phối từ cộng đồng.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://doujinstyle.com/"
+    }
+   ],
+   "img": "images/projects/doujinstyle-anh-my7sw1r0.webp",
+   "icon": "images/projects/doujinstyle-icon-my7sw1r5.png",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "Osanime",
    "kind": "website",
    "cat": "Âm Nhạc",
@@ -19804,7 +19825,7 @@
   },
   "notices": []
  },
- "rev": 1798493935818,
+ "rev": 1798493997826,
  "projectGroups": [
   {
    "name": "Torrent",
