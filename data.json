@@ -18621,7 +18621,8 @@
    ],
    "img": "images/projects/valvrareteam-anh-my7tyzy9.webp",
    "icon": "images/projects/valvrareteam-icon-my7tyzyf.png",
-   "own": false
+   "own": false,
+   "lang": "Tiếng Việt"
   },
   {
    "title": "Hako (Cổng Light Novel)",
@@ -20053,7 +20054,7 @@
   },
   "notices": []
  },
- "rev": 1798495815088,
+ "rev": 1798499190685,
  "projectGroups": [
   {
    "name": "Torrent",
