@@ -18742,7 +18742,8 @@
     "Manga"
    ],
    "lang": "Tiếng Anh",
-   "img": "images/projects/anilist-anh-my7o29nv.webp"
+   "img": "images/projects/anilist-anh-my7p0klh.webp",
+   "icon": "images/projects/anilist-icon-my7p0kls.webp"
   },
   {
    "title": "VNDB – The Visual Novel Database",
@@ -19312,7 +19313,7 @@
   },
   "notices": []
  },
- "rev": 1798487465145,
+ "rev": 1798487490345,
  "projectGroups": [
   {
    "name": "Torrent",
