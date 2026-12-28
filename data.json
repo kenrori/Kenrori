@@ -18605,6 +18605,28 @@
  "videos": [],
  "projects": [
   {
+   "title": "Behind The Voice Actors",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Anime",
+    "Manga",
+    "Game",
+    "Phim Ảnh"
+   ],
+   "desc": "Nền tảng tra cứu diễn viên lồng tiếng và các vai diễn trong anime, hoạt hình, phim và trò chơi điện tử. Hỗ trợ tìm kiếm theo nhân vật, diễn viên và tác phẩm, giúp người dùng đối chiếu các vai lồng tiếng và phiên bản ngôn ngữ.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.behindthevoiceactors.com/"
+    }
+   ],
+   "img": "images/projects/behind-the-voice-actors-anh-my7re7ym.webp",
+   "icon": "https://www.behindthevoiceactors.com/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "VGMdb",
    "kind": "website",
    "cat": "Database",
@@ -19660,7 +19682,7 @@
   },
   "notices": []
  },
- "rev": 1798491423432,
+ "rev": 1798491486633,
  "projectGroups": [
   {
    "name": "Torrent",
