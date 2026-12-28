@@ -18741,24 +18741,6 @@
    "img": "images/projects/vndb-the-visual-novel-database-anh-my7ojqjm.webp"
   },
   {
-   "title": "Ubuntu",
-   "kind": "website",
-   "cat": "Torrent",
-   "desc": "Tải bộ cài Ubuntu bằng BitTorrent từ trang chính thức.",
-   "own": false,
-   "links": [
-    {
-     "label": "Mở website",
-     "url": "https://ubuntu.com/download/alternative-downloads"
-    }
-   ],
-   "tags": [
-    "Linux"
-   ],
-   "lang": "Tiếng Anh",
-   "img": "img/bia/dia-cai.webp"
-  },
-  {
    "title": "Debian",
    "kind": "website",
    "cat": "Torrent",
@@ -19325,7 +19307,7 @@
   },
   "notices": []
  },
- "rev": 1798486705091,
+ "rev": 1798486726401,
  "projectGroups": [
   {
    "name": "Torrent",
