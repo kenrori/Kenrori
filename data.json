@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "Gensokyo Radio",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime",
+    "Game",
+    "Touhou"
+   ],
+   "desc": "Gensokyo Radio là đài phát thanh trực tuyến chuyên về âm nhạc Touhou Project, bao gồm các bản phối, album doujin và nhiều thể loại âm nhạc do cộng đồng sáng tạo.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://gensokyoradio.net/"
+    }
+   ],
+   "img": "images/projects/gensokyo-radio-anh-my7sp499.webp",
+   "icon": "https://gensokyoradio.net/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "UtaTen",
    "kind": "website",
    "cat": "Âm Nhạc",
@@ -19745,7 +19766,7 @@
   },
   "notices": []
  },
- "rev": 1798493484245,
+ "rev": 1798493675158,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19778,6 +19799,7 @@
   "Manhua",
   "Manhwa",
   "Phim Ảnh",
-  "Lyric"
+  "Lyric",
+  "Touhou"
  ]
 }
