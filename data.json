@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "Truyenfull",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Web Novel",
+    "Light Novel",
+    "Tiểu thuyết Trung"
+   ],
+   "desc": "Truyện Full là nền tảng đọc truyện chữ trực tuyến với nhiều thể loại như tiên hiệp, kiếm hiệp, huyền huyễn, ngôn tình, đô thị, xuyên không và hệ thống.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://truyenfull.live/"
+    }
+   ],
+   "img": "images/projects/truyenfull-anh-my7tofzh.webp",
+   "icon": "https://truyenfull.live/favicon.ico",
+   "lang": "Tiếng Việt",
+   "own": false
+  },
+  {
    "title": "Kakuyomu",
    "kind": "website",
    "cat": "Novel",
@@ -19887,7 +19908,7 @@
   },
   "notices": []
  },
- "rev": 1798495284226,
+ "rev": 1798495322591,
  "projectGroups": [
   {
    "name": "Torrent",
