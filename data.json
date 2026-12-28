@@ -18605,6 +18605,30 @@
  "videos": [],
  "projects": [
   {
+   "title": "TorrentGalaxy",
+   "kind": "website",
+   "cat": "Torrent",
+   "tags": [
+    "Phim Ảnh",
+    "Âm Nhạc",
+    "Anime",
+    "Manga",
+    "Game",
+    "Phần Mềm"
+   ],
+   "desc": "Nền tảng lập chỉ mục torrent đa thể loại, bao gồm phim điện ảnh, phim truyền hình, anime, âm nhạc, trò chơi và phần mềm. Hỗ trợ tìm kiếm theo từ khóa, phân loại nội dung và tra cứu thông tin torrent.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://torrentgalaxy.net/"
+    }
+   ],
+   "img": "images/projects/torrentgalaxy-anh-my7rrldy.webp",
+   "icon": "https://torrentgalaxy.net/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "Behind The Voice Actors",
    "kind": "website",
    "cat": "Database",
@@ -19682,7 +19706,7 @@
   },
   "notices": []
  },
- "rev": 1798491486633,
+ "rev": 1798492110580,
  "projectGroups": [
   {
    "name": "Torrent",
