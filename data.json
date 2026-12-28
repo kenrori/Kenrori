@@ -18722,10 +18722,10 @@
    "img": "images/projects/anilist-anh-my7o29nv.webp"
   },
   {
-   "title": "VNDB",
+   "title": "VNDB – The Visual Novel Database",
    "kind": "website",
    "cat": "Database",
-   "desc": "Tra cứu visual novel theo nhà phát triển, nhân vật và bản phát hành.",
+   "desc": "Cơ sở dữ liệu chuyên về Visual Novel, hỗ trợ tra cứu trò chơi, nhân vật, bản phát hành, bản dịch và đánh giá từ cộng đồng.",
    "own": false,
    "links": [
     {
@@ -18734,10 +18734,11 @@
     }
    ],
    "tags": [
-    "Visual novel"
+    "Visual novel",
+    "Game"
    ],
    "lang": "Tiếng Anh",
-   "img": "img/bia/pho-dem.webp"
+   "img": "images/projects/vndb-the-visual-novel-database-anh-my7ojqjm.webp"
   },
   {
    "title": "Ubuntu",
@@ -19324,7 +19325,7 @@
   },
   "notices": []
  },
- "rev": 1798485889896,
+ "rev": 1798486705091,
  "projectGroups": [
   {
    "name": "Torrent",
