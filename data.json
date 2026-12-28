@@ -18645,7 +18645,7 @@
    "img": "images/projects/tokyo-toshokan-anh-my7nno9r.webp"
   },
   {
-   "title": "Nyaa.land",
+   "title": "Nyaa",
    "cat": "Torrent",
    "kind": "website",
    "own": false,
@@ -18655,13 +18655,13 @@
      "url": "https://nyaa.land/"
     }
    ],
-   "desc": "Trang web chia sẻ torrent chuyên về nội dung anime, manga và văn hóa phẩm châu Á.",
+   "desc": "Website tìm kiếm và lập chỉ mục torrent anime, manga, light novel và các nội dung truyền thông Nhật Bản.",
    "tags": [
     "Anime",
     "Manga"
    ],
    "lang": "Tiếng Anh",
-   "img": "img/bia/mang-luoi.webp"
+   "img": "images/projects/nyaa-anh-my7nxjcy.webp"
   },
   {
    "title": "Sukebei",
@@ -19320,7 +19320,7 @@
   },
   "notices": []
  },
- "rev": 1798485502258,
+ "rev": 1798485669480,
  "projectGroups": [
   {
    "name": "Torrent",
