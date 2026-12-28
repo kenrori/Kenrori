@@ -24,7 +24,7 @@ const go=(p,h)=>p.evaluate(h=>{location.hash=h},h);
 
 test('Đọc trên điện thoại, mở máy tính thấy lại truyện theo dõi và chỗ đọc dở',async({browser})=>{
  const sv=server(),pc=await device(browser,sv,{width:1366,pre:{'novel:bo-ba':'1','t:novel:bo-ba':'1700000000000','r:novel:bo-ba':'[0,1]'}});await synced(pc);await expect(pc.locator('.tvr')).toHaveCount(1);
- const ph=await device(browser,sv,{hash:'#novel/bo-mot'});await ph.locator('#fvb').click();await go(ph,'#novel/bo-mot/6');await expect(ph.locator('#rd')).toContainText('Một đoạn văn');await go(ph,'#library');await ph.evaluate(()=>KLIB.sync());await synced(ph);
+ const ph=await device(browser,sv,{hash:'#novel/bo-mot'});await ph.locator('#fvb').click();await go(ph,'#novel/bo-mot/6');await expect(ph.locator('#rd')).toContainText('Một đoạn văn');await go(ph,'#library');await ph.waitForFunction(()=>window.KLIB);await ph.evaluate(()=>KLIB.sync());await synced(ph);
  await expect(ph.locator('.tvr')).toHaveCount(2); // có cả bộ đọc trên máy tính
  await pc.evaluate(()=>KLIB.sync());const r=pc.locator('.tvr',{hasText:'Bộ Một'});await expect(r).toContainText('Đang đọc Chương 7');await expect(r.locator('.tvf')).toHaveClass(/\bon\b/);await expect(r.locator('.tva .pri')).toHaveAttribute('href','#novel/bo-mot/6');
  // bỏ theo dõi ở máy tính thì điện thoại cũng bỏ, không sống lại
