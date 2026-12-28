@@ -18605,6 +18605,26 @@
  "videos": [],
  "projects": [
   {
+   "title": "Qimao Novel (七猫小说)",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Web Novel",
+    "Tiểu thuyết Trung"
+   ],
+   "desc": "Qimao Novel là nền tảng tiểu thuyết trực tuyến Trung Quốc hoạt động chủ yếu theo mô hình đọc miễn phí có quảng cáo. Cung cấp nhiều tác phẩm thuộc thể loại tiên hiệp, huyền huyễn, đô thị, lịch sử, ngôn tình và xuyên không.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.qimao.com/"
+    }
+   ],
+   "img": "images/projects/qimao-novel-anh-my7tujrd.webp",
+   "icon": "images/projects/qimao-novel-icon-my7tujri.png",
+   "lang": "Tiếng Trung",
+   "own": false
+  },
+  {
    "title": "Fanqie Novel (番茄小说)",
    "kind": "website",
    "cat": "Novel",
@@ -19970,7 +19990,7 @@
   },
   "notices": []
  },
- "rev": 1798495553278,
+ "rev": 1798495607521,
  "projectGroups": [
   {
    "name": "Torrent",
