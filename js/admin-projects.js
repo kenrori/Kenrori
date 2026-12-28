@@ -6,7 +6,8 @@
   const home = $("#ku-home"), step = $("#ku-link"), editor = $("#ku-editor"), list = $("#ku-list"), find = $("#ku-q"), tagBox = $("#ku-tags"), url = $("#ku-url");
   const PLAT = ["Windows", "macOS", "Linux", "Android", "iOS", "Web", "Chrome", "Firefox"], LOAI = ["Userscript", "Phần mềm", "Tiện ích trình duyệt", "Ứng dụng điện thoại", "Mod game", "Font chữ"], NN = ["Tiếng Anh", "Tiếng Việt", "Tiếng Nhật", "Tiếng Trung", "Tiếng Hàn", "Nhiều thứ tiếng"], DAI = 160;
   const fold = W.fold, web = W.web, cat = W.cat, same = (a, b) => fold(a) === fold(b), blob = new Map(); // ảnh vừa tải lên chưa có trên web ngay, tạm xem bằng bản trong máy
-  const pic = p => blob.get(p) || p || "", seen = d => ({ ...d, img: pic(d.img), icon: pic(d.icon) }), groups = () => W.groups(data), subs = () => W.subs(data), clr = n => (W.MAU[groups().find(g => same(g.name, n))?.color] || W.MAU.xam)[0];
+  const pic = p => blob.get(p) || p || "", seen = d => ({ ...d, img: pic(d.img), icon: pic(d.icon) }), groups = () => W.groups(data), subs = () => W.subs(data), clr = (n, G = groups()) => (W.MAU[G.find(g => same(g.name, n))?.color] || W.MAU.xam)[0];
+  const oMau = (chon, nhan) => `<div class="ku-mau" role="group" aria-labelledby="${nhan}">${Object.entries(W.MAU).map(([k, [c, t]]) => `<button type="button" data-mau="${k}" aria-pressed="${k === chon}" aria-label="${t}" title="${t}" style="--k:${c}"></button>`).join("")}</div>`;
   let part = "website", loc = "", f = null, ticket = 0, drag = null, sel = null, kx = "anh";
 
   const show = x => { home.hidden = x !== "home"; step.hidden = x !== "link"; editor.hidden = x !== "edit"; if (x !== "edit") { f = null; ticket++ } };
@@ -80,7 +81,7 @@
   function sua(i, kind) { // i: vị trí trong data.projects, null là thêm mới
     const d = i == null ? { kind } : data.projects[i], w = i == null ? kind === "website" : web(d), L = (d.links || []).map(l => ({ ...l }));
     show("edit"); part = w ? "website" : "tool"; loc = "";
-    f = { ref: i == null ? null : d, kind: w ? "website" : "tool", dau: w ? L.shift() : null, img: d.img || "", icon: d.icon || "", imgF: null, iconF: null, tags: w ? W.tags(d) : [], plat: new Set(d.plat || []), cat: i == null ? "" : cat(d), them: [], goi: [] };
+    f = { ref: i == null ? null : d, kind: w ? "website" : "tool", dau: w ? L.shift() : null, img: d.img || "", icon: d.icon || "", imgF: null, iconF: null, tags: w ? W.tags(d) : [], plat: new Set(d.plat || []), cat: i == null ? "" : cat(d), them: [], goi: [], mau: new Map() };
     editor.dataset.kind = f.kind; for (const x of editor.querySelectorAll("[data-chi]")) x.hidden = x.dataset.chi !== f.kind;
     $("#ku-title").textContent = i == null ? (w ? "Thêm website" : "Thêm công cụ") : "Sửa " + W.ten(d); $("#ku-save").textContent = i == null ? "Đăng" : "Lưu"; $("#ku-del").hidden = i == null;
     url.value = f.dau?.url || ""; $("#ku-state").textContent = ""; $("#ku-ai").textContent = i == null ? "Lấy thông tin" : "Lấy lại thông tin"; $("#ku-ai").disabled = false;
@@ -98,7 +99,7 @@
     if (typeof tab === "function" && !form.classList.contains("on")) tab("proj"); toi(i == null && w ? url : i == null ? $("#j_title") : $("#ku-title"));
   }
   const ve = () => { show("home"); draw(); toi($("#ku-add")) };
-  const doi = () => !!f && (!!f.imgF || !!f.iconF || JSON.stringify(read()) !== f.goc);
+  const doi = () => !!f && (!!f.imgF || !!f.iconF || !!f.mau.size || JSON.stringify(read()) !== f.goc);
   const thoat = () => { if (doi() && !confirm("Bỏ các thay đổi chưa lưu?")) return; ve() };
   $("#ku-back").onclick = thoat; for (const b of form.querySelectorAll("[data-ve]")) b.onclick = thoat;
   document.addEventListener("click", e => { if (home.hidden && form.classList.contains("on") && e.target.closest?.('#tabs [data-k="proj"]')) thoat() }, true); // đang ở khung sửa mà bấm lại mục Tiện ích thì về danh sách; từ mục khác quay lại thì vẫn giữ bài đang sửa
@@ -107,9 +108,19 @@
 
   // Nhãn chính là ô chọn một (công cụ thì là loại công cụ), nhãn phụ là chip bật tắt
   const cats = () => { const w = f.kind === "website", L = w ? groups().map(g => g.name) : [...new Set([...data.projects.filter(d => !web(d)).map(cat), ...LOAI])]; if (f.cat && !L.some(x => same(x, f.cat))) L.push(f.cat); return L };
+  // Các nhóm như sẽ có sau khi lưu, kể cả nhãn chính vừa gõ và màu vừa chọn. Nhãn mới chưa chọn màu thì nhận màu chưa nhãn nào dùng
+  const nhom = () => W.groups({ projects: data.projects, projectGroups: [...groups(), ...(f.cat ? [{ name: f.cat }] : [])].map(g => ({ ...g, color: f.mau.get(fold(g.name)) || g.color })) }), mauCat = () => nhom().find(g => same(g.name, f.cat))?.color;
+  function veMau() {
+    const w = f.kind === "website" && f.cat, L = w ? data.projects.filter(d => web(d) && same(cat(d), f.cat)) : [];
+    $("#ku-mauc").innerHTML = w ? `<span class="ku-l" id="ku-mt">Màu của ${esc(f.cat)} <small>${L.some(d => d !== f.ref) ? `đổi cho cả ${L.length} trang đang dùng nhãn này` : ""}</small></span>${oMau(mauCat(), "ku-mt")}` : "";
+  }
+  function chonMau(k) {
+    const cu = groups().find(g => same(g.name, f.cat))?.color; cu === k ? f.mau.delete(fold(f.cat)) : f.mau.set(fold(f.cat), k);
+    for (const x of $("#ku-mauc").querySelectorAll("[data-mau]")) x.setAttribute("aria-pressed", String(x.dataset.mau === k)); $("#ku-main label:has(:checked) i")?.style.setProperty("--k", W.MAU[k][0]); preview();
+  }
   function veChinh() {
-    const w = f.kind === "website", n = x => data.projects.filter(d => web(d) === w && same(cat(d), x)).length;
-    $("#ku-main").innerHTML = cats().map(x => `<label><input type="radio" name="ku-m" class="ku-an" value="${esc(x)}"${same(x, f.cat) ? " checked" : ""}>${w ? `<i style="--k:${clr(x)}"></i>` : ""}<span>${esc(x)}<small>${n(x) ? n(x) + (w ? " trang" : " công cụ") : "chưa dùng"}</small></span></label>`).join("") + `<input id="ku-mm" maxlength="40" aria-label="${w ? "Thêm nhãn chính mới" : "Thêm loại mới"}" placeholder="${w ? "+ Nhãn chính mới" : "+ Loại mới"}" enterkeyhint="done">`;
+    const w = f.kind === "website", G = w ? nhom() : [], n = x => data.projects.filter(d => web(d) === w && same(cat(d), x)).length;
+    $("#ku-main").innerHTML = cats().map(x => `<label><input type="radio" name="ku-m" class="ku-an" value="${esc(x)}"${same(x, f.cat) ? " checked" : ""}>${w ? `<i style="--k:${clr(x, G)}"></i>` : ""}<span>${esc(x)}<small>${n(x) ? n(x) + (w ? " trang" : " công cụ") : "chưa dùng"}</small></span></label>`).join("") + `<input id="ku-mm" maxlength="40" aria-label="${w ? "Thêm nhãn chính mới" : "Thêm loại mới"}" placeholder="${w ? "+ Nhãn chính mới" : "+ Loại mới"}" enterkeyhint="done">`; veMau();
   }
   const phu = () => { const L = subs().map(t => t.name); for (const t of [...f.them, ...f.tags]) if (!L.some(x => same(x, t))) L.push(t); return L.filter(x => !same(x, f.cat)) };
   function vePhu() {
@@ -157,13 +168,13 @@
   function preview() {
     if (!f) return; const d = read(), w = f.kind === "website", s = seen(d); if (!d.title) s.title = w ? "Tên website" : "Tên công cụ"; if (!d.cat) s.cat = w ? "Chưa chọn nhóm" : "Chưa chọn loại";
     const P = (d.desc || "").split("\n").map(x => x.trim()).filter(Boolean), card = $("#ku-card"); card.className = "twr" + (w && kx === "gon" ? " gon" : "");
-    card.innerHTML = w ? W.card(s, { color: d.cat ? groups().find(g => same(g.name, d.cat))?.color : "vang", desc: P.map(x => `<p>${esc(x)}</p>`).join("") || "<p>Mô tả sẽ hiện ở đây.</p>", on: d.pin })
+    card.innerHTML = w ? W.card(s, { color: d.cat ? mauCat() : "vang", desc: P.map(x => `<p>${esc(x)}</p>`).join("") || "<p>Mô tả sẽ hiện ở đây.</p>", on: d.pin })
       : `<article class="tw"><div class="twt">${s.img ? `<img class="ku-minh" src="${esc(s.img)}" alt="">` : ""}<div class="twn">${W.icon(s)}<div><h3>${esc(s.title)}</h3><small>${esc([s.cat, d.own ? "Kenrori làm" : "", (d.price || "").toLowerCase()].filter(Boolean).join(", ") + (d.plat ? ", chạy trên " + d.plat.join(", ") : ""))}</small></div></div>${P.map((x, i) => i ? `<p class="ku-y">${esc(x.replace(/^[-*•+]\s+/, ""))}</p>` : `<p>${esc(x)}</p>`).join("") || "<p>Lời giới thiệu sẽ hiện ở đây.</p>"}<p class="ku-nuts">${(d.links || []).map(l => `<span>${esc(l.label)}</span>`).join("")}${d.howto ? "<span>Hướng dẫn</span>" : ""}</p></div></article>`;
     const b = w ? W.bia(d) : { key: "" }; for (const x of $("#ku-bia").children) x.setAttribute("aria-pressed", String(x.dataset.bia === b.key)); $("#ku-rieng").hidden = !d.img || !!(w && b.key); $("#ku-ic").innerHTML = W.icon(s); $("#ku-icx").hidden = !d.icon;
     const n = [...(d.desc || "")].length, dem = $("#ku-dem"); dem.textContent = w ? `${n}/${DAI}` : ""; dem.className = n > DAI ? "qua" : ""; for (const x of document.querySelectorAll("[data-kx]")) x.setAttribute("aria-pressed", String(x.dataset.kx === kx));
     $("#ku-kiem").innerHTML = kiem(d).map(([t, ok]) => `<li class="${ok ? "ok" : ""}">${ok ? "Đã có" : "Thiếu"} ${t.toLowerCase()}</li>`).join("");
   }
-  editor.addEventListener("input", e => { if (e.target === url) $("#ku-state").textContent = ""; if (e.target.name === "ku-m") { f.cat = e.target.value; f.tags = f.tags.filter(t => !same(t, f.cat)); vePhu() } if (e.target.id === "j_own") own(); if (!/^ku-(mm|sm)$/.test(e.target.id)) preview() });
+  editor.addEventListener("input", e => { if (e.target === url) $("#ku-state").textContent = ""; if (e.target.name === "ku-m") { f.cat = e.target.value; f.tags = f.tags.filter(t => !same(t, f.cat)); vePhu(); veMau() } if (e.target.id === "j_own") own(); if (!/^ku-(mm|sm)$/.test(e.target.id)) preview() });
   editor.addEventListener("change", e => { const id = e.target.id; if (id === "j_img" || id === "j_icon") { const x = e.target.files[0]; e.target.value = ""; if (x) nhan(x, id.slice(2)) } else if (id === "ku-mm") themChinh(e.target); else if (id === "ku-sm") themPhu(e.target.value); else if (e.target === url && chuan(url.value)) { url.value = chuan(url.value); preview() } });
   editor.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing || e.target.tagName !== "INPUT" || /^(checkbox|file)$/.test(e.target.type)) return; e.preventDefault(); const id = e.target.id; // Enter trong ô nhập không đăng nhầm bài đang viết dở
     if (id === "ku-mm") { themChinh(e.target); $("#ku-main input:checked")?.focus() } else if (id === "ku-sm") { themPhu(e.target.value); $("#ku-sm").focus() } else if (e.target === url) layTin() });
@@ -177,6 +188,7 @@
     else if (a.tag) { f.tags = f.tags.some(t => same(t, a.tag)) ? f.tags.filter(t => !same(t, a.tag)) : [...f.tags, a.tag]; if (!f.them.includes(a.tag)) f.them.push(a.tag); vePhu(); preview(); lai(`#ku-sub [data-tag="${CSS.escape(a.tag)}"]`) }
     else if (a.goi) { themPhu(a.goi); lai("#ku-sm") }
     else if (a.pl) { f.plat.has(a.pl) ? f.plat.delete(a.pl) : f.plat.add(a.pl); vePlat(); preview(); lai(`#j_plat [data-pl="${a.pl}"]`) }
+    else if (a.mau) chonMau(a.mau);
     else if (a.kx) { kx = a.kx; preview() }
     else if (b.id === "ku-nutt") nut().querySelector("input").focus();
     else if (a.nutx != null) { b.closest(".ku-nuth").remove(); preview(); $("#ku-nutt").focus() }
@@ -212,7 +224,7 @@
     const moi = !f.ref, len = [];
     if (await update((moi ? "Thêm " : "Sửa ") + (w ? "website " : "công cụ ") + d.title, async () => {
       for (const [k, max] of [["img", 1200], ["icon", 256]]) if (f[k + "F"]) { log("Đang tải ảnh..."); const p = await tai(k, d.title, max); len.push([p, f[k]]); d[k] = p }
-      if (moi) data.projects.unshift(d); else data.projects[at] = d;
+      if (w) data.projectGroups = nhom(); if (moi) data.projects.unshift(d); else data.projects[at] = d;
     }, () => { len.forEach(([p, u]) => blob.set(p, u)); show("home") })) toi($("#ku-add"));
   });
   async function go() {
@@ -230,7 +242,7 @@
     const L = sel ? dung(sel) : [], khac = sel ? (sel.main ? G : S).filter(x => !same(x.name, sel.name)) : [];
     tagBox.innerHTML = `<div class="ku-cot"><section><h4>Nhãn chính</h4><p class="mu">Mỗi trang có đúng một. Đây là các nhóm lớn ở cột bên trái.</p><div class="ku-nhom">${G.map(g => nut1(true, g.name, soG(g.name), `<i style="--k:${W.MAU[g.color][0]}"></i>`)).join("")}</div><input data-moi="1" maxlength="40" aria-label="Thêm nhãn chính" placeholder="+ Thêm nhãn chính, gõ tên rồi bấm Enter" enterkeyhint="done"></section>
 <section><h4>Nhãn phụ</h4><p class="mu">Mỗi trang gắn bao nhiêu cũng được, dùng để lọc thêm.</p>${S.length ? `<div class="ku-nhom hai">${S.map(t => nut1(false, t.name, t.n)).join("")}</div>` : ""}<input data-moi="" maxlength="40" aria-label="Thêm nhãn phụ" placeholder="+ Thêm nhãn phụ, gõ tên rồi bấm Enter" enterkeyhint="done"></section></div>
-${sel ? `<aside class="ku-xt"><div class="ku-suan"><h4>Sửa nhãn ${sel.main ? "chính" : "phụ"}</h4><label for="ku-nt">Tên</label><input id="ku-nt" maxlength="40" value="${esc(sel.ten)}">${sel.main ? `<span class="ku-l" id="ku-nm">Màu</span><div class="ku-mau" role="group" aria-labelledby="ku-nm">${Object.entries(W.MAU).map(([k, [c, t]]) => `<button type="button" data-mau="${k}" aria-pressed="${k === sel.mau}" aria-label="${t}" title="${t}" style="--k:${c}"></button>`).join("")}</div>` : ""}
+${sel ? `<aside class="ku-xt"><div class="ku-suan"><h4>Sửa nhãn ${sel.main ? "chính" : "phụ"}</h4><label for="ku-nt">Tên</label><input id="ku-nt" maxlength="40" value="${esc(sel.ten)}">${sel.main ? `<span class="ku-l" id="ku-nm">Màu</span>${oMau(sel.mau, "ku-nm")}` : ""}
 <p class="ku-dungo"><b>${L.length ? `Đang dùng ở ${L.length} trang` : "Chưa trang nào dùng"}</b><br>${esc(L.map(W.ten).join(", "))}</p><button type="button" class="ku-n1" id="ku-nl">Lưu, áp dụng cho mọi trang</button>
 ${khac.length ? `<div class="ku-gop"><label for="ku-ng">Gộp vào nhãn khác</label><div class="ku-cap"><select id="ku-ng"><option value="">Chọn nhãn</option>${khac.map(x => `<option>${esc(x.name)}</option>`).join("")}</select><button type="button" class="ku-n2" id="ku-ngo">Gộp</button></div></div>` : ""}<button type="button" class="ku-xoa" id="ku-nx">Xóa nhãn này</button><p id="ku-nb" role="status">${esc(sel.bao)}</p></div></aside>` : ""}`;
   }
