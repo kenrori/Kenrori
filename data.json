@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "SteamDB",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Game"
+   ],
+   "desc": "SteamDB là nền tảng độc lập chuyên phân tích dữ liệu Steam. Cung cấp lịch sử giá, số lượng người chơi đồng thời, thông tin ứng dụng, DLC, depot, bản cập nhật và các thay đổi trên cửa hàng Steam.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://steamdb.info/"
+    }
+   ],
+   "img": "images/projects/steamdb-anh-my7r5wox.webp",
+   "icon": "https://steamdb.info/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "IGDB",
    "kind": "website",
    "cat": "Database",
@@ -19544,7 +19563,7 @@
   },
   "notices": []
  },
- "rev": 1798491013840,
+ "rev": 1798491098558,
  "projectGroups": [
   {
    "name": "Torrent",
