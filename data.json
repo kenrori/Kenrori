@@ -18605,6 +18605,27 @@
  "videos": [],
  "projects": [
   {
+   "title": "MeTruyenChu",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Light Novel",
+    "Web Novel",
+    "Tiểu thuyết Trung"
+   ],
+   "desc": "Mê Truyện Chữ cung cấp tiểu thuyết trực tuyến thuộc nhiều thể loại, đặc biệt là tiên hiệp, tu luyện, huyền huyễn, hệ thống và đô thị.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://metruyenchu.com.vn/"
+    }
+   ],
+   "img": "images/projects/metruyenchu-anh-my7ts4id.webp",
+   "icon": "https://metruyenchu.com.vn/favicon.ico",
+   "lang": "Tiếng Việt",
+   "own": false
+  },
+  {
    "title": "WikiDich",
    "kind": "website",
    "cat": "Novel",
@@ -19929,7 +19950,7 @@
   },
   "notices": []
  },
- "rev": 1798495440629,
+ "rev": 1798495494721,
  "projectGroups": [
   {
    "name": "Torrent",
