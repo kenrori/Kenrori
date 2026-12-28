@@ -13,6 +13,8 @@ module.exports = defineConfig({
     baseURL: 'http://127.0.0.1:8080',
     // Tắt trang trí theo mùa để kết quả không phụ thuộc ngày chạy. tests/mua.spec.cjs tự bật lại để kiểm tra riêng.
     storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:8080', localStorage: [{ name: 'mua', value: '0' }] }] },
+    // Trang cuộn mượt và thẻ có hiệu ứng nổi lên, bấm đúng lúc đang chạy thì trượt nút (hay gặp nhất ở WebKit). Ca nào cần kiểm tra hiệu ứng thì tự bật lại bằng page.emulateMedia
+    contextOptions: { reducedMotion: 'reduce' },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },
