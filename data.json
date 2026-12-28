@@ -18605,6 +18605,24 @@
  "videos": [],
  "projects": [
   {
+   "title": "IMDb",
+   "kind": "website",
+   "cat": "Database",
+   "tags": [
+    "Phim Ảnh"
+   ],
+   "desc": "Cung cấp thông tin về phim điện ảnh, chương trình truyền hình, diễn viên, đạo diễn và đội ngũ sản xuất. Hỗ trợ tra cứu ngày phát hành, điểm đánh giá, bảng xếp hạng, giải thưởng và các thông tin liên quan đến tác phẩm.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.imdb.com/"
+    }
+   ],
+   "img": "images/projects/imdb-anh-my7r9xmi.webp",
+   "icon": "https://www.imdb.com/favicon.ico",
+   "own": false
+  },
+  {
    "title": "TMDB",
    "kind": "website",
    "cat": "Database",
@@ -19602,7 +19620,7 @@
   },
   "notices": []
  },
- "rev": 1798491227936,
+ "rev": 1798491286622,
  "projectGroups": [
   {
    "name": "Torrent",
