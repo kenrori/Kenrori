@@ -18682,7 +18682,8 @@
     "Manga"
    ],
    "lang": "Tiếng Anh",
-   "img": "images/projects/nyaa-anh-my7nxjcy.webp"
+   "img": "images/projects/nyaa-anh-my7owne0.webp",
+   "icon": "images/projects/nyaa-icon-my7owne7.webp"
   },
   {
    "title": "Sukebei",
@@ -19310,7 +19311,7 @@
   },
   "notices": []
  },
- "rev": 1798487214523,
+ "rev": 1798487307493,
  "projectGroups": [
   {
    "name": "Torrent",
