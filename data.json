@@ -18605,6 +18605,144 @@
  "videos": [],
  "projects": [
   {
+   "title": "Novelupdates",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Database",
+    "Light Novel"
+   ],
+   "desc": "Novel Updates là nền tảng tra cứu truyện chữ của Châu Á. Website cung cấp thông tin tác phẩm, tác giả, thể loại, tag, đánh giá, lịch cập nhật chương dịch và liên kết đến các nhóm dịch.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://www.novelupdates.com/"
+    }
+   ],
+   "img": "images/projects/novelupdates-anh-my7t6nim.webp",
+   "icon": "https://www.novelupdates.com/favicon.ico",
+   "own": false
+  },
+  {
+   "title": "Doujinstyle",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Touhou",
+    "Game",
+    "Anime"
+   ],
+   "desc": "DoujinStyle là nền tảng tập trung vào âm nhạc doujin và các sản phẩm âm nhạc độc lập của Nhật Bản. Cung cấp thông tin về album, nghệ sĩ, nhóm sáng tác, nhạc Touhou, Vocaloid và các bản phối từ cộng đồng.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://doujinstyle.com/"
+    }
+   ],
+   "img": "images/projects/doujinstyle-anh-my7sw1r0.webp",
+   "icon": "images/projects/doujinstyle-icon-my7sw1r5.png",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "Osanime",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "OSAnime tập trung vào nội dung âm nhạc liên quan đến anime và văn hóa Nhật Bản. Phù hợp với người dùng muốn tìm kiếm nhạc anime, soundtrack và các album liên quan.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://osanime.com/"
+    }
+   ],
+   "img": "images/projects/osanime-anh-my7supsc.webp",
+   "icon": "images/projects/osanime-icon-my7supsk.webp",
+   "lang": "Nhiều thứ tiếng",
+   "own": false
+  },
+  {
+   "title": "AniPlaylist",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime"
+   ],
+   "desc": "AniPlaylist là nền tảng khám phá và tra cứu âm nhạc anime, giúp người dùng tìm kiếm opening, ending, insert song và soundtrack theo tên tác phẩm hoặc nghệ sĩ.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://aniplaylist.com/"
+    }
+   ],
+   "img": "images/projects/aniplaylist-anh-my7squux.webp",
+   "icon": "images/projects/aniplaylist-icon-my7squv3.webp",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "Gensokyo Radio",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime",
+    "Game",
+    "Touhou"
+   ],
+   "desc": "Gensokyo Radio là đài phát thanh trực tuyến chuyên về âm nhạc Touhou Project, bao gồm các bản phối, album doujin và nhiều thể loại âm nhạc do cộng đồng sáng tạo.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://gensokyoradio.net/"
+    }
+   ],
+   "img": "images/projects/gensokyo-radio-anh-my7sp499.webp",
+   "icon": "https://gensokyoradio.net/favicon.ico",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
+   "title": "UtaTen",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Anime",
+    "Lyric"
+   ],
+   "desc": "UtaTen là nền tảng tra cứu lời bài hát Nhật Bản, bao gồm J-Pop, nhạc anime, Vocaloid và nhiều thể loại khác. Cung cấp lời bài hát kèm furigana, thông tin nghệ sĩ, bảng xếp hạng và tin tức âm nhạc.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://utaten.com/"
+    }
+   ],
+   "img": "images/projects/utaten-anh-my7sl142.webp",
+   "icon": "https://utaten.com/favicon.ico",
+   "lang": "Tiếng Nhật",
+   "own": false
+  },
+  {
+   "title": "KHInsider",
+   "kind": "website",
+   "cat": "Âm Nhạc",
+   "tags": [
+    "Game"
+   ],
+   "desc": "KHInsider Game Music là thư viện nhạc chuyên về soundtrack trò chơi điện tử, từ các tựa game cổ điển đến hiện đại. Hỗ trợ tìm kiếm album, nghe thử và tải các bản nhạc ở định dạng MP3 hoặc FLAC tùy album.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://downloads.khinsider.com/"
+    }
+   ],
+   "img": "images/projects/khinsider-anh-my7sj3t1.webp",
+   "icon": "images/projects/khinsider-icon-my7sj3ta.webp",
+   "lang": "Tiếng Anh",
+   "own": false
+  },
+  {
    "title": "TorrentGalaxy",
    "kind": "website",
    "cat": "Torrent",
@@ -19088,14 +19226,16 @@
      "url": "https://sukebei.nyaa.si/"
     }
    ],
-   "desc": "Nhánh nội dung người lớn của Nyaa.",
+   "desc": "Sukebei Nyaa là website thuộc hệ sinh thái Nyaa, tập trung vào việc lập chỉ mục torrent chứa nội dung dành cho người trưởng thành. Website hỗ trợ tìm kiếm, phân loại và tra cứu thông tin torrent.",
    "tags": [
     "Anime",
-    "Manga"
+    "Manga",
+    "Game"
    ],
    "adult": true,
    "lang": "Tiếng Anh",
-   "img": "img/bia/tuoi-18.webp"
+   "img": "images/projects/sukebei-anh-my7t35kv.webp",
+   "icon": "images/projects/sukebei-icon-my7t35kz.jpg"
   },
   {
    "title": "1337xx",
@@ -19706,7 +19846,7 @@
   },
   "notices": []
  },
- "rev": 1798492110580,
+ "rev": 1798494493343,
  "projectGroups": [
   {
    "name": "Torrent",
@@ -19719,6 +19859,10 @@
   {
    "name": "Novel",
    "color": "hong"
+  },
+  {
+   "name": "Âm Nhạc",
+   "color": "vang"
   }
  ],
  "projectTags": [
@@ -19734,6 +19878,9 @@
   "Light Novel",
   "Manhua",
   "Manhwa",
-  "Phim Ảnh"
+  "Phim Ảnh",
+  "Lyric",
+  "Touhou",
+  "Database"
  ]
 }
