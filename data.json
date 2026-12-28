@@ -18829,7 +18829,8 @@
    ],
    "img": "images/projects/novelupdates-anh-my7t6nim.webp",
    "icon": "https://www.novelupdates.com/favicon.ico",
-   "own": false
+   "own": false,
+   "lang": "Tiếng Anh"
   },
   {
    "title": "Doujinstyle",
@@ -20054,7 +20055,7 @@
   },
   "notices": []
  },
- "rev": 1798499190685,
+ "rev": 1798499204638,
  "projectGroups": [
   {
    "name": "Torrent",
