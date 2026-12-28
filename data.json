@@ -18605,6 +18605,25 @@
  "videos": [],
  "projects": [
   {
+   "title": "Valvrareteam",
+   "kind": "website",
+   "cat": "Novel",
+   "tags": [
+    "Light Novel",
+    "Web Novel"
+   ],
+   "desc": "Valvrareteam là nhóm dịch tập trung vào Light Novel và Web Novel, mang đến các tác phẩm tiếng Việt dành cho cộng đồng yêu thích tiểu thuyết Nhật Bản.",
+   "links": [
+    {
+     "label": "Mở website",
+     "url": "https://valvrareteam.net/"
+    }
+   ],
+   "img": "images/projects/valvrareteam-anh-my7tyzy9.webp",
+   "icon": "images/projects/valvrareteam-icon-my7tyzyf.png",
+   "own": false
+  },
+  {
    "title": "Hako (Cổng Light Novel)",
    "kind": "website",
    "cat": "Novel",
@@ -20034,7 +20053,7 @@
   },
   "notices": []
  },
- "rev": 1798495736948,
+ "rev": 1798495815088,
  "projectGroups": [
   {
    "name": "Torrent",
