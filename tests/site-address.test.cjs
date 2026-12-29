@@ -2,7 +2,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 // Chạy đúng các hàm tạo địa chỉ trong js/admin.js, không cần trình duyệt
 const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'admin.js'), 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return src.slice(i, j) };
-const code = [cut('const HOME =', 'function shareHtml'), cut('const sitemapXml =', 'async function writeShare'), cut('const feedXml =', '/* Viết hoa chữ cái'), cut('const r2Cors =', '\n')].join('\n');
+const code = [cut('const HOME =', 'function shareHtml'), cut('const sitemapXml =', '/* Trang chia sẻ (ảnh'), cut('const feedXml =', '/* Viết hoa chữ cái'), cut('const r2Cors =', '\n')].join('\n');
 const make = (url, cfg = { u: 'kenrori', r: 'Kenrori' }, origin = 'https://kenrori.pages.dev') => vm.runInNewContext(code + '\n;({siteBase,sitemapXml,feedXml,r2Cors})', { KCT: require('../js/chuong-trung.js'), cfg, URL, Set, JSON, location: { origin }, KEYS: { novel: 'novels', manga: 'manga' }, data: { site: { url }, manga: [], novels: [{ slug: 'a', title: 'A & B', chapters: [{ t: 'Chương 1', date: '2026-12-22', file: 'x' }] }] } });
 test('để trống thì dùng tên miền chính, điền thì dùng địa chỉ đã điền', () => {
   assert.equal(make('').siteBase(), 'https://kenrori.pages.dev/');

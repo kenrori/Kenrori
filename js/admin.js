@@ -116,7 +116,15 @@ function shareHtml(k, s) {
 <body>${img ? `<img src="${hx(img)}" alt="Bìa ${hx(s.title)}">` : ""}<h1>${hx(s.title)}</h1>${s.orig ? `<p>${hx(s.orig)}</p>` : ""}<p>${fmt}${s.author ? `, tác giả ${hx(s.author)}` : ""}</p><p>${hx(D)}</p><p><a href="${hx(target)}">Đọc trên Kenrori</a></p></body></html>`;
 }
 const sitemapXml = () => { const b = siteBase(), u = [b, ...["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => b + shPath(k, s).replace(/\.html$/, "")))]; return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(x => `<url><loc>${hx(x)}</loc></url>`).join("")}</urlset>` };
-async function writeShare(k, s) { if (cfg.acct) return; await put(shPath(k, s), b64t(shareHtml(k, s)), "Trang chia sẻ: " + s.title); await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap") }
+/* Trang chia sẻ (ảnh, tên, giới thiệu hiện khi dán link vào Discord, Facebook) được ghi chung một lần lưu với data.json nên không lệch nhau.
+   s.sh là dấu của trang đã ghi: khác dấu thì ghi lại. Quản trị viên không ghi được thư mục truyen/ nên để nguyên dấu cũ, lần lưu sau của chủ web sẽ bù. Trả về hàm hoàn tác, dùng khi lưu hỏng */
+const shSig = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36) };
+async function syncShare() {
+  const cu = []; if (cfg.acct) return () => {};
+  for (const k of ["novel", "manga"]) for (const s of data[KEYS[k]] || []) { if (!s.slug) continue; const h = shareHtml(k, s), v = shSig(h); if (s.sh === v) continue; cu.push([s, s.sh]); s.sh = v; await put(shPath(k, s), b64t(h), "Trang chia sẻ: " + s.title) }
+  if (cu.length) await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap");
+  return () => cu.forEach(([s, v]) => { if (v === undefined) delete s.sh; else s.sh = v });
+}
 async function writeAllShare() { if (cfg.acct) throw new Error("Chỉ chủ web mới tạo lại trang chia sẻ được."); const L = ["novel", "manga"].flatMap(k => data[KEYS[k]].map(s => [k, s])); for (let i = 0; i < L.length; i++) { log(`Đang tạo trang chia sẻ ${i + 1}/${L.length}...`); await put(shPath(...L[i]), b64t(shareHtml(...L[i])), "Trang chia sẻ: " + L[i][1].title) } await put("sitemap.xml", b64t(sitemapXml()), "Cập nhật sitemap"); return L.length }
 const feedXml = () => {
   const base = siteBase();
@@ -268,12 +276,13 @@ async function save(msg) {
     const o = JSON.parse(D0); for (const k of Object.keys(o)) if (!["novels", "manga", "rev"].includes(k)) data[k] = o[k];
     for (const k of ["novels", "manga"]) { const mine = (data[k] || []).filter(x => cfg.only.has(x.slug)), out = (o[k] || []).map(x => cfg.only.has(x.slug) ? mine.find(y => y.slug === x.slug) || x : x); mine.forEach(x => { if (!out.includes(x)) out.push(x) }); data[k] = out }
   }
-  data.rev = Date.now(); const own = !STAGE; if (own) STAGE = [];
+  data.rev = Date.now(); const own = !STAGE; if (own) STAGE = []; let lui = () => {};
   try {
+    lui = await syncShare();
     await put("data.json", b64t(JSON.stringify(data, null, 1)), msg);
     try { await put("feed.xml", b64t(feedXml()), "Cập nhật RSS") } catch (e) { log("Đã lưu, nhưng chưa cập nhật được RSS: " + e.message) }
     await flush(msg);
-  } finally { if (own) STAGE = null }
+  } catch (e) { lui(); throw e } finally { if (own) STAGE = null }
   REV0 = data.rev; D0 = JSON.stringify(data); watchLive(data.rev); dcNotify();
 }
 async function run(fn) {
@@ -621,7 +630,6 @@ $("#p-series").onsubmit = e => { e.preventDefault(); run(async () => {
   else if ($("#mt_cover").value) s.cover = $("#mt_cover").value;
   $("#mt_cover").value = ""; $("#mt_res").innerHTML = "";
   await save("Thêm/sửa truyện: " + title);
-  try { log("Đang tạo trang chia sẻ..."); await writeShare(kind, s) } catch (e) { done("✅ Đã lưu bộ truyện, nhưng chưa tạo được trang chia sẻ: " + e.message); return }
   done("✅ Đã lưu bộ truyện. Web cập nhật sau 1–2 phút.");
   if (RET === "ws") { WS.k = KEYS[kind]; WS.i = list.indexOf(s); goRet() }
 }) };
@@ -982,7 +990,7 @@ $("#ws_addb").onclick = () => { const f = $("#p-chap"); if (f.classList.contains
 $("#ws_tr").onclick = () => { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước"); if (WS.k !== "novels") return; RET = "ws"; tab("tr"); trFill(); $("#t_ser").value = WS.i; $("#t_ser").dispatchEvent(new Event("change")) };
 $("#ws_imp").onclick = () => { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước"); RET = "ws"; tab("imp"); impFill(); $("#i_ser").value = WS.i };
 $("#ws_edit").onclick = () => { if (WS.dirty) return log("❌ Hãy Lưu thay đổi hoặc Hoàn tác trước"); RET = "ws"; let b = $("#manage").querySelector(`button[data-s="${WS.k}|${WS.i}"]`); if (!b) { $("#m_q").value = ""; manage(); b = $("#manage").querySelector(`button[data-s="${WS.k}|${WS.i}"]`) } b?.click() };
-$("#ws_cvf").onchange = e => { const f = e.target.files[0], s = wsS(); if (!f || !s) return; run(async () => { log("Đang tải ảnh bìa..."); const p = `images/${WS.k === "manga" ? "manga-" : ""}${s.slug}-bia-${rid()}.jpg`; await putCov(p, await resize(f), "Bìa: " + s.title); s.cover = p; NEWIMG.set(p, URL.createObjectURL(f)); await save("Đổi bìa: " + s.title); try { await writeShare(WS.k === "manga" ? "manga" : "novel", s) } catch (err) {} e.target.value = ""; done("✅ Đã đổi ảnh bìa. Web cập nhật sau 1–2 phút."); wsDraw() }) };
+$("#ws_cvf").onchange = e => { const f = e.target.files[0], s = wsS(); if (!f || !s) return; run(async () => { log("Đang tải ảnh bìa..."); const p = `images/${WS.k === "manga" ? "manga-" : ""}${s.slug}-bia-${rid()}.jpg`; await putCov(p, await resize(f), "Bìa: " + s.title); s.cover = p; NEWIMG.set(p, URL.createObjectURL(f)); await save("Đổi bìa: " + s.title); e.target.value = ""; done("✅ Đã đổi ảnh bìa. Web cập nhật sau 1–2 phút."); wsDraw() }) };
 addEventListener("beforeunload", e => { if (WS.dirty) { e.preventDefault(); e.returnValue = "" } });
 function deepLink() {
   const [a, k, slug, j] = decodeURIComponent(location.hash.slice(1)).split("/");
