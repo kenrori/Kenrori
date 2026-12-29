@@ -18435,7 +18435,68 @@
   },
   {
    "slug": "phan-dien-nay-duoc-yeu-thich-qua-muc",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Chương 1: Bởi Vì Ta Là Kẻ Mạnh Nhất",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c1_my96o9qq.txt",
+     "words": 2688
+    },
+    {
+     "t": "Chương 2: Nhân Vật Chính Và Nhân Vật Phụ",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c2_my96o9qs.txt",
+     "words": 3203
+    },
+    {
+     "t": "Chương 3: Nửa Ngôi Sao Hoàn Hảo",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c3_my96o9qs.txt",
+     "words": 1642
+    },
+    {
+     "t": "Chương 4: Tiên Thiên Cực Khỏe Thiên Đạo Tư Mệnh",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c4_my96o9qt.txt",
+     "words": 2200
+    },
+    {
+     "t": "Chương 5: Bắt Đầu Đánh Giá",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c5_my96o9qt.txt",
+     "words": 1725
+    },
+    {
+     "t": "Chương 6: Học Viên Số 3 Cảnh Lưu Ly",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c6_my96o9qt.txt",
+     "words": 1798
+    },
+    {
+     "t": "Chương 7: Đội Ngũ Mạnh Nhất",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c7_my96o9qu.txt",
+     "words": 1622
+    },
+    {
+     "t": "Chương 8: Thiên Nhãn",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c8_my96o9qu.txt",
+     "words": 1891
+    },
+    {
+     "t": "Chương 9: Khả Năng Trong Điều Bất Khả Thi",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c9_my96o9qu.txt",
+     "words": 1745
+    },
+    {
+     "t": "Chương 10: Đỉnh Cao Của Các Vì Sao",
+     "date": "2026-12-29",
+     "file": "novels/phan-dien-nay-duoc-yeu-thich-qua-muc/c10_my96o9qv.txt",
+     "words": 2733
+    }
+   ],
    "title": "Phản Diện Này Được Yêu Thích Quá Mức",
    "orig": "这个反派过于有人气",
    "alts": [
@@ -19919,7 +19980,7 @@
   },
   "notices": []
  },
- "rev": 1798574675271,
+ "rev": 1798577616132,
  "projectGroups": [
   {
    "name": "Torrent",
