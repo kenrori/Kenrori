@@ -48,7 +48,7 @@
   }).join("");
   const snow = `<div class="mu-snow" aria-hidden="true"><div>${flakes}</div></div>`;
   // Chỉ rơi ở các trang để xem và tìm truyện. Trang đọc (body.rdg, xem css), Gacha, Tu luyện, viết truyện, công cụ và cài đặt thì không, để khỏi vướng mắt
-  const PAGES = /^(home|novels?|webnovel|manga|the-loai|tac-gia|tim-kiem|library|fav|sang-tac|st|tg|blog|links|videos|tips|about|tien-ich|projects)?$/;
+  const PAGES = /^(home|novels?|webnovel|dong-nhan|manga|the-loai|tac-gia|tim-kiem|library|fav|sang-tac|st|tg|blog|links|videos|tips|about|tien-ich|projects)?$/;
   const where = () => { const s = document.querySelector(".mu-snow"), [a, b] = location.hash.slice(1).split("/"); if (s) s.hidden = !PAGES.test(a) || a === "blog" && !!b };
   addEventListener("hashchange", where);
 

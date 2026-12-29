@@ -50,7 +50,7 @@ DATA.projects = (DATA.projects || []).filter(d => !d.hidden);
 DATA.site ??= {};
 const KEY = { novel: "novels", manga: "manga" }, app = $("#app"), EMPTY = '<p class="empty">Chưa có nội dung.</p>';
 const NAV = [["home", "home", "Trang chủ"], ["tim-kiem", "search", "Tìm truyện"], ["library", "bmark", "Thư viện"],
-  ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
+  ["—", "", "Kệ truyện"], ["novels", "#ff00ff", "Light Novel"], ["webnovel", "#ffd84d", "Web Novel"], ["dong-nhan", "#ff7a45", "Đồng Nhân"], ["manga", "#2bb6a3", "Manga"], ["sang-tac", "#8b6cff", "Sáng tác"],
   ["—", "", "Cộng đồng"], ["tu-luyen", "crown", "Tu luyện"], ["gacha", "cards", "Gacha"], ["blog", "edit", "Blog"], ["tips", "bulb", "Mẹo game"], ["videos", "video", "Video Vietsub"],
   ["~", "", ""], ["cong-cu", "tool", "Công cụ"], ["dich", "trans", "Dịch truyện"], ["tien-ich", "spark", "Tiện ích"],
   ["—", "", "Quản lý"], ["kiem-duyet", "shield", "Kiểm duyệt"], ["kiem-duyet/tai-khoan", "users", "Thành viên"], ["kiem-duyet/tu-luyen", "gem", "Cửa hàng và Tu luyện"],
@@ -193,7 +193,7 @@ function bnav() {
   document.body.classList.add("bnv"); bnavOn();
 }
 function routeHash() { try { return decodeURIComponent(location.hash.slice(1)) } catch (_) { return "home" } }
-function bnavOn() { const n = $("#bnav"); if (!n) return; const a = routeHash().split("/")[0] || "home", m = { k: "home", novels: "home", webnovel: "home", manga: "home" };
+function bnavOn() { const n = $("#bnav"); if (!n) return; const a = routeHash().split("/")[0] || "home", m = { k: "home", novels: "home", webnovel: "home", "dong-nhan": "home", manga: "home" };
   n.querySelectorAll("a[data-k]").forEach(x => { const on = x.dataset.k === a || (x.dataset.k === "home" && a === "home") || (x.dataset.k === "sang-tac" && ["st", "viet", "tg"].includes(a)); x.classList.toggle("on", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current") }) }
 
 /* Tìm chương: gõ số (vd 120) thì khớp đúng chương số 120 (Chương 120, Tiết 120, 第120章…), gõ chữ thì tìm trong tên và tên tập */
@@ -203,9 +203,9 @@ const sbOn = () => /^https:\/\//.test((DATA.site.sb || {}).url || "") && !!(DATA
 // Trả lời được ngay cả khi js/sangtac.js còn đang tải ở nền, để menu và trang chủ không đổi hình sau đó
 const stOn = () => window.ST && DATA.site ? ST.enabled() || (!DATA.site.sb && ls.get("kx") === "1") : DATA.site && DATA.site.sb ? sbOn() && DATA.site.st === true : ls.get("kx") === "1", blOn = () => window.ST && ST.blogOn ? ST.blogOn() : sbOn() && DATA.site.blog !== false;
 function renderSide() {
-  const cnt = { novels: DATA.novels.filter(x => !isWN(x)).length, webnovel: DATA.novels.filter(isWN).length, manga: DATA.manga.length }, cur = (document.querySelector("#nv a.on") || {}).dataset?.k;
+  const nOf = f => DATA.novels.filter(x => fKey("novel", x) === f).length, cnt = { novels: nOf("ln"), webnovel: nOf("wn"), "dong-nhan": nOf("dn"), manga: DATA.manga.length }, cur = (document.querySelector("#nv a.on") || {}).dataset?.k;
   const gOn = window.KGP ? !!KGP.on() : DATA.site.game === true && sbOn(), GK = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang"];
-  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "manga" || DATA.manga.length) && (k !== "sang-tac" || stOn()) && (k !== "blog" || blOn()) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (k !== "gacha" || !!(DATA.site.sb && /^https:\/\//.test(DATA.site.sb.url || "") && DATA.site.sb.key)) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (k !== "kiem-duyet/tu-luyen" || (DATA.site.game === true && !!(window.ST && ST.isAdmin && ST.isAdmin()))) && (gOn || !GK.includes(k))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—" && L[j + 1][0] !== "~")).reduce((h, [k, icn, l], j, L) => {
+  $("#nv").innerHTML = NAV.filter(([k, , l], j) => (k !== "manga" || DATA.manga.length) && (k !== "dong-nhan" || cnt[k]) && (k !== "sang-tac" || stOn()) && (k !== "blog" || blOn()) && (k !== "videos" || DATA.site.vid) && (k !== "tips" || DATA.site.tips === true) && (k !== "gacha" || !!(DATA.site.sb && /^https:\/\//.test(DATA.site.sb.url || "") && DATA.site.sb.key)) && (!/^kiem-duyet/.test(k) && l !== "Quản lý" || !!(window.ST && ST.isMod && (ST.isMod() || ST.modPw()))) && (k !== "kiem-duyet/tu-luyen" || (DATA.site.game === true && !!(window.ST && ST.isAdmin && ST.isAdmin()))) && (gOn || !GK.includes(k))).filter((x, j, L) => x[0] !== "—" || (L[j + 1] && L[j + 1][0] !== "—" && L[j + 1][0] !== "~")).reduce((h, [k, icn, l], j, L) => {
     if (h.q && (k === "—" || k === "~")) { h.s += "</details>"; h.q = false }
     if (k === "~") h.s += '<div class="nvsp" aria-hidden="true"></div>';
     else if (k === "—" && l === "Quản lý") { const op = ls.get("nvq") === "1" || /^#kiem-duyet/.test(location.hash); h.s += `<details class="nvq"${op ? " open" : ""}><summary class="sg">${l}${ic('<path d="m6 9 6 6 6-6"/>')}</summary>`; h.q = true }
@@ -243,8 +243,11 @@ const sum = s => s.chapters.reduce((a, c) => a + (c.words || (c.text ? W(c.text)
 const allS = () => [...DATA.novels.map(s => ({ k: "novel", s })), ...DATA.manga.map(s => ({ k: "manga", s }))];
 const byNew = a => [...a].sort((x, y) => latest(y.s || y).localeCompare(latest(x.s || x)));
 const sec = (t, more, body) => `<section class="sec"><div class="sh"><h2>${t}</h2>${more ? `<a class="more all" href="#${more}">Xem tất cả</a>` : ""}</div>${body}</section>`;
-const fmtOf = (k, s) => k === "manga" ? "Manga" : s.format === "Web Novel" ? "Web Novel" : "Light Novel";
-const isWN = s => s.format === "Web Novel";
+/* Loại truyện: ln Light Novel (mặc định), wn Web Novel, dn Đồng Nhân, manga. Thêm loại mới thì thêm vào đây, NAV, FPG, FMTS, FMI và trang trong P */
+const fKey = (k, s) => k === "manga" ? "manga" : { "Web Novel": "wn", "Đồng Nhân": "dn" }[s.format] || "ln";
+const fmtOf = (k, s) => ({ manga: "Manga", wn: "Web Novel", dn: "Đồng Nhân", ln: "Light Novel" })[fKey(k, s)];
+const shelfOf = (k, s) => ({ manga: "manga", wn: "webnovel", dn: "dong-nhan", ln: "novels" })[fKey(k, s)];
+const fanOf = (k, s) => fKey(k, s) === "dn" ? String(s.fandom || "").trim() : "", fanHref = f => "#dong-nhan/" + encodeURIComponent(f); // nguyên tác của truyện đồng nhân
 const people = t => String(t || "").split(/\s*[,、&;]\s*|\s+\/\s+/).map(x => x.trim()).filter(Boolean);
 /* Tên khác: đoán loại tên để gắn nhãn (Nhật, Việt, Anh, Romaji, viết tắt...), bấm để sao chép */
 const altKind = (x, jp) => /[\u3040-\u30ff]/.test(x) ? ["Nhật", "ja", 330] : /[\uac00-\ud7af]/.test(x) ? ["Hàn", "ko", 200] : /[\u3400-\u9fff]/.test(x) ? (jp && !/[们这来国为说时对会发经么过实现问还进让欢迎义样关开见长车门东语书无马鸟鱼级战爱乐师当头动种气]/.test(x) ? ["Nhật", "ja", 330] : ["Trung", "zh", 10]) : /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(x) ? ["Việt", "vi", 150] : /[āīūēō]/i.test(x) ? ["Romaji", "ja-Latn", 40] : !/\s/.test(x.trim()) && x.trim().length <= 14 ? ["Viết tắt", "", 260] : ["Anh", "en", 215];
@@ -272,7 +275,7 @@ const ss2 = { get: k => { try { return sessionStorage.getItem(k) } catch (e) {} 
 const ageBadge = s => { const { a } = ageOf(s); return a >= 13 ? `<i class="agb a${a}" title="Dành cho người từ ${a} tuổi">${a}+</i>` : "" };
 function ageGate(kind, s) {
   const { a, why } = ageOf(s);
-  return `<section class="sec agate"><div class="agi a${a}">${a}+</div><h1>Truyện dành cho người từ ${a} tuổi</h1><p>"${esc(s.title)}" ${why.length ? `có thể loại ${why.map(esc).join(", ")}, nên` : ""} có nội dung chỉ phù hợp với người từ ${a} tuổi trở lên. Máy này sẽ nhớ lựa chọn của bạn trong 30 ngày.</p><div class="acts"><button class="btn pri" onclick="ageYes(${a})">Tôi đủ ${a} tuổi, tiếp tục</button><a class="btn" href="#${kind === "manga" ? "manga" : isWN(s) ? "webnovel" : "novels"}">Quay lại</a></div></section>`;
+  return `<section class="sec agate"><div class="agi a${a}">${a}+</div><h1>Truyện dành cho người từ ${a} tuổi</h1><p>"${esc(s.title)}" ${why.length ? `có thể loại ${why.map(esc).join(", ")}, nên` : ""} có nội dung chỉ phù hợp với người từ ${a} tuổi trở lên. Máy này sẽ nhớ lựa chọn của bạn trong 30 ngày.</p><div class="acts"><button class="btn pri" onclick="ageYes(${a})">Tôi đủ ${a} tuổi, tiếp tục</button><a class="btn" href="#${shelfOf(kind, s)}">Quay lại</a></div></section>`;
 }
 function ageYes(a) { const n = String(Date.now()); ss2.set("age" + (a >= 18 ? 18 : 16), "1"); ls.set("age" + (a >= 18 ? 18 : 16), n); if (a >= 18) { ss2.set("age16", "1"); ls.set("age16", n) } route() }
 /* x: dòng phụ (chương mới nhất), chỉ hiện khi thẻ nằm ngang trên điện thoại */
@@ -289,8 +292,8 @@ function latestUpdates(f = "all") {
     return `<div class="lui"><a class="th" href="#${g.k}/${g.s.slug}" style="--h:${hue(g.s.title)}">${covTag(g.s.cover)}</a><div class="lub"><a class="lut" href="#${g.k}/${g.s.slug}" title="${esc(g.s.title)}">${esc(g.s.title)}</a>${one ? `<span class="luv" title="${esc(one)}">${esc(one)}</span>` : ""}${g.c.map(r => `<a class="luc${rs.includes(r.i) ? " rd" : ""}" href="#${r.k}/${r.s.slug}/${r.i}" title="${esc((r.c.vol ? r.c.vol + ", " : "") + r.c.t)}"><span>${r.c.vol && !one ? esc(r.c.vol) + ", " : ""}${esc(r.c.t)}</span><small>${ago(r.c.date)}</small></a>`).join("")}</div></div>` }).join("")}</div>`;
 }
 let HI = 0, HT = null;
-/* ---------- Nhãn loại truyện (Light Novel / Web Novel / Manga) ở khung lớn và đầu trang truyện ---------- */
-const FMI = { ln: '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>', wn: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h10M7 16h6"/>', manga: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v9M3 12h18M9 12l-2 9"/>' };
+/* ---------- Nhãn loại truyện (Light Novel / Web Novel / Đồng Nhân / Manga) ở khung lớn và đầu trang truyện ---------- */
+const FMI = { ln: '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>', wn: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h10M7 16h6"/>', dn: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14 8 3 3M13 20h7"/>', manga: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v9M3 12h18M9 12l-2 9"/>' };
 const fmtPill = (k, s, noSt, rel) => { const f = fKey(k, s), c = ctryOf(k, s), R = rel ? relOf(k, s) : []; return `<div class="hfm"><span class="fpill fp-${f}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${FMI[f]}</svg></i>${fmtOf(k, s)}</span>${R.map(({ k: k2, s: x }) => `<a class="fpill fpo fp-${fKey(k2, x)}" href="#${k2}/${x.slug}" title="Xem bản ${fmtOf(k2, x)}">${fmtOf(k2, x)}</a>`).join("")}${c ? `<span class="hct">${ctryHtml(c)}</span>` : ""}${s.status && !noSt ? `${c ? '<b aria-hidden="true"></b>' : ""}<span>${esc(s.status)}</span>` : ""}</div>` };
 // Tên dài thì chữ nhỏ lại để hiện đủ tên trên băng truyện nổi bật
 const hLen = t => { const n = [...String(t || "")].length; return n > 75 ? ' class="hl3"' : n > 42 ? ' class="hl2"' : "" };
@@ -393,16 +396,17 @@ const FLAG = {
 };
 const flagSvg = c => FLAG[c] ? `<svg class="flg" viewBox="${FLAG[c][0]}" aria-hidden="true">${FLAG[c][1]}</svg>` : "";
 const ctryHtml = c => flagSvg(c) + esc(ctryName(c));
-/* ---------- Trang Light Novel / Web Novel / Manga: bộ lọc tình trạng, quốc gia, thể loại ---------- */
-const FPG = { novels: ["Light Novel", "#ff00ff", "Tiểu thuyết có minh họa, dịch theo từng tập", () => DATA.novels.filter(s => !isWN(s)).map(s => ({ k: "novel", s }))], webnovel: ["Web Novel", "#ffd84d", "Truyện đăng theo chương trên mạng", () => DATA.novels.filter(isWN).map(s => ({ k: "novel", s }))], manga: ["Manga", "#2bb6a3", "Truyện tranh", () => DATA.manga.map(s => ({ k: "manga", s }))] };
+/* ---------- Trang Light Novel / Web Novel / Đồng Nhân / Manga: bộ lọc tình trạng, quốc gia, thể loại ---------- */
+const fpOf = f => DATA.novels.filter(s => fKey("novel", s) === f).map(s => ({ k: "novel", s }));
+const FPG = { novels: ["Light Novel", "#ff00ff", "Tiểu thuyết có minh họa, dịch theo từng tập", () => fpOf("ln")], webnovel: ["Web Novel", "#ffd84d", "Truyện đăng theo chương trên mạng", () => fpOf("wn")], "dong-nhan": ["Đồng Nhân", "#ff7a45", "Truyện viết tiếp từ tác phẩm có sẵn", () => fpOf("dn")], manga: ["Manga", "#2bb6a3", "Truyện tranh", () => DATA.manga.map(s => ({ k: "manga", s }))] };
 const STL = [["on", "Đang dịch"], ["done", "Hoàn thành"], ["pause", "Tạm ngưng"], ["soon", "Sắp ra mắt"]];
-const FP0 = () => ({ q: "", st: [], c: [], g: [], sort: "upd" });
-let FPK = null, FPS = FP0();
-function fpPage(key) {
+const FP0 = () => ({ q: "", st: [], c: [], g: [], n: [], sort: "upd" });
+let FPK = null, FPS = FP0(), FPL = false; // FPL: mở từ link nguyên tác, không ghi đè bộ lọc đã nhớ
+function fpPage(key, fan) {
   const [label, col, desc, all] = FPG[key], L = all();
-  FPK = key; FPS = FP0(); try { Object.assign(FPS, JSON.parse(ls.get("fp:" + key) || "{}")) } catch (e) {}
+  FPK = key; FPS = FP0(); FPL = !!fan; if (fan) FPS.n = [fan]; else try { Object.assign(FPS, JSON.parse(ls.get("fp:" + key) || "{}")) } catch (e) {}
   const cnt = f => { const m = new Map(); L.forEach(x => f(x).forEach(v => v && m.set(v, (m.get(v) || 0) + 1))); return m };
-  const sc = cnt(({ s }) => [STC(s.status)]), cc = cnt(({ k, s }) => [ctryOf(k, s)]), gc = cnt(({ s }) => (s.genres || []).filter(g => !gHid(g)));
+  const sc = cnt(({ s }) => [STC(s.status)]), cc = cnt(({ k, s }) => [ctryOf(k, s)]), nc = cnt(({ k, s }) => [fanOf(k, s)]), gc = cnt(({ s }) => (s.genres || []).filter(g => !gHid(g)));
   const chip = (f, v, l, n) => `<button type="button" class="fpc" data-f="${f}" data-v="${esc(v)}" aria-pressed="false">${f === "c" ? flagSvg(v) : ""}${esc(l)}<span>${n}</span></button>`;
   const G = [...gc].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "vi"));
   const row = (id, lbl, body, n) => n ? `<div class="fpr" id="${id}"><span class="fpl">${lbl}</span><div class="fpv">${body}</div></div>` : "";
@@ -410,7 +414,8 @@ function fpPage(key) {
 ${fpNav(key)}<div class="fpf" role="search">
 <div class="fpt"><label class="fpq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="fpq" type="search" placeholder="Tìm trong ${label}: tên, tên khác, tác giả" aria-label="Tìm trong ${label}"></label>
 <label class="fps"><span>Sắp xếp</span><select id="fpsort"><option value="upd">Mới cập nhật</option><option value="new">Mới thêm</option><option value="az">Tên A đến Z</option><option value="ch">Nhiều chương nhất</option></select></label><button type="button" class="btn fpo" id="fpo" aria-expanded="false" aria-controls="fpmore" onclick="fpOpen()">Bộ lọc<em id="fpon" hidden></em></button></div>
-<div class="fpmore" id="fpmore">${row("fpr-st", "Tình trạng", STL.filter(([v]) => sc.get(v)).map(([v, l]) => chip("st", v, l, sc.get(v))).join(""), sc.size)}
+<div class="fpmore" id="fpmore">${row("fpr-n", "Nguyên tác", [...nc].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "vi")).map(([v, n]) => chip("n", v, v, n)).join(""), nc.size)}
+${row("fpr-st", "Tình trạng", STL.filter(([v]) => sc.get(v)).map(([v, l]) => chip("st", v, l, sc.get(v))).join(""), sc.size)}
 ${row("fpr-c", "Quốc gia", CTRY.filter(([v]) => cc.get(v)).map(([v, l]) => chip("c", v, l, cc.get(v))).join(""), cc.size)}
 ${row("fpr-g", "Thể loại", G.map(([g, n], j) => chip("g", g, g, n).replace('class="fpc"', `class="fpc${j >= 14 ? " fpx" : ""}"`)).join("") + (G.length > 14 ? `<button type="button" class="fpm" id="fpm">Thêm ${G.length - 14} thể loại</button>` : ""), G.length)}</div>
 </div>
@@ -421,12 +426,12 @@ ${row("fpr-g", "Thể loại", G.map(([g, n], j) => chip("g", g, g, n).replace('
 const fpNav = key => { const T = FMTS.map(([f, l, h, c]) => [h, l, c, FPG[h][3]().length]).filter(([h, , , n]) => n || h === key); return T.length > 1 ? `<nav class="utabs fstabs fpnav" aria-label="Loại truyện">${T.map(([h, l, c, n]) => `<a href="#${h}" class="${h === key ? "on" : ""}"${h === key ? ' aria-current="page"' : ""} style="--tc:${c}"><i aria-hidden="true"></i>${l}<em>${n}</em></a>`).join("")}</nav>` : "" };
 function fpOpen() { const f = $(".fpf"), o = f.classList.toggle("open"); $("#fpo").setAttribute("aria-expanded", o) }
 function fpRun() {
-  const L = FPG[FPK][3](), q = FPS.q.trim().toLowerCase(), on = FPS.st.length + FPS.c.length + FPS.g.length + (q ? 1 : 0);
-  const R = L.filter(({ k, s }) => (!q || JSON.stringify([s.title, s.orig, s.alts, s.author, s.artist]).toLowerCase().includes(q)) && (!FPS.st.length || FPS.st.includes(STC(s.status))) && (!FPS.c.length || FPS.c.includes(ctryOf(k, s))) && FPS.g.every(g => (s.genres || []).includes(g)));
+  const L = FPG[FPK][3](), q = FPS.q.trim().toLowerCase(), on = FPS.st.length + FPS.c.length + FPS.g.length + FPS.n.length + (q ? 1 : 0);
+  const R = L.filter(({ k, s }) => (!q || JSON.stringify([s.title, s.orig, s.alts, s.author, s.artist, fanOf(k, s)]).toLowerCase().includes(q)) && (!FPS.n.length || FPS.n.includes(fanOf(k, s))) && (!FPS.st.length || FPS.st.includes(STC(s.status))) && (!FPS.c.length || FPS.c.includes(ctryOf(k, s))) && FPS.g.every(g => (s.genres || []).includes(g)));
   const srt = { upd: (x, y) => latest(y.s).localeCompare(latest(x.s)), new: (x, y) => first(y.s).localeCompare(first(x.s)), az: (x, y) => x.s.title.localeCompare(y.s.title, "vi"), ch: (x, y) => y.s.chapters.length - x.s.chapters.length }[FPS.sort];
-  if (srt) R.sort(srt); ls.set("fp:" + FPK, JSON.stringify(FPS));
-  $("#fpn").textContent = on ? `${R.length} / ${L.length} bộ phù hợp` : `${L.length} bộ`; $("#fprs").hidden = !on; const nf = on - (q ? 1 : 0); $("#fpon").textContent = nf; $("#fpon").hidden = !nf;
-  $("#fpres").innerHTML = R.length ? `<div class="series${R.length < 3 ? " few" : ""}">${R.map(({ k, s }) => card(k, s, cardX(s))).join("")}</div>` : `<div class="fpe"><b>Không có bộ nào khớp</b><p>Bỏ bớt một vài lựa chọn ở trên để thấy thêm truyện.</p><button type="button" class="btn" onclick="fpReset()">Xóa bộ lọc</button></div>`;
+  if (srt) R.sort(srt); if (!FPL) ls.set("fp:" + FPK, JSON.stringify(FPS));
+  $("#fpn").textContent = on ? `${R.length} / ${L.length} bộ phù hợp` : L.length ? `${L.length} bộ` : ""; $("#fprs").hidden = !on; const nf = on - (q ? 1 : 0); $("#fpon").textContent = nf; $("#fpon").hidden = !nf;
+  $("#fpres").innerHTML = R.length ? `<div class="series${R.length < 3 ? " few" : ""}">${R.map(({ k, s }) => card(k, s, cardX(s))).join("")}</div>` : !L.length ? `<div class="fpe"><b>Chưa có bộ nào</b><p>Truyện thuộc loại này sẽ hiện ở đây khi được đăng.</p></div>` : `<div class="fpe"><b>Không có bộ nào khớp</b><p>Bỏ bớt một vài lựa chọn ở trên để thấy thêm truyện.</p><button type="button" class="btn" onclick="fpReset()">Xóa bộ lọc</button></div>`;
   document.querySelectorAll(".fpc").forEach(b => { const v = FPS[b.dataset.f].includes(b.dataset.v); b.classList.toggle("on", v); b.setAttribute("aria-pressed", v) });
   if (FPS.g.length) document.querySelectorAll(".fpc.fpx.on").forEach(() => $("#fpr-g")?.classList.add("all"));
 }
@@ -441,10 +446,9 @@ function fpInit() {
 }
 const FS0 = { q: "", k: [], st: [], g: [], c: [], sort: "upd" };
 let FS = { ...FS0 }; try { Object.assign(FS, JSON.parse(ls.get("fs") || "{}")) } catch (e) {}
-const fKey = (k, s) => k === "manga" ? "manga" : isWN(s) ? "wn" : "ln";
 function searchRes() {
   const q = FS.q.trim().toLowerCase();
-  let L = allS().filter(({ k, s }) => (!q || JSON.stringify([s.title, s.orig, s.alts, s.author, s.artist]).toLowerCase().includes(q)) && (!FS.k.length || FS.k.includes(fKey(k, s))) && (!FS.st.length || FS.st.includes(STC(s.status))) && (!(FS.c || []).length || FS.c.includes(ctryOf(k, s))) && FS.g.every(g => (s.genres || []).includes(g)));
+  let L = allS().filter(({ k, s }) => (!q || JSON.stringify([s.title, s.orig, s.alts, s.author, s.artist, fanOf(k, s)]).toLowerCase().includes(q)) && (!FS.k.length || FS.k.includes(fKey(k, s))) && (!FS.st.length || FS.st.includes(STC(s.status))) && (!(FS.c || []).length || FS.c.includes(ctryOf(k, s))) && FS.g.every(g => (s.genres || []).includes(g)));
   const srt = { upd: (x, y) => latest(y.s).localeCompare(latest(x.s)), new: (x, y) => first(y.s).localeCompare(first(x.s)), az: (x, y) => x.s.title.localeCompare(y.s.title, "vi"), ch: (x, y) => y.s.chapters.length - x.s.chapters.length }[FS.sort] || (() => 0);
   L.sort(srt); ls.set("fs", JSON.stringify(FS));
   const nf = ["k", "st", "c", "g"].reduce((a, f) => a + (FS[f] || []).length, 0); $("#fson").textContent = nf; $("#fson").hidden = !nf;
@@ -468,7 +472,7 @@ function discordCta() {
   return `<section class="dcta"><div><h2>Tham gia cộng đồng ${esc(A.name || "Kenrori")}</h2><p>${esc((A.intro || "Nhận thông báo chương mới, góp ý bản dịch và trò chuyện cùng nhóm dịch.").slice(0, 220))}</p></div><div class="acts"><a class="btn dcbtn" href="${esc(A.discord)}" target="_blank" rel="noopener">Tham gia Discord</a><a class="btn" href="#about">Giới thiệu nhóm</a></div></section>`;
 }
 /* ---------- Trang chủ: mỗi loại truyện một kệ riêng (1 bộ nổi bật + lưới), Sắp ra mắt và Trọn bộ có kiểu riêng ---------- */
-const FMTS = [["ln", "Light Novel", "novels", "#ff00ff", "Tiểu thuyết có minh họa, dịch theo từng tập"], ["wn", "Web Novel", "webnovel", "#ffd84d", "Truyện đăng theo chương trên mạng"], ["manga", "Manga", "manga", "#2bb6a3", "Truyện tranh Nhật Bản"]];
+const FMTS = [["ln", "Light Novel", "novels", "#ff00ff", "Tiểu thuyết có minh họa, dịch theo từng tập"], ["wn", "Web Novel", "webnovel", "#ffd84d", "Truyện đăng theo chương trên mạng"], ["dn", "Đồng Nhân", "dong-nhan", "#ff7a45", "Truyện viết tiếp từ tác phẩm có sẵn"], ["manga", "Manga", "manga", "#2bb6a3", "Truyện tranh Nhật Bản"]];
 const fmtColor = (k, s) => (FMTS.find(([f]) => f === fKey(k, s)) || FMTS[0])[3];
 const resumeHref = (k, s) => { const r = ls.get(k + ":" + s.slug); return r != null && s.chapters[+r] ? [`#${k}/${s.slug}/${r}`, "Đọc tiếp"] : [`#${k}/${s.slug}/0`, "Đọc từ đầu"] };
 function fmtShelf(f, label, more, col, desc, L) {
@@ -524,7 +528,7 @@ const P = {
     const rd = reading(), fl = follows(), lt = ls.get("lut") || "all", byU = (x, y) => latest(y.s).localeCompare(latest(x.s));
     const soon = allS().filter(({ s }) => !s.chapters.length || STC(s.status) === "soon").sort((x, y) => x.s.title.localeCompare(y.s.title, "vi")), fin = allS().filter(({ s }) => s.chapters.length && STC(s.status) === "done").sort(byU).slice(0, 18);
     const cat = f => allS().filter(({ k, s }) => fKey(k, s) === f && s.chapters.length).sort((x, y) => latest(y.s).localeCompare(latest(x.s))).slice(0, 18);
-    const tabs = [["all", "Tất cả"], ["ln", "Light Novel"], ["wn", "Web Novel"], ["manga", "Manga"]].filter(([f]) => f === "all" || cat(f).length);
+    const tabs = [["all", "Tất cả"], ["ln", "Light Novel"], ["wn", "Web Novel"], ["dn", "Đồng Nhân"], ["manga", "Manga"]].filter(([f]) => f === "all" || cat(f).length);
     return (matchMedia("(max-width:760px)").matches && (rd.length || fl.length) ? `<div class="mobile-first-library" id="hlib">${libSec(rd, fl)}</div>` + heroHtml() : heroHtml() + `<div id="hlib">${libSec(rd, fl)}</div>`)
       + `<section class="sec"><div class="sh"><h2>Mới cập nhật</h2>${tabs.length > 2 ? `<div class="utabs lutabs" role="tablist">${tabs.map(([f, l]) => `<button role="tab" data-f="${f}" class="${f === lt ? "on" : ""}" onclick="luTab('${f}')">${l}</button>`).join("")}</div>` : ""}</div><div id="lu">${latestUpdates(tabs.some(([f]) => f === lt) ? lt : "all")}</div></section>`
       + schedSec()
@@ -533,9 +537,10 @@ const P = {
       + (stOn() ? '<div id="st_home"></div><div id="bl_home"></div>' : "")
       + discordCta();
   },
-  "tim-kiem": () => { const ch = (f, opts) => opts.map(([v, l]) => `<button class="fc" data-f="${f}" data-v="${esc(v)}">${f === "c" ? flagSvg(v) : ""}${esc(l)}</button>`).join(""); return `<section class="sec"><div class="sh"><h2>Tìm truyện</h2></div><div class="flt ftim"><input id="fq" type="search" placeholder="Tên truyện, tên khác, tác giả, họa sĩ"><button type="button" class="btn fpo" id="fso" aria-expanded="false" aria-controls="fsmore" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('open'))">Bộ lọc<em id="fson" hidden></em></button><div class="fmore" id="fsmore"><div class="frow"><span>Loại</span><div>${ch("k", [["ln", "Light Novel"], ["wn", "Web Novel"], ...(DATA.manga.length ? [["manga", "Manga"]] : [])])}</div></div><div class="frow"><span>Tình trạng</span><div>${ch("st", [["on", "Đang dịch"], ["done", "Hoàn thành"], ["pause", "Tạm ngưng"], ["soon", "Sắp ra mắt"]])}</div></div>${(() => { const C = CTRY.filter(([c]) => allS().some(({ k, s }) => ctryOf(k, s) === c)); return C.length ? `<div class="frow"><span>Quốc gia</span><div>${ch("c", C)}</div></div>` : "" })()}${allG().length ? `<div class="frow"><span>Thể loại</span><div>${ch("g", allG().map(([g]) => [g, g]))}</div></div>` : ""}</div><div class="frow fsrt"><span>Sắp xếp</span><div><select id="fsort" aria-label="Sắp xếp"><option value="upd">Mới cập nhật</option><option value="new">Mới thêm</option><option value="az">Tên A đến Z</option><option value="ch">Nhiều chương nhất</option></select><button class="lnk" id="frs">Xóa bộ lọc</button></div></div></div><div id="fres"></div></section>` },
+  "tim-kiem": () => { const ch = (f, opts) => opts.map(([v, l]) => `<button class="fc" data-f="${f}" data-v="${esc(v)}">${f === "c" ? flagSvg(v) : ""}${esc(l)}</button>`).join(""); return `<section class="sec"><div class="sh"><h2>Tìm truyện</h2></div><div class="flt ftim"><input id="fq" type="search" placeholder="Tên truyện, tên khác, tác giả, họa sĩ"><button type="button" class="btn fpo" id="fso" aria-expanded="false" aria-controls="fsmore" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('open'))">Bộ lọc<em id="fson" hidden></em></button><div class="fmore" id="fsmore"><div class="frow"><span>Loại</span><div>${ch("k", [["ln", "Light Novel"], ["wn", "Web Novel"], ...(fpOf("dn").length ? [["dn", "Đồng Nhân"]] : []), ...(DATA.manga.length ? [["manga", "Manga"]] : [])])}</div></div><div class="frow"><span>Tình trạng</span><div>${ch("st", [["on", "Đang dịch"], ["done", "Hoàn thành"], ["pause", "Tạm ngưng"], ["soon", "Sắp ra mắt"]])}</div></div>${(() => { const C = CTRY.filter(([c]) => allS().some(({ k, s }) => ctryOf(k, s) === c)); return C.length ? `<div class="frow"><span>Quốc gia</span><div>${ch("c", C)}</div></div>` : "" })()}${allG().length ? `<div class="frow"><span>Thể loại</span><div>${ch("g", allG().map(([g]) => [g, g]))}</div></div>` : ""}</div><div class="frow fsrt"><span>Sắp xếp</span><div><select id="fsort" aria-label="Sắp xếp"><option value="upd">Mới cập nhật</option><option value="new">Mới thêm</option><option value="az">Tên A đến Z</option><option value="ch">Nhiều chương nhất</option></select><button class="lnk" id="frs">Xóa bộ lọc</button></div></div></div><div id="fres"></div></section>` },
   novels: () => fpPage("novels"),
   webnovel: () => fpPage("webnovel"),
+  "dong-nhan": () => { let f = ""; try { f = decodeURIComponent(location.hash.split("/")[1] || "") } catch (e) {} return fpPage("dong-nhan", f) }, // #dong-nhan/<nguyên tác>: tên có dấu / vẫn đúng vì đọc từ địa chỉ chưa giải mã
   author: n => { const W = allS().filter(({ s }) => people(s.author).includes(n) || people(s.artist).includes(n)), wa = W.filter(({ s }) => people(s.author).includes(n)).length, wi = W.filter(({ s }) => people(s.artist).includes(n)).length, src = W.map(({ s }) => s.src).filter(u => /^https?:\/\//.test(u || "")); return `<section class="ap"><div class="av" style="--h:${hue(n)}">${esc([...n][0] || "?")}</div><div><h1>${esc(n)}</h1><p>${[wa ? `Tác giả của ${wa} bộ` : "", wi ? `Minh họa ${wi} bộ` : ""].filter(Boolean).join(", ")} được dịch tại Kenrori.</p></div></section>` + sec("Tác phẩm", null, W.length ? `<div class="series">${W.map(({ k, s }) => card(k, s)).join("")}</div>` : EMPTY) + (src.length ? `<p class="lead">Tác phẩm gốc: ${[...new Set(src)].map(u => `<a class="al" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, "").slice(0, 50))}</a>`).join(", ")}</p>` : "") },
   manga: () => fpPage("manga"),
   library: () => { const A = libItems(), c = f => A.filter(x => f === "nw" ? x.nw > 0 : x.ty === f).length, T = [["all", "Tất cả", A.length], ["nw", "Chương mới", c("nw")], ["tr", "Truyện dịch", c("tr")], ["st", "Sáng tác", c("st")]].filter(([f, , n]) => f === "all" || n);
@@ -657,12 +662,12 @@ function cdInit(sub) {
   $(".cdn").onclick = e => { const a = e.target.closest("[data-cd]"); if (!a) return; e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); go(a.dataset.cd) };
 }
 const cdKeep = () => { const y = scrollY; cdDraw(); scrollTo(0, y) };
-/* ---------- Các bản khác của cùng tác phẩm (Manga / Light Novel / Web Novel), liên kết ở trang quản trị ---------- */
+/* ---------- Các bản khác của cùng tác phẩm (Manga / Light Novel / Web Novel / Đồng Nhân), liên kết ở trang quản trị ---------- */
 const relFind = id => { const [k, ...r] = String(id).split(":"), sl = r.join(":"); const s = (k === "manga" ? DATA.manga : k === "novel" ? DATA.novels : []).find(x => x.slug === sl); return s ? { k, s } : null };
 function relOf(kind, s) { // gom cả nhóm liên kết (A nối B, B nối C thì A thấy cả C)
   const me = kind + ":" + s.slug, seen = new Set([me]), q = [...(s.rel || [])], out = [];
   while (q.length) { const id = q.shift(); if (seen.has(id)) continue; seen.add(id); const x = relFind(id); if (!x) continue; out.push(x); q.push(...(x.s.rel || [])) }
-  const ord = { ln: 0, wn: 1, manga: 2 }; return out.sort((a, b) => ord[fKey(a.k, a.s)] - ord[fKey(b.k, b.s)]);
+  const ord = { ln: 0, wn: 1, dn: 2, manga: 3 }; return out.sort((a, b) => ord[fKey(a.k, a.s)] - ord[fKey(b.k, b.s)]);
 }
 function relHtml(kind, s) {
   const L = relOf(kind, s); if (!L.length) return "";
@@ -687,13 +692,13 @@ function detail(kind, s) {
   const last = ls.get(kind + ":" + s.slug), rs = rdSet(kind, s), n = s.chapters.length, nv = new Set(s.chapters.map(c => (c.vol || "").trim()).filter(Boolean)).size; let desc = ls.get("cdesc") === "1", allOpen = false;
   const tags = (s.genres || []).filter(g => !gHid(g)).map(g => `<a class="pill" href="${gHref(g)}"${(gMeta(g) || {}).color ? ` style="box-shadow:inset 3px 0 0 ${esc(gMeta(g).color)}"` : ""}>${esc(g)}</a>`).join("");
   const shownAlt = s.orig || (s.alts || [])[0], alt = [s.orig, ...(s.alts || [])].filter(x => x && x !== shownAlt);
-  const team = (s.team || []).filter(t => t.n), vc = s.vc || {};
-  const info = [["Tác giả", pLinks(s.author) || "Chưa rõ"], s.artist ? ["Họa sĩ minh họa", pLinks(s.artist)] : null, /^https?:\/\//.test(s.src || "") ? ["Tác phẩm gốc", `<a class="al" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.src.replace(/^https?:\/\//, "").slice(0, 40))}</a>`] : null, team.length ? ["Nhóm thực hiện", teamHtml(team, kind)] : null, alt.length ? ["Tên khác", altHtml(alt, hasJP(s.orig))] : null, ["Loại", fmtOf(kind, s)], ageOf(s).a >= 13 ? ["Độ tuổi", `<span class="agb a${ageOf(s).a} inl">${ageOf(s).a}+</span>${ageOf(s).why.length ? ` <small>do thể loại ${ageOf(s).why.map(esc).join(", ")}</small>` : ""}`] : null, ctryOf(kind, s) ? ["Quốc gia", ctryHtml(ctryOf(kind, s))] : null, ["Tình trạng", stDot(s) || "Chưa rõ"], ["Số chương", n], nv ? ["Số tập", nv] : null, kind === "novel" ? ["Tổng số chữ", fmtN(sum(s)) || "Chưa rõ"] : null, ["Cập nhật", fmtD(latest(s)) || "Chưa có"]].filter(Boolean);
+  const team = (s.team || []).filter(t => t.n), vc = s.vc || {}, fan = fanOf(kind, s);
+  const info = [["Tác giả", pLinks(s.author) || "Chưa rõ"], s.artist ? ["Họa sĩ minh họa", pLinks(s.artist)] : null, /^https?:\/\//.test(s.src || "") ? ["Tác phẩm gốc", `<a class="al" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.src.replace(/^https?:\/\//, "").slice(0, 40))}</a>`] : null, team.length ? ["Nhóm thực hiện", teamHtml(team, kind)] : null, alt.length ? ["Tên khác", altHtml(alt, hasJP(s.orig))] : null, ["Loại", fmtOf(kind, s)], fan ? ["Nguyên tác", `<a class="al" href="${fanHref(fan)}">${esc(fan)}</a>`] : null, ageOf(s).a >= 13 ? ["Độ tuổi", `<span class="agb a${ageOf(s).a} inl">${ageOf(s).a}+</span>${ageOf(s).why.length ? ` <small>do thể loại ${ageOf(s).why.map(esc).join(", ")}</small>` : ""}`] : null, ctryOf(kind, s) ? ["Quốc gia", ctryHtml(ctryOf(kind, s))] : null, ["Tình trạng", stDot(s) || "Chưa rõ"], ["Số chương", n], nv ? ["Số tập", nv] : null, kind === "novel" ? ["Tổng số chữ", fmtN(sum(s)) || "Chưa rõ"] : null, ["Cập nhật", fmtD(latest(s)) || "Chưa có"]].filter(Boolean);
   const fav = isFav(kind, s.slug), lu = latest(s); markSeen(kind, s);
   const upd = lu ? `<div class="cr cru${(Date.now() - Date.parse(lu)) / 864e5 < 3 ? " fresh" : ""}" title="Cập nhật ngày ${fmtD(lu)}"><span>Cập nhật</span><b>${ago(lu)}</b></div>` : "";
   app.innerHTML = `<div class="tpb"><div class="hb" ${bgStyle(s)}></div>${hasJP(s.orig) ? `<div class="hv" lang="ja" aria-hidden="true">${esc(s.orig)}</div>` : ""}</div>
 <div class="tp"><div class="tph"><div class="cover tpcv" style="--h:${hue(s.title)}">${covTag(s.cover, "(max-width:760px) 132px, 230px")}<b>${esc(s.title)}</b></div>
-<div class="tpt">${fmtPill(kind, s, /class="st /.test(stDot(s)), true)}<h1>${esc(s.title)}</h1>${s.orig || (s.alts || [])[0] ? `<div class="tpo" lang="${s.orig ? "ja" : "vi"}">${esc(s.orig || s.alts[0])}</div>` : ""}${s.author || s.artist || upd ? `<div class="crs">${credit("Tác giả", s.author)}${s.artist && s.artist !== s.author ? credit("Minh họa", s.artist) : ""}${upd}</div>` : ""}</div>
+<div class="tpt">${fmtPill(kind, s, /class="st /.test(stDot(s)), true)}<h1>${esc(s.title)}</h1>${s.orig || (s.alts || [])[0] ? `<div class="tpo" lang="${s.orig ? "ja" : "vi"}">${esc(s.orig || s.alts[0])}</div>` : ""}${s.author || s.artist || upd || fan ? `<div class="crs${fan ? " crn" : ""}">${fan ? `<a class="cr" href="${fanHref(fan)}" title="Xem truyện đồng nhân cùng nguyên tác"><span>Nguyên tác</span><b>${esc(fan)}</b></a>` : ""}${credit("Tác giả", s.author)}${s.artist && s.artist !== s.author ? credit("Minh họa", s.artist) : ""}${upd}</div>` : ""}</div>
 <div class="tpm"><div class="acts tpa2">${n ? `<a class="btn pri big" href="#${kind}/${s.slug}/${last ?? 0}">${ic(I.play)}${last != null && s.chapters[last] ? `<span class="bmw"><span>Đọc tiếp</span><small>${esc(s.chapters[last].t)}${BM.pct(kind + "/" + s.slug, last) ? `, đã đọc ${BM.pct(kind + "/" + s.slug, last)}%` : ""}</small></span>` : last != null ? "Đọc tiếp" : "Đọc từ đầu"}</a>` : ""}<button class="btn flw${fav ? " on" : ""}" id="fvb" title="${fav ? "Bỏ theo dõi" : "Theo dõi để biết khi có chương mới"}" aria-pressed="${fav}" onclick="toggleFav('${kind}','${esc(s.slug)}')">${favLabel(fav)}</button><button class="btn ico" title="Chia sẻ" aria-label="Chia sẻ" onclick="shareS('${kind}','${esc(s.slug)}')">${ic(I.share)}<span class="mlb">Chia sẻ</span></button>${kind === "novel" && n && !DATA.site.noEpub && s.epub !== false ? `<button class="btn ico" title="Tải EPUB để đọc offline" aria-label="Tải EPUB để đọc offline" onclick="epubDl('${kind}','${esc(s.slug)}')">${ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}<span class="mlb">Tải EPUB</span></button>` : ""}${n ? `<span class="subl">${last != null ? `<a href="#${kind}/${s.slug}/0">Đọc từ đầu</a>` : ""}<a href="#${kind}/${s.slug}/${n - 1}">Chương mới nhất</a></span>` : ""}${canEdS(s) ? `<span class="admb"><a class="btn ico sm" title="Thêm chương" href="admin.html#chap/${kind}/${s.slug}">${ic(I.plus)}</a><a class="btn ico sm" title="Quản lý bộ này" href="admin.html#bo/${kind}/${s.slug}">${ic(I.edit)}</a></span>` : ""}</div><div class="tptg">${stDot(s)}${tags}</div>${s.prog || s.sched ? `<div class="prog">${s.prog ? `<span><i>Tiến độ</i>${esc(s.prog)}</span>` : ""}${s.sched ? `<span><i>Lịch ra chương</i>${esc(s.sched)}</span>` : ""}</div>` : ""}</div></div>
 <div class="tpd"><p class="sum clamp" id="dsc">${esc(s.desc) || "Chưa có tóm tắt."}</p><button class="lnk" id="dmore" hidden>Xem thêm</button></div>
 ${relHtml(kind, s)}<div class="tpc"><div class="tpl"><div class="sh"><h2>Danh sách chương</h2></div><div class="bar2"><input id="cq" type="search" placeholder="Tìm chương: gõ số (vd 120) hoặc tên" enterkeyhint="go" aria-label="Tìm chương"><button id="cs" title="Đổi thứ tự">${ls.get("cdesc") === "1" ? "Mới nhất trước" : "Từ chương đầu"}</button>${nv ? `<button id="cx">Hiện tất cả chương</button>` : ""}</div><div id="cl"></div></div>
@@ -1148,7 +1153,7 @@ function route() {
     return;
   }
   const s = b && ({ novel: DATA.novels, manga: DATA.manga }[a] || []).find(x => x.slug === b);
-  const k = a === "novel" ? (s && isWN(s) ? "webnovel" : "novels") : a === "fav" ? "library" : a === "projects" || a === "tools" ? "tien-ich" : a || "home"; // link cũ: #projects (Dự án), #tools (Công cụ)
+  const k = a === "novel" ? (s ? shelfOf(a, s) : "novels") : a === "fav" ? "library" : a === "projects" || a === "tools" ? "tien-ich" : a || "home"; // link cũ: #projects (Dự án), #tools (Công cụ)
   document.querySelectorAll("#nv a").forEach(x => x.classList.toggle("on", x.dataset.k === k));
   reading_ = !!s && c !== undefined; sideMode(); document.body.classList.toggle("rdg", reading_);
   if (a === "tim-kiem") { if (b === "g" && c) FS = { ...FS0, k: [], st: [], g: [(GREG().find(x => x.slug === c) || {}).name || c] }; app.innerHTML = P["tim-kiem"](); searchInit() }
@@ -1263,7 +1268,7 @@ mobilePerfApply(); applyRS(); renderSide(); sideMode();
 /* Phần Sáng tác, bình luận, Tu luyện và Gacha (khoảng 250 KB đã nén) tải ở nền khi đã kết nối Supabase.
    Trang trong EARLY vẽ ngay khi có danh sách truyện, không chờ phần này; các trang còn lại chờ tải xong. */
 const EXTRAS = ["js/sangtac.js", "js/thu-vien.js", "js/game.js", "js/tuluyen.js", "js/gacha.js"];
-const EARLY = new Set(["", "home", "novel", "novels", "webnovel", "tim-kiem", "the-loai", "tac-gia", "dich", "cong-cu", "tien-ich", "projects", "tools", "about", "links", "videos", "tips"]);
+const EARLY = new Set(["", "home", "novel", "novels", "webnovel", "dong-nhan", "tim-kiem", "the-loai", "tac-gia", "dich", "cong-cu", "tien-ich", "projects", "tools", "about", "links", "videos", "tips"]);
 const loadJs = (src, low) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + (VER ? "?v=" + VER : ""); s.async = false; if (low) s.fetchPriority = "low"; s.onload = ok; s.onerror = () => no(new Error("Không tải được " + src)); document.body.appendChild(s) });
 // Đổi tên miền: địa chỉ cũ hiện thông báo, địa chỉ mới nhận dữ liệu (js/chuyen-nha.js). Dọn thanh địa chỉ ngay để dữ liệu không nằm lại trong lịch sử duyệt web
 const MOVE = /^#chuyen-nha(?=[/=]|$)/.test(location.hash) ? location.hash : ""; if (MOVE) history.replaceState(null, "", location.pathname + location.search + "#home");

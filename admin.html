@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=20261229ct1">
+<link rel="stylesheet" href="css/admin.css?v=20261230dn1">
 <link rel="stylesheet" href="css/thong-bao.css?v=20261226tb2">
 <link rel="stylesheet" href="css/admin-bulk.css?v=20261218web">
 <link rel="stylesheet" href="css/the-web.css?v=20261229t18">
@@ -50,7 +50,7 @@
 <div class="panel" id="p-ws"><h3>Bộ truyện</h3>
 <div id="ws_home">
 <div class="wstop"><input id="ws_q" type="search" placeholder="Tìm bộ truyện theo tên" aria-label="Tìm bộ truyện"><button type="button" id="ws_new">Thêm bộ mới</button></div>
-<div class="wsf" id="ws_f"><button type="button" class="chip on" data-wf="all">Tất cả</button><button type="button" class="chip" data-wf="ln">Light Novel</button><button type="button" class="chip" data-wf="wn">Web Novel</button></div>
+<div class="wsf" id="ws_f"><button type="button" class="chip on" data-wf="all">Tất cả</button><button type="button" class="chip" data-wf="ln">Light Novel</button><button type="button" class="chip" data-wf="wn">Web Novel</button><button type="button" class="chip" data-wf="dn">Đồng Nhân</button></div>
 <p id="ws_pk" class="wspk" hidden></p>
 <div id="ws_grid" class="wsg"></div>
 </div>
@@ -93,8 +93,9 @@
 <div id="mt_res"></div><input id="mt_cover" hidden></section>
 <div class="sf"><div><label class="cvl">Ảnh bìa</label><div class="cvbox"><img id="s_prev" alt="" hidden><span id="s_ph">Bấm để chọn ảnh bìa</span><input id="s_cover" type="file" accept="image/*" aria-label="Chọn ảnh bìa"></div><p class="mu" style="margin-top:6px">Ảnh tự được thu nhỏ khi lưu.</p></div>
 <div><div class="g2">
-<div><label for="s_kind">Loại</label><select id="s_kind"><option value="novel">Light Novel</option><option value="webnovel">Web Novel</option></select></div>
+<div><label for="s_kind">Loại</label><select id="s_kind"><option value="novel">Light Novel</option><option value="webnovel">Web Novel</option><option value="dongnhan">Đồng Nhân</option></select></div>
 <div><label for="s_country">Quốc gia</label><select id="s_country"><option value="">Chưa chọn (tự đoán theo tên gốc)</option><option value="jp">Nhật Bản</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="vn">Việt Nam</option><option value="us">Mỹ</option><option value="gb">Anh</option><option value="other">Khác</option></select></div>
+<div class="full" id="s_fdw" hidden><label for="s_fandom">Nguyên tác <small>(truyện, game hay anime mà bộ này viết tiếp, không bắt buộc)</small></label><input id="s_fandom" list="s_fdl" maxlength="100" placeholder="Ví dụ: Naruto" autocomplete="off"><datalist id="s_fdl"></datalist></div>
 <div><label for="s_age">Giới hạn tuổi</label><select id="s_age"><option value="">Tự động theo thể loại</option><option value="0">Mọi lứa tuổi (tắt cảnh báo)</option><option value="13">13+ (chỉ hiện nhãn)</option><option value="16">16+ (hỏi xác nhận)</option><option value="18">18+ (hỏi xác nhận, làm mờ bìa)</option></select></div>
 <div><label for="s_status">Tình trạng</label><select id="s_status"><option>Đang dịch</option><option>Hoàn thành</option><option>Tạm ngưng</option><option>Sắp ra mắt</option></select></div>
 <div class="full"><label class="ck" style="margin-top:6px"><input type="checkbox" id="s_feat"> Đưa lên khối nổi bật ở trang chủ <small>(nếu không chọn bộ nào, trang chủ tự lấy các bộ mới cập nhật)</small></label></div>
@@ -107,7 +108,7 @@
 <div class="full"><label for="s_team">Nhóm thực hiện <small>(mỗi dòng một người: Vai trò | Tên - Nhóm (chương từ - đến). Vai trò và nhóm không bắt buộc. Ví dụ: Dịch | Kenrori - Hako Translation (1 - 189), hoặc SharonGI (269 - hiện tại))</small></label><textarea id="s_team" style="min-height:70px" placeholder="Dịch | Kenrori&#10;Biên tập | ...&#10;Làm ảnh | ..."></textarea></div>
 <div><label for="s_prog">Tiến độ <small>(không bắt buộc)</small></label><input id="s_prog" placeholder="Đã dịch 2/14 tập"></div>
 <div><label for="s_sched">Lịch ra chương <small>(không bắt buộc)</small></label><input id="s_sched" placeholder="Thứ 7 hàng tuần"></div>
-<div class="full"><label for="rel_q">Bản khác của bộ này <small>(cùng tác phẩm ở dạng Light Novel hoặc Web Novel; liên kết tự gắn cả hai chiều)</small></label><div class="relbox"><div id="rel_list" class="pchips"><div class="relpick" id="rel_pick"><input id="rel_q" placeholder="+ Thêm bản khác: gõ tên để tìm" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="rel_pop"><div id="rel_pop" class="relpop" role="listbox" hidden></div></div></div></div><input id="s_rel" hidden></div>
+<div class="full"><label for="rel_q">Bản khác của bộ này <small>(cùng tác phẩm ở dạng khác, ví dụ Light Novel và Web Novel; liên kết tự gắn cả hai chiều)</small></label><div class="relbox"><div id="rel_list" class="pchips"><div class="relpick" id="rel_pick"><input id="rel_q" placeholder="+ Thêm bản khác: gõ tên để tìm" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="rel_pop"><div id="rel_pop" class="relpop" role="listbox" hidden></div></div></div></div><input id="s_rel" hidden></div>
 <div class="full"><label for="s_genres">Thể loại <small>(bấm để chọn, hoặc gõ thêm, cách nhau bằng dấu phẩy)</small></label><div id="g_chips"></div><input id="s_genres"></div>
 <div class="full"><label for="s_desc">Tóm tắt</label><textarea id="s_desc"></textarea></div>
 <div class="full"><label for="s_slug">Đường dẫn <small>(slug, để trống sẽ tự tạo từ tên)</small></label><input id="s_slug"></div>
@@ -367,7 +368,7 @@
 <script src="js/doan-van.js?v=20261224dv1"></script>
 <script src="js/thong-bao.js?v=20261226tb2"></script>
 <script src="js/chuong-trung.js?v=20261229ct1"></script>
-<script src="js/admin.js?v=20261230cs1"></script>
+<script src="js/admin.js?v=20261230dn1"></script>
 <script src="js/admin-thong-bao.js?v=20261226tb2"></script>
 <script src="js/admin-sao-luu.js?v=20261226bk1"></script>
 <script src="js/external-parts.js?v=261"></script>

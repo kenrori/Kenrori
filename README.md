@@ -62,7 +62,7 @@
 ## Bắt đầu đọc
 
 1. Mở **[kenrori.pages.dev](https://kenrori.pages.dev/)**.
-2. Chọn một kệ ở thanh bên trái: Light Novel, Web Novel, Manga hoặc Sáng tác.
+2. Chọn một kệ ở thanh bên trái: Light Novel, Web Novel, Đồng Nhân, Manga hoặc Sáng tác.
 3. Vào truyện, bấm **Đọc từ đầu** hoặc **Đọc tiếp**.
 4. Trong chương, bấm **Aa** trên điện thoại hoặc nút tùy chỉnh ở góc dưới trên máy tính để chỉnh chữ và màu nền.
 5. Bấm **⛶** để đọc toàn màn hình. Khi trình duyệt không hỗ trợ hoặc từ chối, web giữ chế độ tập trung với thanh điều khiển để bạn thoát. Bấm lại nút này hoặc dùng **Esc** để quay về giao diện thường.
