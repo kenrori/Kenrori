@@ -239,7 +239,7 @@ ${FAN ? '<div class="swn" id="sdnr" hidden><span>Nguyên tác</span><div id="sdn
   }
   /* Ảnh bìa riêng của từng tập: works.vol_covers = { tên tập: url }. Tập chưa có bìa riêng thì dùng ảnh minh họa đầu tiên của tập */
   const vcGet = async (id, ch) => { if (!ch.some(c => (c.vol || "").trim())) return {}; try { const { data, error } = await sb.from("works").select("vol_covers").eq("id", id).maybeSingle(); return (!error && data && data.vol_covers) || {} } catch (e) { return {} } };
-  const vcOf = (M, v) => M && Object.hasOwn(M, v) && isCover(M[v]) ? M[v] : "";
+  const vcOf = (M, v) => M && isCover(M[v]) ? M[v] : "";
   // f nhận bản mới nhất trên máy chủ rồi sửa, để không ghi đè bìa vừa đổi ở máy khác
   async function vcSet(id, f) { const { data, error } = await sb.from("works").select("vol_covers").eq("id", id).maybeSingle(); if (error) throw error; if (!data) throw new Error("Không tìm thấy truyện."); const M = { ...(data.vol_covers || {}) }; f(M);
     const r = await sb.from("works").update({ vol_covers: M }).eq("id", id); if (r.error) throw r.error; if (ST._vcw === id) ST._vc = M }
@@ -2018,8 +2018,9 @@ Ban quản trị có quyền ẩn truyện hoặc khóa tài khoản vi phạm m
         const ids = (ST._ch || []).filter(c => (c.vol || "").trim() === old).map(c => c.id); ok.disabled = true;
         const { error } = await sb.from("chapters").update({ vol: nv }).in("id", ids); if (error) { ok.disabled = false; return toast(viMsg(error)) }
         try { const o = JSON.parse(ls.get("stvo:" + wid) || "{}"); if (("v:" + old) in o) { o["v:" + nv] = o["v:" + old]; delete o["v:" + old]; ls.set("stvo:" + wid, JSON.stringify(o)) } } catch (e) {}
-        if (vcOf(ST._vc, old)) try { const k = nv.replace(/\s+/g, " ").slice(0, 100); await vcSet(wid, M => { if (!vcOf(M, k)) M[k] = M[old]; delete M[old] }) } catch (e) { toast("Đã đổi tên tập nhưng chưa chuyển được ảnh bìa, hãy chọn lại ảnh bìa cho tập này") } // ảnh bìa đi theo tên mới
-        toast(`Đã đổi tên tập cho ${ids.length} chương`); route() } },
+        const k = nv.replace(/\s+/g, " ").slice(0, 100); let hg = ""; // k: tên sau khi máy chủ gộp khoảng trắng. Ảnh bìa đi theo tên mới, nhập vào tập đã có bìa thì giữ bìa của tập đó
+        if (k !== old && vcOf(ST._vc, old)) try { let bo = ""; await vcSet(wid, M => { if (vcOf(M, k)) bo = vcOf(M, old); else M[k] = M[old]; delete M[old] }); if (bo) rmImg(bo) } catch (e) { hg = ", nhưng chưa chuyển được ảnh bìa. Hãy chọn lại ảnh bìa cho tập này" }
+        toast(`Đã đổi tên tập cho ${ids.length} chương${hg}`); route() } },
     chVol(wid, cid) { // chuyển một chương sang tập khác (hoặc ra ngoài tập)
       const r = document.querySelector(`.stli[data-cid="${cid}"]`), c = (ST._ch || []).find(x => x.id === cid); if (!r || !c || r.nextElementSibling?.classList.contains("stvr")) return;
       const f = document.createElement("div"); f.className = "stvr"; f.innerHTML = `<label for="cv_i">Chuyển "${esc(c.title)}" sang tập</label><div><input id="cv_i" list="w_vl" maxlength="100" value="${esc((c.vol || "").trim())}" placeholder="Để trống: không thuộc tập nào"><button class="btn sm pri" type="button">Chuyển</button><button class="btn sm" type="button">Hủy</button></div><small class="mu">Chương sẽ nằm cuối tập mới. Dùng nút ↑ ↓ để xếp lại vị trí trong tập.</small>`;

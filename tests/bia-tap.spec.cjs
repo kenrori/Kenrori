@@ -29,7 +29,8 @@ test('Đổi bìa, đổi tên tập, gỡ bìa: ảnh cũ được dọn, bìa 
  await mo(page);const T2=tap(page,'Tập 2');await chon(page,T2.locator('.stvcb'));await expect(T2.locator('.stvcb')).toHaveText('Đổi bìa');const [cu]=await page.evaluate(()=>__T.kho);
  await T2.locator('.stvcb').click();await expect(T2.locator('.stvc img')).toHaveAttribute('src',KHO+cu);await chon(page,T2.locator('.stvc .pri'));await expect.poll(()=>page.evaluate(()=>__T.xoa)).toEqual([cu]);await expect(T2.locator('.stvc')).toHaveCount(0);const [moi]=await page.evaluate(()=>__T.kho);expect(moi).not.toBe(cu);expect(await bia(page)).toEqual({'Tập 2':KHO+moi});
  await T2.getByRole('button',{name:'Đổi tên'}).click();await page.locator('#vr_i').fill('Tập 2:  Mưa Rào');await page.locator('#vr_i').press('Enter');await expect.poll(()=>bia(page)).toEqual({'Tập 2: Mưa Rào':KHO+moi});await expect(page.locator('.stvcb',{hasText:'Đổi bìa'})).toHaveCount(1);
- const N=tap(page,'Tập 2: Mưa Rào');await expect(N.locator('.stvcb')).toHaveText('Đổi bìa'); // máy chủ gộp khoảng trắng thừa trong tên tập
+ const N=tap(page,'Tập 2: Mưa Rào');await N.getByRole('button',{name:'Đổi tên'}).click();await page.locator('#vr_i').fill('Tập 2:   Mưa Rào');await page.locator('#vr_i').press('Enter');await expect(page.locator('#vr_i')).toHaveCount(0);expect(await bia(page)).toEqual({'Tập 2: Mưa Rào':KHO+moi}); // chỉ khác khoảng trắng thì bìa còn nguyên
+await expect(N.locator('.stvcb')).toHaveText('Đổi bìa'); // máy chủ gộp khoảng trắng thừa trong tên tập
  await N.locator('.stvcb').click();await N.getByRole('button',{name:'Gỡ bìa'}).click();await expect(N.locator('.stvcb')).toHaveText('Ảnh bìa');expect(await bia(page)).toEqual({});await expect.poll(()=>page.evaluate(()=>__T.kho)).toEqual([]);await expect(N.locator('.stvth')).toHaveAttribute('src',/ill-1\.webp$/);expect(page.errs).toEqual([]); // quay về ảnh minh họa
 });
 test('Lưu hỏng thì không để lại ảnh thừa; hủy khung cắt thì không đổi gì',async({page})=>{
