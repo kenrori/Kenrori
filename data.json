@@ -3558,6 +3558,20 @@
      "words": 1895
     },
     {
+     "t": "Chương 562: \"Cuộc Họp Của Thập Quỷ\"",
+     "date": "2026-12-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c543_my93z8fo.txt",
+     "words": 3657
+    },
+    {
+     "t": "Chương 563: “Những Người Đã Sẵn Sàng”",
+     "date": "2026-12-29",
+     "vol": "Web Novel",
+     "file": "novels/yuushashoukan/c544_my93z8fp.txt",
+     "words": 1118
+    },
+    {
      "t": "320 - Ngoại Truyện Valentine: ~~ Kuromueina & Shallow Vernal ~~",
      "date": "2026-11-29",
      "file": "novels/yuushashoukan/c503_mx1v77pe.txt",
@@ -3861,7 +3875,8 @@
    "prog": "",
    "sched": "",
    "country": "",
-   "age": ""
+   "age": "",
+   "sh": "1wdgjjt"
   },
   {
    "slug": "cubexcursedxcurious",
@@ -3923,7 +3938,8 @@
    "cover": "images/cubexcursedxcurious-bia.jpg",
    "vc": {
     "Tập 1": "images/cubexcursedxcurious-tap-1-mwxvn9zc.jpg"
-   }
+   },
+   "sh": "10ztw7k"
   },
   {
    "slug": "zero-no-tsukaima",
@@ -4482,7 +4498,8 @@
     "Quyển 7 : Lễ Giáng Lâm Bạc": "images/zero-no-tsukaima-quyen-7-le-giang-lam-bac-mxdsjnrw.jpg"
    },
    "country": "",
-   "age": ""
+   "age": "",
+   "sh": "pshm6e"
   },
   {
    "slug": "youkoso-jitsuryoku-shijou-shugi",
@@ -6265,7 +6282,8 @@
    "rel": [
     "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen",
     "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen"
-   ]
+   ],
+   "sh": "fm2fwm"
   },
   {
    "slug": "mondaiji",
@@ -7892,7 +7910,8 @@
     "novel:last-embryo"
    ],
    "country": "",
-   "age": ""
+   "age": "",
+   "sh": "1xr4tb8"
   },
   {
    "slug": "jorge-joestar",
@@ -8014,7 +8033,8 @@
    "prog": "",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/jorge-joestar-bia.jpg"
+   "cover": "images/jorge-joestar-bia.jpg",
+   "sh": "yotyjp"
   },
   {
    "slug": "nani-no-torie-mo-nai-heibon-na-ore-ga-bijin-futago-shimai-wo-inochigake-de-tasuke-ta-kekka-jitsuha-yandere-da-ta-ni-nin-wo-gachi-hore-sase-te-shima-ta-ken",
@@ -8040,7 +8060,8 @@
    "prog": "",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/nani-no-torie-mo-nai-heibon-na-ore-ga-bijin-futago-shimai-wo-inochigake-de-tasuke-ta-kekka-jitsuha-yandere-da-ta-ni-nin-wo-gachi-hore-sase-te-shima-ta-ken-bia.jpg"
+   "cover": "images/nani-no-torie-mo-nai-heibon-na-ore-ga-bijin-futago-shimai-wo-inochigake-de-tasuke-ta-kekka-jitsuha-yandere-da-ta-ni-nin-wo-gachi-hore-sase-te-shima-ta-ken-bia.jpg",
+   "sh": "r9nivu"
   },
   {
    "slug": "jinsei-gyakuten-uwaki-sare-enzai-wo-kiserareta-ore-ga-gakuen-ichi-no-bishoujo-ni-natsukareru",
@@ -8070,7 +8091,8 @@
    "cover": "images/jinsei-gyakuten-uwaki-sare-enzai-wo-kiserareta-ore-ga-gakuen-ichi-no-bishoujo-ni-natsukareru-bia-mwzvpjkp.jpg",
    "rel": [
     "novel:jinseigyakuten-uwakisare-enzai-wo-kiserareta-orega-gakuenichi-no-bisyoujo-ni-natsukareru"
-   ]
+   ],
+   "sh": "1yb1mr9"
   },
   {
    "slug": "jinseigyakuten-uwakisare-enzai-wo-kiserareta-orega-gakuenichi-no-bisyoujo-ni-natsukareru",
@@ -8741,7 +8763,8 @@
    "rel": [
     "novel:jinsei-gyakuten-uwaki-sare-enzai-wo-kiserareta-ore-ga-gakuen-ichi-no-bishoujo-ni-natsukareru"
    ],
-   "cover": "images/jinseigyakuten-uwakisare-enzai-wo-kiserareta-orega-gakuenichi-no-bisyoujo-ni-natsukareru-bia-mwzvs31i.jpg"
+   "cover": "images/jinseigyakuten-uwakisare-enzai-wo-kiserareta-orega-gakuenichi-no-bisyoujo-ni-natsukareru-bia-mwzvs31i.jpg",
+   "sh": "cweut9"
   },
   {
    "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen",
@@ -10420,7 +10443,8 @@
     "Tập 11": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-tap-11-mx231h7s.jpg",
     "Tập 12": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-tap-12-mx231pc1.jpg",
     "Tập 12.5": "images/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen-tap-12-5-mx231v0i.jpg"
-   }
+   },
+   "sh": "17dsw7r"
   },
   {
    "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-3-nen",
@@ -11018,7 +11042,8 @@
    "rel": [
     "novel:youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2-nen",
     "novel:youkoso-jitsuryoku-shijou-shugi"
-   ]
+   ],
+   "sh": "1kku2cw"
   },
   {
    "slug": "futago-matomete-kanojo-ni-shinai",
@@ -11874,7 +11899,8 @@
     "Tập 3": "images/futago-matomete-kanojo-ni-shinai-tap-3-mx1jiubk.jpg",
     "Tập 4": "images/futago-matomete-kanojo-ni-shinai-tap-4-mx1jmkpc.jpg",
     "Tập 5": "images/futago-matomete-kanojo-ni-shinai-tap-5-mx1jmsp6.jpg"
-   }
+   },
+   "sh": "91v1f8"
   },
   {
    "slug": "last-embryo",
@@ -12151,7 +12177,8 @@
    "rel": [
     "novel:mondaiji"
    ],
-   "cover": "images/last-embryo-bia-mx1oetd4.jpg"
+   "cover": "images/last-embryo-bia-mx1oetd4.jpg",
+   "sh": "10ptem0"
   },
   {
    "slug": "magika-no-kenshi-to-shoukan-maou",
@@ -13228,7 +13255,8 @@
     "Tập 12": "images/magika-no-kenshi-to-shoukan-maou-tap-12-my3eovd8.jpg",
     "Tập 13": "images/magika-no-kenshi-to-shoukan-maou-tap-13-my3ep0ta.jpg",
     "Tập 14": "images/magika-no-kenshi-to-shoukan-maou-tap-14-my3ep5yf.jpg"
-   }
+   },
+   "sh": "d56l8x"
   },
   {
    "slug": "scp-foundation-iris-through-the-looking-glass",
@@ -13324,7 +13352,8 @@
    "prog": "",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/scp-foundation-iris-through-the-looking-glass-bia-mx66uaoq.jpg"
+   "cover": "images/scp-foundation-iris-through-the-looking-glass-bia-mx66uaoq.jpg",
+   "sh": "116rugm"
   },
   {
    "slug": "osananajimi-wa-sasoeba-itsu-de-mo-dekiru-kankei",
@@ -13358,7 +13387,8 @@
    "prog": "",
    "sched": "",
    "format": "Light Novel",
-   "cover": "images/osananajimi-wa-sasoeba-itsu-de-mo-dekiru-kankei-bia-mxdwaf9r.jpg"
+   "cover": "images/osananajimi-wa-sasoeba-itsu-de-mo-dekiru-kankei-bia-mxdwaf9r.jpg",
+   "sh": "14fuw5g"
   },
   {
    "slug": "shinmai-maou-no-keiyakusha",
@@ -14456,7 +14486,8 @@
     "Tập 13": "images/shinmai-maou-no-keiyakusha-tap-13-mxsexez4.jpg",
     "Light": "images/shinmai-maou-no-keiyakusha-light-mxsexnm8.jpg",
     "Sweet": "images/shinmai-maou-no-keiyakusha-sweet-mxsexvtr.jpg"
-   }
+   },
+   "sh": "1whn6ur"
   },
   {
    "slug": "high-school-dxd",
@@ -17465,7 +17496,8 @@
     "Shin Tập 4 - Vương quốc của trận quyết chiến du học": "images/high-school-dxd-shin-tap-4-vuong-quoc-cua-tran-quyet-chien-du-hoc-mxzwnt95.jpg",
     "High School DxD EX": "images/high-school-dxd-high-school-dxd-ex-mxzwnue9.jpg",
     "High School DxD Zero": "images/high-school-dxd-high-school-dxd-zero-mxzwnuf1.jpg"
-   }
+   },
+   "sh": "1crm5rr"
   },
   {
    "slug": "phan-dien-mau-than-ta-la-dai-de",
@@ -18398,7 +18430,8 @@
    "prog": "",
    "sched": "",
    "format": "Web Novel",
-   "cover": "images/phan-dien-mau-than-ta-la-dai-de-bia-my2c5om8.jpg"
+   "cover": "images/phan-dien-mau-than-ta-la-dai-de-bia-my2c5om8.jpg",
+   "sh": "9oc66c"
   }
  ],
  "manga": [],
@@ -19855,7 +19888,7 @@
   },
   "notices": []
  },
- "rev": 1798570598263,
+ "rev": 1798573088351,
  "projectGroups": [
   {
    "name": "Torrent",
