@@ -652,6 +652,7 @@ body.mrx .kk,body.mrx #up{display:none!important}
 .fpill i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--fc);color:var(--fi);flex:none}
 .fpill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .fp-wn{--fc:#ffd84d;--ft:#ffe68f;--fi:#2b2200}
+.fp-dn{--fc:#ff7a45;--ft:#ffc3a8;--fi:#331000}
 .fp-manga{--fc:#2bb6a3;--ft:#8ff0e2;--fi:#062823}
 .tpt .hfm{margin:0 0 10px}
 @media (max-width:640px){.hfm{font-size:.8rem;margin-bottom:8px}.hfm>b,.hfm>b+span{display:none}.fpill{font-size:.8rem;padding:3px 11px 3px 3px}.fpill i{width:21px;height:21px}}
