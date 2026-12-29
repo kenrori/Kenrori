@@ -1056,7 +1056,7 @@ body.rft-on .reader-floating-time{opacity:1}
   .tpo{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tpt .crs{flex-direction:column;gap:3px;margin-top:10px}
   .tpt .cr,.tpt .cr.cru,.tpt .cr:hover{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:8px;padding:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .tpt .cr span{font-size:.78rem;min-width:4.9em}.tpt .cr b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tpt .cr span{font-size:.78rem;min-width:4.9em}.tpt .crn .cr span{min-width:5.8em}.tpt .cr b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tpt .cr.cru.fresh b::before{flex:none;margin-left:3px}
   .tpm{padding-top:16px;gap:14px}
   .tpa2{gap:8px}

@@ -544,6 +544,7 @@ async function mtApply(M) {
   if (M.country && (!$("#s_country").value || over)) { $("#s_country").value = M.country; did.push("quốc gia") }
   if ((M.adult || M.age16) && (!$("#s_age").value || over)) { $("#s_age").value = M.adult ? "18" : "16"; did.push("giới hạn tuổi") }
   if (!$("#s_slug").value.trim() && $("#s_kind") && $("#s_kind").value !== "dongnhan") $("#s_kind").value = M.kind; // đã chọn Đồng Nhân thì giữ, trang nguồn không cho biết loại này
+  fdUI();
   let desc = M.desc;
   if (desc && $("#mt_ai").checked && !M.descVi && PROV.some(p => p.on)) {
     log("Đang dịch tóm tắt sang tiếng Việt...");
@@ -610,7 +611,11 @@ $("#rel_q").onkeydown = e => { const O = relOpts(); if (e.key === "ArrowDown") {
 $("#rel_pop").onmousedown = e => e.preventDefault();
 $("#rel_pop").onclick = e => { const b = e.target.closest(".relo"); if (b) relAdd(b.dataset.id) };
 $("#rel_q").onblur = () => setTimeout(() => relPop(false), 120);
-$("#p-series").addEventListener("reset", () => setTimeout(() => relUI()));
+$("#p-series").addEventListener("reset", () => setTimeout(() => { relUI(); fdUI() }));
+/* Ô Nguyên tác chỉ hiện với loại Đồng Nhân, gợi ý các tên đã dùng để không lệch cách viết */
+const fdAll = () => [...new Set(data.novels.map(s => s.fandom).filter(Boolean))];
+function fdUI() { $("#s_fdw").hidden = $("#s_kind").value !== "dongnhan"; $("#s_fdl").innerHTML = fdAll().map(f => `<option value="${esc(f)}">`).join("") }
+$("#s_kind").addEventListener("change", fdUI);
 function relApply(kind, s) { // lưu liên kết vào bộ này và gắn ngược ở các bộ kia
   const me = kind + ":" + s.slug, L = [...new Set($("#s_rel").value.split(",").filter(Boolean))].filter(id => id !== me && relName(id));
   if (L.length) s.rel = L; else delete s.rel;
@@ -625,6 +630,7 @@ $("#p-series").onsubmit = e => { e.preventDefault(); run(async () => {
   const slug = slugify($("#s_slug").value || title), list = data[KEYS[kind]]; let s = list.find(x => x.slug === slug);
   if (!s) { s = { slug, chapters: [] }; list.push(s) }
   Object.assign(s, { title, orig: $("#s_orig").value.trim(), alts: $("#s_alts").value.split("\n").map(x => x.trim()).filter(Boolean), artist: $("#s_artist").value.trim(), author: $("#s_author").value.trim(), country: $("#s_country").value, age: $("#s_age").value, status: $("#s_status").value, genres: $("#s_genres").value.split(",").map(x => x.trim()).filter(Boolean), desc: $("#s_desc").value.trim(), src, team: $("#s_team").value.split("\n").map(l => { const [r, ...n] = l.split("|"); return n.length ? { r: r.trim(), n: n.join("|").trim() } : { r: "", n: r.trim() } }).filter(t => t.n), prog: $("#s_prog").value.trim(), sched: $("#s_sched").value.trim() }); if ($("#s_feat").checked) s.feat = true; else delete s.feat; if (kind === "novel") s.format = { webnovel: "Web Novel", dongnhan: "Đồng Nhân" }[fmt] || "Light Novel";
+  const fd = fmt === "dongnhan" ? $("#s_fandom").value.trim() : ""; if (fd) s.fandom = fdAll().find(x => x.toLowerCase() === fd.toLowerCase()) || fd; else delete s.fandom;
   relApply(kind, s);
   const f = $("#s_cover").files[0];
   if (f) { log("Đang tải ảnh bìa..."); const p = `images/${kind === "manga" ? "manga-" : ""}${slug}-bia-${rid()}.jpg`, b = await resize(f); await putCov(p, b, "Bìa: " + title); s.cover = p; NEWIMG.set(p, URL.createObjectURL(f)) }
@@ -782,7 +788,7 @@ $("#manage").addEventListener("click", e => {
     s.chapters = L; run(async () => { await save("Sắp xếp chương: " + s.title); done("✅ Đã sắp xếp chương của " + s.title + ".") });
   } else if (bs) {
     const [k, i] = bs.dataset.s.split("|"), s = data[k][+i];
-    $("#s_kind").value = k === "novels" ? ({ "Web Novel": "webnovel", "Đồng Nhân": "dongnhan" }[s.format] || "novel") : "manga"; $("#s_src").value = s.src || ""; $("#s_team").value = (s.team || []).map(t => t.r ? t.r + " | " + t.n : t.n).join("\n"); $("#s_prog").value = s.prog || ""; $("#s_feat").checked = !!s.feat; $("#s_sched").value = s.sched || ""; $("#s_title").value = s.title; $("#s_slug").value = s.slug; $("#s_author").value = s.author || ""; $("#s_country").value = s.country || ""; $("#s_age").value = s.age ?? ""; $("#s_orig").value = s.orig || ""; $("#s_alts").value = (s.alts || []).join("\n"); $("#s_artist").value = s.artist || "";
+    $("#s_kind").value = k === "novels" ? ({ "Web Novel": "webnovel", "Đồng Nhân": "dongnhan" }[s.format] || "novel") : "manga"; $("#s_fandom").value = s.fandom || ""; fdUI(); $("#s_src").value = s.src || ""; $("#s_team").value = (s.team || []).map(t => t.r ? t.r + " | " + t.n : t.n).join("\n"); $("#s_prog").value = s.prog || ""; $("#s_feat").checked = !!s.feat; $("#s_sched").value = s.sched || ""; $("#s_title").value = s.title; $("#s_slug").value = s.slug; $("#s_author").value = s.author || ""; $("#s_country").value = s.country || ""; $("#s_age").value = s.age ?? ""; $("#s_orig").value = s.orig || ""; $("#s_alts").value = (s.alts || []).join("\n"); $("#s_artist").value = s.artist || "";
     $("#s_rel").value = (s.rel || []).join(","); relUI(k === "novels" ? "novel" : "manga", s.slug); $("#s_status").value = s.status || "Đang dịch"; $("#s_desc").value = s.desc || ""; $("#s_genres").value = (s.genres || []).join(", "); gChips(); $("#s_cover").value = ""; cvPrev(imgSrc(s.cover)); tab("series"); $("#ptitle").textContent = "Sửa bộ: " + s.title; log("Đang sửa bộ " + s.title + ". Chọn ảnh bìa mới nếu muốn đổi.");
   } else if (bm) {
     const [k, i, j, d] = bm.dataset.m.split("|"), a = data[k][+i].chapters, x = +j, y = x + +d; if (y < 0 || y >= a.length) return;
