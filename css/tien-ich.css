@@ -19,7 +19,8 @@
 .md code{padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--tx) 10%,transparent);font-size:.9em}
 /* ----- Tab Website: cột nhãn bên trái, thẻ bên phải (thẻ ở css/the-web.css) ----- */
 .twx{--le:24px;display:grid;grid-template-columns:216px minmax(0,1fr);gap:0 28px;align-items:start}
-.twc{position:sticky;top:calc(var(--top) + 16px)}
+/* Cột nhãn cuộn riêng khi dài hơn màn hình. --y là mép trên của cột lúc này (js/tien-ich.js cập nhật khi cuộn trang) nên đáy cột luôn nằm trong màn hình; thanh cuộn nằm ở khoảng hở giữa hai cột */
+.twc{position:sticky;top:calc(var(--top) + 16px);max-height:max(220px,calc(100vh - var(--y,calc(var(--top) + 16px)) - 12px));max-height:max(220px,calc(100dvh - var(--y,calc(var(--top) + 16px)) - 12px));margin:0 -20px 0 -6px;padding:0 9px 0 6px;overflow:hidden auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mu) 55%,transparent) transparent}
 .twc h3{display:flex;align-items:center;min-height:44px;margin:0 0 6px;font-size:.98rem;font-weight:700;color:var(--mu)}
 .twm0{display:flex;flex-direction:column;gap:3px;margin-bottom:18px}
 .twm0 button{display:flex;align-items:center;gap:11px;min-height:44px;padding:8px 12px;border:0;border-radius:11px;background:none;color:var(--tx);font:inherit;font-weight:600;text-align:left;cursor:pointer}
@@ -42,12 +43,13 @@
 .twv button{display:grid;place-items:center;width:44px;height:38px;padding:0;border:0;border-radius:9px;background:none;color:var(--mu);cursor:pointer}.twv button:hover{color:var(--tx)}.twv button[aria-pressed=true]{background:var(--tx);color:var(--bg)}.twv .i{width:19px;height:19px}
 .twk .empty{margin:36px 0}
 @media(max-width:900px){
-  .twx{grid-template-columns:minmax(0,1fr)}.twc{position:static;margin-bottom:6px}.twc h3,.twh{display:none}
+  .twx{grid-template-columns:minmax(0,1fr)}.twc{position:static;max-height:none;margin:0 0 6px;padding:0;overflow:visible}.twc h3,.twh{display:none}
   .twm0,.tws{flex-direction:row;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(var(--le)*-1) 8px;padding:2px var(--le)}.twm0::-webkit-scrollbar,.tws::-webkit-scrollbar{display:none}
   .twm0 button{flex:none;padding:8px 16px;background:var(--s1)}.twm0 button[aria-pressed=true]{background:var(--tx);color:var(--bg)}.twm0 button[aria-pressed=true] small{color:inherit}.twm0 small{padding-left:0}
   .tws label{flex:none;gap:8px;padding:5px 13px 5px 10px;border:1px solid var(--bd);border-radius:99px;white-space:nowrap}.tws small{min-width:0;margin:0;padding:0;background:none}
   .tw8{min-height:44px;margin:0;padding:0;border:0;color:var(--mu)}
 }
+@media(max-width:900px) and (hover:hover) and (pointer:fine){.twm0,.tws{flex-wrap:wrap;overflow:visible}} /* cửa sổ hẹp trên máy tính: chuột không vuốt ngang được nên cho nhãn xuống dòng */
 @media(max-width:700px){.twx{--le:14px}}
 @media(max-width:640px){.tidau{gap:12px;margin-bottom:16px}.tidau h2{flex:1 0 100%;font-size:1.45rem}.ti-tabs{order:1;gap:9px}.tis{order:2;flex:1 0 100%}
   .ti-tabs a{gap:10px;padding:10px 13px 10px 10px;border-radius:15px}.ti-tabs i{width:40px;height:40px;border-radius:11px}.ti-tabs i .i{width:22px;height:22px}.ti-tabs b{font-size:1.06rem}.ti-tabs small{display:none}.ti-tabs em{font-size:1.15rem}}
