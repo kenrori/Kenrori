@@ -56,7 +56,7 @@
   .ti-tabs a{gap:10px;padding:10px 13px 10px 10px;border-radius:15px}.ti-tabs i{width:40px;height:40px;border-radius:11px}.ti-tabs i .i{width:22px;height:22px}.ti-tabs b{font-size:1.06rem}.ti-tabs small{display:none}.ti-tabs em{font-size:1.15rem}}
 @media(max-width:640px){.twng .i:first-child{display:none}.twng select{padding-left:13px;padding-right:32px}.twng{flex:0 1 auto}.tw8 b{display:none}.tw8{padding:0 12px 0 11px}}
 /* Điện thoại: nhường chỗ cho tên ngôn ngữ nên ẩn số trang (đã có ở nhãn Tất cả), hẹp nữa thì ô 18+ bỏ dấu tích, bật tắt nhận ra bằng màu; hẹp nhất thì ngôn ngữ xuống hàng riêng */
-@media(max-width:480px){.twd>span:has(~.tw8~.twng){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.twd>.tw8:has(~.twng)~.twng{flex:1 1 auto}}
+@media(max-width:480px){.twd>span:has(~.tw8~.twng){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.twd>.tw8:has(~.twng)~.twng{flex:1 1 auto}.twd{gap:0 8px}.tw8{gap:8px;padding:0 11px 0 10px}.twng select{padding-left:11px;padding-right:28px}.twng .i:last-child{right:9px}}
 @media(max-width:380px){.twd>span:has(~.twng){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.twd>.twng{flex:1 1 auto}.tw8{position:relative;padding:0 13px}.twx .tw8 input{position:absolute;opacity:0}.tw8:has(:focus-visible){outline:3px solid var(--ac);outline-offset:1px}}
 @media(max-width:350px){.twd:has(.tw8~.twng){flex-wrap:wrap;gap:10px}.tw8~.twng{order:3;flex:1 0 100%}.tw8{margin-right:auto}}
 @media(max-width:380px){.ti-tabs i{display:none}.ti-tabs a{padding:13px 14px}}
