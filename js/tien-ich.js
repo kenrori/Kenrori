@@ -177,6 +177,9 @@ ${N > 1 ? '<div class="thf"><span role="status"></span><button type="button" cla
     };
     const view = () => { box.classList.toggle("gon", xem === "gon"); document.querySelectorAll(".twv button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.x === xem))); clamp() };
     if (e8) e8.checked = lon;
+    // Cột nhãn vừa khít phần màn hình còn lại, kể cả khi đang ở đầu trang; đã dính thì giữ nguyên chiều cao
+    const cot = $(".twc"), vua = () => { if (!cot.isConnected) { removeEventListener("scroll", vua); removeEventListener("resize", vua); return } cot.style.setProperty("--y", Math.round(Math.max(cot.getBoundingClientRect().top, parseFloat(getComputedStyle(cot).top) || 0)) + "px") };
+    addEventListener("scroll", vua, { passive: true }); addEventListener("resize", vua); vua();
     $("#tiq").oninput = go;
     $("#tibar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.m != null) { main = fold(b.dataset.m); pick.clear(); side(); go() }
