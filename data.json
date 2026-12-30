@@ -4452,6 +4452,108 @@
      "vol": "Quyển 7 : Lễ Giáng Lâm Bạc",
      "file": "novels/zero-no-tsukaima/c70_mxdgkahz.txt",
      "words": 1008
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "type": "img",
+     "pages": [
+      "novels/zero-no-tsukaima/c71_mya1vh4w/001.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/002.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/003.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/004.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/005.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/006.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/007.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/008.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/009.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/010.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/011.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/012.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/013.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/014.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/015.webp",
+      "novels/zero-no-tsukaima/c71_mya1vh4w/016.webp"
+     ],
+     "r2": 1
+    },
+    {
+     "t": "Chương 1: Hồi Kết Chiến Tranh Của Mỗi Người",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c72_mya1vqjn.txt",
+     "words": 5064
+    },
+    {
+     "t": "Chương 2: Buổi Sáng Của Saito",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c73_mya1vqnu.txt",
+     "words": 5090
+    },
+    {
+     "t": "Chương 3: Nàng Tiên Tộc Tóc Vàng",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c74_mya1vqrl.txt",
+     "words": 3756
+    },
+    {
+     "t": "Chương 4: Chuyến Viếng Thăm Của Vị Linh Mục",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c75_mya1vqvl.txt",
+     "words": 3957
+    },
+    {
+     "t": "Chương 5: Gandálfr Biến Mất",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c76_mya1vqz2.txt",
+     "words": 4989
+    },
+    {
+     "t": "Chương 6: Hội Nghị Các Quốc Gia",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c77_mya1vr3d.txt",
+     "words": 6558
+    },
+    {
+     "t": "Chương 7: Quyết Định Của Louise",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c78_mya1vr7h.txt",
+     "words": 4866
+    },
+    {
+     "t": "Chương 8: Những Người Sử Dụng Hư Vô",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c79_mya1vrbi.txt",
+     "words": 4850
+    },
+    {
+     "t": "Chương 9: Myoznitnirn",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c80_mya1vrbj.txt",
+     "words": 3676
+    },
+    {
+     "t": "Chương 10: Kiếm Sĩ",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c81_mya1vrfw.txt",
+     "words": 2983
+    },
+    {
+     "t": "Vĩ Thanh",
+     "date": "2026-12-30",
+     "vol": "Quyển 8: Dạ Khúc Hoài Hương",
+     "file": "novels/zero-no-tsukaima/c82_mya1vrjq.txt",
+     "words": 2463
     }
    ],
    "title": "Zero No Tsukaima",
@@ -19980,7 +20082,7 @@
   },
   "notices": []
  },
- "rev": 1798577616132,
+ "rev": 1798630033699,
  "projectGroups": [
   {
    "name": "Torrent",
