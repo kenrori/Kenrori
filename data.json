@@ -4554,6 +4554,101 @@
      "vol": "Quyển 8: Dạ Khúc Hoài Hương",
      "file": "novels/zero-no-tsukaima/c82_mya1vrjq.txt",
      "words": 2463
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "type": "img",
+     "pages": [
+      "novels/zero-no-tsukaima/c83_mybqaepk/001.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/002.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/003.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/004.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/005.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/006.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/007.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/008.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/009.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/010.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/011.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/012.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/013.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/014.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/015.webp",
+      "novels/zero-no-tsukaima/c83_mybqaepk/016.webp"
+     ],
+     "r2": 1
+    },
+    {
+     "t": "Chương 1: Nỗi Sợ Của Louise",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c84_mybqaqdr.txt",
+     "words": 4967
+    },
+    {
+     "t": "Chương 2: Bán Elf Trong Rừng",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c85_mybqaqgo.txt",
+     "words": 4618
+    },
+    {
+     "t": "Chương 3: Cuộc Gặp Gỡ Và Chia Tay Của Những Người Sử Dụng",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c86_mybqaqjo.txt",
+     "words": 5036
+    },
+    {
+     "t": "Chương 4: Tước Hiệu Hiệp Sĩ",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c87_mybqaqmr.txt",
+     "words": 5662
+    },
+    {
+     "t": "Chương 5: Binh Đoàn Hiệp Sĩ Tinh Linh Nước Ondine",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c88_mybqaqpk.txt",
+     "words": 9014
+    },
+    {
+     "t": "Chương 6: Tâm Tư Của Nữ Hoàng",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c89_mybqaqv7.txt",
+     "words": 4569
+    },
+    {
+     "t": "Chương 7: Lời Thỉnh Cầu",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c90_mybqaqv8.txt",
+     "words": 4420
+    },
+    {
+     "t": "Chương 8: Dạ Vũ Sleipnir",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c91_mybqaqv9.txt",
+     "words": 6263
+    },
+    {
+     "t": "Chương 9: Cuộc Đối Đầu Với Loài Chim Bí Ẩn",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c92_mybqar3g.txt",
+     "words": 5973
+    },
+    {
+     "t": "Phần Kết",
+     "date": "2026-12-31",
+     "vol": "Quyển 9: Vũ hội Song Nguyệt",
+     "file": "novels/zero-no-tsukaima/c93_mybqar8y.txt",
+     "words": 2997
     }
    ],
    "title": "Zero No Tsukaima",
@@ -20263,7 +20358,7 @@
   },
   "notices": []
  },
- "rev": 1798720458673,
+ "rev": 1798731510587,
  "projectGroups": [
   {
    "name": "Torrent",
