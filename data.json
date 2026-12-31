@@ -18905,7 +18905,158 @@
   },
   {
    "slug": "kinh-huyen-am",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Chương 1: Cặp Mông Trắng Tinh Dưới Bàn Làm Việc",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c1_mybz6zvc.txt",
+     "words": 5366
+    },
+    {
+     "t": "Chương 2: Lén Quan Hệ Với Em Gái Họ Trong Phòng Khách",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c2_mybz6zve.txt",
+     "words": 5293
+    },
+    {
+     "t": "Chương 3: Em Gái Gọi Tôi Dậy",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c3_mybz6zvf.txt",
+     "words": 4428
+    },
+    {
+     "t": "Chương 4: Mối Quan Hệ Anh Em, Sự Phản Bội Kín Đáo, Những Trò Chơi Trong Phòng Tắm",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c4_mybz6zvg.txt",
+     "words": 6274
+    },
+    {
+     "t": "Chương 5: Ôm Em Gái Trên Đường Về Nhà",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c5_mybz6zvh.txt",
+     "words": 5556
+    },
+    {
+     "t": "Chương 6: Hai Cô Em Học Sinh",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c6_mybz6zvi.txt",
+     "words": 5237
+    },
+    {
+     "t": "Chương 7: Hậu Cung Của Em Gái",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c7_mybz6zvj.txt",
+     "words": 6273
+    },
+    {
+     "t": "Chương 8: Hậu Cung Của Em Gái, Kẻ Ngoại Tình Ẩn Mình",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c8_mybz6zvk.txt",
+     "words": 7204
+    },
+    {
+     "t": "Chương 9: Hậu Cung Loli, Mẹ Con",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c9_mybz6zvm.txt",
+     "words": 10885
+    },
+    {
+     "t": "Chương 10: Lolita, Lily, Mẹ Con",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c10_mybz6zvp.txt",
+     "words": 6733
+    },
+    {
+     "t": "Chương 11: Lolita, Hậu Cung, Anh Em, Cha Con, Oyakodon",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c11_mybz6zvq.txt",
+     "words": 6886
+    },
+    {
+     "t": "Chương 12: Hậu Cung, Loli, Song Sinh, Anh Em",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c12_mybz6zvr.txt",
+     "words": 8444
+    },
+    {
+     "t": "Chương 13: Anh Em, Quan Hệ Hậu Môn, Loli, Hậu Cung",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c13_mybz6zvt.txt",
+     "words": 10641
+    },
+    {
+     "t": "Chương 14: Anh Em, Loli, Hậu Cung, Âm Mưu Kín Đáo",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c14_mybz6zvu.txt",
+     "words": 9565
+    },
+    {
+     "t": "Chương 15: Anh Em, Kẻ Ngoại Tình Ẩn Mình, Khuôn Viên Trường Học, Hậu Cung",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c15_mybz6zvw.txt",
+     "words": 8097
+    },
+    {
+     "t": "Chương 16",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c16_mybz6zvx.txt",
+     "words": 6756
+    },
+    {
+     "t": "Chương 17",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c17_mybz6zvy.txt",
+     "words": 7332
+    },
+    {
+     "t": "Chương 18",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c18_mybz6zvz.txt",
+     "words": 5049
+    },
+    {
+     "t": "Chương 19",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c19_mybz6zw0.txt",
+     "words": 5232
+    },
+    {
+     "t": "Phụ Lục 1: Thời Gian Của Mẹ",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c20_mybz6zw1.txt",
+     "words": 7478
+    },
+    {
+     "t": "Phụ Lục 2: Phần Phụ: Thời Gian Của Mẹ 2",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c21_mybz6zw2.txt",
+     "words": 5719
+    },
+    {
+     "t": "Phụ Lục 3 Phụ Lục: Mẹ Con, Anh Em, Quan Hệ Tình Dục Khi Người Kia Đang Ngủ, Phương Thức Ngược, Nữ Thượng",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c22_mybz6zw3.txt",
+     "words": 7675
+    },
+    {
+     "t": "Phụ Lục 4: Phần Phụ",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c23_mybz6zw4.txt",
+     "words": 7337
+    },
+    {
+     "t": "Phụ Lục: Thời Gian Của Mẹ 4",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c24_mybz6zw6.txt",
+     "words": 6214
+    },
+    {
+     "t": "Phụ Lục: Thời Gian Của Mẹ 5",
+     "date": "2026-12-31",
+     "file": "novels/kinh-huyen-am/c25_mybz6zw7.txt",
+     "words": 6681
+    }
+   ],
    "title": "Kinh Huyền Âm",
    "orig": "",
    "alts": [],
@@ -20382,7 +20533,7 @@
   },
   "notices": []
  },
- "rev": 1798741777099,
+ "rev": 1798746451075,
  "projectGroups": [
   {
    "name": "Torrent",
