@@ -19168,10 +19168,10 @@
     }
    ],
    "title": "Kinh Huyền Âm",
-   "orig": "",
+   "orig": "惊弦音",
    "alts": [],
    "artist": "",
-   "author": "",
+   "author": "Cổ Nguyệt Sơn Nhân, 古月山人",
    "country": "cn",
    "age": "18",
    "status": "Hoàn thành",
@@ -19186,7 +19186,8 @@
    "prog": "",
    "sched": "",
    "format": "Web Novel",
-   "sh": "ai86vs"
+   "sh": "ot2kij",
+   "cover": "images/kinh-huyen-am-bia-myc57jth.jpg"
   }
  ],
  "manga": [],
@@ -20643,7 +20644,7 @@
   },
   "notices": []
  },
- "rev": 1798755814983,
+ "rev": 1798756554589,
  "projectGroups": [
   {
    "name": "Torrent",
