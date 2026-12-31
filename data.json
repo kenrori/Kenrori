@@ -18902,6 +18902,30 @@
    "format": "Web Novel",
    "cover": "images/phan-dien-nay-duoc-yeu-thich-qua-muc-bia-my94x8uq.jpg",
    "sh": "11wdxny"
+  },
+  {
+   "slug": "kinh-huyen-am",
+   "chapters": [],
+   "title": "Kinh Huyền Âm",
+   "orig": "",
+   "alts": [],
+   "artist": "",
+   "author": "",
+   "country": "cn",
+   "age": "18",
+   "status": "Hoàn thành",
+   "genres": [
+    "Lãng mạn",
+    "Harem",
+    "Romance"
+   ],
+   "desc": "",
+   "src": "",
+   "team": [],
+   "prog": "",
+   "sched": "",
+   "format": "Web Novel",
+   "sh": "14c70cs"
   }
  ],
  "manga": [],
@@ -20358,7 +20382,7 @@
   },
   "notices": []
  },
- "rev": 1798731510587,
+ "rev": 1798741777099,
  "projectGroups": [
   {
    "name": "Torrent",
