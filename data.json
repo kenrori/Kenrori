@@ -4649,6 +4649,115 @@
      "vol": "Quyển 9: Vũ hội Song Nguyệt",
      "file": "novels/zero-no-tsukaima/c93_mybqar8y.txt",
      "words": 2997
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "type": "img",
+     "pages": [
+      "novels/zero-no-tsukaima/c94_myc4rgh1/001.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/002.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/003.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/004.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/005.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/006.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/007.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/008.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/009.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/010.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/011.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/012.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/013.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/014.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/015.webp",
+      "novels/zero-no-tsukaima/c94_myc4rgh1/016.webp"
+     ],
+     "r2": 1
+    },
+    {
+     "t": "Chương 1: Tàu Chiến Ostland",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c95_myc4rof6.txt",
+     "words": 7141
+    },
+    {
+     "t": "Chương 2: Người Elf",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c96_myc4rohz.txt",
+     "words": 4000
+    },
+    {
+     "t": "Chương 3: Lo Lắng Và Ghen Tỵ",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c97_myc4roky.txt",
+     "words": 6654
+    },
+    {
+     "t": "Chương 4: Nữ Vương Và Các Hiệp Sĩ",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c98_myc4ronu.txt",
+     "words": 4915
+    },
+    {
+     "t": "Chương 5: Anh Chị Em",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c99_myc4roqt.txt",
+     "words": 3295
+    },
+    {
+     "t": "Chương 6: Sáu Tù Nhân",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c100_myc4roqu.txt",
+     "words": 5829
+    },
+    {
+     "t": "Chương 7: Giải Quyết Quá Khứ",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c101_myc4roqv.txt",
+     "words": 5091
+    },
+    {
+     "t": "Chương 8: Dinh Thự Cũ Ở Orléans",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c102_myc4rowk.txt",
+     "words": 4399
+    },
+    {
+     "t": "Chương 9: Lâu Đài Alhambra",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c103_myc4rowk.txt",
+     "words": 6275
+    },
+    {
+     "t": "Chương 10: Anh Hùng Của Ivaldi",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c104_myc4rowl.txt",
+     "words": 6804
+    },
+    {
+     "t": "Phần Kết",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c105_myc4rp5l.txt",
+     "words": 2834
+    },
+    {
+     "t": "Lời Bạt",
+     "date": "2026-12-31",
+     "vol": "Quyển 10: Dũng giả Ivaldi",
+     "file": "novels/zero-no-tsukaima/c106_myc4rp8f.txt",
+     "words": 632
     }
    ],
    "title": "Zero No Tsukaima",
@@ -20534,7 +20643,7 @@
   },
   "notices": []
  },
- "rev": 1798754497811,
+ "rev": 1798755814983,
  "projectGroups": [
   {
    "name": "Torrent",
