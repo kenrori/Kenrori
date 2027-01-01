@@ -4758,6 +4758,108 @@
      "vol": "Quyển 10: Dũng giả Ivaldi",
      "file": "novels/zero-no-tsukaima/c106_myc4rp8f.txt",
      "words": 632
+    },
+    {
+     "t": "Minh Họa",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "type": "img",
+     "pages": [
+      "novels/zero-no-tsukaima/c107_myd5arz0/001.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/002.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/003.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/004.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/005.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/006.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/007.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/008.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/009.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/010.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/011.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/012.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/013.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/014.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/015.webp",
+      "novels/zero-no-tsukaima/c107_myd5arz0/016.webp"
+     ],
+     "r2": 1
+    },
+    {
+     "t": "Chương 1: Von Zerbst",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c108_myd5b20l.txt",
+     "words": 4447
+    },
+    {
+     "t": "Chương 2: Nữ Hoàng Và Công Tước",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c109_myd5b255.txt",
+     "words": 3281
+    },
+    {
+     "t": "Chương 3: Karin Cuồng Phong",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c110_myd5b2a4.txt",
+     "words": 3278
+    },
+    {
+     "t": "Chương 4: Gia Tộc Vallière",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c111_myd5b2eq.txt",
+     "words": 9024
+    },
+    {
+     "t": "Chương 5: Học Kỳ Mới",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c112_myd5b2pc.txt",
+     "words": 3704
+    },
+    {
+     "t": "Chương 6: Bài Học Riêng",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c113_myd5b2ud.txt",
+     "words": 5228
+    },
+    {
+     "t": "Chương 7: Giáo Hoàng Romalia",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c114_myd5b39g.txt",
+     "words": 3215
+    },
+    {
+     "t": "Chương 8: Jörmungand",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c115_myd5b39h.txt",
+     "words": 5254
+    },
+    {
+     "t": "Chương 9: Tái Ngộ Ở Làng Westwood",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c116_myd5b3ej.txt",
+     "words": 4238
+    },
+    {
+     "t": "Chương 10: Trái Tim Của Bản Song Tấu",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c117_myd5b3jm.txt",
+     "words": 7136
+    },
+    {
+     "t": "Phần Kết",
+     "date": "2027-01-01",
+     "vol": "Quyển 11: Khúc Song Tấu Hồi Ức",
+     "file": "novels/zero-no-tsukaima/c118_myd5b3jp.txt",
+     "words": 1204
     }
    ],
    "title": "Zero No Tsukaima",
@@ -20493,7 +20595,7 @@
   },
   "notices": []
  },
- "rev": 1798816352899,
+ "rev": 1798817186473,
  "projectGroups": [
   {
    "name": "Torrent",
