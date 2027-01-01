@@ -19117,7 +19117,158 @@
   },
   {
    "slug": "kinh-huyen-am",
-   "chapters": [],
+   "chapters": [
+    {
+     "t": "Chương 1: Cặp Mông Trắng Tinh Dưới Bàn Làm Việc",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c1_mydbxbup.txt",
+     "words": 5194
+    },
+    {
+     "t": "Chương 2: Lén Lút Với Em Gái Họ Trong Phòng Khách",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c2_mydbxbur.txt",
+     "words": 5043
+    },
+    {
+     "t": "Chương 3: Em Gái Gọi Tôi Dậy",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c3_mydbxbus.txt",
+     "words": 4277
+    },
+    {
+     "t": "Chương 4: Mối Quan Hệ Anh Em, Sự Phản Bội Kín Đáo, Những Trò Chơi Trong Phòng Tắm",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c4_mydbxbut.txt",
+     "words": 6062
+    },
+    {
+     "t": "Chương 5: Cầm Em Trên Đường Về Nhà",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c5_mydbxbuu.txt",
+     "words": 5368
+    },
+    {
+     "t": "Chương 6: Hai Cô Học Sinh",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c6_mydbxbuv.txt",
+     "words": 5162
+    },
+    {
+     "t": "Chương 7: Hậu Cung Của Em Gái",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c7_mydbxbuw.txt",
+     "words": 6132
+    },
+    {
+     "t": "Chương 8: Hậu Cung Của Em Gái, Kẻ Ngoại Tình Ẩn Mình",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c8_mydbxbux.txt",
+     "words": 6996
+    },
+    {
+     "t": "Chương 9: Hậu Cung Loli, Mẹ Con",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c9_mydbxbuy.txt",
+     "words": 10550
+    },
+    {
+     "t": "Chương 10: Lolita, Lily, Mẹ Con",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c10_mydbxbv0.txt",
+     "words": 6583
+    },
+    {
+     "t": "Chương 11: Lolita, Hậu Cung, Anh Em, Cha Con, Oyakodon",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c11_mydbxbv1.txt",
+     "words": 6681
+    },
+    {
+     "t": "Chương 12: Hậu Cung, Loli, Song Sinh, Anh Em",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c12_mydbxbv3.txt",
+     "words": 8280
+    },
+    {
+     "t": "Chương 13: Anh Em, Quan Hệ Hậu Môn, Loli, Hậu Cung",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c13_mydbxbv4.txt",
+     "words": 10337
+    },
+    {
+     "t": "Chương 14: Anh Em, Loli, Hậu Cung, Âm Mưu Kín Đáo",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c14_mydbxbv6.txt",
+     "words": 9351
+    },
+    {
+     "t": "Chương 15: Anh Em, Kẻ Ngoại Tình Ẩn Mình, Khuôn Viên Trường Học, Hậu Cung",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c15_mydbxbv8.txt",
+     "words": 7890
+    },
+    {
+     "t": "Chương 16",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c16_mydbxbvb.txt",
+     "words": 6616
+    },
+    {
+     "t": "Chương 17",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c17_mydbxbve.txt",
+     "words": 7208
+    },
+    {
+     "t": "Chương 18",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c18_mydbxbvg.txt",
+     "words": 4992
+    },
+    {
+     "t": "Chương 19",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c19_mydbxbvh.txt",
+     "words": 5110
+    },
+    {
+     "t": "Chương 1: Phụ Lục: Thời Gian Của Mẹ",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c20_mydbxbvi.txt",
+     "words": 7214
+    },
+    {
+     "t": "Chương 2: Phụ Lục – Thời Gian Của Mẹ 2",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c21_mydbxbvk.txt",
+     "words": 5505
+    },
+    {
+     "t": "Chương 3: Phụ Lục: Mẹ Con, Anh Em, Quan Hệ Tình Dục Khi Người Kia Đang Ngủ, Phương Thức Ngược, Nữ Thượng",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c22_mydbxbvm.txt",
+     "words": 7399
+    },
+    {
+     "t": "Chương 4: Phần Phụ",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c23_mydbxbvo.txt",
+     "words": 7075
+    },
+    {
+     "t": "Chương 4: Phụ Lục - Thời Gian Của Mẹ (4) (Mẹ Con, Anh Chị Em, Quan Hệ Tình Dục Khi Ngủ, Suy Luận Ngược, Nữ Thư",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c24_mydbxbvq.txt",
+     "words": 6039
+    },
+    {
+     "t": "Chương 5: Phụ Lục: Thời Gian Của Mẹ 5",
+     "date": "2027-01-01",
+     "file": "novels/kinh-huyen-am/c25_mydbxbvs.txt",
+     "words": 6492
+    }
+   ],
    "title": "Kinh Huyền Âm",
    "orig": "惊弦音",
    "alts": [],
@@ -20595,7 +20746,7 @@
   },
   "notices": []
  },
- "rev": 1798817186473,
+ "rev": 1798828301151,
  "projectGroups": [
   {
    "name": "Torrent",
